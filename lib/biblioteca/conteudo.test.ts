@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { buscarBiblioteca } from "./buscar";
+import { lerTexto, lerVerbete, listarVerbetes } from "./carregar";
+import { TRADICOES } from "./tradicoes";
+
+/** Testes sobre o conteúdo real em content/biblioteca (não fixtures). */
+describe("conteúdo da Biblioteca", () => {
+  it("cobre as dez tradições e todo verbete tem fonte", () => {
+    const v = listarVerbetes();
+    for (const t of TRADICOES) expect(v.some((x) => x.tradicao === t.slug), t.slug).toBe(true);
+    for (const x of v) expect(lerVerbete(x.slug)!.fontes.length, x.slug).toBeGreaterThan(0);
+  });
+
+  it("'vontade' traz a Verdadeira Vontade; o original de I:40 aponta para a âncora", () => {
+    expect(buscarBiblioteca("vontade")[0]?.slug).toBe("verdadeira-vontade");
+    expect(buscarBiblioteca("do what thou wilt")[0]?.href).toBe("/biblioteca/textos/liber-al#I-40");
+    expect(buscarBiblioteca("hermes trismegisto")[0]?.titulo).toBe("Hermes Trismegisto");
+  });
+
+  it("Liber AL capítulo I completo (66 versículos)", () => {
+    expect(lerTexto("liber-al")!.secoes).toHaveLength(66);
+  });
+});
