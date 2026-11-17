@@ -1,0 +1,40 @@
+import "server-only";
+import { redirect } from "next/navigation";
+import { destinoPorEtapa, type EtapaRito } from "@/lib/rito/destino";
+import { criarClienteServidor } from "@/lib/supabase/servidor";
+
+export type Perfil = {
+  id: string;
+  nome_exibicao: string;
+  avatar_url: string | null;
+  papel: "membro" | "admin";
+  alquimia_status: "nenhum" | "pendente" | "aprovado" | "recusado";
+  rito_etapa: EtapaRito;
+  capitulo: number | null;
+  visibilidade: Record<string, boolean>;
+  suspenso: boolean;
+};
+
+/** Usuário logado + perfil, ou null. */
+export async function obterSessao() {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return null;
+  const { data: perfil } = await supabase.from("profiles").select("*").eq("id", data.user.id).single<Perfil>();
+  if (!perfil) return null;
+  return { supabase, user: data.user, perfil };
+}
+
+/** Exige rito completo; caso contrário redireciona para a etapa pendente. */
+export async function exigirMembro() {
+  const s = await obterSessao();
+  if (!s) redirect("/");
+  if (s.perfil.rito_etapa !== "completo") redirect(destinoPorEtapa(s.perfil.rito_etapa));
+  return s;
+}
+
+export async function exigirAdmin() {
+  const s = await exigirMembro();
+  if (s.perfil.papel !== "admin") redirect("/templo");
+  return s;
+}
