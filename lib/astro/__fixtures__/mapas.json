@@ -1,0 +1,399 @@
+[
+  {
+    "id": "sp-1990",
+    "data": "1990-07-14",
+    "hora": "08:15",
+    "lat": -23.5505,
+    "lon": -46.6333,
+    "fusoIana": "America/Sao_Paulo",
+    "utc": "1990-07-14T11:15:00Z",
+    "corpos": {
+      "sol": {
+        "lon": 111.76251089345003,
+        "retrogrado": false
+      },
+      "lua": {
+        "lon": 8.917923845716892,
+        "retrogrado": false
+      },
+      "mercurio": {
+        "lon": 124.820617304345,
+        "retrogrado": false
+      },
+      "venus": {
+        "lon": 83.1750314801417,
+        "retrogrado": false
+      },
+      "marte": {
+        "lon": 31.25023049089087,
+        "retrogrado": false
+      },
+      "jupiter": {
+        "lon": 112.31806158731139,
+        "retrogrado": false
+      },
+      "saturno": {
+        "lon": 292.04001885762926,
+        "retrogrado": true
+      },
+      "urano": {
+        "lon": 277.0065994589671,
+        "retrogrado": true
+      },
+      "netuno": {
+        "lon": 282.94866431004107,
+        "retrogrado": true
+      },
+      "plutao": {
+        "lon": 225.00586487138884,
+        "retrogrado": true
+      }
+    },
+    "nodoNorte": 308.16420834583613,
+    "sistemaCasas": "placidus",
+    "asc": 134.27299652181978,
+    "mc": 56.4896433689325,
+    "cuspides": [
+      134.27299652181978,
+      172.75219265212854,
+      207.73406045586168,
+      236.4896433689325,
+      261.36318424933256,
+      285.9004246189779,
+      314.2729965218198,
+      352.75219265212854,
+      27.73406045586171,
+      56.4896433689325,
+      81.36318424933259,
+      105.90042461897792
+    ]
+  },
+  {
+    "id": "fortaleza-1995",
+    "data": "1995-01-15",
+    "hora": "14:30",
+    "lat": -3.7319,
+    "lon": -38.5267,
+    "fusoIana": "America/Fortaleza",
+    "utc": "1995-01-15T17:30:00Z",
+    "corpos": {
+      "sol": {
+        "lon": 295.1012310109609,
+        "retrogrado": false
+      },
+      "lua": {
+        "lon": 102.29472631831466,
+        "retrogrado": false
+      },
+      "mercurio": {
+        "lon": 313.21152841347595,
+        "retrogrado": false
+      },
+      "venus": {
+        "lon": 248.2551208241909,
+        "retrogrado": false
+      },
+      "marte": {
+        "lon": 151.58107652405732,
+        "retrogrado": true
+      },
+      "jupiter": {
+        "lon": 247.56258012325875,
+        "retrogrado": false
+      },
+      "saturno": {
+        "lon": 339.33860819395227,
+        "retrogrado": false
+      },
+      "urano": {
+        "lon": 296.33462140264567,
+        "retrogrado": false
+      },
+      "netuno": {
+        "lon": 293.12403082752695,
+        "retrogrado": false
+      },
+      "plutao": {
+        "lon": 239.9570377393722,
+        "retrogrado": false
+      }
+    },
+    "nodoNorte": 220.988120730515,
+    "sistemaCasas": "placidus",
+    "asc": 68.88739746255922,
+    "mc": 336.94526173215917,
+    "cuspides": [
+      68.88739746255922,
+      96.9786937577544,
+      125.87384781928523,
+      156.94526173215922,
+      189.34866963315923,
+      220.42088254185308,
+      248.88739746255922,
+      276.9786937577544,
+      305.87384781928523,
+      336.94526173215917,
+      9.348669633159245,
+      40.42088254185309
+    ]
+  },
+  {
+    "id": "rio-1975",
+    "data": "1975-11-02",
+    "hora": "23:50",
+    "lat": -22.9068,
+    "lon": -43.1729,
+    "fusoIana": "America/Sao_Paulo",
+    "utc": "1975-11-03T02:50:00Z",
+    "corpos": {
+      "sol": {
+        "lon": 220.05999102138978,
+        "retrogrado": false
+      },
+      "lua": {
+        "lon": 214.16056520333552,
+        "retrogrado": false
+      },
+      "mercurio": {
+        "lon": 204.8786343675113,
+        "retrogrado": false
+      },
+      "venus": {
+        "lon": 173.5544926498395,
+        "retrogrado": false
+      },
+      "marte": {
+        "lon": 92.58386202019256,
+        "retrogrado": false
+      },
+      "jupiter": {
+        "lon": 17.037524778488848,
+        "retrogrado": true
+      },
+      "saturno": {
+        "lon": 122.84754165387321,
+        "retrogrado": false
+      },
+      "urano": {
+        "lon": 213.27685513594588,
+        "retrogrado": false
+      },
+      "netuno": {
+        "lon": 250.38127085331928,
+        "retrogrado": false
+      },
+      "plutao": {
+        "lon": 190.30042377517063,
+        "retrogrado": false
+      }
+    },
+    "nodoNorte": 232.38524530902447,
+    "sistemaCasas": "placidus",
+    "asc": 119.97247475802853,
+    "mc": 43.53228618662973,
+    "cuspides": [
+      119.97247475802853,
+      156.7755316219168,
+      192.818650062876,
+      223.53228618662973,
+      249.4926207948871,
+      273.722414798251,
+      299.9724747580285,
+      336.7755316219168,
+      12.818650062876031,
+      43.53228618662973,
+      69.4926207948871,
+      93.72241479825101
+    ]
+  },
+  {
+    "id": "tromso-2000",
+    "data": "2000-03-20",
+    "hora": "12:00",
+    "lat": 69.6492,
+    "lon": 18.9553,
+    "fusoIana": "Europe/Oslo",
+    "utc": "2000-03-20T11:00:00Z",
+    "corpos": {
+      "sol": {
+        "lon": 0.14118096261772833,
+        "retrogrado": false
+      },
+      "lua": {
+        "lon": 183.4145500622262,
+        "retrogrado": false
+      },
+      "mercurio": {
+        "lon": 334.2380767036905,
+        "retrogrado": false
+      },
+      "venus": {
+        "lon": 338.61615223292523,
+        "retrogrado": false
+      },
+      "marte": {
+        "lon": 28.08564096825134,
+        "retrogrado": false
+      },
+      "jupiter": {
+        "lon": 36.6306828149646,
+        "retrogrado": false
+      },
+      "saturno": {
+        "lon": 44.23521314676012,
+        "retrogrado": false
+      },
+      "urano": {
+        "lon": 319.14900408947653,
+        "retrogrado": false
+      },
+      "netuno": {
+        "lon": 305.9308902101602,
+        "retrogrado": false
+      },
+      "plutao": {
+        "lon": 252.8949326377241,
+        "retrogrado": true
+      }
+    },
+    "nodoNorte": 120.85927829934842,
+    "sistemaCasas": "iguais",
+    "asc": 137.95911939266446,
+    "mc": 2.438199910889575,
+    "cuspides": [
+      137.95911939266446,
+      167.95911939266446,
+      197.95911939266446,
+      227.95911939266443,
+      257.95911939266443,
+      287.95911939266443,
+      317.95911939266443,
+      347.95911939266443,
+      17.959119392664434,
+      47.959119392664434,
+      77.95911939266443,
+      107.95911939266443
+    ]
+  },
+  {
+    "id": "sydney-1999",
+    "data": "1999-12-31",
+    "hora": "23:59",
+    "lat": -33.8688,
+    "lon": 151.2093,
+    "fusoIana": "Australia/Sydney",
+    "utc": "1999-12-31T12:59:00Z",
+    "corpos": {
+      "sol": {
+        "lon": 279.3913025352269,
+        "retrogrado": false
+      },
+      "lua": {
+        "lon": 211.7177691568513,
+        "retrogrado": false
+      },
+      "mercurio": {
+        "lon": 270.39919155082134,
+        "retrogrado": false
+      },
+      "venus": {
+        "lon": 240.40682492439268,
+        "retrogrado": false
+      },
+      "marte": {
+        "lon": 327.21943589614426,
+        "retrogrado": false
+      },
+      "jupiter": {
+        "lon": 25.215495017169214,
+        "retrogrado": false
+      },
+      "saturno": {
+        "lon": 40.41560547534862,
+        "retrogrado": true
+      },
+      "urano": {
+        "lon": 314.76114820889813,
+        "retrogrado": false
+      },
+      "netuno": {
+        "lon": 303.15896930860634,
+        "retrogrado": false
+      },
+      "plutao": {
+        "lon": 251.4208830189978,
+        "retrogrado": false
+      }
+    },
+    "nodoNorte": 125.0914323240796,
+    "sistemaCasas": "placidus",
+    "asc": 173.04894209119388,
+    "mc": 85.84340693011806,
+    "cuspides": [
+      173.04894209119388,
+      213.4912300306607,
+      242.42699765967245,
+      265.8434069301181,
+      288.64227339388145,
+      315.5225854348704,
+      353.0489420911939,
+      33.49123003066069,
+      62.42699765967245,
+      85.84340693011806,
+      108.64227339388144,
+      135.52258543487042
+    ]
+  },
+  {
+    "id": "recife-sem-hora",
+    "data": "2001-05-05",
+    "hora": null,
+    "lat": -8.0476,
+    "lon": -34.877,
+    "fusoIana": "America/Recife",
+    "utc": "2001-05-05T15:00:00Z",
+    "corpos": {
+      "sol": {
+        "lon": 45.17156462959798,
+        "retrogrado": false
+      },
+      "lua": {
+        "lon": 200.11413357282314,
+        "retrogrado": false
+      },
+      "mercurio": {
+        "lon": 58.88410347121877,
+        "retrogrado": false
+      },
+      "venus": {
+        "lon": 5.60269388034462,
+        "retrogrado": false
+      },
+      "marte": {
+        "lon": 268.82888217069916,
+        "retrogrado": false
+      },
+      "jupiter": {
+        "lon": 74.48404693653235,
+        "retrogrado": false
+      },
+      "saturno": {
+        "lon": 61.805813832318215,
+        "retrogrado": false
+      },
+      "urano": {
+        "lon": 324.60187678340174,
+        "retrogrado": false
+      },
+      "netuno": {
+        "lon": 308.76918477259204,
+        "retrogrado": false
+      },
+      "plutao": {
+        "lon": 254.68130455205767,
+        "retrogrado": true
+      }
+    },
+    "nodoNorte": 99.085465935974
+  }
+]
