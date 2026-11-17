@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, Cinzel, Cormorant_Garamond } from "next/font/google";
 import { Modo3am } from "@/components/fundo/Modo3am";
+import { RegistrarSW } from "@/components/pwa/RegistrarSW";
 import "./globals.css";
 
 const cinzel = Cinzel({ variable: "--fonte-cinzel", subsets: ["latin"], weight: ["400", "500", "600"] });
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   description: "Uma escola fechada para quem está despertando: mapa astral, oráculo, biblioteca e a tribo dos despertos.",
   applicationName: "Escola de Anúbis",
   appleWebApp: { capable: true, title: "Anúbis", statusBarStyle: "black-translucent" },
+  icons: { icon: "/icones/icone-192.png", apple: "/icones/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -33,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="relative min-h-full">
         <Modo3am />
+        <RegistrarSW />
         {children}
       </body>
     </html>

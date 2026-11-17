@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ApagarConta } from "@/components/perfil/ApagarConta";
+import { BotaoSair } from "@/components/perfil/BotaoSair";
 import { Botao } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
-import { atualizarVisibilidade, sair } from "@/lib/perfil/acoes";
+import { atualizarVisibilidade } from "@/lib/perfil/acoes";
 import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Perfil e privacidade" };
@@ -55,7 +56,7 @@ export default async function Perfil() {
         <Painel><Link href="/admin" className="font-titulo text-ouro hover:underline">Painel do cuidador (admin)</Link></Painel>
       )}
 
-      <form action={sair}><Botao type="submit" variante="sutil">Sair</Botao></form>
+      <BotaoSair />
 
       <Painel className="border-brasa/40">
         <h2 className="mb-2 font-titulo text-[1.1rem] text-brasa">Apagar conta</h2>

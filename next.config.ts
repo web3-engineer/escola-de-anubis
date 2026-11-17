@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Biblioteca, leituras do Selo e fichas são lidas do disco em tempo de execução: garante que vão junto nas funções da Vercel.
+  outputFileTracingIncludes: { "/**": ["./content/**/*"] },
   turbopack: {
     rules: {
       "*.css": {
