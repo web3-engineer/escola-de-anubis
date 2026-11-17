@@ -1,0 +1,90 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { Ankh } from "@/components/ornamentos/Ankh";
+
+const Icone = ({ children }: { children: ReactNode }) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
+    {children}
+  </svg>
+);
+
+const ITENS: { href: string; nome: string; icone: ReactNode }[] = [
+  { href: "/templo", nome: "Templo", icone: <Ankh tamanho={22} /> },
+  {
+    href: "/oraculo",
+    nome: "Oráculo",
+    icone: (
+      <Icone>
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+        <circle cx="12" cy="12" r="2.6" />
+        <path d="M12 18v3.5M9 21.5h6" />
+      </Icone>
+    ),
+  },
+  {
+    href: "/biblioteca",
+    nome: "Biblioteca",
+    icone: (
+      <Icone>
+        <path d="M4 5.5c2.8-1.2 5.5-1.2 8 .6 2.5-1.8 5.2-1.8 8-.6v13c-2.8-1.2-5.5-1.2-8 .6-2.5-1.8-5.2-1.8-8-.6v-13Z" />
+        <path d="M12 6.1v13" />
+      </Icone>
+    ),
+  },
+  {
+    href: "/forum",
+    nome: "Fórum",
+    icone: (
+      <Icone>
+        <circle cx="12" cy="12" r="8.5" />
+        <circle cx="12" cy="7.5" r="1.4" />
+        <circle cx="7.6" cy="14.4" r="1.4" />
+        <circle cx="16.4" cy="14.4" r="1.4" />
+      </Icone>
+    ),
+  },
+  {
+    href: "/selo",
+    nome: "Selo",
+    icone: (
+      <Icone>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5.5" />
+        <path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.6 5.6l2.5 2.5M15.9 15.9l2.5 2.5M18.4 5.6l-2.5 2.5M8.1 15.9l-2.5 2.5" />
+      </Icone>
+    ),
+  },
+];
+
+/** Barra inferior no celular, barra lateral no desktop. */
+export function Navegacao() {
+  const caminho = usePathname();
+  const ativo = (href: string) => caminho === href || caminho.startsWith(`${href}/`);
+  return (
+    <nav
+      aria-label="Principal"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-bronze/30 bg-noite/92 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:pb-0"
+    >
+      <p className="hidden px-6 pt-8 pb-10 font-titulo text-lg tracking-[0.12em] text-ouro md:block">Escola de Anúbis</p>
+      <ul className="flex justify-around md:flex-col md:gap-1 md:px-3">
+        {ITENS.map((i) => (
+          <li key={i.href}>
+            <Link
+              href={i.href}
+              aria-current={ativo(i.href) ? "page" : undefined}
+              className={`flex flex-col items-center gap-1 px-3 py-2.5 text-[0.7rem] tracking-[0.06em] transition-colors md:flex-row md:gap-3 md:px-3 md:text-[0.95rem] ${
+                ativo(i.href) ? "text-ouro md:bg-sangue/30" : "text-cinza hover:text-pergaminho"
+              }`}
+            >
+              {i.icone}
+              <span className="font-titulo">{i.nome}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

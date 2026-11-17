@@ -1,0 +1,31 @@
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { lerTexto, lerVerbete, listarObras, listarVerbetes } from "./carregar";
+
+const RAIZ = path.join(__dirname, "__fixtures__");
+
+describe("carregar biblioteca", () => {
+  it("lista verbetes em ordem alfabética, com resumo e tags", () => {
+    const v = listarVerbetes(RAIZ);
+    expect(v.map((x) => x.slug)).toEqual(["hermes-trismegisto", "verdadeira-vontade"]);
+    expect(v[1]).toMatchObject({ titulo: "Verdadeira Vontade", tradicao: "thelema", tags: ["capitulo:5", "signo:leao"] });
+  });
+
+  it("lê um verbete com corpo, fontes e relacionados; slug inexistente → null", () => {
+    const v = lerVerbete("verdadeira-vontade", RAIZ)!;
+    expect(v.corpo).toContain("não é capricho");
+    expect(v.fontes[0]).toMatchObject({ autor: "Aleister Crowley", ano: 1904, link: "/biblioteca/textos/liber-al#I-40" });
+    expect(v.relacionados).toEqual(["hermes-trismegisto"]);
+    expect(lerVerbete("nao-existe", RAIZ)).toBeNull();
+    expect(lerVerbete("../segredo", RAIZ)).toBeNull();
+  });
+
+  it("lê um texto-fonte por capítulos, com âncoras", () => {
+    const t = lerTexto("liber-al", RAIZ)!;
+    expect(t).toMatchObject({ titulo: "Liber AL vel Legis", autor: "Aleister Crowley", ano: 1904 });
+    expect(t.capitulos[0]!.titulo).toBe("Capítulo I");
+    expect(t.secoes.map((s) => s.ancora)).toEqual(["I-1", "I-40"]);
+    expect(listarObras(RAIZ).map((o) => o.obra)).toEqual(["liber-al"]);
+    expect(lerTexto("kybalion", RAIZ)).toBeNull();
+  });
+});

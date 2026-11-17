@@ -1,0 +1,95 @@
+import Link from "next/link";
+import { Lua } from "@/components/ornamentos/Lua";
+import { BotaoLink } from "@/components/ui/Botao";
+import { Painel } from "@/components/ui/Painel";
+import { NOME_SIGNO } from "@/lib/astro/nomes";
+import { luaDoDia, NOME_FASE } from "@/lib/astro/luaDoDia";
+import type { Mapa } from "@/lib/astro/tipos";
+import { listarVerbetes } from "@/lib/biblioteca/carregar";
+import { nomeTradicao } from "@/lib/biblioteca/tradicoes";
+import { capitulo } from "@/lib/desperto/capitulos";
+import { recomendarVerbete } from "@/lib/recomendar";
+import { exigirMembro } from "@/lib/sessao";
+
+export const metadata = { title: "Templo" };
+
+const TIPO_POST: Record<string, string> = { relato3h: "Relato das 3h", sonho: "Sonho", avistamento: "Avistamento", reflexao: "Reflexão", caderno: "Caderno" };
+
+function saudacao(nome: string) {
+  const h = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(new Date()));
+  if (h < 5) return `Ainda acordado, ${nome}?`;
+  if (h < 12) return `Bom dia, ${nome}.`;
+  if (h < 18) return `Boa tarde, ${nome}.`;
+  return `Boa noite, ${nome}.`;
+}
+
+export default async function Templo() {
+  const s = await exigirMembro();
+  const [{ data: chart }, { data: posts }] = await Promise.all([
+    s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>(),
+    s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").order("criado_em", { ascending: false }).limit(5),
+  ]);
+  const lua = luaDoDia(new Date());
+  const cap = capitulo(s.perfil.capitulo ?? 1);
+  const leitura = chart ? recomendarVerbete(chart.dados, cap.n, listarVerbetes()) : null;
+  const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
+
+  return (
+    <div className="space-y-8">
+      <header>
+        <h1 className="font-titulo text-[1.9rem] leading-tight tracking-[0.03em] text-ouro">{saudacao(s.perfil.nome_exibicao)}</h1>
+        <p className="mt-1 font-leitura text-lg text-pergaminho/75 italic">
+          Capítulo {cap.n}, {cap.nome}. {cap.tema}
+        </p>
+      </header>
+
+      <Painel className="flex items-center gap-5">
+        <Lua className="h-20 w-20 shrink-0" />
+        <div>
+          <p className="font-titulo text-lg tracking-[0.05em] text-ouro">
+            {NOME_FASE[lua.fase]} em {NOME_SIGNO[lua.signo]}
+          </p>
+          <p className="text-sm text-cinza">{Math.round(lua.iluminacao * 100)}% iluminada hoje</p>
+        </div>
+      </Painel>
+
+      {leitura && (
+        <Painel as="article">
+          <p className="font-titulo text-[0.78rem] tracking-[0.22em] text-brasa">LEITURA PARA VOCÊ · {nomeTradicao(leitura.tradicao).toUpperCase()}</p>
+          <h2 className="mt-1 font-titulo text-[1.35rem] text-ouro">{leitura.titulo}</h2>
+          <p className="mt-2 font-leitura text-lg text-pergaminho/85">{leitura.resumo}</p>
+          <Link href={`/biblioteca/v/${leitura.slug}`} className="mt-3 inline-block text-sm text-ouro underline-offset-4 hover:underline">
+            Ler o verbete
+          </Link>
+        </Painel>
+      )}
+
+      <div className="flex flex-wrap gap-3">
+        <BotaoLink href="/oraculo">Perguntar ao Oráculo</BotaoLink>
+        <BotaoLink href="/selo" variante="sutil">Meu Selo</BotaoLink>
+        {alquimia && <BotaoLink href="/alquimia" variante="sutil">Alquimia Real</BotaoLink>}
+      </div>
+
+      <section>
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Da tribo</h2>
+          <Link href="/forum" className="text-sm text-cinza hover:text-pergaminho">Ver o fórum</Link>
+        </div>
+        {posts && posts.length > 0 ? (
+          <ul className="divide-y divide-bronze/20 border-y border-bronze/20">
+            {posts.map((p) => (
+              <li key={p.id}>
+                <Link href={`/forum/p/${p.id}`} className="block py-3 hover:bg-carvao/60">
+                  <span className="font-titulo text-[0.75rem] tracking-[0.18em] text-bronze uppercase">{TIPO_POST[p.tipo] ?? p.tipo}</span>
+                  <p className="line-clamp-2 font-leitura text-lg text-pergaminho/90">{p.texto}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="font-leitura text-lg text-cinza italic">Ninguém escreveu ainda. O primeiro relato pode ser o seu.</p>
+        )}
+      </section>
+    </div>
+  );
+}
