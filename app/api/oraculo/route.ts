@@ -1,0 +1,112 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import type { Mapa } from "@/lib/astro/tipos";
+import { separarCamadas } from "@/lib/oraculo/camadas";
+import { podePerguntar } from "@/lib/oraculo/limite";
+import { limparLinks, urlsPermitidas } from "@/lib/oraculo/links";
+import { responder, type Resultado } from "@/lib/oraculo/motor";
+import { contextoPessoal, sistemaFixo } from "@/lib/oraculo/prompt";
+import { obterSessao } from "@/lib/sessao";
+
+export const maxDuration = 300;
+
+const Corpo = z.object({ threadId: z.string().uuid().optional(), pergunta: z.string().trim().min(2).max(2000) });
+
+const json = (status: number, erro: string) => NextResponse.json({ erro }, { status });
+
+/** POST { threadId?, pergunta } → NDJSON: inicio, status*, texto*, fim | erro. */
+export async function POST(req: NextRequest) {
+  const s = await obterSessao();
+  if (!s) return json(401, "Entre na Escola para falar com o Oráculo.");
+  if (s.perfil.rito_etapa !== "completo") return json(403, "Termine o rito de entrada primeiro.");
+  if (s.perfil.suspenso) return json(403, "Sua conta está suspensa.");
+
+  const corpo = Corpo.safeParse(await req.json().catch(() => null));
+  if (!corpo.success) return json(400, "Escreva uma pergunta (até 2000 caracteres).");
+  const { pergunta } = corpo.data;
+
+  if (!process.env.ANTHROPIC_API_KEY) return json(503, "O Oráculo ainda não foi desperto: falta a chave da Anthropic no servidor.");
+
+  const admin = s.perfil.papel === "admin";
+  const limite = await podePerguntar(s.supabase, s.user.id, admin);
+  if (!limite.ok) return json(429, "Você já fez as perguntas de hoje. O Oráculo volta a ouvir à meia-noite.");
+
+  // Conversa: existente (do próprio usuário, garantido pelo RLS) ou nova.
+  let threadId = corpo.data.threadId;
+  if (threadId) {
+    const { data } = await s.supabase.from("oracle_threads").select("id").eq("id", threadId).maybeSingle();
+    if (!data) return json(404, "Conversa não encontrada.");
+  } else {
+    const { data, error } = await s.supabase
+      .from("oracle_threads")
+      .insert({ user_id: s.user.id, titulo: pergunta.slice(0, 80) })
+      .select("id")
+      .single<{ id: string }>();
+    if (error || !data) return json(500, "Não consegui abrir a conversa.");
+    threadId = data.id;
+  }
+
+  const [{ data: anteriores }, { data: chart }] = await Promise.all([
+    s.supabase.from("oracle_messages").select("papel, conteudo").eq("thread_id", threadId).order("criado_em"),
+    s.supabase.from("charts").select("dados").eq("user_id", s.user.id).maybeSingle<{ dados: Mapa }>(),
+  ]);
+  const historico = (anteriores ?? []).flatMap((m: { papel: string; conteudo: unknown }) =>
+    m.papel === "user" ? [m.conteudo as Anthropic.Beta.BetaMessageParam] : (m.conteudo as Anthropic.Beta.BetaMessageParam[]),
+  );
+
+  const cliente = new Anthropic();
+  const enc = new TextEncoder();
+  const corpoStream = new ReadableStream({
+    async start(ctrl) {
+      const enviar = (o: object) => ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
+      enviar({ tipo: "inicio", threadId, restantes: limite.restantes === null ? null : limite.restantes - 1 });
+      try {
+        const gerador = responder({
+          cliente,
+          sistemaFixo: sistemaFixo(),
+          pessoal: contextoPessoal(s.perfil.nome_exibicao, chart?.dados ?? null, s.perfil.capitulo ?? 1),
+          historico,
+          pergunta,
+        });
+        let passo = await gerador.next();
+        while (!passo.done) {
+          enviar(passo.value);
+          passo = await gerador.next();
+        }
+        const r: Resultado = passo.value;
+        const permitidas = urlsPermitidas(r.blocos);
+        const texto = limparLinks(r.texto, permitidas);
+
+        await s.supabase.from("oracle_messages").insert([
+          { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta },
+          {
+            thread_id: threadId,
+            user_id: s.user.id,
+            papel: "assistant",
+            conteudo: r.turno,
+            texto,
+            links_validos: [...permitidas],
+            tokens_entrada: r.tokensEntrada,
+            tokens_saida: r.tokensSaida,
+          },
+        ]);
+        await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
+        enviar({ tipo: "fim", texto, camadas: separarCamadas(texto), recusou: r.recusou });
+      } catch (e) {
+        const msg =
+          e instanceof Anthropic.RateLimitError
+            ? "O Oráculo está sobrecarregado. Tente de novo em um minuto."
+            : e instanceof Anthropic.APIError
+              ? "O Oráculo não conseguiu responder agora. Tente de novo."
+              : "A conexão com o Oráculo caiu. Tente de novo.";
+        console.error("[oraculo]", e);
+        enviar({ tipo: "erro", mensagem: msg });
+      } finally {
+        ctrl.close();
+      }
+    },
+  });
+
+  return new Response(corpoStream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" } });
+}

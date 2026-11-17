@@ -1,0 +1,47 @@
+/** Bloco de conteúdo da API, só com o que precisamos ler (aceita os tipos do SDK sem acoplar a eles). */
+type Bloco = { type: string; content?: unknown; citations?: unknown };
+
+const chave = (url: string) => {
+  try {
+    const u = new URL(url);
+    u.hash = "";
+    return u.toString().replace(/\/$/, "");
+  } catch {
+    return url.trim();
+  }
+};
+
+/** URLs que vieram de verdade da busca web: resultados de `web_search_tool_result` e citações dos blocos de texto. */
+export function urlsPermitidas(blocos: readonly Bloco[]): Set<string> {
+  const urls = new Set<string>();
+  for (const b of blocos) {
+    if (b.type === "web_search_tool_result" && Array.isArray(b.content)) {
+      for (const r of b.content as { url?: unknown }[]) if (typeof r.url === "string") urls.add(r.url);
+    }
+    if (b.type === "text" && Array.isArray(b.citations)) {
+      for (const c of b.citations as { url?: unknown }[]) if (typeof c.url === "string") urls.add(c.url);
+    }
+  }
+  return urls;
+}
+
+/**
+ * Regra "sem fake": todo link externo que não veio da busca sai do texto. Link Markdown inventado vira só o rótulo;
+ * URL solta inventada some. Links internos (/biblioteca/...) e [[slug]] ficam.
+ */
+export function limparLinks(md: string, permitidas: Set<string>): string {
+  const ok = new Set([...permitidas].map(chave));
+  const guardados: string[] = [];
+  const guardar = (s: string) => `\u0000${guardados.push(s) - 1}\u0000`;
+
+  let s = md.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (todo, rotulo: string, url: string) => {
+    if (url.startsWith("/") || url.startsWith("#")) return guardar(todo);
+    return ok.has(chave(url)) ? guardar(todo) : rotulo;
+  });
+  s = s.replace(/https?:\/\/[^\s<>()\]]+/g, (bruta) => {
+    const url = bruta.replace(/[.,;:!?'"»]+$/, "");
+    const resto = bruta.slice(url.length);
+    return ok.has(chave(url)) ? guardar(url) + resto : resto;
+  });
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i: string) => guardados[Number(i)]!);
+}
