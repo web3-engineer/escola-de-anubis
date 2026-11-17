@@ -1,0 +1,21 @@
+"use client";
+
+import { useActionState } from "react";
+import { apagarConta, type EstadoApagar } from "@/lib/perfil/acoes";
+import { Botao } from "@/components/ui/Botao";
+import { Entrada, Erro, Rotulo } from "@/components/ui/Campo";
+
+export function ApagarConta() {
+  const [estado, agir, enviando] = useActionState<EstadoApagar, FormData>(apagarConta, {});
+  return (
+    <form action={agir} className="space-y-3">
+      <p className="font-leitura text-lg text-pergaminho/85">
+        Apaga para sempre seu perfil, nascimento, Selo, conversas com o Oráculo, relatos, comentários e fotos. Não dá para desfazer.
+      </p>
+      <Rotulo htmlFor="confirmacao">Para confirmar, digite APAGAR</Rotulo>
+      <Entrada id="confirmacao" name="confirmacao" autoComplete="off" />
+      <Erro>{estado.erro}</Erro>
+      <Botao type="submit" variante="sutil" disabled={enviando} className="border-brasa/70 text-[#e9a297]">{enviando ? "Apagando…" : "Apagar minha conta"}</Botao>
+    </form>
+  );
+}

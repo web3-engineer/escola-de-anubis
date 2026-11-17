@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { promoverSeDono } from "@/lib/admin/bootstrap";
 import { destinoPorEtapa, type EtapaRito } from "@/lib/rito/destino";
 import { criarClienteServidor } from "@/lib/supabase/servidor";
 
@@ -13,6 +14,8 @@ export async function GET(req: NextRequest) {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error || !data.user) return voltar("/rito/entrar?erro=link");
+
+  await promoverSeDono(data.user.id, data.user.email);
 
   const loja = await cookies();
   const convite = loja.get("anubis_convite")?.value;

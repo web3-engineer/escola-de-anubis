@@ -1,0 +1,36 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { exigirMembro } from "@/lib/sessao";
+import { criarClienteAdmin } from "@/lib/supabase/admin";
+
+const CAMPOS = ["sol", "lua", "asc", "capitulo"] as const;
+
+export async function atualizarVisibilidade(form: FormData) {
+  const s = await exigirMembro();
+  const visibilidade = Object.fromEntries(CAMPOS.map((c) => [c, form.get(c) === "on"]));
+  await s.supabase.from("profiles").update({ visibilidade }).eq("id", s.user.id);
+  revalidatePath("/perfil");
+}
+
+export async function sair() {
+  const s = await exigirMembro();
+  await s.supabase.auth.signOut();
+  redirect("/");
+}
+
+export type EstadoApagar = { erro?: string };
+
+/** Apaga tudo: fotos do Storage e o usuário do Auth (o resto sai em cascata). */
+export async function apagarConta(_: EstadoApagar, form: FormData): Promise<EstadoApagar> {
+  const s = await exigirMembro();
+  if (String(form.get("confirmacao") ?? "").trim().toUpperCase() !== "APAGAR") return { erro: "Digite APAGAR para confirmar." };
+  const admin = criarClienteAdmin();
+  const { data: arquivos } = await admin.storage.from("fotos").list(s.user.id, { limit: 1000 });
+  if (arquivos?.length) await admin.storage.from("fotos").remove(arquivos.map((a) => `${s.user.id}/${a.name}`));
+  const { error } = await admin.auth.admin.deleteUser(s.user.id);
+  if (error) return { erro: "Não consegui apagar a conta agora. Tente de novo ou fale com o cuidador da Escola." };
+  await s.supabase.auth.signOut();
+  redirect("/");
+}

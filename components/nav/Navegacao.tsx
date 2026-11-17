@@ -85,6 +85,9 @@ export function Navegacao() {
           </li>
         ))}
       </ul>
+      <Link href="/perfil" aria-current={ativo("/perfil") ? "page" : undefined} className={`absolute top-0 right-0 hidden px-3 py-2 text-sm md:static md:mt-6 md:block md:px-6 ${ativo("/perfil") ? "text-ouro" : "text-cinza hover:text-pergaminho"}`}>
+        Perfil e privacidade
+      </Link>
     </nav>
   );
 }

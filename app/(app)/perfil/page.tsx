@@ -1,0 +1,66 @@
+import Link from "next/link";
+import { ApagarConta } from "@/components/perfil/ApagarConta";
+import { Botao } from "@/components/ui/Botao";
+import { Painel } from "@/components/ui/Painel";
+import { atualizarVisibilidade, sair } from "@/lib/perfil/acoes";
+import { exigirMembro } from "@/lib/sessao";
+
+export const metadata = { title: "Perfil e privacidade" };
+
+const OPCOES: [string, string][] = [
+  ["sol", "Signo do Sol"],
+  ["lua", "Signo da Lua"],
+  ["asc", "Ascendente"],
+  ["capitulo", "Capítulo do despertar"],
+];
+
+export default async function Perfil() {
+  const s = await exigirMembro();
+  const vis = s.perfil.visibilidade ?? {};
+  return (
+    <div className="space-y-8">
+      <header>
+        <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">{s.perfil.nome_exibicao}</h1>
+        <p className="text-sm text-cinza">{s.user.email}</p>
+      </header>
+
+      <Painel>
+        <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">Nascimento</h2>
+        <p className="mb-4 font-leitura text-lg text-pergaminho/85">Corrigir data, hora ou cidade recalcula o seu Selo.</p>
+        <Link href="/rito/nascimento" className="text-ouro underline-offset-4 hover:underline">Editar nascimento</Link>
+      </Painel>
+
+      <Painel>
+        <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">O que os membros veem</h2>
+        <p className="mb-4 font-leitura text-lg text-pergaminho/85">Por padrão, nada do seu mapa aparece no seu perfil público. Data, hora e cidade nunca aparecem.</p>
+        <form action={atualizarVisibilidade} className="space-y-2">
+          {OPCOES.map(([k, rotulo]) => (
+            <label key={k} className="flex items-center gap-3 font-leitura text-lg text-pergaminho/90">
+              <input type="checkbox" name={k} defaultChecked={vis[k] === true} className="accent-[var(--color-brasa)]" />
+              {rotulo}
+            </label>
+          ))}
+          <div className="pt-3"><Botao type="submit" variante="sutil">Salvar</Botao></div>
+        </form>
+        <Link href={`/membro/${s.user.id}`} className="mt-4 inline-block text-sm text-cinza hover:text-pergaminho">Ver meu perfil público</Link>
+      </Painel>
+
+      <Painel>
+        <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">Meus dados</h2>
+        <p className="mb-4 font-leitura text-lg text-pergaminho/85">Baixe tudo o que a Escola guarda sobre você, em JSON.</p>
+        <a href="/api/perfil/exportar" className="text-ouro underline-offset-4 hover:underline">Exportar meus dados</a>
+      </Painel>
+
+      {s.perfil.papel === "admin" && (
+        <Painel><Link href="/admin" className="font-titulo text-ouro hover:underline">Painel do cuidador (admin)</Link></Painel>
+      )}
+
+      <form action={sair}><Botao type="submit" variante="sutil">Sair</Botao></form>
+
+      <Painel className="border-brasa/40">
+        <h2 className="mb-2 font-titulo text-[1.1rem] text-brasa">Apagar conta</h2>
+        <ApagarConta />
+      </Painel>
+    </div>
+  );
+}

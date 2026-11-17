@@ -1,0 +1,48 @@
+"use server";
+
+import { randomBytes } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { exigirAdmin } from "@/lib/sessao";
+
+const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const codigoNovo = () => `ANUBIS-${[...randomBytes(6)].map((b) => ALFABETO[b % ALFABETO.length]).join("")}`;
+
+export async function gerarConvite(form: FormData) {
+  const s = await exigirAdmin();
+  const dias = Math.min(90, Math.max(1, Number(form.get("dias") ?? 14) || 14));
+  const nota = String(form.get("nota") ?? "").trim().slice(0, 120) || null;
+  await s.supabase.from("invites").insert({ codigo: codigoNovo(), criado_por: s.user.id, nota, expira_em: new Date(Date.now() + dias * 864e5).toISOString() });
+  revalidatePath("/admin/convites");
+}
+
+export async function revogarConvite(codigo: string) {
+  const s = await exigirAdmin();
+  await s.supabase.from("invites").update({ revogado: true }).eq("codigo", codigo);
+  revalidatePath("/admin/convites");
+}
+
+export async function decidirCandidatura(userId: string, aprovar: boolean) {
+  const s = await exigirAdmin();
+  await s.supabase.rpc("decidir_candidatura", { alvo: userId, aprovar });
+  revalidatePath("/admin/candidaturas");
+}
+
+/** ocultar = some para os membros (fica para o admin); remover = apaga; suspender = conta não age mais; resolver = fecha sem ação. */
+export async function moderar(reportId: string, acao: "ocultar" | "remover" | "suspender" | "resolver") {
+  const s = await exigirAdmin();
+  const { data: r } = await s.supabase.from("reports").select("alvo_tipo, alvo_id").eq("id", reportId).single<{ alvo_tipo: string; alvo_id: string }>();
+  if (!r) return;
+  const tabela = r.alvo_tipo === "post" ? "posts" : r.alvo_tipo === "comment" ? "comments" : null;
+  if (acao === "ocultar" && tabela) await s.supabase.from(tabela).update({ oculto: true }).eq("id", r.alvo_id);
+  if (acao === "remover" && tabela) await s.supabase.from(tabela).delete().eq("id", r.alvo_id);
+  if (acao === "suspender") {
+    let alvo = r.alvo_id;
+    if (tabela) {
+      const { data } = await s.supabase.from(tabela).select("autor").eq("id", r.alvo_id).maybeSingle<{ autor: string }>();
+      alvo = data?.autor ?? "";
+    }
+    if (alvo && alvo !== s.user.id) await s.supabase.from("profiles").update({ suspenso: true }).eq("id", alvo);
+  }
+  await s.supabase.from("reports").update({ status: "resolvida" }).eq("id", reportId);
+  revalidatePath("/admin/denuncias");
+}
