@@ -1,0 +1,40 @@
+import type { Metadata, Viewport } from "next";
+import { Alegreya_Sans, Cinzel, Cormorant_Garamond } from "next/font/google";
+import { Modo3am } from "@/components/fundo/Modo3am";
+import "./globals.css";
+
+const cinzel = Cinzel({ variable: "--fonte-cinzel", subsets: ["latin"], weight: ["400", "500", "600"] });
+const cormorant = Cormorant_Garamond({
+  variable: "--fonte-cormorant",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+});
+const alegreya = Alegreya_Sans({ variable: "--fonte-alegreya", subsets: ["latin"], weight: ["400", "500", "700"] });
+
+export const metadata: Metadata = {
+  title: { default: "Escola de Anúbis", template: "%s · Escola de Anúbis" },
+  description: "Uma escola fechada para quem está despertando: mapa astral, oráculo, biblioteca e a tribo dos despertos.",
+  applicationName: "Escola de Anúbis",
+  appleWebApp: { capable: true, title: "Anúbis", statusBarStyle: "black-translucent" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0707",
+  colorScheme: "dark",
+  viewportFit: "cover",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="pt-BR"
+      className={`${cinzel.variable} ${cormorant.variable} ${alegreya.variable} h-full antialiased`}
+    >
+      <body className="relative min-h-full">
+        <Modo3am />
+        {children}
+      </body>
+    </html>
+  );
+}
