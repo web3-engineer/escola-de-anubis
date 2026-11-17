@@ -1,0 +1,42 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { criarClienteNavegador } from "@/lib/supabase/navegador";
+
+/** Avisa quando chegam relatos novos (Supabase Realtime, filtrado pelo RLS); não reordena o feed sozinho. */
+export function NovosRelatos({ espaco }: { espaco: string }) {
+  const router = useRouter();
+  const [novos, setNovos] = useState(0);
+  useEffect(() => {
+    const sb = criarClienteNavegador();
+    let canal: ReturnType<typeof sb.channel> | null = null;
+    let ativo = true;
+    // O RLS filtra os eventos pelo usuário: o canal precisa do token da sessão antes de assinar, senão entra como anônimo.
+    sb.auth.getSession().then(({ data }) => {
+      if (!ativo || !data.session) return;
+      sb.realtime.setAuth(data.session.access_token);
+      canal = sb
+        .channel(`posts-${espaco}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts", filter: `espaco=eq.${espaco}` }, () => setNovos((n) => n + 1))
+        .subscribe();
+    });
+    return () => {
+      ativo = false;
+      if (canal) sb.removeChannel(canal);
+    };
+  }, [espaco]);
+  if (!novos) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setNovos(0);
+        router.refresh();
+      }}
+      className="sticky top-3 z-20 mx-auto mb-4 block border border-ouro/60 bg-sangue/70 px-5 py-2 font-titulo text-sm tracking-[0.1em] text-ouro backdrop-blur"
+    >
+      {novos} {novos === 1 ? "novo relato" : "novos relatos"}
+    </button>
+  );
+}
