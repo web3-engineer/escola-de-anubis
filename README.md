@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Escola de Anúbis
 
-## Getting Started
+Escola fechada, por convite, para quem está "despertando": entra pelo mapa astral, pergunta ao Oráculo 3AM, estuda na Biblioteca, conversa no Fórum dos Despertos e, se aprovado, estuda na Alquimia Real. Site com PWA (instala no celular, Selo e Biblioteca abrem sem internet).
 
-First, run the development server:
+- Design: [`docs/superpowers/specs/2026-11-17-escola-de-anubis-design.md`](docs/superpowers/specs/2026-11-17-escola-de-anubis-design.md)
+- Plano: [`docs/superpowers/plans/2026-11-17-escola-de-anubis-base.md`](docs/superpowers/plans/2026-11-17-escola-de-anubis-base.md)
+
+## Stack
+
+Next.js 16 (App Router) · Supabase (Postgres + Auth + Storage + Realtime, RLS em tudo) · Claude (`claude-opus-5-5`) pelo `@anthropic-ai/sdk` · cálculo astral próprio em `lib/astro` com `astronomy-engine` (sem Swiss Ephemeris) · Tailwind v4 · service worker escrito à mão em `public/sw.js`.
+
+## Rodar localmente
+
+Precisa de Node 22+ e Docker (o Supabase local roda em containers; em produção não há container).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copie as chaves que o comando mostra para `.env.local`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...        # ANON_KEY do `npx supabase status -o env`
+SUPABASE_SERVICE_ROLE_KEY=...            # SERVICE_ROLE_KEY
+ORACULO_LIMITE_DIARIO=20
+ADMIN_EMAILS=seu@email                   # quem vira admin no login (sem precisar de convite)
+ANTHROPIC_API_KEY=...                    # sem ela o Oráculo responde "ainda não foi desperto"
+```
 
-## Learn More
+```bash
+npm run dev -- -p 3100
+```
 
-To learn more about Next.js, take a look at the following resources:
+- O convite inicial do seed é `ANUBIS-INICIO`.
+- O link mágico chega no Mailpit local: http://127.0.0.1:54324
+- O Supabase local aceita voltar só para a porta 3100 (`supabase/config.toml`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Testes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm test
+```
 
-## Deploy on Vercel
+```bash
+npx supabase test db
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `npm test`: vitest (motor astral contra fixtures da Swiss Ephemeris, Biblioteca, Oráculo com cliente falso, filtros de link, fotos sem EXIF, exportação LGPD, fichas da Alquimia).
+- `npx supabase test db`: pgTAP com as regras de privacidade (RLS) do banco.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Conteúdo
+
+Tudo em Markdown versionado, editável sem mexer em código:
+
+| Pasta | O quê |
+|---|---|
+| `content/astro/` | Leituras fixas do Selo: 12 signos, 12 casas, 12 Nodos Norte, 7 raios, 7 capítulos |
+| `content/biblioteca/verbetes/` | 12 verbetes, um por arquivo, com fontes |
+| `content/biblioteca/textos/` | Liber AL (cap. I), Kybalion (caps. I–II), Sefer Yetzirah (cap. 1): original em domínio público + tradução da Escola |
+| `content/alquimia/` | Termo, Sala A (5 fichas) e Sala B (3 fichas) |
+| `lib/desperto/perguntas.ts` | As 7 perguntas do rito e a pontuação dos capítulos (rascunho) |
+
+## O que falta do dono
+
+1. **Revisar a Sala B da Alquimia.** As 3 fichas (`content/alquimia/b/*.md`) estão com `revisado: false` e a sala mostra "em preparação". Depois de ler riscos e aviso legal, troque para `revisado: true`.
+2. **Revisão editorial** das leituras do Selo, dos verbetes (algumas fontes foram citadas de memória: Scholem 1941, Jung 1944, Mead 1906, Recinos 1947) e das 7 perguntas do rito.
+3. **Chave da Anthropic** (`ANTHROPIC_API_KEY`) no servidor. O Oráculo usa `claude-opus-5-5` com busca web; o custo estimado aparece no painel do admin.
+4. **Produção:**
+   - criar o projeto Supabase cloud (região São Paulo);
+   - rodar as migrações (`npx supabase db push`);
+   - configurar Auth: Site URL, redirect `https://<domínio>/auth/callback` e provedor Google;
+   - criar o projeto na Vercel com as variáveis acima.
+5. **E-mail do link mágico:** o e-mail embutido do Supabase tem limite baixo. Quando houver domínio, ligar SMTP próprio (Resend) no Supabase Auth.
+6. **Domínio próprio** (começa em `*.vercel.app`).
+
+## Operação
+
+- **Admin** (`/admin`): convites (uso único, com validade), candidaturas da Alquimia, fila de denúncias (ocultar, remover, suspender) e custo do Oráculo.
+- **Desligar o service worker** em emergência: crie `app/sw-desligar/route.ts` respondendo 200. Na próxima abertura, o SW limpa os caches e se desregistra. Depois apague o arquivo.
+- **Ícones do PWA:** `node scripts/icones.mjs`.

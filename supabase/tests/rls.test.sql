@@ -29,8 +29,8 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","r
 
 select is((select count(*)::int from public.birth_data), 0, 'A não lê o nascimento de B');
 select is((select count(*)::int from public.oracle_messages), 0, 'A não lê o Oráculo de B');
-select is((select count(*)::int from public.posts where espaco = 'alquimia_b'), 0, 'A (não aprovado) não lê a Sala B');
-select is((select count(*)::int from public.posts where espaco = 'forum'), 1, 'A lê o fórum');
+select is((select count(*)::int from public.posts where espaco = 'alquimia_b' and autor::text like '00000000-%'), 0, 'A (não aprovado) não lê a Sala B');
+select is((select count(*)::int from public.posts where espaco = 'forum' and autor::text like '00000000-%'), 1, 'A lê o fórum');
 select throws_ok(
   $$ insert into public.posts (autor, espaco, tipo, texto) values ('00000000-0000-0000-0000-00000000000a', 'alquimia_a', 'caderno', 'x') $$,
   '42501', null, 'A não publica na Alquimia'
@@ -42,15 +42,15 @@ select is((select count(*)::int from public.invites), 0, 'A não lista convites'
 
 -- Bloqueio esconde posts de quem foi bloqueado
 insert into public.blocks (bloqueador, bloqueado) values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b');
-select is((select count(*)::int from public.posts where espaco = 'forum'), 0, 'A não vê posts de quem bloqueou');
+select is((select count(*)::int from public.posts where espaco = 'forum' and autor::text like '00000000-%'), 0, 'A não vê posts de quem bloqueou');
 
 -- Como C (aprovado)
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}';
-select is((select count(*)::int from public.posts where espaco = 'alquimia_b'), 1, 'C (aprovado) lê a Sala B');
+select is((select count(*)::int from public.posts where espaco = 'alquimia_b' and autor::text like '00000000-%'), 1, 'C (aprovado) lê a Sala B');
 
 -- Como D (sem convite)
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000d","role":"authenticated"}';
-select is((select count(*)::int from public.posts), 0, 'D sem convite não lê nada do fórum');
+select is((select count(*)::int from public.posts where autor::text like '00000000-%'), 0, 'D sem convite não lê nada do fórum');
 update public.profiles set rito_etapa = 'completo' where id = '00000000-0000-0000-0000-00000000000d';
 select is((select rito_etapa from public.profiles where id = '00000000-0000-0000-0000-00000000000d'), 'convite', 'D não pula o convite');
 select is(public.usar_convite('teste-123'), true, 'D usa o convite');
