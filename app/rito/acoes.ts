@@ -1,0 +1,119 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { calcularMapa } from "@/lib/astro/mapa";
+import { signoDe } from "@/lib/astro/signos";
+import type { Mapa } from "@/lib/astro/tipos";
+import { pontuarCapitulo } from "@/lib/desperto/pontuar";
+import { PERGUNTAS } from "@/lib/desperto/perguntas";
+import { obterSessao } from "@/lib/sessao";
+import { criarClienteServidor } from "@/lib/supabase/servidor";
+
+export type EstadoForm = { erro?: string; valores?: Record<string, string> };
+
+/** Erro + o que a pessoa digitou, para o formulário não voltar em branco (o React limpa o form após a action). */
+const falha = (erro: string, form: FormData): EstadoForm => ({
+  erro,
+  valores: Object.fromEntries([...form.entries()].filter((e): e is [string, string] => typeof e[1] === "string")),
+});
+
+const COOKIE_CONVITE = "anubis_convite";
+
+export async function validarConvite(_: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const codigo = String(form.get("codigo") ?? "").trim().toUpperCase();
+  if (!codigo) return falha("Digite o código do convite.", form);
+  if (form.get("maior18") !== "on") return falha("A Escola é só para maiores de 18 anos. Confirme para continuar.", form);
+  if (form.get("termos") !== "on") return falha("Para entrar, aceite os princípios da Escola.", form);
+
+  const supabase = await criarClienteServidor();
+  const { data: valido, error } = await supabase.rpc("convite_valido", { codigo });
+  if (error) return falha("Não consegui conferir o convite agora. Tente de novo em instantes.", form);
+  if (!valido) return falha("Esse convite não existe, já foi usado ou expirou. Peça um novo a quem te convidou.", form);
+
+  const loja = await cookies();
+  loja.set(COOKIE_CONVITE, codigo, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24, path: "/" });
+
+  // Já logado (ex.: entrou pelo Google antes do convite): consome direto.
+  const s = await obterSessao();
+  if (s) {
+    const { data: ok } = await s.supabase.rpc("usar_convite", { codigo });
+    if (!ok) return falha("Esse convite não pôde ser usado. Peça um novo a quem te convidou.", form);
+    loja.delete(COOKIE_CONVITE);
+    redirect("/rito/nascimento");
+  }
+  redirect("/rito/entrar");
+}
+
+const esquemaNascimento = z.object({
+  nome: z.string().trim().min(1, "Diga como quer ser chamado na Escola.").max(60),
+  data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data de nascimento inválida."),
+  hora: z.string().regex(/^\d{2}:\d{2}$/).nullable(),
+  cidade: z.string().trim().min(2, "Escolha a cidade na lista."),
+  lat: z.coerce.number().min(-90).max(90),
+  lon: z.coerce.number().min(-180).max(180),
+  fuso: z.string().min(3, "Escolha a cidade na lista."),
+});
+
+/** Dados que a página guarda em `charts.dados`: o mapa mais o signo do ascendente, para o perfil público. */
+export type DadosMapa = Mapa & { ascSigno: string | null };
+
+export async function salvarNascimento(_: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const s = await obterSessao();
+  if (!s) redirect("/");
+  if (s.perfil.rito_etapa === "convite") redirect("/rito/convite");
+
+  const semHora = form.get("semHora") === "on";
+  const r = esquemaNascimento.safeParse({
+    nome: form.get("nome"),
+    data: form.get("data"),
+    hora: semHora ? null : form.get("hora") || null,
+    cidade: form.get("cidade"),
+    lat: form.get("lat"),
+    lon: form.get("lon"),
+    fuso: form.get("fuso"),
+  });
+  if (!r.success) return falha(r.error.issues[0]?.message ?? "Confira os dados.", form);
+  const d = r.data;
+  if (!semHora && !d.hora) return falha("Informe a hora ou marque “não sei a hora”.", form);
+  if (d.data > new Date().toISOString().slice(0, 10) || d.data < "1900-01-01") return falha("Confira a data de nascimento.", form);
+
+  let mapa: Mapa;
+  try {
+    mapa = calcularMapa({ data: d.data, hora: d.hora, lat: d.lat, lon: d.lon, fusoIana: d.fuso });
+  } catch {
+    return falha("Não consegui calcular o mapa com esses dados. Confira data, hora e cidade.", form);
+  }
+  const dados: DadosMapa = { ...mapa, ascSigno: mapa.asc === null ? null : signoDe(mapa.asc).signo };
+
+  const { supabase, user, perfil } = s;
+  const b = await supabase.from("birth_data").upsert({
+    user_id: user.id, data: d.data, hora: d.hora, cidade: d.cidade, lat: d.lat, lon: d.lon, fuso_iana: d.fuso, atualizado_em: new Date().toISOString(),
+  });
+  const c = await supabase.from("charts").upsert({ user_id: user.id, dados, versao: 1, calculado_em: new Date().toISOString() });
+  if (b.error || c.error) return falha("Não consegui guardar o seu nascimento. Tente de novo.", form);
+
+  const proxima = perfil.rito_etapa === "nascimento" ? "perguntas" : perfil.rito_etapa;
+  await supabase.from("profiles").update({ nome_exibicao: d.nome, rito_etapa: proxima }).eq("id", user.id);
+
+  redirect(perfil.rito_etapa === "completo" ? "/selo" : "/rito/perguntas");
+}
+
+export async function salvarRespostas(respostas: number[]): Promise<EstadoForm> {
+  const s = await obterSessao();
+  if (!s) redirect("/");
+  if (respostas.length !== PERGUNTAS.length || respostas.some((r) => !Number.isInteger(r) || r < 0 || r > 3)) {
+    return { erro: "Responda as sete perguntas." };
+  }
+  const { data: chart } = await s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>();
+  if (!chart) redirect("/rito/nascimento");
+
+  const capitulo = pontuarCapitulo(respostas, chart.dados);
+  const { error } = await s.supabase
+    .from("profiles")
+    .update({ capitulo, respostas_desperto: respostas, rito_etapa: "completo" })
+    .eq("id", s.user.id);
+  if (error) return { erro: "Não consegui guardar as respostas. Tente de novo." };
+  redirect("/rito/selo");
+}
