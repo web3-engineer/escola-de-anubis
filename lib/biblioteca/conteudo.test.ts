@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buscarBiblioteca } from "./buscar";
-import { lerTexto, lerVerbete, listarVerbetes } from "./carregar";
+import { conferirObra } from "./conferir";
+import { lerTexto, lerVerbete, listarObras, listarVerbetes } from "./carregar";
 import { TRADICOES } from "./tradicoes";
 
 /** Testes sobre o conteúdo real em content/biblioteca (não fixtures). */
@@ -19,5 +20,9 @@ describe("conteúdo da Biblioteca", () => {
 
   it("Liber AL capítulo I completo (66 versículos)", () => {
     expect(lerTexto("liber-al")!.secoes).toHaveLength(66);
+  });
+
+  it("toda obra passa no conferente das traduções", () => {
+    for (const o of listarObras()) expect(conferirObra(lerTexto(o.obra)!), o.obra).toEqual([]);
   });
 });
