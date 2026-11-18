@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CapituloLivro } from "@/components/biblioteca/CapituloLivro";
-import { ROTEIRO_LETRA } from "@/lib/biblioteca/preferencias";
 import { lerTexto } from "@/lib/biblioteca/carregar";
 
 async function carregar(params: PageProps<"/biblioteca/textos/[obra]/[cap]">["params"]) {
@@ -24,7 +23,6 @@ export default async function Capitulo({ params }: PageProps<"/biblioteca/textos
   const base = `/biblioteca/textos/${t.obra}`;
   return (
     <article>
-      <script dangerouslySetInnerHTML={{ __html: ROTEIRO_LETRA }} />
       <Link href={base} className="text-sm text-cinza hover:text-pergaminho">← {t.titulo}</Link>
       <h1 className="mt-3 font-titulo text-[1.6rem] leading-tight tracking-[0.03em] text-ouro">{c.titulo}</h1>
       <CapituloLivro obra={t.obra} cap={c.n} secoes={c.secoes} proximoCapitulo={c.n < t.capitulos.length ? `${base}/${c.n + 1}` : undefined} />

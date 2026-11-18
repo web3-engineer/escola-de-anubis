@@ -24,6 +24,8 @@ export function useNarracao(obra: string, trechos: Trecho[]) {
   const geracao = useRef(0);
   const velRef = useRef(1);
   const tocarRef = useRef<(ancora: string) => Promise<void>>(async () => {});
+  /** Qual motor está com o parágrafo atual: o MP3 da Leda, a voz do navegador, ou nenhum (carregando/parado). */
+  const modo = useRef<"audio" | "fala" | null>(null);
   const ancoras = trechos.map((t) => t.ancora);
 
   const buscar = useCallback(
@@ -57,6 +59,7 @@ export function useNarracao(obra: string, trechos: Trecho[]) {
     async (ancora: string) => {
       const minha = ++geracao.current;
       parar();
+      modo.current = null;
       setAtiva(ancora);
       setFim(false);
       setTocando(true);
@@ -83,6 +86,7 @@ export function useNarracao(obra: string, trechos: Trecho[]) {
         fala.lang = "pt-BR";
         fala.rate = velRef.current;
         fala.onend = avancar;
+        modo.current = "fala";
         speechSynthesis.speak(fala);
         return;
       }
@@ -91,6 +95,7 @@ export function useNarracao(obra: string, trechos: Trecho[]) {
       a.src = r.url;
       a.playbackRate = velRef.current;
       a.onended = avancar;
+      modo.current = "audio";
       a.play().catch(() => setTocando(false));
     },
     [ancoras, buscar, parar, trechos],
@@ -100,15 +105,19 @@ export function useNarracao(obra: string, trechos: Trecho[]) {
   }, [tocar]);
 
   const pausar = useCallback(() => {
-    audio.current?.pause();
-    if (typeof speechSynthesis !== "undefined") speechSynthesis.pause();
+    if (modo.current === "audio") audio.current?.pause();
+    else if (modo.current === "fala") speechSynthesis.pause();
+    // Ainda preparando: cancela, para o áudio não começar sozinho depois; retomar recomeça este parágrafo.
+    else geracao.current++;
+    setCarregando(false);
     setTocando(false);
   }, []);
 
   const retomar = useCallback(() => {
     if (!ativa) return void tocar(ancoras[0]!);
-    if (typeof speechSynthesis !== "undefined" && speechSynthesis.paused) speechSynthesis.resume();
-    else void audio.current?.play();
+    if (modo.current === "audio" && audio.current) void audio.current.play();
+    else if (modo.current === "fala") speechSynthesis.resume();
+    else return void tocar(ativa);
     setTocando(true);
   }, [ativa, ancoras, tocar]);
 

@@ -1,7 +1,8 @@
 /** Regras de espaço, tráfego e ritmo da voz (plano grátis do Supabase). Só lógica: a rota aplica. */
 const MB = 1024 * 1024;
 
-export type LimitesVoz = { tetoBytes: number; alvoBytes: number; trafegoBytes: number; porMinuto: number; porDia: number };
+/** porMinuto/porDia = sínteses novas; totalPorMinuto = qualquer pedido (inclusive do cache), para ninguém esgotar o tráfego do mês. */
+export type LimitesVoz = { tetoBytes: number; alvoBytes: number; trafegoBytes: number; porMinuto: number; porDia: number; totalPorMinuto: number };
 
 export function limitesVoz(env: Record<string, string | undefined> = process.env): LimitesVoz {
   const n = (v: string | undefined, padrao: number) => (v && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : padrao);
@@ -11,6 +12,7 @@ export function limitesVoz(env: Record<string, string | undefined> = process.env
     trafegoBytes: n(env.VOZ_TRAFEGO_MB, 4500) * MB,
     porMinuto: n(env.VOZ_POR_MINUTO, 20),
     porDia: n(env.VOZ_POR_DIA, 600),
+    totalPorMinuto: n(env.VOZ_TOTAL_POR_MINUTO, 120),
   };
 }
 

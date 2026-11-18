@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, Cinzel, Cormorant_Garamond } from "next/font/google";
 import { Modo3am } from "@/components/fundo/Modo3am";
 import { RegistrarSW } from "@/components/pwa/RegistrarSW";
+import { ROTEIRO_LETRA } from "@/lib/biblioteca/preferencias";
 import "./globals.css";
 
 const cinzel = Cinzel({ variable: "--fonte-cinzel", subsets: ["latin"], weight: ["400", "500", "600"] });
@@ -35,6 +36,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${cinzel.variable} ${cormorant.variable} ${alegreya.variable} h-full antialiased`}
     >
+      <head>
+        {/* Tamanho de letra do leitor de livros, aplicado antes da pintura no primeiro carregamento. */}
+        <script dangerouslySetInnerHTML={{ __html: ROTEIRO_LETRA }} />
+      </head>
       <body className="relative min-h-full">
         <Modo3am />
         <RegistrarSW />

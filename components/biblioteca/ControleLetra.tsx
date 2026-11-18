@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { gravarNivelLetra, lerNivelLetra, TAMANHOS_LETRA } from "@/lib/biblioteca/preferencias";
 
 const EVENTO = "anubis:letra";
@@ -16,6 +16,10 @@ const assinar = (f: () => void) => {
 /** A− / A+ do leitor: 5 tamanhos, lembrados no aparelho. */
 export function ControleLetra() {
   const nivel = useSyncExternalStore(assinar, lerNivelLetra, () => null);
+  // Navegação dentro do app não roda o roteiro inline: aplica o tamanho guardado ao montar (antes da pintura).
+  useLayoutEffect(() => {
+    document.documentElement.style.setProperty("--letra", `${TAMANHOS_LETRA[lerNivelLetra()]}px`);
+  }, []);
   const mudar = (d: number) => {
     const n = Math.min(TAMANHOS_LETRA.length - 1, Math.max(0, (nivel ?? lerNivelLetra()) + d));
     gravarNivelLetra(n);

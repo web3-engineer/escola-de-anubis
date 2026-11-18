@@ -5,7 +5,7 @@ const MB = 1024 * 1024;
 
 describe("cotas da voz", () => {
   it("padrões do plano grátis", () => {
-    expect(limitesVoz({})).toEqual({ tetoBytes: 700 * MB, alvoBytes: 600 * MB, trafegoBytes: 4500 * MB, porMinuto: 20, porDia: 600 });
+    expect(limitesVoz({})).toEqual({ tetoBytes: 700 * MB, alvoBytes: 600 * MB, trafegoBytes: 4500 * MB, porMinuto: 20, porDia: 600, totalPorMinuto: 120 });
   });
   it("env sobrescreve", () => expect(limitesVoz({ VOZ_TETO_MB: "100", VOZ_POR_MINUTO: "5" })).toMatchObject({ tetoBytes: 100 * MB, porMinuto: 5 }));
   it("abaixo do teto não apaga nada", () => {
