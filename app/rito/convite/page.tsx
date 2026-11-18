@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Etapa } from "@/components/rito/Etapa";
 import { FormConvite } from "@/components/rito/FormConvite";
 import { destinoPorEtapa } from "@/lib/rito/destino";
+import { portaAberta } from "@/lib/rito/porta";
 import { obterSessao } from "@/lib/sessao";
 
 export const metadata = { title: "Convite" };
@@ -12,9 +13,11 @@ export default async function Convite() {
   return (
     <>
       <Etapa n={1} titulo="O convite">
-        A Escola não tem porta aberta. Alguém da casa te deu um código: é por ele que você atravessa.
+        {portaAberta()
+          ? "Por enquanto a porta está aberta para os primeiros da casa. Se alguém te deu um código, use-o; se não, atravesse assim mesmo."
+          : "A Escola não tem porta aberta. Alguém da casa te deu um código: é por ele que você atravessa."}
       </Etapa>
-      <FormConvite />
+      <FormConvite portaAberta={portaAberta()} />
     </>
   );
 }

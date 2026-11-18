@@ -10,6 +10,7 @@ import { pontuarCapitulo } from "@/lib/desperto/pontuar";
 import { PERGUNTAS } from "@/lib/desperto/perguntas";
 import { conferirCodinome, conferirSenha, emailInterno, normalizarCodinome } from "@/lib/rito/credencial";
 import { aposLogin } from "@/lib/rito/aposLogin";
+import { portaAberta, SEM_CONVITE } from "@/lib/rito/porta";
 import { obterSessao } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { criarClienteServidor } from "@/lib/supabase/servidor";
@@ -26,17 +27,29 @@ const COOKIE_CONVITE = "anubis_convite";
 
 export async function validarConvite(_: EstadoForm, form: FormData): Promise<EstadoForm> {
   const codigo = String(form.get("codigo") ?? "").trim().toUpperCase();
-  if (!codigo) return falha("Digite o código do convite.", form);
+  const semConvite = !codigo && portaAberta();
+  if (!codigo && !semConvite) return falha("Digite o código do convite.", form);
   if (form.get("maior18") !== "on") return falha("A Escola é só para maiores de 18 anos. Confirme para continuar.", form);
   if (form.get("termos") !== "on") return falha("Para entrar, aceite os princípios da Escola.", form);
+
+  const loja = await cookies();
+  const opcoesCookie = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24, path: "/" };
+  if (semConvite) {
+    const s = await obterSessao();
+    if (s) {
+      await abrirSemConvite(s.user.id);
+      redirect("/rito/nascimento");
+    }
+    loja.set(COOKIE_CONVITE, SEM_CONVITE, opcoesCookie);
+    redirect("/rito/credencial");
+  }
 
   const supabase = await criarClienteServidor();
   const { data: valido, error } = await supabase.rpc("convite_valido", { codigo });
   if (error) return falha("Não consegui conferir o convite agora. Tente de novo em instantes.", form);
   if (!valido) return falha("Esse convite não existe, já foi usado ou expirou. Peça um novo a quem te convidou.", form);
 
-  const loja = await cookies();
-  loja.set(COOKIE_CONVITE, codigo, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24, path: "/" });
+  loja.set(COOKIE_CONVITE, codigo, opcoesCookie);
 
   // Já logado (ex.: entrou pelo Google antes do convite): consome direto.
   const s = await obterSessao();
@@ -47,6 +60,15 @@ export async function validarConvite(_: EstadoForm, form: FormData): Promise<Est
     redirect("/rito/nascimento");
   }
   redirect("/rito/credencial");
+}
+
+/** Porta aberta: faz o que o convite faria (sai da etapa "convite", com a confirmação de 18+ dada no formulário). */
+async function abrirSemConvite(id: string) {
+  await criarClienteAdmin()
+    .from("profiles")
+    .update({ rito_etapa: "nascimento", maior_18_em: new Date().toISOString() })
+    .eq("id", id)
+    .eq("rito_etapa", "convite");
 }
 
 /** Sem a senha no formulário que volta para a tela (o React repõe os valores). */
@@ -71,8 +93,14 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
   const erroCampos = conferirCodinome(codinome) ?? conferirSenha(senha, String(form.get("repetir") ?? ""));
   if (erroCampos) return falhaSemSenha(erroCampos, form);
 
+  const semConvite = convite === SEM_CONVITE;
+  if (semConvite && !portaAberta()) {
+    loja.delete(COOKIE_CONVITE);
+    redirect("/rito/convite");
+  }
+
   const supabase = await criarClienteServidor();
-  const { data: valido } = await supabase.rpc("convite_valido", { codigo: convite });
+  const { data: valido } = semConvite ? { data: true } : await supabase.rpc("convite_valido", { codigo: convite });
   if (!valido) {
     loja.delete(COOKIE_CONVITE);
     return falhaSemSenha("Esse convite já foi usado ou expirou. Peça um novo a quem te convidou.", form);
@@ -85,7 +113,8 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
     return falhaSemSenha(jaExiste ? "Esse codinome já tem dono. Escolha outro." : "Não consegui criar a sua credencial agora. Tente de novo.", form);
   }
 
-  const { data: entregue } = await admin.rpc("entregar_convite", { codigo: convite, alvo: criado.user.id });
+  if (semConvite) await abrirSemConvite(criado.user.id);
+  const { data: entregue } = semConvite ? { data: true } : await admin.rpc("entregar_convite", { codigo: convite, alvo: criado.user.id });
   if (!entregue) {
     await admin.auth.admin.deleteUser(criado.user.id);
     loja.delete(COOKIE_CONVITE);

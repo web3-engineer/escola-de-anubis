@@ -6,14 +6,15 @@ import { Botao } from "@/components/ui/Botao";
 import { Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { Painel } from "@/components/ui/Painel";
 
-export function FormConvite() {
+export function FormConvite({ portaAberta = false }: { portaAberta?: boolean }) {
   const [estado, agir, enviando] = useActionState<EstadoForm, FormData>(validarConvite, {});
   return (
     <Painel>
       <form action={agir} className="space-y-7">
         <div>
-          <Rotulo htmlFor="codigo">Código do convite</Rotulo>
-          <Entrada id="codigo" name="codigo" required autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ANUBIS-…" defaultValue={estado.valores?.codigo} className="font-titulo tracking-[0.12em] uppercase" />
+          <Rotulo htmlFor="codigo">Código do convite{portaAberta && " (opcional por enquanto)"}</Rotulo>
+          <Entrada id="codigo" name="codigo" required={!portaAberta} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ANUBIS-…" defaultValue={estado.valores?.codigo} className="font-titulo tracking-[0.12em] uppercase" />
+          {portaAberta && <p className="mt-2 font-leitura text-base text-pergaminho/70 italic">A porta está aberta para os primeiros da casa: sem convite, deixe em branco.</p>}
         </div>
         <div className="space-y-3 font-leitura text-lg text-pergaminho/85">
           <label className="flex items-start gap-3">

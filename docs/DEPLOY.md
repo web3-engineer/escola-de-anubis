@@ -69,6 +69,12 @@ NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<se
 ```
 Rodar de novo com o mesmo codinome troca a senha.
 
+**Porta aberta (alternativa):** com `PORTA_ABERTA=1` na Vercel (e um deploy), o convite fica opcional: os primeiros entram sem código, escolhem codinome e senha, e depois você promove quem quiser a admin no banco:
+```sql
+update public.profiles set papel = 'admin' where codinome in ('fulano', 'ciclana');
+```
+Para fechar: `vercel env rm PORTA_ABERTA production --yes` e publicar de novo; o convite volta a ser obrigatório.
+
 ## 4. Primeiro acesso
 
 1. Abra o site → "Já sou da Escola — entrar" → codinome e senha. Você pula o convite.
