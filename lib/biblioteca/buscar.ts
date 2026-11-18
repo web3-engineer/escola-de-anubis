@@ -1,7 +1,7 @@
 import { RAIZ_BIBLIOTECA, listarObras, lerTexto, todosVerbetes } from "./carregar";
 
 export type ResultadoBusca = {
-  tipo: "verbete" | "texto";
+  tipo: "verbete" | "texto" | "livro";
   slug: string;
   ancora?: string;
   titulo: string;
@@ -38,7 +38,7 @@ function recorte(texto: string, termo: string, raio = 90): string {
   return `${ini > 0 ? "…" : ""}${limpo.slice(ini, fim)}${fim < limpo.length ? "…" : ""}`;
 }
 
-/** Busca por termos, sem acento, em verbetes (título, resumo, tags, corpo) e nos versículos dos textos-fonte. */
+/** Busca por termos, sem acento, em verbetes (título, resumo, tags, corpo), nos livros (título, autor, resumo) e nos parágrafos dos livros. */
 export function buscarBiblioteca(q: string, limite = 5, raiz = RAIZ_BIBLIOTECA): ResultadoBusca[] {
   const termos = termosDe(q);
   if (termos.length === 0) return [];
@@ -55,6 +55,11 @@ export function buscarBiblioteca(q: string, limite = 5, raiz = RAIZ_BIBLIOTECA):
       const trechoFonte = normalizar(v.resumo).includes(termos[0]!) ? v.resumo : v.corpo;
       achados.push({ tipo: "verbete", slug: v.slug, titulo: v.titulo, trecho: recorte(trechoFonte, termos[0]!), href: `/biblioteca/v/${v.slug}`, pontos: pontos + 0.5 });
     }
+  }
+
+  for (const o of listarObras(raiz)) {
+    const pontos = pontuar(termos, [[normalizar(o.titulo), 10], [normalizar(`${o.autor} ${o.resumo}`), 3]]);
+    if (pontos > 0) achados.push({ tipo: "livro", slug: o.obra, titulo: o.titulo, trecho: recorte(o.resumo, ""), href: `/biblioteca/textos/${o.obra}`, pontos: pontos + 1 });
   }
 
   for (const { obra } of listarObras(raiz)) {

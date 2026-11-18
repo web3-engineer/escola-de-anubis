@@ -25,4 +25,9 @@ describe("conteúdo da Biblioteca", () => {
   it("toda obra passa no conferente das traduções", () => {
     for (const o of listarObras()) expect(conferirObra(lerTexto(o.obra)!), o.obra).toEqual([]);
   });
+
+  it("acha o livro pelo título, apontando para a ficha", () => {
+    const r = buscarBiblioteca("caibalion").find((x) => x.tipo === "livro");
+    expect(r).toMatchObject({ tipo: "livro", slug: "kybalion", href: "/biblioteca/textos/kybalion" });
+  });
 });
