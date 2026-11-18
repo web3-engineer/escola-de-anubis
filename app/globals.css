@@ -177,3 +177,27 @@ body::before {
   :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas),
   :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas).surgir { animation: none; text-shadow: none; }
 }
+
+/* ── Templo: fundo cósmico atrás do Anúbis ── */
+.templo-nebulosa {
+  background:
+    radial-gradient(38% 34% at 72% 30%, rgb(130 70 220 / .30), transparent 70%),
+    radial-gradient(46% 40% at 40% 55%, rgb(126 26 23 / .34), transparent 72%),
+    radial-gradient(30% 26% at 88% 62%, rgb(201 164 92 / .14), transparent 70%),
+    radial-gradient(60% 50% at 20% 20%, rgb(70 40 140 / .16), transparent 75%);
+  filter: blur(14px);
+  animation: templo-deriva 36s ease-in-out infinite alternate;
+}
+@keyframes templo-deriva {
+  from { transform: translate3d(-2%, 1%, 0) scale(1); }
+  to { transform: translate3d(2%, -2%, 0) scale(1.06); }
+}
+@keyframes templo-cintila { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+.templo-estrela { animation: templo-cintila 4s ease-in-out infinite; }
+@keyframes templo-gira { to { transform: rotate(360deg); } }
+.templo-halo { animation: templo-gira 240s linear infinite; }
+.templo-halo-inverso { animation: templo-gira 180s linear infinite reverse; }
+
+@media (prefers-reduced-motion: reduce) {
+  .templo-nebulosa, .templo-estrela, .templo-halo, .templo-halo-inverso { animation: none; }
+}

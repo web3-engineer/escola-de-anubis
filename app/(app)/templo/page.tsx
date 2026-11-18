@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FundoTemplo } from "@/components/fundo/FundoTemplo";
 import { Lua } from "@/components/ornamentos/Lua";
 import { BotaoLink } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
@@ -35,7 +36,8 @@ export default async function Templo() {
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
 
   return (
-    <div className="space-y-8">
+    <div className="relative isolate space-y-8">
+      <FundoTemplo />
       <header className="relative">
         <Link href="/perfil" className="absolute top-1 right-0 text-sm text-cinza hover:text-pergaminho md:hidden">Perfil</Link>
         <h1 className="font-titulo text-[1.9rem] leading-tight tracking-[0.03em] text-ouro">{saudacao(s.perfil.nome_exibicao)}</h1>
