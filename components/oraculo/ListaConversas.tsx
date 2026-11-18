@@ -8,7 +8,7 @@ export function ListaConversas({ conversas, atual }: { conversas: { id: string; 
       <ul className="mt-3 space-y-1.5">
         {atual && (
           <li>
-            <Link href="/oraculo" className="text-sm text-ouro hover:underline">+ Nova pergunta</Link>
+            <Link href="/oraculo/perguntar" className="text-sm text-ouro hover:underline">+ Nova pergunta</Link>
           </li>
         )}
         {conversas.map((c) => (

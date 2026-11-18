@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { lerCarta, lerDicionarioCeu, listarCartas } from "./tarot";
+
+describe("cartas do Tarô de Anúbis", () => {
+  it("há 22 cartas, de 0 a 21, completas", () => {
+    const cartas = listarCartas();
+    expect(cartas.map((c) => c.n)).toEqual([...Array(22).keys()]);
+    for (const c of cartas) {
+      expect(c.titulo.length).toBeGreaterThan(2);
+      expect(c.slug).toMatch(/^[a-z-]+$/);
+      for (const k of ["resumo", "luz", "sombra", "pratica", "corpo"] as const) expect(c[k].length).toBeGreaterThan(10);
+    }
+  });
+
+  it("capitulo_afim fica entre 1 e 7 e todo capítulo tem cartas", () => {
+    const caps = new Set(listarCartas().map((c) => c.capituloAfim));
+    expect([...caps].sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("lerCarta devolve a carta pelo número e null fora do baralho", () => {
+    expect(lerCarta(16)?.titulo).toBe("A Torre");
+    expect(lerCarta(22)).toBeNull();
+    expect(lerCarta(-1)).toBeNull();
+  });
+
+  it("nenhuma leitura prevê o futuro nem incentiva a acordar de madrugada", () => {
+    for (const c of listarCartas()) {
+      const texto = [c.resumo, c.luz, c.sombra, c.pratica, c.corpo].join(" ");
+      expect(texto).not.toMatch(/vai acontecer|vai chegar|você vai (morrer|ganhar|perder)|acorde às|acorde de madrugada/i);
+    }
+  });
+});
+
+describe("dicionário do céu", () => {
+  it("tem todas as chaves", () => {
+    const d = lerDicionarioCeu();
+    expect(Object.keys(d.luas)).toHaveLength(12);
+    expect(Object.keys(d.fases).sort()).toEqual(["cheia", "crescente", "minguante", "nova"]);
+    expect(Object.keys(d.corpos).sort()).toEqual(["lua", "marte", "mercurio", "saturno", "sol", "venus"]);
+    expect(Object.keys(d.aspectos).sort()).toEqual(["conjuncao", "oposicao", "quadratura", "sextil", "trigono"]);
+    expect(Object.keys(d.alvos).sort()).toEqual(["asc", "lua", "sol"]);
+  });
+
+  it("cada aspecto tem verbo e tema", () => {
+    for (const a of Object.values(lerDicionarioCeu().aspectos)) {
+      expect(a.verbo.length).toBeGreaterThan(2);
+      expect(a.tema.length).toBeGreaterThan(10);
+    }
+  });
+});

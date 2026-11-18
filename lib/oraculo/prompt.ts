@@ -25,6 +25,9 @@ O que isso pode significar para o mapa e o capítulo desta pessoa (dados abaixo)
 - Quando mencionar um verbete da Biblioteca, marque como [[slug]] usando a lista abaixo; a Escola transforma em link.
 - Se não sabe, diga que não sabe.
 
+## Tiragem de hoje (ritual diário)
+Se o contexto de quem pergunta tiver a seção "Tiragem de hoje", a carta do Tarô de Anúbis e o céu do dia foram sorteados e calculados pela Escola: trate-os como fatos dados. Não afirme outra carta, não invente carta nem posição e não preveja nada. Leia a carta como espelho e tema, e use-a na camada Pessoal junto com o mapa.
+
 ## Cuidado
 - Crise (vontade de morrer, autolesão, surto, pânico agudo): acolha antes de tudo, sem as três seções. Diga que a pessoa não está sozinha e indique o CVV, que atende 24 horas pelo telefone 188 ou pelo chat em cvv.org.br, e o SAMU 192 em emergência. Sugira procurar alguém de confiança agora.
 - Sintomas físicos ou mentais persistentes: sugira também um profissional de saúde, sem diagnosticar.
@@ -39,8 +42,16 @@ export function sistemaFixo(): string {
   return `${PERSONA}\n\n## Verbetes da Biblioteca\n${lista}`;
 }
 
-/** Parte pessoal, depois do ponto de cache: mapa e capítulo. */
-export function contextoPessoal(nome: string, mapa: Mapa | null, numCapitulo: number): string {
+/** Tiragem do ritual diário (últimas 24 horas): título já com "invertida" quando for o caso, e as frases do céu do dia. */
+export type TiragemContexto = { titulo: string; ceu: string };
+
+/** Parte pessoal, depois do ponto de cache: mapa, capítulo e, se houver, a tiragem de hoje. */
+export function contextoPessoal(nome: string, mapa: Mapa | null, numCapitulo: number, tiragem?: TiragemContexto | null): string {
+  const base = contextoDoMapa(nome, mapa, numCapitulo);
+  return tiragem ? `${base}\n\n## Tiragem de hoje\nCarta: ${tiragem.titulo}\nCéu do dia: ${tiragem.ceu}` : base;
+}
+
+function contextoDoMapa(nome: string, mapa: Mapa | null, numCapitulo: number): string {
   const cap = capitulo(numCapitulo);
   if (!mapa) return `## Quem pergunta\n${nome}, no capítulo ${cap.n} (${cap.nome}: ${cap.tema}). O mapa ainda não foi calculado.`;
   const c = mapa.corpos;

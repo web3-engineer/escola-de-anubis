@@ -1,6 +1,6 @@
 # Escola de Anúbis
 
-Escola fechada, por convite, para quem está "despertando": entra com codinome e senha (sem e-mail, sem Google), recebe o mapa astral, pergunta ao Oráculo 3AM, estuda na Biblioteca, conversa no Fórum dos Despertos e, se aprovado, estuda na Alquimia Real. Site com PWA (instala no celular, Selo e Biblioteca abrem sem internet).
+Escola fechada, por convite, para quem está "despertando": entra com codinome e senha (sem e-mail, sem Google), recebe o mapa astral, pergunta ao Oráculo 3AM, tira a carta do dia no ritual diário, estuda na Biblioteca, conversa no Fórum dos Despertos e, se aprovado, estuda na Alquimia Real. Site com PWA (instala no celular, Selo e Biblioteca abrem sem internet).
 
 - Design: [`docs/superpowers/specs/2026-11-17-escola-de-anubis-design.md`](docs/superpowers/specs/2026-11-17-escola-de-anubis-design.md)
 - Plano: [`docs/superpowers/plans/2026-11-17-escola-de-anubis-base.md`](docs/superpowers/plans/2026-11-17-escola-de-anubis-base.md)
@@ -48,7 +48,7 @@ npx supabase test db
 ```
 
 - `npm test`: vitest (motor astral contra fixtures da Swiss Ephemeris, Biblioteca, Oráculo com cliente falso, filtros de link, fotos sem EXIF, exportação LGPD, fichas da Alquimia).
-- `npx supabase test db`: pgTAP com as regras de privacidade (RLS) do banco.
+- `npx supabase test db`: pgTAP com as regras de privacidade (RLS) do banco e do ritual diário (uma carta por dia, intervalo de 18 horas, dados de avisos só do dono).
 
 ## Conteúdo
 
@@ -60,6 +60,7 @@ Tudo em Markdown versionado, editável sem mexer em código:
 | `content/biblioteca/verbetes/` | 12 verbetes, um por arquivo, com fontes |
 | `content/biblioteca/textos/` | Liber AL (cap. I), Kybalion (caps. I–II), Sefer Yetzirah (cap. 1): original em domínio público + tradução da Escola |
 | `content/alquimia/` | Termo, Sala A (5 fichas) e Sala B (3 fichas) |
+| `content/tarot/` | Tarô de Anúbis: 22 Arcanos Maiores (`maiores/`) e o dicionário do céu do ritual diário (`ceu.md`). Rascunho, `revisado: false` |
 | `lib/desperto/perguntas.ts` | As 7 perguntas do rito e a pontuação dos capítulos (rascunho) |
 
 ## O que falta do dono
@@ -69,6 +70,9 @@ Tudo em Markdown versionado, editável sem mexer em código:
 3. **Chave da Anthropic** (`ANTHROPIC_API_KEY`) no servidor. O Oráculo usa `claude-opus-5-5` com busca web; o custo estimado aparece no painel do admin.
 4. **Produção:** passo a passo em [`docs/DEPLOY.md`](docs/DEPLOY.md) (Supabase cloud, Vercel, sua credencial de admin, teste de fumaça).
 5. **Domínio próprio** (começa em `*.vercel.app`).
+6. **Revisar o Tarô de Anúbis.** As 22 cartas e o dicionário do céu (`content/tarot/`) são rascunho: leia o tom (espelho, tema e prática, nunca previsão) e troque para `revisado: true`.
+7. **Arte das 22 cartas.** Até lá a Mesa mostra um placeholder ornamental. Cada imagem final vai em `public/arte/tarot/<slug>.webp` (o slug é o nome do arquivo da carta sem o número, ex.: `a-torre`) e a carta ganha `arte: true`.
+8. **Lembretes (push):** gerar o par de chaves (`node scripts/gerar-vapid.mjs`), cadastrar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` e `CRON_SECRET`, e escolher o agendador (Vercel Cron no plano pago, ou `pg_cron` no Supabase): veja a seção 7 de [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Operação
 

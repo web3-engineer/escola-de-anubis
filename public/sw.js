@@ -3,10 +3,11 @@
  * - Páginas: rede primeiro; /selo e /biblioteca/* ficam guardadas para ler sem internet; o resto cai em /offline.
  * - Nunca guarda /api, /auth, /rito, /admin nem nada de outro domínio (Supabase, Anthropic).
  * - Interruptor: se /sw-desligar responder 200, o SW limpa os caches e se desregistra.
+ * - Push: mostra o aviso do ritual (título e texto genéricos, sem dado pessoal) e, ao tocar, abre /ritual.
  */
-const VERSAO = "anubis-v2";
+const VERSAO = "anubis-v3";
 const CASCA = ["/offline", "/manifest.webmanifest", "/icones/icone-192.png", "/icones/icone-512.png", "/arte/anubis.webp"];
-const GUARDAR = [/^\/selo$/, /^\/biblioteca(\/.*)?$/, /^\/templo$/];
+const GUARDAR = [/^\/selo$/, /^\/biblioteca(\/.*)?$/, /^\/templo$/, /^\/ritual(\/codice)?$/];
 const NUNCA = [/^\/api\//, /^\/auth\//, /^\/rito/, /^\/admin/];
 
 self.addEventListener("install", (e) => {
@@ -75,4 +76,46 @@ self.addEventListener("fetch", (e) => {
       })(),
     );
   }
+});
+
+/** Só caminhos relativos da própria Escola: um payload nunca leva o clique para outro site. */
+function caminhoSeguro(href) {
+  return typeof href === "string" && href.startsWith("/") && !href.startsWith("//") ? href : "/ritual";
+}
+
+self.addEventListener("push", (e) => {
+  let dados = {};
+  try {
+    dados = e.data ? e.data.json() : {};
+  } catch {
+    dados = {};
+  }
+  const titulo = typeof dados.titulo === "string" && dados.titulo ? dados.titulo : "Escola de Anúbis";
+  const corpo = typeof dados.corpo === "string" && dados.corpo ? dados.corpo : "Seu ritual de hoje está pronto.";
+  e.waitUntil(
+    self.registration.showNotification(titulo, {
+      body: corpo,
+      icon: "/icones/icone-192.png",
+      badge: "/icones/icone-192.png",
+      tag: "ritual",
+      data: { href: caminhoSeguro(dados.href) },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const destino = new URL(caminhoSeguro(e.notification.data && e.notification.data.href), self.location.origin).href;
+  e.waitUntil(
+    (async () => {
+      const janelas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const j of janelas) {
+        if (new URL(j.url).origin === self.location.origin && "focus" in j) {
+          if ("navigate" in j) await j.navigate(destino).catch(() => {});
+          return j.focus();
+        }
+      }
+      return self.clients.openWindow(destino);
+    })(),
+  );
 });

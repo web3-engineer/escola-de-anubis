@@ -18,11 +18,11 @@ type Evento =
   | { tipo: "fim"; texto: string; camadas: Camadas; recusou: boolean; links: string[] }
   | { tipo: "erro"; mensagem: string };
 
-export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes: r0 }: { threadId?: string; trocas: Troca[]; verbetes: Record<string, string>; restantes: number | null }) {
+export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes: r0, perguntaInicial }: { threadId?: string; trocas: Troca[]; verbetes: Record<string, string>; restantes: number | null; perguntaInicial?: string }) {
   const router = useRouter();
   const [threadId, setThreadId] = useState(inicial);
   const [trocas, setTrocas] = useState(iniciais);
-  const [pergunta, setPergunta] = useState("");
+  const [pergunta, setPergunta] = useState(perguntaInicial ?? "");
   const [parcial, setParcial] = useState<{ pergunta: string; texto: string; status: string } | null>(null);
   const [erro, setErro] = useState<string>();
   const [restantes, setRestantes] = useState(r0);

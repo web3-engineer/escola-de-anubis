@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { Sino } from "@/components/avisos/Sino";
 import { Ankh } from "@/components/ornamentos/Ankh";
 
 const Icone = ({ children }: { children: ReactNode }) => (
@@ -11,11 +12,13 @@ const Icone = ({ children }: { children: ReactNode }) => (
   </svg>
 );
 
-const ITENS: { href: string; nome: string; icone: ReactNode }[] = [
+/** `tambem`: outros caminhos que também deixam o item ativo (o Oráculo cobre o ritual diário). */
+const ITENS: { href: string; nome: string; icone: ReactNode; tambem?: string[] }[] = [
   { href: "/templo", nome: "Templo", icone: <Ankh tamanho={22} /> },
   {
     href: "/oraculo",
     nome: "Oráculo",
+    tambem: ["/ritual"],
     icone: (
       <Icone>
         <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
@@ -60,9 +63,9 @@ const ITENS: { href: string; nome: string; icone: ReactNode }[] = [
 ];
 
 /** Barra inferior no celular, barra lateral no desktop. */
-export function Navegacao() {
+export function Navegacao({ naoLidas = 0 }: { naoLidas?: number }) {
   const caminho = usePathname();
-  const ativo = (href: string) => caminho === href || caminho.startsWith(`${href}/`);
+  const ativo = (href: string, tambem: string[] = []) => [href, ...tambem].some((h) => caminho === h || caminho.startsWith(`${h}/`));
   return (
     <nav
       aria-label="Principal"
@@ -74,9 +77,9 @@ export function Navegacao() {
           <li key={i.href}>
             <Link
               href={i.href}
-              aria-current={ativo(i.href) ? "page" : undefined}
+              aria-current={ativo(i.href, i.tambem) ? "page" : undefined}
               className={`flex flex-col items-center gap-1 px-3 py-2.5 text-[0.7rem] tracking-[0.06em] transition-colors md:flex-row md:gap-3 md:px-3 md:text-[0.95rem] ${
-                ativo(i.href) ? "text-ouro md:bg-sangue/30" : "text-cinza hover:text-pergaminho"
+                ativo(i.href, i.tambem) ? "text-ouro md:bg-sangue/30" : "text-cinza hover:text-pergaminho"
               }`}
             >
               {i.icone}
@@ -85,6 +88,9 @@ export function Navegacao() {
           </li>
         ))}
       </ul>
+      <div className="hidden md:mt-4 md:block">
+        <Sino naoLidas={naoLidas} comRotulo className="px-6 py-2 text-[0.95rem]" />
+      </div>
       <Link href="/perfil" aria-current={ativo("/perfil") ? "page" : undefined} className={`absolute top-0 right-0 hidden px-3 py-2 text-sm md:static md:mt-6 md:block md:px-6 ${ativo("/perfil") ? "text-ouro" : "text-cinza hover:text-pergaminho"}`}>
         Perfil e privacidade
       </Link>
