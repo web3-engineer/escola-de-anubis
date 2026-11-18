@@ -31,6 +31,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
+      // O leitor de livros grava --letra no <html> antes da hidratação (ROTEIRO_LETRA): diferença esperada.
+      suppressHydrationWarning
       className={`${cinzel.variable} ${cormorant.variable} ${alegreya.variable} h-full antialiased`}
     >
       <body className="relative min-h-full">

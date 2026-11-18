@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ContinuarLeitura } from "@/components/biblioteca/ContinuarLeitura";
 import { IrParaAncora } from "@/components/biblioteca/IrParaAncora";
 import { lerTexto } from "@/lib/biblioteca/carregar";
 import { nomeEstante } from "@/lib/biblioteca/estantes";
@@ -37,6 +38,7 @@ export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[o
           </>
         )}
       </p>
+      <ContinuarLeitura obra={obra} total={t.capitulos.length} />
       <section className="mt-9">
         <h2 className="mb-3 font-titulo text-[0.85rem] tracking-[0.2em] text-brasa">SUMÁRIO</h2>
         <ol className="space-y-1">
