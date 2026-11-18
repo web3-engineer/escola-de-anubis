@@ -32,7 +32,7 @@ export default async function Denuncias() {
             <Painel>
               <p className="text-sm text-cinza">{r.alvo_tipo} · {r.criado_em.slice(0, 16).replace("T", " ")}</p>
               <p className="mt-1 font-leitura text-lg text-pergaminho">Motivo: {r.motivo}</p>
-              {trechos.has(r.id) && <blockquote className="mt-2 line-clamp-4 border-l-2 border-bronze/50 pl-3 text-pergaminho/80">{trechos.get(r.id)}</blockquote>}
+              {trechos.has(r.id) && <blockquote className="mt-2 line-clamp-4 border-l-2 border-bronze/50 pl-3 text-pergaminho/95">{trechos.get(r.id)}</blockquote>}
               {r.alvo_tipo === "post" && <Link href={`/forum/p/${r.alvo_id}`} className="text-sm text-ouro hover:underline">Abrir relato</Link>}
               {r.alvo_tipo === "membro" && <Link href={`/membro/${r.alvo_id}`} className="text-sm text-ouro hover:underline">Abrir perfil</Link>}
               <div className="mt-3 flex flex-wrap gap-5">

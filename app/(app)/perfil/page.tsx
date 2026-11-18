@@ -27,16 +27,16 @@ export default async function Perfil() {
 
       <Painel>
         <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">Nascimento</h2>
-        <p className="mb-4 font-leitura text-lg text-pergaminho/85">Corrigir data, hora ou cidade recalcula o seu Selo.</p>
+        <p className="mb-4 font-leitura text-lg text-pergaminho/95">Corrigir data, hora ou cidade recalcula o seu Selo.</p>
         <Link href="/rito/nascimento" className="text-ouro underline-offset-4 hover:underline">Editar nascimento</Link>
       </Painel>
 
       <Painel>
         <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">O que os membros veem</h2>
-        <p className="mb-4 font-leitura text-lg text-pergaminho/85">Por padrão, nada do seu mapa aparece no seu perfil público. Data, hora e cidade nunca aparecem.</p>
+        <p className="mb-4 font-leitura text-lg text-pergaminho/95">Por padrão, nada do seu mapa aparece no seu perfil público. Data, hora e cidade nunca aparecem.</p>
         <form action={atualizarVisibilidade} className="space-y-2">
           {OPCOES.map(([k, rotulo]) => (
-            <label key={k} className="flex items-center gap-3 font-leitura text-lg text-pergaminho/90">
+            <label key={k} className="flex items-center gap-3 font-leitura text-lg text-pergaminho/95">
               <input type="checkbox" name={k} defaultChecked={vis[k] === true} className="accent-[var(--color-brasa)]" />
               {rotulo}
             </label>
@@ -48,7 +48,7 @@ export default async function Perfil() {
 
       <Painel>
         <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">Meus dados</h2>
-        <p className="mb-4 font-leitura text-lg text-pergaminho/85">Baixe tudo o que a Escola guarda sobre você, em JSON.</p>
+        <p className="mb-4 font-leitura text-lg text-pergaminho/95">Baixe tudo o que a Escola guarda sobre você, em JSON.</p>
         <a href="/api/perfil/exportar" className="text-ouro underline-offset-4 hover:underline">Exportar meus dados</a>
       </Painel>
 

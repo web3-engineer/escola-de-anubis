@@ -95,7 +95,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
             <p className="mb-4 border-l-2 border-brasa pl-4 font-leitura text-xl text-pergaminho italic">{parcial.pergunta}</p>
             {parcial.status && <p className="mb-2 animate-pulse text-sm text-ouro">{parcial.status}</p>}
             {parcial.texto && (
-              <div className="font-leitura text-[1.15rem] leading-relaxed whitespace-pre-wrap text-pergaminho/80">
+              <div className="font-leitura text-[1.15rem] leading-relaxed whitespace-pre-wrap text-pergaminho/95">
                 {separarCamadas(semLinks(parcial.texto)).antiga || semLinks(parcial.texto)}
               </div>
             )}
@@ -119,7 +119,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
           rows={2}
           maxLength={2000}
           placeholder="Acordei às 3h de novo e vi uma luz parada no céu…"
-          className="w-full resize-none border-0 bg-transparent font-leitura text-lg text-pergaminho placeholder:text-cinza/70 focus:ring-0 focus:outline-none"
+          className="w-full resize-none border-0 bg-transparent font-leitura text-lg text-pergaminho placeholder:text-cinza focus:ring-0 focus:outline-none"
         />
         <Erro>{erro}</Erro>
         <div className="mt-2 flex items-center justify-between gap-3">

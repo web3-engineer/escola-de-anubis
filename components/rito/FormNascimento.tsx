@@ -71,7 +71,7 @@ export function FormNascimento({ inicial }: { inicial: Inicial }) {
           <div>
             <Rotulo htmlFor="hora">Hora</Rotulo>
             <Entrada id="hora" name="hora" type="time" required={!semHora} disabled={semHora} defaultValue={estado.valores?.hora ?? inicial.hora ?? undefined} />
-            <label className="mt-2 flex items-center gap-2 text-[0.95rem] text-pergaminho/80">
+            <label className="mt-2 flex items-center gap-2 text-[0.95rem] text-pergaminho/95">
               <input type="checkbox" name="semHora" checked={semHora} onChange={(e) => setSemHora(e.target.checked)} className="accent-[var(--color-brasa)]" />
               Não sei a hora
             </label>

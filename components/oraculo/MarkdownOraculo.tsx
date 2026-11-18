@@ -13,7 +13,7 @@ export function MarkdownOraculo({ texto, verbetes, links = [] }: { texto: string
     verbetes[slug] ? `[${r ?? verbetes[slug]}](/biblioteca/v/${slug})` : (r ?? slug),
   );
   return (
-    <div className="space-y-3 font-leitura text-[1.15rem] leading-relaxed text-pergaminho/90">
+    <div className="space-y-3 font-leitura text-[1.15rem] leading-relaxed text-pergaminho/95">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{

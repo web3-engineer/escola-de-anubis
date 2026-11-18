@@ -26,9 +26,9 @@ export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[o
         {t.tradutor ? ` · tradução inglesa de ${t.tradutor}` : ""}
         {t.paginasAprox ? ` · cerca de ${t.paginasAprox} páginas` : ""}
       </p>
-      {t.resumo && <p className="mt-5 font-leitura text-xl leading-relaxed text-pergaminho/85 italic">{t.resumo}</p>}
-      {t.avisoEditorial && <p className="mt-5 border-l-2 border-brasa/70 pl-3 text-[0.95rem] text-pergaminho/80">{t.avisoEditorial}</p>}
-      <p className="mt-5 border-l-2 border-bronze/50 pl-3 text-sm text-pergaminho/70">
+      {t.resumo && <p className="mt-5 font-leitura text-xl leading-relaxed text-pergaminho/95 italic">{t.resumo}</p>}
+      {t.avisoEditorial && <p className="mt-5 border-l-2 border-brasa/70 pl-3 text-[0.95rem] text-pergaminho/95">{t.avisoEditorial}</p>}
+      <p className="mt-5 border-l-2 border-bronze/50 pl-3 text-sm text-pergaminho/95">
         {t.nota ?? "Original em domínio público. Tradução da Escola (feita com IA e revisada), não oficial."}
         {t.edicao ? ` Edição usada: ${t.edicao}.` : ""}
         {t.fonte && (

@@ -44,7 +44,7 @@ export function Revelacao({ nome, mapa, capitulo }: { nome: string; mapa: Mapa; 
         <motion.div {...aparece(linhas.length)} className="mt-6 border-t border-ouro/30 pt-6 text-center">
           <p className="font-titulo text-sm tracking-[0.2em] text-brasa">CAPÍTULO {capitulo.n}</p>
           <p className="mt-1 font-titulo text-[1.6rem] tracking-[0.04em] text-ouro">{capitulo.nome}</p>
-          <p className="mx-auto mt-2 max-w-[40ch] font-leitura text-lg text-pergaminho/85 italic">{capitulo.tema}</p>
+          <p className="mx-auto mt-2 max-w-[40ch] font-leitura text-lg text-pergaminho/95 italic">{capitulo.tema}</p>
           <p className="mt-4 text-sm text-cinza">
             Raio dominante {mapa.raios.dominante} · Personalidade {mapa.raios.personalidade}
             {mapa.raios.alma !== null ? ` · Alma ${mapa.raios.alma}` : ""}

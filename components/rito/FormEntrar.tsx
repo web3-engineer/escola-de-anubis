@@ -34,7 +34,7 @@ export function FormEntrar({ aviso }: { aviso?: string }) {
 
   return (
     <Painel>
-      {aviso && <p className="mb-6 font-leitura text-lg text-pergaminho/85">{aviso}</p>}
+      {aviso && <p className="mb-6 font-leitura text-lg text-pergaminho/95">{aviso}</p>}
       <form onSubmit={entrar} className="space-y-7">
         <div>
           <Rotulo htmlFor="codinome">Codinome</Rotulo>

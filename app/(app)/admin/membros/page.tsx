@@ -18,14 +18,14 @@ export default async function Membros() {
     <div>
       <h1 className="mb-6 font-titulo text-[2rem] tracking-[0.04em] text-ouro">Membros</h1>
       <NavAdmin atual="/admin/membros" />
-      <p className="mb-6 font-leitura text-lg text-pergaminho/85">
+      <p className="mb-6 font-leitura text-lg text-pergaminho/95">
         Não há recuperação por e-mail. Quem esquecer a senha pede a você: gere uma nova aqui e passe para a pessoa, que troca em “Minha conta”.
       </p>
       <ul className="divide-y divide-bronze/20 border-y border-bronze/20">
         {membros.map((m) => (
           <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
             <code className="font-titulo tracking-[0.06em] text-ouro">{m.codinome ?? "—"}</code>
-            <span className="text-pergaminho/85">{m.nome_exibicao}</span>
+            <span className="text-pergaminho/95">{m.nome_exibicao}</span>
             <span className="text-sm text-cinza">
               {m.papel === "admin" ? "admin · " : ""}
               {m.suspenso ? "suspenso · " : ""}

@@ -13,7 +13,7 @@ export default async function Alquimia() {
   return (
     <div>
       <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">Alquimia Real</h1>
-      <p className="mt-1 mb-8 font-leitura text-lg text-pergaminho/75 italic">Estudar como cientista e alquimista: com método, fontes e responsabilidade.</p>
+      <p className="mt-1 mb-8 font-leitura text-lg text-pergaminho/95 italic">Estudar como cientista e alquimista: com método, fontes e responsabilidade.</p>
       {aprovado ? (
         <div className="grid gap-4 sm:grid-cols-2">
           {tem("a") && <Link href="/alquimia/a" className="block border border-bronze/40 bg-carvao/60 p-6 hover:border-ouro/60">
@@ -26,10 +26,10 @@ export default async function Alquimia() {
           </Link>}
         </div>
       ) : s.perfil.alquimia_status === "pendente" ? (
-        <Painel><p className="font-leitura text-lg text-pergaminho/90">Sua candidatura foi recebida. O cuidador da Escola vai ler com calma e responder.</p></Painel>
+        <Painel><p className="font-leitura text-lg text-pergaminho/95">Sua candidatura foi recebida. O cuidador da Escola vai ler com calma e responder.</p></Painel>
       ) : (
         <Painel>
-          <p className="font-leitura text-lg text-pergaminho/90">
+          <p className="font-leitura text-lg text-pergaminho/95">
             {s.perfil.alquimia_status === "recusado"
               ? "Sua candidatura anterior não foi aprovada. Você pode tentar de novo, contando mais sobre o que quer estudar."
               : "A Alquimia Real é uma área reservada. Para entrar, envie uma candidatura curta e aceite o Termo da Alquimia."}

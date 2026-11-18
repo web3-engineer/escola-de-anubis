@@ -19,12 +19,12 @@ export default async function Verbete({ params }: PageProps<"/biblioteca/v/[slug
     <article>
       <Link href={`/biblioteca/${v.tradicao}`} className="text-sm text-cinza hover:text-pergaminho">← {nomeTradicao(v.tradicao)}</Link>
       <h1 className="mt-3 font-titulo text-[2.1rem] leading-tight tracking-[0.03em] text-ouro">{v.titulo}</h1>
-      <p className="mt-2 mb-8 font-leitura text-xl text-pergaminho/75 italic">{v.resumo}</p>
+      <p className="mt-2 mb-8 font-leitura text-xl text-pergaminho/95 italic">{v.resumo}</p>
       <Markdown>{v.corpo}</Markdown>
 
       <section className="mt-10 border-t border-bronze/30 pt-6">
         <h2 className="mb-3 font-titulo text-[0.85rem] tracking-[0.2em] text-brasa">FONTES</h2>
-        <ol className="list-decimal space-y-2 pl-5 text-[0.98rem] text-pergaminho/85 marker:text-bronze">
+        <ol className="list-decimal space-y-2 pl-5 text-[0.98rem] text-pergaminho/95 marker:text-bronze">
           {v.fontes.map((f, i) => {
             const ref = `${f.autor}. ${f.obra} (${f.ano})${f.pagina ? `, ${f.pagina}` : ""}.`;
             return (

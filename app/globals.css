@@ -6,9 +6,9 @@
   --color-sangue: #7e1a17;
   --color-brasa: #c0392b;
   --color-ouro: #c9a45c;
-  --color-bronze: #8a6a3b;
-  --color-pergaminho: #e8dcc4;
-  --color-cinza: #8c7f75;
+  --color-bronze: #c5a878;
+  --color-pergaminho: #fff3dc;
+  --color-cinza: #c4b8ad;
 
   --font-titulo: var(--fonte-cinzel), "Trajan Pro", serif;
   --font-leitura: var(--fonte-cormorant), Georgia, serif;
@@ -112,7 +112,7 @@ body::before {
 :root { --letra: 20px; }
 .pergaminho {
   position: relative;
-  color: #3b2a1a;
+  color: #27180e;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(ellipse at 50% 40%, #f3e7cb 0%, #ead9b3 55%, #d9c294 100%);
@@ -124,3 +124,56 @@ body::before {
 .pergaminho-texto p { hyphens: auto; }
 .pergaminho ::selection { background: rgb(192 57 43 / 0.25); }
 .pergaminho [data-ativa="true"] { background: rgb(201 164 92 / 0.28); box-shadow: -6px 0 0 #a0522d; }
+
+/* Títulos incandescentes com contorno claro e chamas acima das letras. */
+@keyframes chamas-titulo {
+  0%, 100% {
+    text-shadow: 0 1px 1px #160704, 0 -1px 2px #ffe5a0,
+      1px -3px 5px #ffad42, -1px -6px 10px #e85c20,
+      1px -10px 17px rgb(154 32 18 / .65);
+  }
+  50% {
+    text-shadow: 0 1px 1px #160704, 0 -1px 2px #fff0bc,
+      -1px -4px 6px #ffb74e, 1px -8px 12px #df4c19,
+      -1px -13px 20px rgb(154 32 18 / .55);
+  }
+}
+
+:is(h1, h2, h3, h4, h5, h6) {
+  color: #fff0c9;
+  font-weight: 600;
+  text-wrap: balance;
+  animation: chamas-titulo 4.5s ease-in-out infinite;
+}
+
+/* O título do portal conserva a entrada suave e o brilho do fogo. */
+:is(h1, h2, h3, h4, h5, h6).surgir {
+  animation: surgir 1.6s var(--ease-rito) forwards, chamas-titulo 4.5s ease-in-out infinite;
+}
+
+/* A tinta do pergaminho acompanha o fundo claro durante a leitura. */
+.pergaminho :is(h1, h2, h3, h4, h5, h6) {
+  color: #442309;
+  text-shadow: 0 1px 0 rgb(255 255 255 / .5);
+  animation: none;
+}
+
+/* Vermelho legível para legendas e ações sobre as superfícies escuras. */
+.text-brasa { color: #ffb09c; }
+.hover\:text-brasa:hover { color: #ffd0c2; }
+::placeholder { color: #bfb1a4; opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(h1, h2, h3, h4, h5, h6),
+  :is(h1, h2, h3, h4, h5, h6).surgir {
+    animation: none;
+    text-shadow: 0 1px 1px #160704, 0 -2px 4px #eaae4b,
+      0 -5px 10px rgb(192 57 43 / .5);
+  }
+  .pergaminho :is(h1, h2, h3, h4, h5, h6) { text-shadow: none; }
+}
+
+@media (forced-colors: active) {
+  :is(h1, h2, h3, h4, h5, h6),
+  :is(h1, h2, h3, h4, h5, h6).surgir { animation: none; text-shadow: none; }
+}

@@ -23,7 +23,7 @@ export default async function Candidaturas() {
           <li key={c.user_id}>
             <Painel>
               <p className="font-titulo text-ouro">{nome.get(c.user_id) ?? c.user_id} <span className="text-sm text-cinza">· sala {c.trilhas.map((t) => t.toUpperCase()).join(" e ")} · {c.status}</span></p>
-              <p className="mt-2 font-leitura text-lg whitespace-pre-line text-pergaminho/90">{c.motivacao}</p>
+              <p className="mt-2 font-leitura text-lg whitespace-pre-line text-pergaminho/95">{c.motivacao}</p>
               {c.status === "pendente" && (
                 <div className="mt-4 flex gap-4">
                   <form action={decidirCandidatura.bind(null, c.user_id, true)}><button type="submit" className="border border-ouro/60 px-4 py-1.5 font-titulo text-sm text-ouro hover:bg-sangue/40">Aprovar</button></form>

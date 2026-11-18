@@ -14,9 +14,9 @@ export function FormConvite({ portaAberta = false }: { portaAberta?: boolean }) 
         <div>
           <Rotulo htmlFor="codigo">Código do convite{portaAberta && " (opcional por enquanto)"}</Rotulo>
           <Entrada id="codigo" name="codigo" required={!portaAberta} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ANUBIS-…" defaultValue={estado.valores?.codigo} className="font-titulo tracking-[0.12em] uppercase" />
-          {portaAberta && <p className="mt-2 font-leitura text-base text-pergaminho/70 italic">A porta está aberta para os primeiros da casa: sem convite, deixe em branco.</p>}
+          {portaAberta && <p className="mt-2 font-leitura text-base text-pergaminho/95 italic">A porta está aberta para os primeiros da casa: sem convite, deixe em branco.</p>}
         </div>
-        <div className="space-y-3 font-leitura text-lg text-pergaminho/85">
+        <div className="space-y-3 font-leitura text-lg text-pergaminho/95">
           <label className="flex items-start gap-3">
             <input type="checkbox" name="maior18" defaultChecked={estado.valores?.maior18 === "on"} className="mt-1.5 accent-[var(--color-brasa)]" />
             <span>Tenho 18 anos ou mais.</span>

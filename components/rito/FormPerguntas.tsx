@@ -47,7 +47,7 @@ export function FormPerguntas({ perguntas }: { perguntas: Pergunta[] }) {
                 aria-pressed={marcada}
                 onClick={() => responder(i)}
                 className={`w-full border px-4 py-3 text-left font-leitura text-lg transition-colors ${
-                  marcada ? "border-ouro bg-sangue/45 text-pergaminho" : "border-bronze/40 text-pergaminho/85 hover:border-ouro/60"
+                  marcada ? "border-ouro bg-sangue/45 text-pergaminho" : "border-bronze/40 text-pergaminho/95 hover:border-ouro/60"
                 }`}
               >
                 {o.texto}

@@ -14,7 +14,7 @@ export function AcoesMembro({ alvo, sigo, bloqueei }: { alvo: string; sigo: bool
         <button
           type="button"
           onClick={() => iniciar(async () => { mudar({ sigo: !estado.sigo }); await seguir(alvo, !estado.sigo); })}
-          className={`border px-4 py-2 font-titulo text-sm tracking-[0.08em] ${estado.sigo ? "border-ouro text-ouro" : "border-bronze/50 text-pergaminho/90 hover:border-ouro/70"}`}
+          className={`border px-4 py-2 font-titulo text-sm tracking-[0.08em] ${estado.sigo ? "border-ouro text-ouro" : "border-bronze/50 text-pergaminho/95 hover:border-ouro/70"}`}
         >
           {estado.sigo ? "Seguindo" : "Seguir"}
         </button>

@@ -2,14 +2,14 @@ import type { ComponentProps, ReactNode } from "react";
 
 export function Rotulo({ children, htmlFor }: { children: ReactNode; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block font-leitura text-lg text-pergaminho/90">
+    <label htmlFor={htmlFor} className="mb-1.5 block font-leitura text-lg text-pergaminho/95">
       {children}
     </label>
   );
 }
 
 const estiloCampo =
-  "w-full border-0 border-b border-bronze/60 bg-transparent px-0 py-2 text-lg text-pergaminho placeholder:text-cinza/70 focus:border-ouro focus:ring-0 focus:outline-none";
+  "w-full border-0 border-b border-bronze/60 bg-transparent px-0 py-2 text-lg text-pergaminho placeholder:text-cinza focus:border-ouro focus:ring-0 focus:outline-none";
 
 export function Entrada(p: ComponentProps<"input">) {
   return <input {...p} className={`${estiloCampo} ${p.className ?? ""}`} />;

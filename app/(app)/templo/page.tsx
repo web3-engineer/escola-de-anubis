@@ -39,7 +39,7 @@ export default async function Templo() {
       <header className="relative">
         <Link href="/perfil" className="absolute top-1 right-0 text-sm text-cinza hover:text-pergaminho md:hidden">Perfil</Link>
         <h1 className="font-titulo text-[1.9rem] leading-tight tracking-[0.03em] text-ouro">{saudacao(s.perfil.nome_exibicao)}</h1>
-        <p className="mt-1 font-leitura text-lg text-pergaminho/75 italic">
+        <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">
           Capítulo {cap.n}, {cap.nome}. {cap.tema}
         </p>
       </header>
@@ -58,7 +58,7 @@ export default async function Templo() {
         <Painel as="article">
           <p className="font-titulo text-[0.78rem] tracking-[0.22em] text-brasa">LEITURA PARA VOCÊ · {nomeTradicao(leitura.tradicao).toUpperCase()}</p>
           <h2 className="mt-1 font-titulo text-[1.35rem] text-ouro">{leitura.titulo}</h2>
-          <p className="mt-2 font-leitura text-lg text-pergaminho/85">{leitura.resumo}</p>
+          <p className="mt-2 font-leitura text-lg text-pergaminho/95">{leitura.resumo}</p>
           <Link href={`/biblioteca/v/${leitura.slug}`} className="mt-3 inline-block text-sm text-ouro underline-offset-4 hover:underline">
             Ler o verbete
           </Link>
@@ -82,7 +82,7 @@ export default async function Templo() {
               <li key={p.id}>
                 <Link href={`/forum/p/${p.id}`} className="block py-3 hover:bg-carvao/60">
                   <span className="font-titulo text-[0.75rem] tracking-[0.18em] text-bronze uppercase">{TIPO_POST[p.tipo] ?? p.tipo}</span>
-                  <p className="line-clamp-2 font-leitura text-lg text-pergaminho/90">{p.texto}</p>
+                  <p className="line-clamp-2 font-leitura text-lg text-pergaminho/95">{p.texto}</p>
                 </Link>
               </li>
             ))}

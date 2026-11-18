@@ -8,7 +8,7 @@ export default function Offline() {
     <main className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-6 text-center">
       <Ankh tamanho={40} className="text-ouro" />
       <h1 className="mt-6 font-titulo text-[1.8rem] tracking-[0.05em] text-ouro">Sem conexão</h1>
-      <p className="mt-3 max-w-[38ch] font-leitura text-xl text-pergaminho/80 italic">
+      <p className="mt-3 max-w-[38ch] font-leitura text-xl text-pergaminho/95 italic">
         O Oráculo e o Fórum precisam de internet. O seu Selo e os textos da Biblioteca que você já abriu continuam aqui.
       </p>
       {/* <a> de propósito: offline, o roteador do Next não consegue buscar a página; o service worker serve a cópia guardada. */}

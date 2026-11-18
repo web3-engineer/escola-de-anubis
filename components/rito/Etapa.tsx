@@ -18,7 +18,7 @@ export function Etapa({ n, titulo, children }: { n?: number; titulo: string; chi
         </ol>
       )}
       <h1 className="font-titulo text-[1.9rem] leading-tight tracking-[0.04em] text-ouro">{titulo}</h1>
-      {children && <div className="mx-auto mt-3 max-w-[46ch] font-leitura text-lg text-pergaminho/80 italic">{children}</div>}
+      {children && <div className="mx-auto mt-3 max-w-[46ch] font-leitura text-lg text-pergaminho/95 italic">{children}</div>}
     </header>
   );
 }

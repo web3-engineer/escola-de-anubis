@@ -13,7 +13,7 @@ export function ListaConversas({ conversas, atual }: { conversas: { id: string; 
         )}
         {conversas.map((c) => (
           <li key={c.id}>
-            <Link href={`/oraculo/${c.id}`} aria-current={c.id === atual ? "page" : undefined} className={`line-clamp-1 font-leitura text-lg ${c.id === atual ? "text-ouro" : "text-pergaminho/80 hover:text-pergaminho"}`}>
+            <Link href={`/oraculo/${c.id}`} aria-current={c.id === atual ? "page" : undefined} className={`line-clamp-1 font-leitura text-lg ${c.id === atual ? "text-ouro" : "text-pergaminho/95 hover:text-pergaminho"}`}>
               {c.titulo}
             </Link>
           </li>

@@ -1,6 +1,6 @@
 export function Regras({ sala }: { sala: "a" | "b" }) {
   return (
-    <aside className="mb-8 border-l-2 border-brasa bg-sangue/15 px-5 py-4 text-[0.98rem] text-pergaminho/90">
+    <aside className="mb-8 border-l-2 border-brasa bg-sangue/15 px-5 py-4 text-[0.98rem] text-pergaminho/95">
       <p className="mb-2 font-titulo text-sm tracking-[0.18em] text-brasa">REGRAS DA SALA</p>
       <ul className="list-disc space-y-1 pl-5 marker:text-bronze">
         <li>Estudo, não receita. Nada aqui substitui médico, farmacêutico ou a lei.</li>

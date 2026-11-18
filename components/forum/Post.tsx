@@ -29,13 +29,13 @@ export function Avatar({ nome, url, tamanho = 36 }: { nome: string; url: string 
 export function Post({ p, completo = false }: { p: PostVisto; completo?: boolean }) {
   const corpo = (
     <>
-      <p className={`font-leitura text-[1.15rem] leading-relaxed whitespace-pre-line text-pergaminho/90 ${completo ? "" : "line-clamp-6"}`}>{p.texto}</p>
+      <p className={`font-leitura text-[1.15rem] leading-relaxed whitespace-pre-line text-pergaminho/95 ${completo ? "" : "line-clamp-6"}`}>{p.texto}</p>
       {completo && p.caderno && (
         <dl className="mt-4 space-y-3">
           {Object.entries(p.caderno).map(([k, v]) => (
             <div key={k}>
               <dt className="font-titulo text-[0.75rem] tracking-[0.18em] text-brasa uppercase">{ROTULOS_CADERNO[k] ?? k}</dt>
-              <dd className="font-leitura text-lg whitespace-pre-line text-pergaminho/90">{v}</dd>
+              <dd className="font-leitura text-lg whitespace-pre-line text-pergaminho/95">{v}</dd>
             </div>
           ))}
         </dl>

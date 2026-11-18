@@ -33,7 +33,7 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
         <Avatar nome={p.nome_exibicao} url={p.avatar_url} tamanho={72} />
         <div className="min-w-0 flex-1">
           <h1 className="font-titulo text-[1.8rem] tracking-[0.03em] text-ouro">{p.nome_exibicao}</h1>
-          {ceu.length > 0 && <p className="font-leitura text-lg text-pergaminho/80 italic">{ceu.join(" · ")}</p>}
+          {ceu.length > 0 && <p className="font-leitura text-lg text-pergaminho/95 italic">{ceu.join(" · ")}</p>}
           {p.capitulo && <p className="text-sm text-cinza">Capítulo {p.capitulo}, {capitulo(p.capitulo).nome}</p>}
         </div>
         {!eu && <AcoesMembro alvo={id} sigo={!!sigo} bloqueei={!!bloqueei} />}

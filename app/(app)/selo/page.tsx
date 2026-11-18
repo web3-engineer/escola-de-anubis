@@ -32,7 +32,7 @@ export default async function Selo() {
       <header className="text-center">
         <p className="font-titulo text-sm tracking-[0.22em] text-bronze">MEU SELO</p>
         <h1 className="mt-2 font-titulo text-[2rem] tracking-[0.04em] text-ouro">{s.perfil.nome_exibicao}</h1>
-        <p className="mt-2 font-leitura text-lg text-pergaminho/80 italic">
+        <p className="mt-2 font-leitura text-lg text-pergaminho/95 italic">
           Sol em {NOME_SIGNO[sol.signo]} · Lua em {NOME_SIGNO[lua.signo]}
           {asc ? ` · Ascendente em ${NOME_SIGNO[asc.signo]}` : ""}
         </p>
@@ -64,7 +64,7 @@ export default async function Selo() {
       </Leitura>
       <Leitura rotulo={`Capítulo ${cap.n} do despertar`} titulo={cap.nome} texto={leCap?.corpo}>
         {leCap?.extra.pratica && (
-          <p className="mt-5 border-l-2 border-ouro/60 pl-4 font-leitura text-lg text-pergaminho/90">
+          <p className="mt-5 border-l-2 border-ouro/60 pl-4 font-leitura text-lg text-pergaminho/95">
             <span className="font-titulo text-sm tracking-[0.15em] text-ouro">PRÁTICA DA SEMANA · </span>
             {leCap.extra.pratica}
           </p>

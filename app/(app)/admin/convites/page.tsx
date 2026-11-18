@@ -31,7 +31,7 @@ export default async function Convites() {
         {((data ?? []) as Convite[]).map((c) => (
           <li key={c.codigo} className="flex flex-wrap items-center gap-4 py-3">
             <code className="font-titulo tracking-[0.1em] text-ouro select-all">{c.codigo}</code>
-            <span className="text-sm text-pergaminho/80">{c.nota}</span>
+            <span className="text-sm text-pergaminho/95">{c.nota}</span>
             <span className="ml-auto text-sm text-cinza">{estado(c)}</span>
             {!c.revogado && !c.usado_por && (
               <form action={revogarConvite.bind(null, c.codigo)}><button type="submit" className="text-sm text-cinza hover:text-brasa">Revogar</button></form>

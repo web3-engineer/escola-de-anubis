@@ -18,7 +18,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
     <div className="space-y-10">
       <header>
         <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">Biblioteca</h1>
-        <p className="mt-1 font-leitura text-lg text-pergaminho/75 italic">Estudo sério: cada afirmação com autor, obra e página.</p>
+        <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">Estudo sério: cada afirmação com autor, obra e página.</p>
         <div className="mt-6"><Busca q={q} /></div>
       </header>
 
@@ -33,7 +33,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
                 <Link href={r.href} className="block border-l-2 border-bronze/40 py-1 pl-4 hover:border-ouro">
                   <span className="font-titulo text-[0.72rem] tracking-[0.2em] text-brasa">{r.tipo === "verbete" ? "VERBETE" : r.tipo === "livro" ? "LIVRO" : "TRECHO DE LIVRO"}</span>
                   <p className="font-titulo text-[1.05rem] text-ouro">{r.titulo}</p>
-                  <p className="font-leitura text-[1.05rem] text-pergaminho/80">{r.trecho}</p>
+                  <p className="font-leitura text-[1.05rem] text-pergaminho/95">{r.trecho}</p>
                 </Link>
               </li>
             ))}
@@ -56,7 +56,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
           </section>
           <section>
             <h2 className="mb-1 font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Livros</h2>
-            <p className="mb-5 font-leitura text-lg text-pergaminho/70 italic">Obras raras em domínio público, traduzidas pela Escola. Leia em pergaminho ou ouça.</p>
+            <p className="mb-5 font-leitura text-lg text-pergaminho/95 italic">Obras raras em domínio público, traduzidas pela Escola. Leia em pergaminho ou ouça.</p>
             <div className="space-y-8">
               {ESTANTES.map((e) => {
                 const livros = obras
@@ -73,7 +73,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
                             {o.serie && <span className="font-titulo text-[0.68rem] tracking-[0.18em] text-bronze">{o.serie.toUpperCase()}{o.ordem ? ` · ${o.ordem}` : ""}</span>}
                             <span className="font-titulo text-[1.02rem] leading-snug text-ouro">{o.titulo}</span>
                             <span className="mt-1 text-sm text-cinza">{o.autor}, {o.ano}</span>
-                            <span className="mt-2 line-clamp-3 font-leitura text-[1.02rem] leading-snug text-pergaminho/80">{o.resumo}</span>
+                            <span className="mt-2 line-clamp-3 font-leitura text-[1.02rem] leading-snug text-pergaminho/95">{o.resumo}</span>
                           </Link>
                         </li>
                       ))}

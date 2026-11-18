@@ -69,10 +69,10 @@ export function Editor({ userId, espaco = "forum", tipos, inicial }: { userId: s
 
         {tipos.length > 1 && (
           <fieldset>
-            <legend className="mb-2 font-leitura text-lg text-pergaminho/90">Tipo</legend>
+            <legend className="mb-2 font-leitura text-lg text-pergaminho/95">Tipo</legend>
             <div className="flex flex-wrap gap-2">
               {tipos.map((t) => (
-                <label key={t} className={`cursor-pointer border px-3 py-1.5 text-sm ${tipo === t ? "border-ouro bg-sangue/40 text-ouro" : "border-bronze/40 text-pergaminho/80"}`}>
+                <label key={t} className={`cursor-pointer border px-3 py-1.5 text-sm ${tipo === t ? "border-ouro bg-sangue/40 text-ouro" : "border-bronze/40 text-pergaminho/95"}`}>
                   <input type="radio" name="tipo" value={t} checked={tipo === t} onChange={() => setTipo(t)} className="sr-only" />
                   {TIPOS_POST[t]}
                 </label>
@@ -116,7 +116,7 @@ export function Editor({ userId, espaco = "forum", tipos, inicial }: { userId: s
         </div>
 
         <div>
-          <p className="mb-2 font-leitura text-lg text-pergaminho/90">Fotos (até 4)</p>
+          <p className="mb-2 font-leitura text-lg text-pergaminho/95">Fotos (até 4)</p>
           {fotos.length > 0 && (
             <ul className="mb-3 flex flex-wrap gap-2">
               {fotos.map((f) => (

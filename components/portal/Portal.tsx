@@ -37,7 +37,7 @@ export function Portal() {
         Escola de Anúbis
       </h1>
       <p
-        className="surgir mt-4 max-w-[34ch] text-center font-leitura text-xl leading-snug text-pergaminho/85 italic"
+        className="surgir mt-4 max-w-[34ch] text-center font-leitura text-xl leading-snug text-pergaminho/95 italic"
         style={{ animationDelay: "1.6s" }}
       >
         Para quem acorda às três da manhã e não tem com quem falar sobre isso.
@@ -55,7 +55,7 @@ export function Portal() {
         </Link>
       </div>
 
-      <p className="surgir mt-14 text-center text-xs text-cinza/80" style={{ animationDelay: "2.4s" }}>
+      <p className="surgir mt-14 text-center text-xs text-cinza" style={{ animationDelay: "2.4s" }}>
         Escola fechada, por convite. Para maiores de 18 anos.
       </p>
     </main>

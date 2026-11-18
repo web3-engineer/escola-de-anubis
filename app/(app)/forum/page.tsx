@@ -16,7 +16,7 @@ export default async function Forum({ searchParams }: { searchParams: Promise<{ 
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">Fórum dos Despertos</h1>
-          <p className="mt-1 font-leitura text-lg text-pergaminho/75 italic">Em ordem de chegada. Sem algoritmo, sem placar.</p>
+          <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">Em ordem de chegada. Sem algoritmo, sem placar.</p>
         </div>
         <BotaoLink href="/forum/novo">Escrever relato</BotaoLink>
       </header>

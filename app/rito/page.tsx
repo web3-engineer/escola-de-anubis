@@ -20,7 +20,7 @@ export default function Rito() {
   return (
     <div className="text-center">
       <h1 className="font-titulo text-[2rem] tracking-[0.05em] text-ouro">O rito de entrada</h1>
-      <p className="mx-auto mt-3 max-w-[44ch] font-leitura text-xl text-pergaminho/85 italic">
+      <p className="mx-auto mt-3 max-w-[44ch] font-leitura text-xl text-pergaminho/95 italic">
         Ninguém entra aqui como usuário. Você entra como centelha, com nome, céu e capítulo.
       </p>
       <FaixaHieroglifos className="my-9" />
@@ -30,7 +30,7 @@ export default function Rito() {
             <span className="mt-0.5 font-titulo text-lg text-brasa">{i + 1}</span>
             <div>
               <p className="font-titulo text-[1.02rem] tracking-[0.04em] text-ouro">{t}</p>
-              <p className="font-leitura text-lg leading-snug text-pergaminho/80">{d}</p>
+              <p className="font-leitura text-lg leading-snug text-pergaminho/95">{d}</p>
             </div>
           </li>
         ))}

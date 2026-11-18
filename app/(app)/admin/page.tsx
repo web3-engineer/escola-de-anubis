@@ -43,7 +43,7 @@ export default async function Admin() {
         ))}
       </ul>
       <h2 className="mb-3 font-titulo text-[1.1rem] text-ouro">Oráculo, últimos 7 dias</h2>
-      <table className="w-full text-left text-pergaminho/90">
+      <table className="w-full text-left text-pergaminho/95">
         <thead className="text-sm text-cinza"><tr><th className="py-1">Dia</th><th>Perguntas</th><th>Custo estimado (US$)</th></tr></thead>
         <tbody>
           {[...porDia.entries()].sort().reverse().map(([dia, d]) => (

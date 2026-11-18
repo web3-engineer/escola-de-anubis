@@ -72,11 +72,11 @@ export function LeitorLivro({ obra, cap, secoes, ativa, aoOuvir }: Props) {
               <li key={s.ancora} id={s.ancora} data-ativa={ativa === s.ancora} className={`group scroll-mt-24 rounded-sm px-2 py-1 transition-colors target:bg-[rgb(192_57_43/0.12)] ${nota ? "text-[0.85em] opacity-85" : ""} ${lado ? "md:grid md:grid-cols-2 md:gap-8" : ""}`}>
                 <p className="whitespace-pre-line">{s.traducao}</p>
                 {mostrarOriginal && (
-                  <p lang="en" className={`whitespace-pre-line text-[0.85em] text-[#6b5236] italic ${lado ? "mt-2 md:mt-0" : "mt-2 border-l-2 border-[#b08d57] pl-3"}`}>
+                  <p lang="en" className={`whitespace-pre-line text-[0.85em] text-[#49321e] italic ${lado ? "mt-2 md:mt-0" : "mt-2 border-l-2 border-[#b08d57] pl-3"}`}>
                     {s.original}
                   </p>
                 )}
-                <div className="mt-1 flex gap-4 font-titulo text-[0.7rem] tracking-[0.15em] text-[#8a6a3b] opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                <div className="mt-1 flex gap-4 font-titulo text-[0.7rem] tracking-[0.15em] text-[#543819] opacity-100 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                   <a href={`#${s.ancora}`} aria-label={`Link para ${s.ancora}`}>{s.ancora.replace("-", ":")}</a>
                   {!lado && (
                     <button type="button" onClick={() => alternar(s.ancora)} aria-expanded={abertos.has(s.ancora)}>
