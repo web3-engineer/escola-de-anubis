@@ -27,6 +27,8 @@ export function Editor({ userId, espaco = "forum", tipos, inicial }: { userId: s
   const [fotos, setFotos] = useState<Foto[]>([]);
   const [subindo, setSubindo] = useState(false);
   const [erroFoto, setErroFoto] = useState<string>();
+  // datetime-local não tem fuso: converte no aparelho para ISO com fuso, senão o servidor (UTC) erra em 3 horas.
+  const [ocorridoIso, setOcorridoIso] = useState(estado.valores?.ocorrido_em ?? "");
   const entradaFotos = useRef<HTMLInputElement>(null);
   const v = estado.valores ?? {};
 
@@ -97,7 +99,15 @@ export function Editor({ userId, espaco = "forum", tipos, inicial }: { userId: s
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <Rotulo htmlFor="ocorrido_em">Quando aconteceu (opcional)</Rotulo>
-            <Entrada id="ocorrido_em" name="ocorrido_em" type="datetime-local" defaultValue={v.ocorrido_em} />
+            <Entrada
+              id="ocorrido_em"
+              type="datetime-local"
+              onChange={(e) => {
+                const d = new Date(e.target.value);
+                setOcorridoIso(e.target.value && !Number.isNaN(d.getTime()) ? d.toISOString() : "");
+              }}
+            />
+            <input type="hidden" name="ocorrido_em" value={ocorridoIso} />
           </div>
           <div>
             <Rotulo htmlFor="local_texto">Onde (opcional)</Rotulo>

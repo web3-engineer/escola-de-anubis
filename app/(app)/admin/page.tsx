@@ -17,16 +17,15 @@ export default async function Admin() {
     s.supabase.from("posts").select("id", { count: "exact", head: true }),
     s.supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "aberta"),
     s.supabase.from("alquimia_applications").select("user_id", { count: "exact", head: true }).eq("status", "pendente"),
-    s.supabase.from("oracle_messages").select("papel, tokens_entrada, tokens_saida, criado_em").gte("criado_em", desde),
+    s.supabase.rpc("uso_oraculo", { desde }),
   ]);
-  const porDia = new Map<string, { perguntas: number; usd: number }>();
-  for (const m of (msgs.data ?? []) as { papel: string; tokens_entrada: number | null; tokens_saida: number | null; criado_em: string }[]) {
-    const dia = m.criado_em.slice(0, 10);
-    const d = porDia.get(dia) ?? { perguntas: 0, usd: 0 };
-    if (m.papel === "user") d.perguntas++;
-    else d.usd += custo(m.tokens_entrada ?? 0, m.tokens_saida ?? 0);
-    porDia.set(dia, d);
-  }
+  // Totais de todos os membros (função do banco, só para admin; não expõe o texto das conversas).
+  const porDia = new Map<string, { perguntas: number; usd: number }>(
+    ((msgs.data ?? []) as { dia: string; perguntas: number; tokens_entrada: number; tokens_saida: number }[]).map((d) => [
+      d.dia,
+      { perguntas: d.perguntas, usd: custo(Number(d.tokens_entrada), Number(d.tokens_saida)) },
+    ]),
+  );
   const numeros: [string, number | null][] = [
     ["Membros", membros.count],
     ["Relatos e cadernos", posts.count],

@@ -29,4 +29,12 @@ describe("limparLinks", () => {
   it("ignora barra final e fragmento ao comparar", () => {
     expect(limparLinks("[n](https://nasa.gov/a/)", ok)).toBe("[n](https://nasa.gov/a/)");
   });
+  it("furos achados na revisão: www sem esquema, HTTPS maiúsculo, //host, imagem e definição de referência", () => {
+    expect(limparLinks("veja www.inventado.org/relato agora", ok)).toBe("veja  agora");
+    expect(limparLinks("HTTPS://fake.com/x e Https://nasa.gov/a", ok)).toBe(" e Https://nasa.gov/a");
+    expect(limparLinks("[x](//fake.com) e [y](/\\fake.com)", ok)).toBe("x e y");
+    expect(limparLinks("![p](//fake.com/p.png) ![q](/biblioteca/a.png)", ok)).toBe("p q");
+    expect(limparLinks("[r][1]\n\n[1]: //fake.com/x", ok)).toBe("[r][1]\n\n");
+    expect(limparLinks("[n](https://nasa.gov/a \"título\")", ok)).toBe("[n](https://nasa.gov/a \"título\")");
+  });
 });

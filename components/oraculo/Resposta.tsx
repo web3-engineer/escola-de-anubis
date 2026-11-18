@@ -11,10 +11,10 @@ const NOMES: [keyof Camadas, string, string][] = [
 ];
 
 /** As três camadas: abas no celular, seções empilhadas no desktop. Uma resposta sem seções aparece inteira. */
-export function Resposta({ camadas, verbetes }: { camadas: Camadas; verbetes: Record<string, string> }) {
+export function Resposta({ camadas, verbetes, links }: { camadas: Camadas; verbetes: Record<string, string>; links: string[] }) {
   const presentes = NOMES.filter(([k]) => camadas[k]);
   const [aba, setAba] = useState<keyof Camadas>(presentes[0]?.[0] ?? "pessoal");
-  if (presentes.length <= 1) return <MarkdownOraculo texto={presentes[0] ? camadas[presentes[0][0]] : ""} verbetes={verbetes} />;
+  if (presentes.length <= 1) return <MarkdownOraculo texto={presentes[0] ? camadas[presentes[0][0]] : ""} verbetes={verbetes} links={links} />;
   return (
     <div>
       <div role="tablist" className="mb-4 flex border-b border-bronze/30 md:hidden">
@@ -37,7 +37,7 @@ export function Resposta({ camadas, verbetes }: { camadas: Camadas; verbetes: Re
             <p className="mb-2 hidden font-titulo text-[0.75rem] tracking-[0.2em] text-brasa md:block">
               {nome.toUpperCase()} <span className="tracking-normal text-cinza normal-case">· {sub}</span>
             </p>
-            <MarkdownOraculo texto={camadas[k]} verbetes={verbetes} />
+            <MarkdownOraculo texto={camadas[k]} verbetes={verbetes} links={links} />
           </section>
         ))}
       </div>

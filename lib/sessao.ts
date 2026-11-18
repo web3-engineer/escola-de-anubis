@@ -9,6 +9,7 @@ export type Perfil = {
   avatar_url: string | null;
   papel: "membro" | "admin";
   alquimia_status: "nenhum" | "pendente" | "aprovado" | "recusado";
+  alquimia_salas: ("a" | "b")[];
   rito_etapa: EtapaRito;
   capitulo: number | null;
   visibilidade: Record<string, boolean>;

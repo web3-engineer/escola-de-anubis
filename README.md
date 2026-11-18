@@ -27,7 +27,6 @@ Copie as chaves que o comando mostra para `.env.local`:
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...        # ANON_KEY do `npx supabase status -o env`
 SUPABASE_SERVICE_ROLE_KEY=...            # SERVICE_ROLE_KEY
-ORACULO_LIMITE_DIARIO=20
 ADMIN_EMAILS=seu@email                   # quem vira admin no login (sem precisar de convite)
 ANTHROPIC_API_KEY=...                    # sem ela o Oráculo responde "ainda não foi desperto"
 ```
@@ -75,11 +74,13 @@ Tudo em Markdown versionado, editável sem mexer em código:
    - rodar as migrações (`npx supabase db push`);
    - configurar Auth: Site URL, redirect `https://<domínio>/auth/callback` e provedor Google;
    - criar o projeto na Vercel com as variáveis acima.
-5. **E-mail do link mágico:** o e-mail embutido do Supabase tem limite baixo. Quando houver domínio, ligar SMTP próprio (Resend) no Supabase Auth.
-6. **Domínio próprio** (começa em `*.vercel.app`).
+5. **Modelo de e-mail do link mágico no Supabase cloud** (Auth → Email Templates → Magic Link e Confirm signup): use o conteúdo de `supabase/templates/link-magico.html`. Ele aponta para `/auth/confirmar?token_hash=…`, que funciona mesmo quando o e-mail abre em outro navegador.
+6. **E-mail do link mágico:** o e-mail embutido do Supabase tem limite baixo. Quando houver domínio, ligar SMTP próprio (Resend) no Supabase Auth.
+7. **Domínio próprio** (começa em `*.vercel.app`).
 
 ## Operação
 
 - **Admin** (`/admin`): convites (uso único, com validade), candidaturas da Alquimia, fila de denúncias (ocultar, remover, suspender) e custo do Oráculo.
-- **Desligar o service worker** em emergência: crie `app/sw-desligar/route.ts` respondendo 200. Na próxima abertura, o SW limpa os caches e se desregistra. Depois apague o arquivo.
+- **Desligar o service worker** em emergência: crie `app/sw-desligar/route.ts` respondendo 200 e publique. Em até 10 minutos de uso, cada aparelho limpa os caches e desregistra o SW. Depois de alguns dias, apague o arquivo.
+- **Limite do Oráculo:** linha `oraculo_limite_diario` na tabela `config` (padrão 20). A cota é reservada no banco antes de chamar o Claude; apagar mensagens não devolve vaga.
 - **Ícones do PWA:** `node scripts/icones.mjs`.

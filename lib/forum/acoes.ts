@@ -14,7 +14,7 @@ const Post = z.object({
   espaco: z.enum(["forum", "alquimia_a", "alquimia_b"]),
   tipo: z.enum(Object.keys(TIPOS_POST) as [keyof typeof TIPOS_POST, ...(keyof typeof TIPOS_POST)[]]),
   texto: z.string().trim().min(1, "Escreva o relato.").max(8000, "O texto passou de 8000 caracteres."),
-  ocorrido_em: z.string().optional(),
+  ocorrido_em: z.iso.datetime({ offset: true, message: "Data do acontecido inválida." }).optional(),
   local_texto: z.string().trim().max(120).optional(),
   fotos: z.array(z.string()).max(4, "No máximo 4 fotos."),
   caderno: z.record(z.string(), z.string().max(4000)).nullable(),
@@ -51,7 +51,7 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
       tipo: d.tipo,
       texto: d.texto,
       caderno: d.caderno,
-      ocorrido_em: d.ocorrido_em ? new Date(d.ocorrido_em).toISOString() : null,
+      ocorrido_em: d.ocorrido_em ?? null,
       local_texto: d.local_texto ?? null,
     })
     .select("id")

@@ -3,9 +3,11 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { exigirAdmin } from "@/lib/sessao";
+import { criarClienteAdmin } from "@/lib/supabase/admin";
 
 const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const codigoNovo = () => `ANUBIS-${[...randomBytes(6)].map((b) => ALFABETO[b % ALFABETO.length]).join("")}`;
+// 12 caracteres de 32 símbolos (~1e18 combinações): inviável de adivinhar pela API pública convite_valido.
+const codigoNovo = () => `ANUBIS-${[...randomBytes(12)].map((b) => ALFABETO[b % ALFABETO.length]).join("")}`;
 
 export async function gerarConvite(form: FormData) {
   const s = await exigirAdmin();
@@ -34,7 +36,15 @@ export async function moderar(reportId: string, acao: "ocultar" | "remover" | "s
   if (!r) return;
   const tabela = r.alvo_tipo === "post" ? "posts" : r.alvo_tipo === "comment" ? "comments" : null;
   if (acao === "ocultar" && tabela) await s.supabase.from(tabela).update({ oculto: true }).eq("id", r.alvo_id);
-  if (acao === "remover" && tabela) await s.supabase.from(tabela).delete().eq("id", r.alvo_id);
+  if (acao === "remover" && tabela) {
+    // Apaga também as fotos do Storage, senão o caminho poderia ser reusado num relato novo.
+    if (tabela === "posts") {
+      const { data: imgs } = await s.supabase.from("post_images").select("path").eq("post_id", r.alvo_id);
+      const paths = (imgs ?? []).map((i: { path: string }) => i.path);
+      if (paths.length) await criarClienteAdmin().storage.from("fotos").remove(paths);
+    }
+    await s.supabase.from(tabela).delete().eq("id", r.alvo_id);
+  }
   if (acao === "suspender") {
     let alvo = r.alvo_id;
     if (tabela) {

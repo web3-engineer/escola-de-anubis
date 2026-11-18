@@ -4,7 +4,7 @@
  * - Nunca guarda /api, /auth, /rito, /admin nem nada de outro domínio (Supabase, Anthropic).
  * - Interruptor: se /sw-desligar responder 200, o SW limpa os caches e se desregistra.
  */
-const VERSAO = "anubis-v1";
+const VERSAO = "anubis-v2";
 const CASCA = ["/offline", "/manifest.webmanifest", "/icones/icone-192.png", "/icones/icone-512.png", "/arte/anubis.webp"];
 const GUARDAR = [/^\/selo$/, /^\/biblioteca(\/.*)?$/, /^\/templo$/];
 const NUNCA = [/^\/api\//, /^\/auth\//, /^\/rito/, /^\/admin/];
@@ -13,23 +13,28 @@ self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(CASCA)).then(() => self.skipWaiting()));
 });
 
+/** Interruptor de emergência: se /sw-desligar responder 200, limpa tudo e se desregistra. */
+async function desligarSePedido() {
+  const r = await fetch("/sw-desligar", { cache: "no-store" }).catch(() => null);
+  if (!r || !r.ok) return false;
+  for (const k of await caches.keys()) await caches.delete(k);
+  await self.registration.unregister();
+  return true;
+}
+let ultimaChecagem = 0;
+
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     (async () => {
-      const r = await fetch("/sw-desligar", { cache: "no-store" }).catch(() => null);
-      if (r && r.ok) {
-        for (const k of await caches.keys()) await caches.delete(k);
-        await self.registration.unregister();
-        return;
-      }
+      if (await desligarSePedido()) return;
       for (const k of await caches.keys()) if (k !== VERSAO) await caches.delete(k);
       await self.clients.claim();
     })(),
   );
 });
 
-self.addEventListener("message", async (e) => {
-  if (e.data === "limpar") for (const k of await caches.keys()) await caches.delete(k);
+self.addEventListener("message", (e) => {
+  if (e.data === "limpar") e.waitUntil((async () => { for (const k of await caches.keys()) await caches.delete(k); })());
 });
 
 self.addEventListener("fetch", (e) => {
@@ -53,6 +58,11 @@ self.addEventListener("fetch", (e) => {
   }
 
   if (req.mode === "navigate") {
+    // O interruptor também é conferido na navegação (no máximo a cada 10 min): o activate só roda quando o sw.js muda.
+    if (Date.now() - ultimaChecagem > 10 * 60 * 1000) {
+      ultimaChecagem = Date.now();
+      e.waitUntil(desligarSePedido());
+    }
     e.respondWith(
       (async () => {
         try {

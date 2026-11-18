@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { exigirMembro } from "@/lib/sessao";
+import { exigirMembro, obterSessao } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 
 const CAMPOS = ["sol", "lua", "asc", "capitulo"] as const;
@@ -15,7 +15,8 @@ export async function atualizarVisibilidade(form: FormData) {
 }
 
 export async function sair() {
-  const s = await exigirMembro();
+  const s = await obterSessao();
+  if (!s) redirect("/");
   await s.supabase.auth.signOut();
   redirect("/");
 }
@@ -24,7 +25,9 @@ export type EstadoApagar = { erro?: string };
 
 /** Apaga tudo: fotos do Storage e o usuário do Auth (o resto sai em cascata). */
 export async function apagarConta(_: EstadoApagar, form: FormData): Promise<EstadoApagar> {
-  const s = await exigirMembro();
+  // Qualquer conta logada pode se apagar, mesmo quem parou no meio do rito (LGPD).
+  const s = await obterSessao();
+  if (!s) redirect("/");
   if (String(form.get("confirmacao") ?? "").trim().toUpperCase() !== "APAGAR") return { erro: "Digite APAGAR para confirmar." };
   const admin = criarClienteAdmin();
   const { data: arquivos } = await admin.storage.from("fotos").list(s.user.id, { limit: 1000 });

@@ -9,13 +9,13 @@ import { separarCamadas, type Camadas } from "@/lib/oraculo/camadas";
 import { MarkdownOraculo, semLinks } from "./MarkdownOraculo";
 import { Resposta } from "./Resposta";
 
-export type Troca = { pergunta: string; camadas: Camadas | null; texto: string };
+export type Troca = { pergunta: string; camadas: Camadas | null; texto: string; links: string[] };
 
 type Evento =
   | { tipo: "inicio"; threadId: string; restantes: number | null }
   | { tipo: "status"; t: string }
   | { tipo: "texto"; t: string }
-  | { tipo: "fim"; texto: string; camadas: Camadas; recusou: boolean }
+  | { tipo: "fim"; texto: string; camadas: Camadas; recusou: boolean; links: string[] }
   | { tipo: "erro"; mensagem: string };
 
 export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes: r0 }: { threadId?: string; trocas: Troca[]; verbetes: Record<string, string>; restantes: number | null }) {
@@ -58,7 +58,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
           } else if (ev.tipo === "status") setParcial((x) => x && { ...x, status: ev.t });
           else if (ev.tipo === "texto") setParcial((x) => x && { ...x, texto: x.texto + ev.t, status: "" });
           else if (ev.tipo === "fim") {
-            setTrocas((t) => [...t, { pergunta: p, camadas: ev.camadas, texto: ev.texto }]);
+            setTrocas((t) => [...t, { pergunta: p, camadas: ev.camadas, texto: ev.texto, links: ev.links }]);
             setParcial(null);
           } else if (ev.tipo === "erro") throw new Error(ev.mensagem);
         }
@@ -81,7 +81,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
         {trocas.map((t, i) => (
           <li key={i}>
             <p className="mb-4 border-l-2 border-brasa pl-4 font-leitura text-xl text-pergaminho italic">{t.pergunta}</p>
-            {t.camadas ? <Resposta camadas={t.camadas} verbetes={verbetes} /> : <MarkdownOraculo texto={t.texto} verbetes={verbetes} />}
+            {t.camadas ? <Resposta camadas={t.camadas} verbetes={verbetes} links={t.links} /> : <MarkdownOraculo texto={t.texto} verbetes={verbetes} links={t.links} />}
             <Link
               href={`/forum/novo?tipo=relato3h&texto=${encodeURIComponent(t.pergunta)}`}
               className="mt-4 inline-block text-sm text-cinza underline-offset-4 hover:text-pergaminho hover:underline"

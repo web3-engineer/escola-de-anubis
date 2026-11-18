@@ -3,7 +3,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import type { Mapa } from "@/lib/astro/tipos";
 import { separarCamadas } from "@/lib/oraculo/camadas";
-import { podePerguntar } from "@/lib/oraculo/limite";
 import { limparLinks, urlsPermitidas } from "@/lib/oraculo/links";
 import { responder, type Resultado } from "@/lib/oraculo/motor";
 import { contextoPessoal, sistemaFixo } from "@/lib/oraculo/prompt";
@@ -28,9 +27,11 @@ export async function POST(req: NextRequest) {
 
   if (!process.env.ANTHROPIC_API_KEY) return json(503, "O Oráculo ainda não foi desperto: falta a chave da Anthropic no servidor.");
 
-  const admin = s.perfil.papel === "admin";
-  const limite = await podePerguntar(s.supabase, s.user.id, admin);
-  if (!limite.ok) return json(429, "Você já fez as perguntas de hoje. O Oráculo volta a ouvir à meia-noite.");
+  // Reserva a vaga no banco ANTES de chamar o Claude (atômico; apagar mensagens não devolve a cota).
+  const { data: reserva, error: erroReserva } = await s.supabase.rpc("reservar_pergunta");
+  if (erroReserva) return json(500, "Não consegui falar com o Oráculo agora.");
+  if (reserva === null) return json(429, "Você já fez as perguntas de hoje. O Oráculo volta a ouvir à meia-noite.");
+  const restantes = reserva === -1 ? null : (reserva as number);
 
   // Conversa: existente (do próprio usuário, garantido pelo RLS) ou nova.
   let threadId = corpo.data.threadId;
@@ -48,19 +49,23 @@ export async function POST(req: NextRequest) {
   }
 
   const [{ data: anteriores }, { data: chart }] = await Promise.all([
-    s.supabase.from("oracle_messages").select("papel, conteudo").eq("thread_id", threadId).order("criado_em"),
+    s.supabase.from("oracle_messages").select("papel, conteudo, links_validos, no_historico").eq("thread_id", threadId).order("criado_em"),
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).maybeSingle<{ dados: Mapa }>(),
   ]);
-  const historico = (anteriores ?? []).flatMap((m: { papel: string; conteudo: unknown }) =>
-    m.papel === "user" ? [m.conteudo as Anthropic.Beta.BetaMessageParam] : (m.conteudo as Anthropic.Beta.BetaMessageParam[]),
-  );
+  type Anterior = { papel: string; conteudo: unknown; links_validos: string[] | null; no_historico: boolean };
+  const lista = (anteriores ?? []) as Anterior[];
+  // Perguntas recusadas ficam na tela, mas não voltam para o modelo.
+  const historico = lista
+    .filter((m) => m.no_historico)
+    .flatMap((m) => (m.papel === "user" ? [m.conteudo as Anthropic.Beta.BetaMessageParam] : (m.conteudo as Anthropic.Beta.BetaMessageParam[])));
+  const linksDaConversa = lista.flatMap((m) => m.links_validos ?? []);
 
   const cliente = new Anthropic();
   const enc = new TextEncoder();
   const corpoStream = new ReadableStream({
     async start(ctrl) {
       const enviar = (o: object) => ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
-      enviar({ tipo: "inicio", threadId, restantes: limite.restantes === null ? null : limite.restantes - 1 });
+      enviar({ tipo: "inicio", threadId, restantes });
       try {
         const gerador = responder({
           cliente,
@@ -75,24 +80,25 @@ export async function POST(req: NextRequest) {
           passo = await gerador.next();
         }
         const r: Resultado = passo.value;
-        const permitidas = urlsPermitidas(r.blocos);
+        const permitidas = new Set([...linksDaConversa, ...urlsPermitidas(r.blocos)]);
         const texto = limparLinks(r.texto, permitidas);
 
         await s.supabase.from("oracle_messages").insert([
-          { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta },
+          { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta, no_historico: !r.recusou },
           {
             thread_id: threadId,
             user_id: s.user.id,
             papel: "assistant",
             conteudo: r.turno,
             texto,
-            links_validos: [...permitidas],
+            links_validos: [...urlsPermitidas(r.blocos)],
+            no_historico: !r.recusou,
             tokens_entrada: r.tokensEntrada,
             tokens_saida: r.tokensSaida,
           },
         ]);
         await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
-        enviar({ tipo: "fim", texto, camadas: separarCamadas(texto), recusou: r.recusou });
+        enviar({ tipo: "fim", texto, camadas: separarCamadas(texto), recusou: r.recusou, links: [...permitidas] });
       } catch (e) {
         const msg =
           e instanceof Anthropic.RateLimitError

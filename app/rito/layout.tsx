@@ -12,6 +12,7 @@ export default function LayoutRito({ children }: { children: ReactNode }) {
         <Estrela8 tamanho={22} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
       </div>
       <div className="relative w-full max-w-xl">{children}</div>
+      <a href="/conta" className="relative mt-12 text-xs text-cinza hover:text-pergaminho">Minha conta</a>
     </main>
   );
 }

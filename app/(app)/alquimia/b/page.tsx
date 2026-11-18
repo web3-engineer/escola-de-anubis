@@ -10,7 +10,7 @@ import { carregarFeed } from "@/lib/forum/consultas";
 export const metadata = { title: "Sala B · Alquimia" };
 
 export default async function SalaB() {
-  const s = await exigirAlquimia();
+  const s = await exigirAlquimia("b");
   const fichas = listarFichas("b");
   const cadernos = await carregarFeed(s, { espaco: "alquimia_b" });
   return (

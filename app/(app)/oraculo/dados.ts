@@ -1,6 +1,5 @@
 import "server-only";
 import { listarVerbetes } from "@/lib/biblioteca/carregar";
-import { podePerguntar } from "@/lib/oraculo/limite";
 import type { exigirMembro } from "@/lib/sessao";
 
 type Sessao = Awaited<ReturnType<typeof exigirMembro>>;
@@ -8,7 +7,8 @@ type Sessao = Awaited<ReturnType<typeof exigirMembro>>;
 export const mapaVerbetes = () => Object.fromEntries(listarVerbetes().map((v) => [v.slug, v.titulo]));
 
 export async function restantesHoje(s: Sessao) {
-  return (await podePerguntar(s.supabase, s.user.id, s.perfil.papel === "admin")).restantes;
+  const { data } = await s.supabase.rpc("restantes_hoje");
+  return data === -1 || data === null ? null : (data as number);
 }
 
 export async function listarConversas(s: Sessao) {

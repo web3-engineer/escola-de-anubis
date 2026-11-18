@@ -7,10 +7,10 @@ import { lerFicha } from "@/lib/alquimia/fichas";
 export const metadata = { title: "Ficha · Alquimia" };
 
 export default async function PaginaFicha({ params }: PageProps<"/alquimia/ficha/[slug]">) {
-  await exigirAlquimia();
   const { slug } = await params;
   const f = lerFicha(slug);
   if (!f) notFound();
+  await exigirAlquimia(f.sala);
   const ref = (x: (typeof f.fontes)[number]) => `${x.autor}. ${x.obra} (${x.ano})${x.pagina ? `, ${x.pagina}` : ""}.`;
   return (
     <article>
