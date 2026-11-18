@@ -15,5 +15,9 @@ describe("cotas da voz", () => {
     const itens = Array.from({ length: 8 }, (_, i) => ({ chave: `k${i}`, bytes: 100 * MB, ultimo_uso: `2026-11-0${i + 1}` })).reverse();
     expect(escolherDespejo(itens, 700 * MB, 600 * MB)).toEqual(["k0", "k1"]);
   });
+  it("com total informado (lista parcial dos mais antigos) usa o total", () => {
+    const itens = [1, 2, 3].map((i) => ({ chave: `k${i}`, bytes: 100 * MB, ultimo_uso: `2026-11-0${i}` }));
+    expect(escolherDespejo(itens, 700 * MB, 600 * MB, 800 * MB)).toEqual(["k1", "k2"]);
+  });
   it("mês em UTC", () => expect(mesAtual(new Date("2026-11-30T23:59:00Z"))).toBe("2026-11"));
 });

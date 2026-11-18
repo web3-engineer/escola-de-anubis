@@ -14,9 +14,12 @@ export function limitesVoz(env: Record<string, string | undefined> = process.env
   };
 }
 
-/** Passou do teto? Devolve as chaves menos ouvidas a apagar até o total voltar ao alvo. */
-export function escolherDespejo(itens: { chave: string; bytes: number; ultimo_uso: string }[], tetoBytes: number, alvoBytes: number): string[] {
-  let total = itens.reduce((s, i) => s + i.bytes, 0);
+/**
+ * Passou do teto? Devolve as chaves menos ouvidas a apagar até o total voltar ao alvo.
+ * `totalBytes` = total real guardado, quando `itens` é só a lista parcial dos mais antigos (a API devolve até 1000 linhas).
+ */
+export function escolherDespejo(itens: { chave: string; bytes: number; ultimo_uso: string }[], tetoBytes: number, alvoBytes: number, totalBytes?: number): string[] {
+  let total = totalBytes ?? itens.reduce((s, i) => s + i.bytes, 0);
   if (total <= tetoBytes) return [];
   const apagar: string[] = [];
   for (const i of [...itens].sort((a, b) => a.ultimo_uso.localeCompare(b.ultimo_uso))) {
