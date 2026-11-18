@@ -1,16 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { gravarNivelLetra, lerNivelLetra, TAMANHOS_LETRA } from "@/lib/biblioteca/preferencias";
+
+const EVENTO = "anubis:letra";
+const assinar = (f: () => void) => {
+  window.addEventListener(EVENTO, f);
+  window.addEventListener("storage", f);
+  return () => {
+    window.removeEventListener(EVENTO, f);
+    window.removeEventListener("storage", f);
+  };
+};
 
 /** A− / A+ do leitor: 5 tamanhos, lembrados no aparelho. */
 export function ControleLetra() {
-  const [nivel, setNivel] = useState<number | null>(null);
-  useEffect(() => setNivel(lerNivelLetra()), []);
+  const nivel = useSyncExternalStore(assinar, lerNivelLetra, () => null);
   const mudar = (d: number) => {
     const n = Math.min(TAMANHOS_LETRA.length - 1, Math.max(0, (nivel ?? lerNivelLetra()) + d));
-    setNivel(n);
     gravarNivelLetra(n);
+    window.dispatchEvent(new Event(EVENTO));
     document.documentElement.style.setProperty("--letra", `${TAMANHOS_LETRA[n]}px`);
   };
   const botao = "h-9 w-11 border border-bronze/50 bg-noite/80 font-titulo text-ouro transition-colors hover:border-ouro disabled:opacity-35";
