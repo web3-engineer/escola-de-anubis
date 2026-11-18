@@ -32,6 +32,7 @@ Marcado com **[você]**: precisa da sua conta, senha ou cartão. O resto o Claud
    ```
    Para ver o que seria enviado, sem mandar nada: `SITE_URL=https://<endereço> node scripts/supabase-producao.mjs --ver`.
    Se ainda não houver endereço final, use o `*.vercel.app` do passo 3 e rode de novo quando trocar de domínio.
+   - **No plano Free, o Supabase recusa trocar o modelo de e-mail enquanto o e-mail for o embutido.** Até ligar o SMTP (passo 2), o link mágico usa o modelo padrão do Supabase: funciona, mas só quando o e-mail é aberto no mesmo navegador que pediu o link. Depois do SMTP, rode o script de novo para gravar o modelo da Escola.
 
 ## 2. E-mail do link mágico (obrigatório para convidar gente)
 
