@@ -1,11 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { ehEstante, type EstanteSlug } from "./estantes";
 
 export type Fonte = { autor: string; obra: string; ano: number; pagina?: string; link?: string };
 export type VerbeteResumo = { slug: string; titulo: string; tradicao: string; resumo: string; tags: string[] };
 export type Verbete = VerbeteResumo & { corpo: string; fontes: Fonte[]; relacionados: string[] };
 export type Secao = { ancora: string; original: string; traducao: string };
+export type Capitulo = { n: number; titulo: string; secoes: Secao[] };
 export type Texto = {
   obra: string;
   titulo: string;
@@ -14,9 +16,17 @@ export type Texto = {
   tradutor?: string;
   fonte?: string;
   nota?: string;
-  capitulos: { titulo: string; secoes: Secao[] }[];
+  estante: EstanteSlug;
+  resumo: string;
+  edicao?: string;
+  avisoEditorial?: string;
+  paginasAprox?: number;
+  serie?: string;
+  ordem?: number;
+  capitulos: Capitulo[];
   secoes: Secao[];
 };
+export type ObraResumo = Pick<Texto, "obra" | "titulo" | "autor" | "ano" | "tradutor" | "estante" | "resumo" | "serie" | "ordem">;
 
 export const RAIZ_BIBLIOTECA = path.join(process.cwd(), "content", "biblioteca");
 const SLUG = /^[a-z0-9-]+$/;
@@ -74,15 +84,17 @@ export function lerTexto(obra: string, raiz = RAIZ_BIBLIOTECA): Texto | null {
     const { data } = matter(fs.readFileSync(meta, "utf8"));
     const capitulos = arquivos(dir)
       .filter((f) => f !== "obra.md")
-      .map((f) => {
+      .map((f, i) => {
         const { data: c } = matter(fs.readFileSync(path.join(dir, f), "utf8"));
         const secoes = ((c.secoes ?? []) as Secao[]).map((s) => ({
           ancora: String(s.ancora),
           original: String(s.original ?? "").trim(),
           traducao: String(s.traducao ?? "").trim(),
         }));
-        return { titulo: String(c.titulo ?? f), secoes };
+        return { n: i + 1, titulo: String(c.titulo ?? f), secoes };
       });
+    const estante = String(data.estante ?? "");
+    if (!ehEstante(estante)) throw new Error(`Obra ${obra}: estante inválida (${estante || "vazia"})`);
     return {
       obra,
       titulo: String(data.titulo),
@@ -91,13 +103,25 @@ export function lerTexto(obra: string, raiz = RAIZ_BIBLIOTECA): Texto | null {
       ...(data.tradutor ? { tradutor: String(data.tradutor) } : {}),
       ...(data.fonte ? { fonte: String(data.fonte) } : {}),
       ...(data.nota ? { nota: String(data.nota) } : {}),
+      estante,
+      resumo: String(data.resumo ?? "").trim(),
+      ...(data.edicao ? { edicao: String(data.edicao) } : {}),
+      ...(data.aviso_editorial ? { avisoEditorial: String(data.aviso_editorial) } : {}),
+      ...(data.paginas_aprox ? { paginasAprox: Number(data.paginas_aprox) } : {}),
+      ...(data.serie ? { serie: String(data.serie) } : {}),
+      ...(data.ordem !== undefined ? { ordem: Number(data.ordem) } : {}),
       capitulos,
       secoes: capitulos.flatMap((c) => c.secoes),
     };
   });
 }
 
-export function listarObras(raiz = RAIZ_BIBLIOTECA) {
+/** Número do capítulo (1…) que contém a âncora, ou null. */
+export function capituloDaAncora(t: Texto, ancora: string): number | null {
+  return t.capitulos.find((c) => c.secoes.some((s) => s.ancora === ancora))?.n ?? null;
+}
+
+export function listarObras(raiz = RAIZ_BIBLIOTECA): ObraResumo[] {
   const dir = path.join(raiz, "textos");
   if (!fs.existsSync(dir)) return [];
   return fs
@@ -105,5 +129,5 @@ export function listarObras(raiz = RAIZ_BIBLIOTECA) {
     .sort()
     .map((obra) => lerTexto(obra, raiz))
     .filter((t): t is Texto => t !== null)
-    .map(({ obra, titulo, autor, ano, tradutor }) => ({ obra, titulo, autor, ano, tradutor }));
+    .map(({ obra, titulo, autor, ano, tradutor, estante, resumo, serie, ordem }) => ({ obra, titulo, autor, ano, tradutor, estante, resumo, serie, ordem }));
 }

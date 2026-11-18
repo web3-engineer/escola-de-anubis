@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { lerTexto, lerVerbete, listarObras, listarVerbetes } from "./carregar";
+import { capituloDaAncora, lerTexto, lerVerbete, listarObras, listarVerbetes } from "./carregar";
 
 const RAIZ = path.join(__dirname, "__fixtures__");
 
@@ -27,5 +27,19 @@ describe("carregar biblioteca", () => {
     expect(t.secoes.map((s) => s.ancora)).toEqual(["I-1", "I-40"]);
     expect(listarObras(RAIZ).map((o) => o.obra)).toEqual(["liber-al"]);
     expect(lerTexto("kybalion", RAIZ)).toBeNull();
+  });
+
+  it("livro tem estante, resumo e capítulos numerados; âncora aponta o capítulo", () => {
+    const t = lerTexto("liber-al", RAIZ)!;
+    expect(t.estante).toBe("magia");
+    expect(t.resumo).not.toBe("");
+    expect(t.capitulos[0]!.n).toBe(1);
+    expect(capituloDaAncora(t, "I-40")).toBe(1);
+    expect(capituloDaAncora(t, "Z-9")).toBeNull();
+    expect(listarObras(RAIZ)[0]).toMatchObject({ estante: "magia", resumo: "O livro recebido no Cairo em 1904." });
+  });
+
+  it("estante inválida não publica", () => {
+    expect(() => lerTexto("sem-estante", path.join(RAIZ, "ruim"))).toThrow(/estante/);
   });
 });
