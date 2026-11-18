@@ -21,7 +21,7 @@ npm install
 npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
 ```
 
-Copie as chaves que o comando mostra para `.env.local`:
+Copie `.env.example` para `.env.local` e preencha com as chaves que o comando mostra:
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
@@ -69,14 +69,9 @@ Tudo em Markdown versionado, editável sem mexer em código:
 1. **Revisar a Sala B da Alquimia.** As 3 fichas (`content/alquimia/b/*.md`) estão com `revisado: false` e a sala mostra "em preparação". Depois de ler riscos e aviso legal, troque para `revisado: true`.
 2. **Revisão editorial** das leituras do Selo, dos verbetes (algumas fontes foram citadas de memória: Scholem 1941, Jung 1944, Mead 1906, Recinos 1947) e das 7 perguntas do rito.
 3. **Chave da Anthropic** (`ANTHROPIC_API_KEY`) no servidor. O Oráculo usa `claude-opus-5-5` com busca web; o custo estimado aparece no painel do admin.
-4. **Produção:**
-   - criar o projeto Supabase cloud (região São Paulo);
-   - rodar as migrações (`npx supabase db push`);
-   - configurar Auth: Site URL, redirect `https://<domínio>/auth/callback` e provedor Google;
-   - criar o projeto na Vercel com as variáveis acima.
-5. **Modelo de e-mail do link mágico no Supabase cloud** (Auth → Email Templates → Magic Link e Confirm signup): use o conteúdo de `supabase/templates/link-magico.html`. Ele aponta para `/auth/confirmar?token_hash=…`, que funciona mesmo quando o e-mail abre em outro navegador.
-6. **E-mail do link mágico:** o e-mail embutido do Supabase tem limite baixo. Quando houver domínio, ligar SMTP próprio (Resend) no Supabase Auth.
-7. **Domínio próprio** (começa em `*.vercel.app`).
+4. **Produção:** passo a passo em [`docs/DEPLOY.md`](docs/DEPLOY.md) (Supabase cloud, Vercel, Google, primeiro acesso, teste de fumaça). O Auth da nuvem (endereço, redirects e modelo de e-mail) é configurado por `scripts/supabase-producao.mjs`.
+5. **E-mail próprio (SMTP, ex.: Resend) antes de convidar alguém.** O e-mail embutido do Supabase só entrega para membros da sua equipe no Supabase.
+6. **Domínio próprio** (começa em `*.vercel.app`).
 
 ## Operação
 
