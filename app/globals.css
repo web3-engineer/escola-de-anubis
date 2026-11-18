@@ -139,7 +139,7 @@ body::before {
   }
 }
 
-:is(h1, h2, h3, h4, h5, h6) {
+:is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas) {
   color: #fff0c9;
   font-weight: 600;
   text-wrap: balance;
@@ -147,12 +147,12 @@ body::before {
 }
 
 /* O título do portal conserva a entrada suave e o brilho do fogo. */
-:is(h1, h2, h3, h4, h5, h6).surgir {
+:is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas).surgir {
   animation: surgir 1.6s var(--ease-rito) forwards, chamas-titulo 4.5s ease-in-out infinite;
 }
 
 /* A tinta do pergaminho acompanha o fundo claro durante a leitura. */
-.pergaminho :is(h1, h2, h3, h4, h5, h6) {
+.pergaminho :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas) {
   color: #442309;
   text-shadow: 0 1px 0 rgb(255 255 255 / .5);
   animation: none;
@@ -164,16 +164,16 @@ body::before {
 ::placeholder { color: #bfb1a4; opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(h1, h2, h3, h4, h5, h6),
-  :is(h1, h2, h3, h4, h5, h6).surgir {
+  :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas),
+  :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas).surgir {
     animation: none;
     text-shadow: 0 1px 1px #160704, 0 -2px 4px #eaae4b,
       0 -5px 10px rgb(192 57 43 / .5);
   }
-  .pergaminho :is(h1, h2, h3, h4, h5, h6) { text-shadow: none; }
+  .pergaminho :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas) { text-shadow: none; }
 }
 
 @media (forced-colors: active) {
-  :is(h1, h2, h3, h4, h5, h6),
-  :is(h1, h2, h3, h4, h5, h6).surgir { animation: none; text-shadow: none; }
+  :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas),
+  :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas).surgir { animation: none; text-shadow: none; }
 }

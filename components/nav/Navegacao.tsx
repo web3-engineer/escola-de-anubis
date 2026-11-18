@@ -80,7 +80,7 @@ export function Navegacao() {
               }`}
             >
               {i.icone}
-              <span className="font-titulo">{i.nome}</span>
+              <span className="titulo-chamas font-titulo">{i.nome}</span>
             </Link>
           </li>
         ))}
