@@ -32,6 +32,7 @@ describe("carregar biblioteca", () => {
   it("livro tem estante, resumo e capítulos numerados; âncora aponta o capítulo", () => {
     const t = lerTexto("liber-al", RAIZ)!;
     expect(t.estante).toBe("magia");
+    expect(t.imagem).toBe("/biblioteca/liber.jpg");
     expect(t.resumo).not.toBe("");
     expect(t.capitulos[0]!.n).toBe(1);
     expect(capituloDaAncora(t, "I-40")).toBe(1);

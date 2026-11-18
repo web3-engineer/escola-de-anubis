@@ -23,6 +23,8 @@ export type Texto = {
   paginasAprox?: number;
   serie?: string;
   ordem?: number;
+  /** Imagem da ficha (caminho em public/), ex.: a prancha da Tábua Isíaca. */
+  imagem?: string;
   capitulos: Capitulo[];
   secoes: Secao[];
 };
@@ -110,6 +112,7 @@ export function lerTexto(obra: string, raiz = RAIZ_BIBLIOTECA): Texto | null {
       ...(data.paginas_aprox ? { paginasAprox: Number(data.paginas_aprox) } : {}),
       ...(data.serie ? { serie: String(data.serie) } : {}),
       ...(data.ordem !== undefined ? { ordem: Number(data.ordem) } : {}),
+      ...(typeof data.imagem === "string" && data.imagem.startsWith("/") ? { imagem: data.imagem } : {}),
       capitulos,
       secoes: capitulos.flatMap((c) => c.secoes),
     };

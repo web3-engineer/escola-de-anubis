@@ -26,6 +26,10 @@ export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[o
         {t.tradutor ? ` · tradução inglesa de ${t.tradutor}` : ""}
         {t.paginasAprox ? ` · cerca de ${t.paginasAprox} páginas` : ""}
       </p>
+      {t.imagem && (
+        // eslint-disable-next-line @next/next/no-img-element -- prancha estática do próprio app
+        <img src={t.imagem} alt={`Prancha de ${t.titulo}`} className="mt-6 w-full border border-bronze/40 bg-carvao/60" loading="lazy" />
+      )}
       {t.resumo && <p className="mt-5 font-leitura text-xl leading-relaxed text-pergaminho/95 italic">{t.resumo}</p>}
       {t.avisoEditorial && <p className="mt-5 border-l-2 border-brasa/70 pl-3 text-[0.95rem] text-pergaminho/95">{t.avisoEditorial}</p>}
       <p className="mt-5 border-l-2 border-bronze/50 pl-3 text-sm text-pergaminho/95">
