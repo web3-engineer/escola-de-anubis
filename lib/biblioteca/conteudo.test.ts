@@ -14,7 +14,7 @@ describe("conteúdo da Biblioteca", () => {
 
   it("'vontade' traz a Verdadeira Vontade; o original de I:40 aponta para a âncora", () => {
     expect(buscarBiblioteca("vontade")[0]?.slug).toBe("verdadeira-vontade");
-    expect(buscarBiblioteca("do what thou wilt")[0]?.href).toBe("/biblioteca/textos/liber-al#I-40");
+    expect(buscarBiblioteca("do what thou wilt")[0]?.href).toBe("/biblioteca/textos/liber-al/1#I-40");
     expect(buscarBiblioteca("hermes trismegisto")[0]?.titulo).toBe("Hermes Trismegisto");
   });
 

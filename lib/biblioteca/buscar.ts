@@ -60,7 +60,7 @@ export function buscarBiblioteca(q: string, limite = 5, raiz = RAIZ_BIBLIOTECA):
   for (const { obra } of listarObras(raiz)) {
     const t = lerTexto(obra, raiz);
     if (!t) continue;
-    for (const s of t.secoes) {
+    for (const c of t.capitulos) for (const s of c.secoes) {
       const orig = normalizar(s.original);
       const trad = normalizar(s.traducao);
       const pontos = pontuar(termos, [[orig, 2], [trad, 2]]);
@@ -75,7 +75,7 @@ export function buscarBiblioteca(q: string, limite = 5, raiz = RAIZ_BIBLIOTECA):
         ancora: s.ancora,
         titulo: `${t.titulo} ${s.ancora.replace("-", ":")}`,
         trecho: recorte(s.traducao, centro),
-        href: `/biblioteca/textos/${obra}#${s.ancora}`,
+        href: `/biblioteca/textos/${obra}/${c.n}#${s.ancora}`,
         pontos: pontos + bonus,
       });
     }

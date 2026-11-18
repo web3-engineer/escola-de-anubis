@@ -9,7 +9,7 @@ describe("buscarBiblioteca", () => {
     const r = buscarBiblioteca("vontade", 5, RAIZ);
     expect(r[0]).toMatchObject({ tipo: "verbete", slug: "verdadeira-vontade", href: "/biblioteca/v/verdadeira-vontade" });
     const t = buscarBiblioteca("do what thou wilt", 5, RAIZ);
-    expect(t[0]).toMatchObject({ tipo: "texto", slug: "liber-al", ancora: "I-40", href: "/biblioteca/textos/liber-al#I-40" });
+    expect(t[0]).toMatchObject({ tipo: "texto", slug: "liber-al", ancora: "I-40", href: "/biblioteca/textos/liber-al/1#I-40" });
     expect(t[0]!.trecho).toContain("Faze o que tu queres");
   });
 
