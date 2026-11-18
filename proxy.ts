@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLICAS = ["/", "/rito", "/rito/convite", "/rito/entrar", "/auth/callback", "/auth/confirmar", "/offline", "/sw-desligar"];
+const PUBLICAS = ["/", "/rito", "/rito/convite", "/rito/credencial", "/rito/entrar", "/offline", "/sw-desligar"];
 
 /** Renova a sessão do Supabase e manda quem não está logado de volta ao Portal. */
 export async function proxy(request: NextRequest) {

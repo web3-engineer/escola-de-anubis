@@ -25,24 +25,22 @@ Marcado com **[você]**: precisa da sua conta, senha ou cartão. O resto o Claud
    ```bash
    npx supabase db push
    ```
-   Isso cria tabelas, regras de privacidade (RLS), o bucket privado `fotos` e o tempo real do Fórum. O `seed.sql` **não** vai para produção: não existe convite padrão; o primeiro acesso é pelo `ADMIN_EMAILS`.
-4. **[você]** Token pessoal: supabase.com/dashboard/account/tokens → Generate new token. Depois, configurar o Auth (endereço do site, redirects e o modelo de e-mail do link mágico):
-   ```bash
-   SUPABASE_ACCESS_TOKEN=<token> SUPABASE_PROJECT_REF=<ref> SITE_URL=https://<endereço> node scripts/supabase-producao.mjs
+   Isso cria tabelas, regras de privacidade (RLS), o bucket privado `fotos` e o tempo real do Fórum. O `seed.sql` **não** vai para produção: não existe convite padrão; o primeiro acesso é a sua credencial de admin (passo 4).
+4. Auth da nuvem: endereço do site e **cadastro público desligado** (só o servidor cria contas, a partir de um convite). Numa pasta de trabalho com um `supabase/config.toml` só com isto:
+   ```toml
+   project_id = "escola-de-anubis"
+
+   [auth]
+   site_url = "https://<endereço>"
+   additional_redirect_urls = ["https://<endereço>/**"]
+   enable_signup = false
    ```
-   Para ver o que seria enviado, sem mandar nada: `SITE_URL=https://<endereço> node scripts/supabase-producao.mjs --ver`.
-   Se ainda não houver endereço final, use o `*.vercel.app` do passo 3 e rode de novo quando trocar de domínio.
-   - **No plano Free, o Supabase recusa trocar o modelo de e-mail enquanto o e-mail for o embutido.** Até ligar o SMTP (passo 2), o link mágico usa o modelo padrão do Supabase: funciona, mas só quando o e-mail é aberto no mesmo navegador que pediu o link. Depois do SMTP, rode o script de novo para gravar o modelo da Escola.
+   ```bash
+   npx supabase config push --workdir <pasta> --project-ref <ref> --yes
+   ```
+   O `config push` só mexe no que está declarado. Não há e-mail, SMTP nem Google: a Escola entra por codinome + senha.
 
-## 2. E-mail do link mágico (obrigatório para convidar gente)
-
-O e-mail embutido do Supabase **só entrega para membros da sua equipe no Supabase** e tem limite de poucos envios por hora. Serve para você testar, não para membros.
-
-- **[você]** Com um domínio: criar conta no Resend, verificar o domínio, gerar a chave SMTP.
-- Supabase → Authentication → SMTP Settings: host `smtp.resend.com`, porta 465, usuário `resend`, senha = chave do Resend, remetente `escola@<domínio>`.
-- Enquanto isso não estiver pronto, o login com Google (passo 4) funciona sem e-mail.
-
-## 3. Vercel
+## 2. Vercel
 
 1. Criar o projeto. Pelo GitHub (Import Project) ou pelo terminal, na pasta do app:
    ```bash
@@ -54,8 +52,7 @@ O e-mail embutido do Supabase **só entrega para membros da sua equipe no Supaba
    |---|---|
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | chave `anon` (pública) |
-   | `SUPABASE_SERVICE_ROLE_KEY` | chave `service_role` (**secreta**) |
-   | `ADMIN_EMAILS` | seu e-mail |
+   | `SUPABASE_SERVICE_ROLE_KEY` | chave `service_role` (**secreta**; é ela que cria as credenciais) |
    | `ANTHROPIC_API_KEY` | a chave do passo 0 |
 
 3. Publicar:
@@ -64,33 +61,34 @@ O e-mail embutido do Supabase **só entrega para membros da sua equipe no Supaba
    ```
 - O plano Hobby da Vercel é para uso não comercial. Se a Escola cobrar mensalidade, use o Pro (US$ 20/mês).
 
-## 4. Login com Google (opcional)
+## 3. Sua credencial de admin **[você]**
 
-1. **[você]** console.cloud.google.com → APIs e serviços → Credenciais → Criar ID do cliente OAuth (Aplicativo da Web).
-   - URI de redirecionamento autorizado: `https://<ref>.supabase.co/auth/v1/callback`
-   - Tela de consentimento: nome "Escola de Anúbis", e-mail de suporte, domínio.
-2. Rodar o script do passo 1.4 de novo, com `GOOGLE_CLIENT_ID=<id> GOOGLE_CLIENT_SECRET=<segredo>` na frente.
+Uma vez, no terminal, na pasta do app (a senha é pedida e não aparece):
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<service_role> node scripts/criar-admin.mjs <codinome>
+```
+Rodar de novo com o mesmo codinome troca a senha.
 
-## 5. Primeiro acesso
+## 4. Primeiro acesso
 
-1. Abra o site e entre com o e-mail de `ADMIN_EMAILS`. Você vira admin e pula o convite.
+1. Abra o site → "Já sou da Escola — entrar" → codinome e senha. Você pula o convite.
 2. Faça o rito (nascimento + perguntas) para ganhar o seu Selo.
-3. `/admin` → Convites: gere os convites dos primeiros membros.
+3. `/admin` → Convites: gere os convites dos primeiros membros. Cada pessoa usa o convite uma vez e escolhe codinome e senha.
+4. Quem esquecer a senha: `/admin` → Membros → "Nova senha", e passe a provisória para a pessoa (ela troca em "Minha conta").
 
-## 6. Teste de fumaça (depois de cada deploy importante)
+## 5. Teste de fumaça (depois de cada deploy importante)
 
 - [ ] Página inicial abre; `/manifest.webmanifest` responde.
-- [ ] Link mágico chega e abre logado (testar abrindo o e-mail em **outro** navegador).
-- [ ] Rito completo com um convite novo → Selo aparece.
+- [ ] Convite novo → codinome + senha → rito completo → Selo aparece.
+- [ ] Sair e entrar de novo com codinome e senha; senha errada mostra "não conferem".
 - [ ] Oráculo responde e mostra "restam N hoje"; o painel do admin mostra o custo.
 - [ ] Fórum: relato com foto aparece em outra janela sem recarregar.
 - [ ] Celular: "Adicionar à tela inicial"; com o modo avião, o Selo abre.
 
-## 7. Domínio próprio
+## 6. Domínio próprio
 
 - **[você]** Comprar o domínio. Vercel → Project → Domains → adicionar, seguindo os registros DNS que ela pede.
-- Rodar o script do passo 1.4 de novo com o novo `SITE_URL`.
-- No Google (passo 4), adicionar o domínio na tela de consentimento.
+- Trocar o endereço no passo 1.4 e rodar o `config push` de novo.
 
 ## Voltar atrás
 

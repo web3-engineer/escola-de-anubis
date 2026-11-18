@@ -5,7 +5,7 @@ export const metadata = { title: "O rito de entrada" };
 
 const PASSOS = [
   ["Convite", "A Escola é fechada. Você entra pelo código que alguém da casa te deu."],
-  ["Entrada", "Com o seu e-mail ou a sua conta Google."],
+  ["Credencial", "Um codinome e uma senha. Sem e-mail, sem conta de ninguém."],
   ["Nascimento", "Data, hora e cidade. Com isso desenhamos o seu Selo, o mapa astral."],
   ["Perguntas", "Sete perguntas curtas para saber em que capítulo do despertar você está."],
   ["Selo", "Seu mapa se revela, e a Escola passa a falar com você, não com todo mundo."],

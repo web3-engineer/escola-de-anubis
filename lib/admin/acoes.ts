@@ -3,6 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { exigirAdmin } from "@/lib/sessao";
+import { senhaProvisoria } from "@/lib/rito/credencial";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 
 const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -55,4 +56,13 @@ export async function moderar(reportId: string, acao: "ocultar" | "remover" | "s
   }
   await s.supabase.from("reports").update({ status: "resolvida" }).eq("id", reportId);
   revalidatePath("/admin/denuncias");
+}
+
+/** Quem perdeu a senha: o admin gera uma provisória (mostrada uma vez) e passa para a pessoa, que troca em /conta. */
+export async function novaSenha(userId: string): Promise<{ senha?: string; erro?: string }> {
+  await exigirAdmin();
+  const senha = senhaProvisoria();
+  const { error } = await criarClienteAdmin().auth.admin.updateUserById(userId, { password: senha });
+  if (error) return { erro: "Não consegui gerar a senha agora. Tente de novo." };
+  return { senha };
 }

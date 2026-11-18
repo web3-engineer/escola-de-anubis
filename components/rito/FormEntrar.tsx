@@ -1,60 +1,53 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { depoisDeEntrar } from "@/app/rito/acoes";
 import { Botao } from "@/components/ui/Botao";
-import { Ajuda, Entrada, Erro, Rotulo } from "@/components/ui/Campo";
+import { Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { Painel } from "@/components/ui/Painel";
+import { emailInterno, normalizarCodinome } from "@/lib/rito/credencial";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 
-export function FormEntrar({ erroInicial }: { erroInicial?: string }) {
-  const [email, setEmail] = useState("");
-  const [estado, setEstado] = useState<"parado" | "enviando" | "enviado">("parado");
-  const [erro, setErro] = useState(erroInicial);
-  const volta = () => `${window.location.origin}/auth/callback`;
+/** A senha é conferida no navegador direto com o Supabase: o limite de tentativas vale por quem tenta. */
+export function FormEntrar({ aviso }: { aviso?: string }) {
+  const router = useRouter();
+  const [erro, setErro] = useState<string>();
+  const [enviando, setEnviando] = useState(false);
 
-  async function linkMagico(e: React.FormEvent) {
+  async function entrar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const codinome = normalizarCodinome(String(form.get("codinome") ?? ""));
+    const senha = String(form.get("senha") ?? "");
     setErro(undefined);
-    setEstado("enviando");
-    const { error } = await criarClienteNavegador().auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: volta() } });
+    setEnviando(true);
+    const { error } = await criarClienteNavegador().auth.signInWithPassword({ email: emailInterno(codinome), password: senha });
     if (error) {
-      setErro("Não consegui mandar o link agora. Confira o e-mail e tente de novo.");
-      setEstado("parado");
-    } else setEstado("enviado");
+      setEnviando(false);
+      setErro(error.status === 429 ? "Muitas tentativas. Espere alguns minutos e tente de novo." : "Codinome ou senha não conferem.");
+      return;
+    }
+    router.replace(await depoisDeEntrar());
+    router.refresh();
   }
-
-  async function google() {
-    setErro(undefined);
-    const { error } = await criarClienteNavegador().auth.signInWithOAuth({ provider: "google", options: { redirectTo: volta() } });
-    if (error) setErro("A entrada pelo Google não está disponível agora. Use o e-mail.");
-  }
-
-  if (estado === "enviado")
-    return (
-      <Painel className="text-center">
-        <p className="font-titulo text-xl tracking-[0.05em] text-ouro">O chamado foi enviado</p>
-        <p className="mt-3 font-leitura text-lg text-pergaminho/85">
-          Abra o e-mail que mandamos para <span className="text-pergaminho">{email}</span> e toque no link. Ele vale por uma hora.
-        </p>
-      </Painel>
-    );
 
   return (
     <Painel>
-      <form onSubmit={linkMagico} className="space-y-6">
+      {aviso && <p className="mb-6 font-leitura text-lg text-pergaminho/85">{aviso}</p>}
+      <form onSubmit={entrar} className="space-y-7">
         <div>
-          <Rotulo htmlFor="email">E-mail</Rotulo>
-          <Entrada id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@exemplo.com" />
-          <Ajuda>Mandamos um link de entrada. Sem senha para guardar.</Ajuda>
+          <Rotulo htmlFor="codinome">Codinome</Rotulo>
+          <Entrada id="codinome" name="codinome" required autoComplete="username" autoCapitalize="none" spellCheck={false} />
+        </div>
+        <div>
+          <Rotulo htmlFor="senha">Senha</Rotulo>
+          <Entrada id="senha" name="senha" type="password" required autoComplete="current-password" />
         </div>
         <Erro>{erro}</Erro>
-        <div className="flex flex-col items-center gap-4">
-          <Botao type="submit" disabled={estado === "enviando"}>
-            {estado === "enviando" ? "Enviando…" : "Receber o link"}
-          </Botao>
-          <span className="text-sm text-cinza">ou</span>
-          <Botao type="button" variante="sutil" onClick={google}>
-            Entrar com Google
+        <div className="text-center">
+          <Botao type="submit" disabled={enviando}>
+            {enviando ? "Abrindo…" : "Entrar"}
           </Botao>
         </div>
       </form>

@@ -6,6 +6,7 @@ import { criarClienteServidor } from "@/lib/supabase/servidor";
 export type Perfil = {
   id: string;
   nome_exibicao: string;
+  codinome: string | null;
   avatar_url: string | null;
   papel: "membro" | "admin";
   alquimia_status: "nenhum" | "pendente" | "aprovado" | "recusado";

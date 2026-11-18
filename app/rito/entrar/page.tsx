@@ -6,16 +6,14 @@ import { obterSessao } from "@/lib/sessao";
 
 export const metadata = { title: "Entrar" };
 
-export default async function Entrar({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+export default async function Entrar({ searchParams }: { searchParams: Promise<{ criada?: string }> }) {
   const s = await obterSessao();
   if (s) redirect(destinoPorEtapa(s.perfil.rito_etapa));
-  const { erro } = await searchParams;
+  const { criada } = await searchParams;
   return (
     <>
-      <Etapa n={2} titulo="Quem atravessa">
-        Entre com o seu e-mail ou com a sua conta Google. Se já é da casa, é por aqui também.
-      </Etapa>
-      <FormEntrar erroInicial={erro === "link" ? "O link expirou ou já foi usado. Peça outro." : undefined} />
+      <Etapa titulo="Quem atravessa">Entre com o seu codinome e a sua senha.</Etapa>
+      <FormEntrar aviso={criada ? "Sua credencial foi selada. Entre com ela para continuar o rito." : undefined} />
     </>
   );
 }

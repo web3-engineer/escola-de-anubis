@@ -8,7 +8,10 @@ import { signoDe } from "@/lib/astro/signos";
 import type { Mapa } from "@/lib/astro/tipos";
 import { pontuarCapitulo } from "@/lib/desperto/pontuar";
 import { PERGUNTAS } from "@/lib/desperto/perguntas";
+import { conferirCodinome, conferirSenha, emailInterno, normalizarCodinome } from "@/lib/rito/credencial";
+import { aposLogin } from "@/lib/rito/aposLogin";
 import { obterSessao } from "@/lib/sessao";
+import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { criarClienteServidor } from "@/lib/supabase/servidor";
 
 export type EstadoForm = { erro?: string; valores?: Record<string, string> };
@@ -43,7 +46,63 @@ export async function validarConvite(_: EstadoForm, form: FormData): Promise<Est
     loja.delete(COOKIE_CONVITE);
     redirect("/rito/nascimento");
   }
-  redirect("/rito/entrar");
+  redirect("/rito/credencial");
+}
+
+/** Sem a senha no formulário que volta para a tela (o React repõe os valores). */
+const falhaSemSenha = (erro: string, form: FormData): EstadoForm => {
+  const f = falha(erro, form);
+  delete f.valores?.senha;
+  delete f.valores?.repetir;
+  return f;
+};
+
+/**
+ * Segunda etapa do rito: com o convite já conferido (cookie), a pessoa escolhe codinome e senha.
+ * O servidor cria a conta confirmada (sem e-mail de verdade), consome o convite e abre a sessão.
+ */
+export async function criarCredencial(_: EstadoForm, form: FormData): Promise<EstadoForm> {
+  const loja = await cookies();
+  const convite = loja.get(COOKIE_CONVITE)?.value;
+  if (!convite) redirect("/rito/convite");
+
+  const codinome = normalizarCodinome(String(form.get("codinome") ?? ""));
+  const senha = String(form.get("senha") ?? "");
+  const erroCampos = conferirCodinome(codinome) ?? conferirSenha(senha, String(form.get("repetir") ?? ""));
+  if (erroCampos) return falhaSemSenha(erroCampos, form);
+
+  const supabase = await criarClienteServidor();
+  const { data: valido } = await supabase.rpc("convite_valido", { codigo: convite });
+  if (!valido) {
+    loja.delete(COOKIE_CONVITE);
+    return falhaSemSenha("Esse convite já foi usado ou expirou. Peça um novo a quem te convidou.", form);
+  }
+
+  const admin = criarClienteAdmin();
+  const { data: criado, error } = await admin.auth.admin.createUser({ email: emailInterno(codinome), password: senha, email_confirm: true });
+  if (error || !criado.user) {
+    const jaExiste = error?.code === "email_exists" || error?.status === 422;
+    return falhaSemSenha(jaExiste ? "Esse codinome já tem dono. Escolha outro." : "Não consegui criar a sua credencial agora. Tente de novo.", form);
+  }
+
+  const { data: entregue } = await admin.rpc("entregar_convite", { codigo: convite, alvo: criado.user.id });
+  if (!entregue) {
+    await admin.auth.admin.deleteUser(criado.user.id);
+    loja.delete(COOKIE_CONVITE);
+    return falhaSemSenha("Esse convite acabou de ser usado. Peça um novo a quem te convidou.", form);
+  }
+  loja.delete(COOKIE_CONVITE);
+
+  const { data: sessao, error: erroEntrar } = await supabase.auth.signInWithPassword({ email: emailInterno(codinome), password: senha });
+  if (erroEntrar || !sessao.user) redirect("/rito/entrar?criada=1");
+  redirect(await aposLogin(supabase, sessao.user));
+}
+
+/** Depois que o navegador confere codinome e senha: diz para onde a pessoa vai. */
+export async function depoisDeEntrar(): Promise<string> {
+  const s = await obterSessao();
+  if (!s) return "/rito/entrar";
+  return aposLogin(s.supabase, s.user);
 }
 
 const esquemaNascimento = z.object({
