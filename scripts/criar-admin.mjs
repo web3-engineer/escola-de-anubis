@@ -23,22 +23,20 @@ if (!FORMATO_CODINOME.test(codinome)) {
   process.exit(1);
 }
 
-function perguntarOculto(pergunta) {
-  return new Promise((resolve) => {
-    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    rl._writeToOutput = (s) => {
-      if (s.includes(pergunta)) process.stdout.write(s);
-    };
-    rl.question(pergunta, (r) => {
-      rl.close();
-      process.stdout.write("\n");
-      resolve(r);
-    });
-  });
-}
+// Um leitor só para as duas perguntas; o que a pessoa digita não é ecoado (só o texto da pergunta aparece).
+const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: Boolean(process.stdin.isTTY) });
+rl._writeToOutput = () => {};
+const linhas = rl[Symbol.asyncIterator]();
+const perguntarOculto = async (texto) => {
+  process.stdout.write(texto);
+  const { value } = await linhas.next();
+  process.stdout.write("\n");
+  return value ?? "";
+};
 
 const senha = await perguntarOculto(`Senha para ${codinome}: `);
 const repetida = await perguntarOculto("Repita a senha: ");
+rl.close();
 if (senha.length < 8 || senha.length > 72) {
   console.error("A senha precisa ter de 8 a 72 caracteres.");
   process.exit(1);
