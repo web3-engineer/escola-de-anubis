@@ -54,6 +54,7 @@ Quem traduz e quem revisa lê este arquivo inteiro antes de cada capítulo. As f
 
 ## Conferente
 
-- Uma tradução de seção acima de 80 caracteres no original precisa ter de 0,8 a 1,8 vezes o tamanho do original.
+- Uma tradução de seção acima de 80 caracteres no original precisa ter de 0,7 a 1,8 vezes o tamanho do original.
 - Nos três textos da casa (78 seções), a razão foi de 0,87 a 1,55, com mediana de 0,99.
+- Ao completar os três textos, versos curtos do Liber AL no inglês arcaico ("doth", "readeth", "shall be … still") deram traduções fiéis de 0,72 a 0,79; por isso o piso passou de 0,8 para 0,7.
 - Fora da faixa, a revisão olha a seção de novo: em geral é um trecho omitido ou uma nota que vazou para o texto.

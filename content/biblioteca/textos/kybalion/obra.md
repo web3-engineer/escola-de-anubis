@@ -6,4 +6,6 @@ fonte: "https://web.archive.org/web/20241206102149/https://sacred-texts.com/eso/
 nota: "Original em domínio público. Ao lado, tradução da Escola (feita com IA e revisada), não oficial."
 estante: "hermetismo"
 resumo: "Os sete princípios herméticos (Mentalismo, Correspondência, Vibração, Polaridade, Ritmo, Causa e Efeito, Gênero) expostos por “Três Iniciados”. A porta de entrada clássica do hermetismo moderno."
+edicao: "Texto do sacred-texts.com (snapshot do Wayback Machine, dezembro de 2024), que indica a edição de 1912. Vem inteiro: a Introdução e os 15 capítulos. Erros de digitação evidentes do snapshot foram lidos pelo sentido na tradução."
+paginas_aprox: 120
 ---

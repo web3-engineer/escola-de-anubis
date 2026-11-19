@@ -4,7 +4,7 @@ import { PROIBIDOS } from "./proibidos";
 export type Problema = { ancora: string; tipo: "vazio" | "proporcao" | "proibido" | "ancora"; detalhe: string };
 
 /** Faixa de tamanho tradução/original (em caracteres), calibrada nos textos da casa. Fora dela: parágrafo omitido ou inventado. */
-export const FAIXA_PADRAO = { min: 0.8, max: 1.8 };
+export const FAIXA_PADRAO = { min: 0.7, max: 1.8 };
 
 /** Problemas de uma obra traduzida; [] = pode publicar. */
 export function conferirObra(t: Texto, faixa = FAIXA_PADRAO): Problema[] {

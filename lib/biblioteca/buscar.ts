@@ -87,7 +87,7 @@ export function buscarBiblioteca(q: string, limite = 5, raiz = RAIZ_BIBLIOTECA):
   }
 
   return achados
-    .sort((a, b) => b.pontos - a.pontos || a.titulo.localeCompare(b.titulo, "pt"))
+    .sort((a, b) => b.pontos - a.pontos || (a.tipo === "texto" && b.tipo === "texto" ? 0 : a.titulo.localeCompare(b.titulo, "pt")))
     .slice(0, limite)
     .map(({ pontos, ...r }) => (void pontos, r));
 }
