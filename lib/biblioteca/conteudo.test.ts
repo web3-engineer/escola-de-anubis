@@ -18,8 +18,19 @@ describe("conteúdo da Biblioteca", () => {
     expect(buscarBiblioteca("hermes trismegisto")[0]?.titulo).toBe("Hermes Trismegisto");
   });
 
-  it("Liber AL capítulo I completo (66 versículos)", () => {
-    expect(lerTexto("liber-al")!.secoes).toHaveLength(66);
+  it("Liber AL completo: 66 + 79 + 75 versículos, o colofão e o Comentário", () => {
+    const t = lerTexto("liber-al")!;
+    const por = (n: number) => t.capitulos.find((c) => c.n === n)!.secoes;
+    expect(por(1)).toHaveLength(66);
+    expect(por(2)).toHaveLength(79);
+    expect(por(3)).toHaveLength(76);
+    expect(por(3).at(-1)!.ancora).toBe("III-fim");
+    expect(por(4).map((x) => x.ancora)).toEqual(["C-1", "C-2", "C-3", "C-4", "C-5", "C-6", "C-7", "C-8"]);
+  });
+
+  it("Caibalion tem a Introdução e os 15 capítulos; Sefer Yetzirah tem 6 capítulos e o apêndice", () => {
+    expect(lerTexto("kybalion")!.capitulos.map((c) => c.secoes[0]!.ancora.split("-")[0])).toEqual(["Intro", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"]);
+    expect(lerTexto("sefer-yetzirah")!.capitulos.map((c) => c.secoes[0]!.ancora.split("-")[0])).toEqual(["1", "2", "3", "4", "5", "6", "A"]);
   });
 
   it("toda obra passa no conferente das traduções", () => {

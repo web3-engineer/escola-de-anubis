@@ -58,7 +58,7 @@ Tudo em Markdown versionado, editável sem mexer em código:
 |---|---|
 | `content/astro/` | Leituras fixas do Selo: 12 signos, 12 casas, 12 Nodos Norte, 7 raios, 7 capítulos |
 | `content/biblioteca/verbetes/` | 12 verbetes, um por arquivo, com fontes |
-| `content/biblioteca/textos/` | Liber AL (cap. I), Kybalion (caps. I–II), Sefer Yetzirah (cap. 1): original em domínio público + tradução da Escola |
+| `content/biblioteca/textos/` | Caibalion, Liber AL e Sefer Yetzirah completos, mais os livros das ondas de tradução: original em domínio público + tradução da Escola |
 | `content/alquimia/` | Termo, Sala A (5 fichas) e Sala B (3 fichas) |
 | `lib/desperto/perguntas.ts` | As 7 perguntas do rito e a pontuação dos capítulos (rascunho) |
 
