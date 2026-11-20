@@ -40,6 +40,17 @@ describe("carregar biblioteca", () => {
     expect(listarObras(RAIZ)[0]).toMatchObject({ estante: "magia", resumo: "O livro recebido no Cairo em 1904." });
   });
 
+  it("capa: caminho em /capas/, fonte e cor da lombada; capa fora de /capas/ ou cor inválida é ignorada", () => {
+    const t = lerTexto("liber-al", RAIZ)!;
+    expect(t).toMatchObject({ capa: "/capas/liber-al.webp", capaFonte: "https://archive.org/details/exemplo", capaCor: "#7a1f1f", capaTitulo: true });
+    expect(listarObras(RAIZ)[0]).toMatchObject({ capa: "/capas/liber-al.webp", capaCor: "#7a1f1f" });
+    const ruim = lerTexto("capa-ruim", path.join(RAIZ, "ruim"))!;
+    expect(ruim.capa).toBeUndefined();
+    expect(ruim.capaCor).toBeUndefined();
+    expect(ruim.capaFonte).toBeUndefined();
+    expect(ruim.capaTitulo).toBeUndefined();
+  });
+
   it("estante inválida não publica", () => {
     expect(() => lerTexto("sem-estante", path.join(RAIZ, "ruim"))).toThrow(/estante/);
   });

@@ -9,4 +9,5 @@ resumo: "Monografia sobre a Mensa Isiaca, a placa de bronze com figuras egípcia
 edicao: "Primeira e única edição de Westcott (Bath, Robert H. Fryar, 1887, série Bath Occult Reprints), na transcrição revisada do sacred-texts (2007), com as quatro erratas do transcritor aplicadas e erros evidentes de OCR corrigidos; sem a lista de anúncios do editor no fim do volume."
 paginas_aprox: 20
 imagem: "/biblioteca/tabua-isiaca.jpg"
+capa_cor: "#5a4318"
 ---
