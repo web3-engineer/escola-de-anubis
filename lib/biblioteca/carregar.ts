@@ -25,10 +25,16 @@ export type Texto = {
   ordem?: number;
   /** Imagem da ficha (caminho em public/), ex.: a prancha da Tábua Isíaca. */
   imagem?: string;
+  /** Capa real (caminho em public/capas/), link do item de origem e cor da lombada. */
+  capa?: string;
+  capaFonte?: string;
+  capaCor?: string;
+  /** Capa de pano sem letras: o título entra por cima, em dourado. */
+  capaTitulo?: boolean;
   capitulos: Capitulo[];
   secoes: Secao[];
 };
-export type ObraResumo = Pick<Texto, "obra" | "titulo" | "autor" | "ano" | "tradutor" | "estante" | "resumo" | "serie" | "ordem">;
+export type ObraResumo = Pick<Texto, "obra" | "titulo" | "autor" | "ano" | "tradutor" | "estante" | "resumo" | "serie" | "ordem" | "capa" | "capaCor" | "capaTitulo" | "paginasAprox">;
 
 export const RAIZ_BIBLIOTECA = path.join(process.cwd(), "content", "biblioteca");
 const SLUG = /^[a-z0-9-]+$/;
@@ -113,6 +119,10 @@ export function lerTexto(obra: string, raiz = RAIZ_BIBLIOTECA): Texto | null {
       ...(data.serie ? { serie: String(data.serie) } : {}),
       ...(data.ordem !== undefined ? { ordem: Number(data.ordem) } : {}),
       ...(typeof data.imagem === "string" && data.imagem.startsWith("/") ? { imagem: data.imagem } : {}),
+      ...(typeof data.capa === "string" && /^\/capas\/[a-z0-9-]+\.webp$/.test(data.capa) ? { capa: data.capa } : {}),
+      ...(typeof data.capa_fonte === "string" && /^https:\/\//.test(data.capa_fonte) ? { capaFonte: data.capa_fonte } : {}),
+      ...(typeof data.capa_cor === "string" && /^#[0-9a-fA-F]{6}$/.test(data.capa_cor) ? { capaCor: data.capa_cor } : {}),
+      ...(data.capa_titulo === true ? { capaTitulo: true } : {}),
       capitulos,
       secoes: capitulos.flatMap((c) => c.secoes),
     };
@@ -132,5 +142,5 @@ export function listarObras(raiz = RAIZ_BIBLIOTECA): ObraResumo[] {
     .sort()
     .map((obra) => lerTexto(obra, raiz))
     .filter((t): t is Texto => t !== null)
-    .map(({ obra, titulo, autor, ano, tradutor, estante, resumo, serie, ordem }) => ({ obra, titulo, autor, ano, tradutor, estante, resumo, serie, ordem }));
+    .map(({ obra, titulo, autor, ano, tradutor, estante, resumo, serie, ordem, capa, capaCor, capaTitulo, paginasAprox }) => ({ obra, titulo, autor, ano, tradutor, estante, resumo, serie, ordem, capa, capaCor, capaTitulo, paginasAprox }));
 }

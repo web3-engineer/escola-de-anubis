@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Busca } from "@/components/biblioteca/Busca";
+import { Estante } from "@/components/biblioteca/Estante";
 import { listarObras, listarVerbetes } from "@/lib/biblioteca/carregar";
 import { buscarBiblioteca } from "@/lib/biblioteca/buscar";
 import { ESTANTES } from "@/lib/biblioteca/estantes";
@@ -57,29 +58,12 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
           <section>
             <h2 className="mb-1 font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Livros</h2>
             <p className="mb-5 font-leitura text-lg text-pergaminho/95 italic">Obras raras em domínio público, traduzidas pela Escola. Leia em pergaminho ou ouça.</p>
-            <div className="space-y-8">
+            <div className="space-y-12">
               {ESTANTES.map((e) => {
                 const livros = obras
                   .filter((o) => o.estante === e.slug)
                   .sort((a, b) => (a.serie ?? a.titulo).localeCompare(b.serie ?? b.titulo, "pt") || (a.ordem ?? 0) - (b.ordem ?? 0));
-                if (livros.length === 0) return null;
-                return (
-                  <div key={e.slug}>
-                    <h3 className="mb-3 font-titulo text-[0.8rem] tracking-[0.2em] text-brasa">{e.nome.toUpperCase()}</h3>
-                    <ul className="grid gap-3 sm:grid-cols-2">
-                      {livros.map((o) => (
-                        <li key={o.obra}>
-                          <Link href={`/biblioteca/textos/${o.obra}`} className="flex h-full flex-col border border-bronze/30 bg-carvao/60 p-4 hover:border-ouro/60">
-                            {o.serie && <span className="font-titulo text-[0.68rem] tracking-[0.18em] text-bronze">{o.serie.toUpperCase()}{o.ordem ? ` · ${o.ordem}` : ""}</span>}
-                            <span className="font-titulo text-[1.02rem] leading-snug text-ouro">{o.titulo}</span>
-                            <span className="mt-1 text-sm text-cinza">{o.autor}, {o.ano}</span>
-                            <span className="mt-2 line-clamp-3 font-leitura text-[1.02rem] leading-snug text-pergaminho/95">{o.resumo}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
+                return livros.length === 0 ? null : <Estante key={e.slug} nome={e.nome} livros={livros} />;
               })}
             </div>
           </section>

@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buscarBiblioteca } from "./buscar";
 import { conferirObra } from "./conferir";
@@ -35,6 +37,17 @@ describe("conteúdo da Biblioteca", () => {
 
   it("toda obra passa no conferente das traduções", () => {
     for (const o of listarObras()) expect(conferirObra(lerTexto(o.obra)!), o.obra).toEqual([]);
+  });
+
+  it("toda obra tem cor de lombada; capa real existe em public/ e traz o link da fonte", () => {
+    for (const o of listarObras()) {
+      const t = lerTexto(o.obra)!;
+      expect(t.capaCor, `${o.obra}: capa_cor`).toMatch(/^#[0-9a-f]{6}$/i);
+      if (t.capa) {
+        expect(fs.existsSync(path.join(process.cwd(), "public", t.capa)), `${o.obra}: ${t.capa}`).toBe(true);
+        expect(t.capaFonte, `${o.obra}: capa_fonte`).toMatch(/^https:\/\/archive\.org\/details\//);
+      }
+    }
   });
 
   it("acha o livro pelo título, apontando para a ficha", () => {

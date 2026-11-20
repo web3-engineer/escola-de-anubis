@@ -59,6 +59,7 @@ Tudo em Markdown versionado, editável sem mexer em código:
 | `content/astro/` | Leituras fixas do Selo: 12 signos, 12 casas, 12 Nodos Norte, 7 raios, 7 capítulos |
 | `content/biblioteca/verbetes/` | 12 verbetes, um por arquivo, com fontes |
 | `content/biblioteca/textos/` | Caibalion, Liber AL e Sefer Yetzirah completos, mais os livros das ondas de tradução: original em domínio público + tradução da Escola |
+| `public/capas/` | Capas reais de edições antigas em domínio público (webp), uma por livro; o crédito vai em `capa_fonte` no `obra.md`. Livro sem capa real usa a capa desenhada pela Escola |
 | `content/alquimia/` | Termo, Sala A (5 fichas) e Sala B (3 fichas) |
 | `content/tarot/` | Tarô de Anúbis: 22 Arcanos Maiores (`maiores/`) e o dicionário do céu do ritual diário (`ceu.md`). Rascunho, `revisado: false` |
 | `lib/desperto/perguntas.ts` | As 7 perguntas do rito e a pontuação dos capítulos (rascunho) |
