@@ -12,6 +12,8 @@ export function Circulo({
   marcas?: boolean;
 }) {
   const r = 196;
+  // Arredonda para o HTML do servidor e o do navegador coincidirem (o último dígito da trigonometria difere entre eles).
+  const c3 = (n: number) => Math.round(n * 1000) / 1000;
   const comp = Math.ceil(2 * Math.PI * r);
   const ticks = marcas
     ? Array.from({ length: 72 }, (_, i) => {
@@ -22,10 +24,10 @@ export function Circulo({
         return (
           <line
             key={i}
-            x1={200 + r1 * Math.cos(a)}
-            y1={200 + r1 * Math.sin(a)}
-            x2={200 + r2 * Math.cos(a)}
-            y2={200 + r2 * Math.sin(a)}
+            x1={c3(200 + r1 * Math.cos(a))}
+            y1={c3(200 + r1 * Math.sin(a))}
+            x2={c3(200 + r2 * Math.cos(a))}
+            y2={c3(200 + r2 * Math.sin(a))}
             stroke="currentColor"
             strokeWidth={longo ? 0.9 : 0.5}
             opacity={longo ? 0.8 : 0.45}

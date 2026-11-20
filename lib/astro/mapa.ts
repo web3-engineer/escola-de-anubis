@@ -16,6 +16,11 @@ function longitude(corpo: Corpo, t: A.AstroTime): number {
   return norm360(A.Ecliptic(A.GeoVector(CORPO_A[corpo], t, true)).elon);
 }
 
+/** Longitude eclíptica geocêntrica tropical de um corpo em um instante qualquer (usada nos trânsitos). */
+export function longitudeEm(corpo: Corpo, data: Date): number {
+  return longitude(corpo, A.MakeTime(data));
+}
+
 /** Obliquidade média da eclíptica (Meeus 22.2), em graus. */
 function obliquidade(t: A.AstroTime): number {
   const T = t.tt / 36525;

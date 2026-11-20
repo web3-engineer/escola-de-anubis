@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AjustesAvisos } from "@/components/avisos/AjustesAvisos";
 import { ApagarConta } from "@/components/perfil/ApagarConta";
 import { BotaoSair } from "@/components/perfil/BotaoSair";
 import { Botao } from "@/components/ui/Botao";
@@ -18,6 +19,10 @@ const OPCOES: [string, string][] = [
 export default async function Perfil() {
   const s = await exigirMembro();
   const vis = s.perfil.visibilidade ?? {};
+  const [{ data: prefs }, { count: inscricoes }] = await Promise.all([
+    s.supabase.from("notificacao_preferencias").select("lembrete_ativo, lembrete_hora, ceu_ativo").maybeSingle<{ lembrete_ativo: boolean; lembrete_hora: string; ceu_ativo: boolean }>(),
+    s.supabase.from("push_inscricoes").select("id", { count: "exact", head: true }),
+  ]);
   return (
     <div className="space-y-8">
       <header>
@@ -44,6 +49,14 @@ export default async function Perfil() {
           <div className="pt-3"><Botao type="submit" variante="sutil">Salvar</Botao></div>
         </form>
         <Link href={`/membro/${s.user.id}`} className="mt-4 inline-block text-sm text-cinza hover:text-pergaminho">Ver meu perfil público</Link>
+      </Painel>
+
+      <Painel>
+        <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">Avisos</h2>
+        <AjustesAvisos
+          prefs={prefs ? { lembreteAtivo: prefs.lembrete_ativo, lembreteHora: String(prefs.lembrete_hora).slice(0, 5), ceuAtivo: prefs.ceu_ativo } : null}
+          temInscricao={(inscricoes ?? 0) > 0}
+        />
       </Painel>
 
       <Painel>

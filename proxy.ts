@@ -20,7 +20,8 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const logado = Boolean(data?.claims?.sub);
   const caminho = request.nextUrl.pathname;
-  const publica = PUBLICAS.includes(caminho);
+  // /api/cron/* é chamado pelo agendador, sem sessão: cada rota confere o próprio CRON_SECRET.
+  const publica = PUBLICAS.includes(caminho) || caminho.startsWith("/api/cron/");
 
   if (!logado && !publica) {
     const url = request.nextUrl.clone();

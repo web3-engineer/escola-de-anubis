@@ -1,0 +1,72 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import type { Mapa } from "@/lib/astro/tipos";
+import { exigirMembro } from "@/lib/sessao";
+import type { CeuDoDia } from "./ceu";
+import { montarLeitura, type LeituraDoDia } from "./leitura";
+import { mensagemDeIntervalo, montarChamada, RitualErro } from "./tirar";
+
+export type Tiragem = { id: string; dia: string; carta: number; invertida: boolean; ceu: CeuDoDia; nota: string | null; criado_em: string };
+export type ResultadoTirar = { ok: true; tiragem: Tiragem; leitura: LeituraDoDia; nova: boolean } | { ok: false; erro: string };
+
+const GENERICO = "Não consegui abrir o baralho agora. Tente de novo em instantes.";
+
+/** Mensagem em português para cada exceção que a RPC levanta; o texto do banco nunca vai para a tela. */
+function mensagemDoBanco(msg: string, detalhe: string | undefined, agora: Date, fuso: string): string {
+  if (msg.includes("ritual_intervalo")) return mensagemDeIntervalo(detalhe, agora, fuso);
+  if (msg.includes("ritual_nao_autorizado")) return "Termine o rito de entrada para abrir o baralho.";
+  if (msg.includes("ritual_fuso_invalido")) return "Não reconheci o fuso horário do seu aparelho.";
+  if (msg.includes("ritual_dia_invalido")) return "O relógio do seu aparelho parece fora do lugar. Acerte a data e tente de novo.";
+  return GENERICO;
+}
+
+/** Tira (ou devolve) a carta do dia. O sorteio é do banco; o gesto só contribui com entropia. */
+export async function tirarCartaDoDia(entropia: string, fuso: string): Promise<ResultadoTirar> {
+  const s = await exigirMembro();
+  const { data: chart } = await s.supabase.from("charts").select("dados").eq("user_id", s.user.id).maybeSingle<{ dados: Mapa }>();
+
+  let chamada;
+  try {
+    chamada = montarChamada({ agora: new Date(), fuso, entropia, mapa: chart?.dados ?? null });
+  } catch (e) {
+    if (e instanceof RitualErro) return { ok: false, erro: e.codigo === "fuso_invalido" ? mensagemDoBanco("ritual_fuso_invalido", undefined, new Date(), "America/Sao_Paulo") : "Corte o baralho para começar." };
+    throw e;
+  }
+
+  const { data, error } = await s.supabase.rpc("ritual_tirar", chamada);
+  const linha = Array.isArray(data) ? data[0] : null;
+  if (error || !linha) return { ok: false, erro: error ? mensagemDoBanco(error.message, error.details ?? undefined, new Date(), fuso) : GENERICO };
+
+  const tiragem: Tiragem = { id: linha.id, dia: linha.dia, carta: linha.carta, invertida: linha.invertida, ceu: linha.ceu, nota: linha.nota, criado_em: linha.criado_em };
+  revalidatePath("/templo");
+  return { ok: true, tiragem, leitura: montarLeitura(tiragem), nova: linha.nova === true };
+}
+
+const Nota = z.object({ id: z.string().uuid(), nota: z.string().max(2000) });
+
+/** Grava (ou limpa, com texto vazio) a nota de uma tiragem. O RLS garante que só o dono altera. */
+export async function anotarTiragem(id: string, nota: string): Promise<{ ok: boolean; erro?: string }> {
+  const s = await exigirMembro();
+  const v = Nota.safeParse({ id, nota });
+  if (!v.success) return { ok: false, erro: "A nota pode ter até 2.000 caracteres." };
+  const texto = v.data.nota.trim();
+  const { data, error } = await s.supabase.from("ritual_tiragens").update({ nota: texto || null }).eq("id", v.data.id).select("id");
+  if (error || !data?.length) return { ok: false, erro: "Não consegui guardar a nota." };
+  revalidatePath("/ritual/diario");
+  return { ok: true };
+}
+
+/** Apaga uma tiragem de dias anteriores. A de menos de 24 horas fica (o RLS barra) para não liberar uma segunda carta no dia. */
+export async function apagarTiragem(id: string): Promise<{ ok: boolean; erro?: string }> {
+  const s = await exigirMembro();
+  const v = z.string().uuid().safeParse(id);
+  if (!v.success) return { ok: false, erro: "Tiragem inválida." };
+  const { data, error } = await s.supabase.from("ritual_tiragens").delete().eq("id", v.data).select("id");
+  if (error) return { ok: false, erro: "Não consegui apagar agora." };
+  if (!data?.length) return { ok: false, erro: "A tiragem de hoje fica no diário." };
+  revalidatePath("/ritual/diario");
+  revalidatePath("/ritual/codice");
+  return { ok: true };
+}

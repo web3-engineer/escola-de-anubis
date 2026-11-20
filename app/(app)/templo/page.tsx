@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { FundoTemplo } from "@/components/fundo/FundoTemplo";
+import { CartaoRitual } from "@/components/mesa/CartaoRitual";
 import { Lua } from "@/components/ornamentos/Lua";
 import { BotaoLink } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
@@ -7,8 +9,11 @@ import { luaDoDia, NOME_FASE } from "@/lib/astro/luaDoDia";
 import type { Mapa } from "@/lib/astro/tipos";
 import { listarVerbetes } from "@/lib/biblioteca/carregar";
 import { nomeTradicao } from "@/lib/biblioteca/tradicoes";
+import { lerCarta } from "@/lib/conteudo/tarot";
 import { capitulo } from "@/lib/desperto/capitulos";
 import { recomendarVerbete } from "@/lib/recomendar";
+import { ultimaTiragem } from "@/lib/ritual/consultas";
+import { tituloDaCarta } from "@/lib/ritual/titulo";
 import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Templo" };
@@ -25,17 +30,20 @@ function saudacao(nome: string) {
 
 export default async function Templo() {
   const s = await exigirMembro();
-  const [{ data: chart }, { data: posts }] = await Promise.all([
+  const [{ data: chart }, { data: posts }, tiragem] = await Promise.all([
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>(),
     s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").order("criado_em", { ascending: false }).limit(5),
+    ultimaTiragem(s.supabase),
   ]);
+  const cartaDoRitual = tiragem ? lerCarta(tiragem.carta) : null;
   const lua = luaDoDia(new Date());
   const cap = capitulo(s.perfil.capitulo ?? 1);
   const leitura = chart ? recomendarVerbete(chart.dados, cap.n, listarVerbetes()) : null;
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
 
   return (
-    <div className="space-y-8">
+    <div className="relative isolate space-y-8">
+      <FundoTemplo />
       <header className="relative">
         <Link href="/perfil" className="absolute top-1 right-0 text-sm text-cinza hover:text-pergaminho md:hidden">Perfil</Link>
         <h1 className="font-titulo text-[1.9rem] leading-tight tracking-[0.03em] text-ouro">{saudacao(s.perfil.nome_exibicao)}</h1>
@@ -43,6 +51,8 @@ export default async function Templo() {
           Capítulo {cap.n}, {cap.nome}. {cap.tema}
         </p>
       </header>
+
+      <CartaoRitual ultima={tiragem && cartaDoRitual ? { dia: tiragem.dia, titulo: tituloDaCarta(cartaDoRitual.titulo, tiragem.invertida) } : null} />
 
       <Painel className="flex items-center gap-5">
         <Lua className="h-20 w-20 shrink-0" />
@@ -66,7 +76,7 @@ export default async function Templo() {
       )}
 
       <div className="flex flex-wrap gap-3">
-        <BotaoLink href="/oraculo">Perguntar ao Oráculo</BotaoLink>
+        <BotaoLink href="/oraculo/perguntar">Perguntar ao Oráculo</BotaoLink>
         <BotaoLink href="/selo" variante="sutil">Meu Selo</BotaoLink>
         {alquimia && <BotaoLink href="/alquimia" variante="sutil">Alquimia Real</BotaoLink>}
       </div>

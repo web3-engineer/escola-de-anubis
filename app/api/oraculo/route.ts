@@ -6,6 +6,9 @@ import { separarCamadas } from "@/lib/oraculo/camadas";
 import { limparLinks, urlsPermitidas } from "@/lib/oraculo/links";
 import { responder, type Resultado } from "@/lib/oraculo/motor";
 import { contextoPessoal, sistemaFixo } from "@/lib/oraculo/prompt";
+import type { CeuDoDia } from "@/lib/ritual/ceu";
+import { tiragemDeHoje } from "@/lib/ritual/hoje";
+import { tiragemParaContexto } from "@/lib/ritual/leitura";
 import { obterSessao } from "@/lib/sessao";
 
 export const maxDuration = 300;
@@ -48,10 +51,14 @@ export async function POST(req: NextRequest) {
     threadId = data.id;
   }
 
-  const [{ data: anteriores }, { data: chart }] = await Promise.all([
+  const [{ data: anteriores }, { data: chart }, { data: tiragens }] = await Promise.all([
     s.supabase.from("oracle_messages").select("papel, conteudo, links_validos, no_historico").eq("thread_id", threadId).order("criado_em"),
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).maybeSingle<{ dados: Mapa }>(),
+    // Última tiragem do ritual; só conta como "de hoje" se o dia dela é o de hoje no fuso em que foi sorteada.
+    s.supabase.from("ritual_tiragens").select("dia, fuso_iana, carta, invertida, ceu").order("dia", { ascending: false }).limit(1),
   ]);
+  const deHoje = tiragemDeHoje(tiragens?.[0] as { dia: string; fuso_iana: string; carta: number; invertida: boolean; ceu: CeuDoDia } | undefined, new Date());
+  const tiragem = deHoje ? tiragemParaContexto(deHoje) : null;
   type Anterior = { papel: string; conteudo: unknown; links_validos: string[] | null; no_historico: boolean };
   const lista = (anteriores ?? []) as Anterior[];
   // Perguntas recusadas ficam na tela, mas não voltam para o modelo.
@@ -70,7 +77,7 @@ export async function POST(req: NextRequest) {
         const gerador = responder({
           cliente,
           sistemaFixo: sistemaFixo(),
-          pessoal: contextoPessoal(s.perfil.nome_exibicao, chart?.dados ?? null, s.perfil.capitulo ?? 1),
+          pessoal: contextoPessoal(s.perfil.nome_exibicao, chart?.dados ?? null, s.perfil.capitulo ?? 1, tiragem),
           historico,
           pergunta,
         });

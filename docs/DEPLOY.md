@@ -54,6 +54,12 @@ Marcado com **[você]**: precisa da sua conta, senha ou cartão. O resto o Claud
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | chave `anon` (pública) |
    | `SUPABASE_SERVICE_ROLE_KEY` | chave `service_role` (**secreta**; é ela que cria as credenciais) |
    | `ANTHROPIC_API_KEY` | a chave do passo 0 |
+   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | chave pública do push (lembretes do ritual) |
+   | `VAPID_PRIVATE_KEY` | chave privada do push (**secreta**) |
+   | `VAPID_SUBJECT` | `mailto:` com um contato seu |
+   | `CRON_SECRET` | segredo do agendador de lembretes (qualquer texto longo e aleatório) |
+
+   O par VAPID se gera uma vez: `node scripts/gerar-vapid.mjs` (copie as duas chaves para a Vercel; **não** gere de novo depois, senão as inscrições de push existentes deixam de valer). O agendador que usa o `CRON_SECRET` está descrito no fim deste arquivo.
 
 3. Publicar:
    ```bash
@@ -90,11 +96,36 @@ Para fechar: `vercel env rm PORTA_ABERTA production --yes` e publicar de novo; o
 - [ ] Oráculo responde e mostra "restam N hoje"; o painel do admin mostra o custo.
 - [ ] Fórum: relato com foto aparece em outra janela sem recarregar.
 - [ ] Celular: "Adicionar à tela inicial"; com o modo avião, o Selo abre.
+- [ ] Ritual: em `/ritual`, cortar o baralho, a carta vira e a leitura aparece; recarregar mostra a mesma carta; o diário e o códice listam a carta.
+- [ ] Lembretes: ligar o lembrete depois do ritual; `curl -i https://<seu-dominio>/api/cron/notificacoes` responde 401 e, com `-H "Authorization: Bearer <CRON_SECRET>"`, responde `{"avisos":N,"pushes":M}`. No iPhone, o push só chega com a Escola instalada na tela inicial.
 
 ## 6. Domínio próprio
 
 - **[você]** Comprar o domínio. Vercel → Project → Domains → adicionar, seguindo os registros DNS que ela pede.
 - Trocar o endereço no passo 1.4 e rodar o `config push` de novo.
+
+## 7. Agendador dos lembretes do ritual **[você]**
+
+O lembrete chega no horário que cada pessoa escolheu, então algo precisa chamar `GET /api/cron/notificacoes` **a cada 15 minutos**, com o cabeçalho `Authorization: Bearer <CRON_SECRET>` (a rota devolve 401 sem ele). Escolha uma opção:
+
+**Opção 1: Vercel Cron.** Em `vercel.json`:
+```json
+"crons": [{ "path": "/api/cron/notificacoes", "schedule": "*/15 * * * *" }]
+```
+A Vercel envia sozinha o `Authorization: Bearer <CRON_SECRET>` quando a variável existe no projeto. Atenção: no plano Hobby o cron só roda uma vez por dia, o que não serve para horário individual; para rodar a cada 15 minutos é preciso o plano Pro (confira a página de planos atual antes de decidir).
+
+**Opção 2: `pg_cron` + `pg_net` no Supabase** (não depende do plano da Vercel). Ative as extensões em Database → Extensions e agende:
+```sql
+select cron.schedule('lembretes-ritual', '*/15 * * * *', $$
+  select net.http_get(
+    url := 'https://<seu-dominio>/api/cron/notificacoes',
+    headers := jsonb_build_object('Authorization', 'Bearer <CRON_SECRET>')
+  )
+$$);
+```
+O segredo fica visível para quem administra o banco; use um valor só para isso e troque-o se precisar.
+
+Sem agendador, o ritual e a caixa de avisos funcionam, mas ninguém recebe lembrete.
 
 ## Voltar atrás
 
