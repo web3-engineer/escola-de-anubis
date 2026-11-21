@@ -22,7 +22,7 @@ describe("carregar biblioteca", () => {
 
   it("verbete e obra trazem a natureza", () => {
     expect(lerVerbete("verdadeira-vontade", RAIZ)!.natureza).toBe("tradicional");
-    expect(listarVerbetes(RAIZ)[0]!.natureza).toBe("tradicional");
+    expect(listarVerbetes(RAIZ).map((v) => v.natureza)).toEqual(["historico", "tradicional"]);
     expect(lerTexto("liber-al", RAIZ)!.natureza).toBe("tradicional");
     expect(listarObras(RAIZ)[0]!.natureza).toBe("tradicional");
   });
