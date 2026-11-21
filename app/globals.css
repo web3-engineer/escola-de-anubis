@@ -253,3 +253,12 @@ body::before {
   .livro-cena:hover .livro, .livro-cena:focus-visible .livro { transform: rotateY(26deg); }
 }
 @media (forced-colors: active) { .livro-cena { filter: none; } }
+
+/* ── Caderno do estudante: página pautada sobre o pergaminho ── */
+.caderno-pauta {
+  font-size: 1.15rem;
+  line-height: 2rem;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(2rem - 1px), rgb(120 80 30 / 0.28) calc(2rem - 1px), rgb(120 80 30 / 0.28) 2rem);
+  background-attachment: local;
+}
+.caderno-pauta::placeholder { color: rgb(39 24 14 / 0.45); font-style: italic; }
