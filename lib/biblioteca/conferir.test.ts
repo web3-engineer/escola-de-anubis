@@ -6,7 +6,7 @@ const ORIG = "In the beginning the All was Mind, and the Mind was the substance 
 const BOA = "No princípio o Todo era Mente, e a Mente era a substância de tudo o que é, tanto o visto quanto o invisível.";
 
 const obra = (secoes: { ancora: string; original: string; traducao: string }[]): Texto => ({
-  obra: "x", titulo: "X", autor: "A", ano: 1900, estante: "hermetismo", resumo: "r",
+  obra: "x", titulo: "X", autor: "A", ano: 1900, estante: "hermetismo", natureza: "filosofico", resumo: "r",
   capitulos: [{ n: 1, titulo: "I", secoes }], secoes,
 });
 

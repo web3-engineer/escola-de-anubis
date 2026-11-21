@@ -1,6 +1,7 @@
 ---
 titulo: Sirius e os Dogon
 tradicao: dogon
+natureza: historico
 resumo: "Marcel Griaule afirmou que os Dogon, do Mali, conheciam a anã branca Sirius B. O restudo de campo de Walter van Beek (1991) contestou essa conclusão. O caso é uma lição de método."
 tags: [capitulo:2, casa:11, signo:aquario]
 relacionados: [popol-vuh, enki-e-os-me, golden-dawn]

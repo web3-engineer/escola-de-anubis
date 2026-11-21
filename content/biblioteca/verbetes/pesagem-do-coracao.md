@@ -1,6 +1,7 @@
 ---
 titulo: A Pesagem do Coração (Anúbis)
 tradicao: egito
+natureza: simbolico
 resumo: "No Livro dos Mortos egípcio, o coração do morto é pesado contra a pena de Maat diante de Osíris. Anúbis conduz a balança; Thoth registra; Ammit espera."
 tags: [capitulo:3, casa:8, signo:escorpiao]
 relacionados: [hermes-trismegisto, liber-al, popol-vuh]

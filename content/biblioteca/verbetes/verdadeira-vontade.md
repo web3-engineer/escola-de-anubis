@@ -1,6 +1,7 @@
 ---
 titulo: Verdadeira Vontade
 tradicao: thelema
+natureza: tradicional
 resumo: "Na Thelema, a Verdadeira Vontade é o curso próprio de cada ser, a sua órbita, e não o desejo do momento. O centro de 'Faze o que tu queres'."
 tags: [capitulo:5, signo:leao, casa:10]
 relacionados: [liber-al, golden-dawn, hermes-trismegisto]

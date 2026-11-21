@@ -3,7 +3,7 @@ import { calcularMapa } from "@/lib/astro/mapa";
 import type { VerbeteResumo } from "@/lib/biblioteca/carregar";
 import { recomendarVerbete, tagsDaPessoa } from "./recomendar";
 
-const v = (slug: string, titulo: string, tags: string[]): VerbeteResumo => ({ slug, titulo, tradicao: "egito", resumo: "", tags });
+const v = (slug: string, titulo: string, tags: string[]): VerbeteResumo => ({ slug, titulo, tradicao: "egito", natureza: "historico", resumo: "", tags });
 // Lua em Escorpião, Sol em Capricórnio.
 const mapa = calcularMapa({ data: "1985-01-15", hora: "14:30", lat: -3.717, lon: -38.543, fusoIana: "America/Fortaleza" });
 

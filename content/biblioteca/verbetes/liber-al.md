@@ -1,6 +1,7 @@
 ---
 titulo: Liber AL vel Legis
 tradicao: thelema
+natureza: tradicional
 resumo: "O 'Livro da Lei', escrito por Aleister Crowley no Cairo em abril de 1904. Texto fundador da Thelema, em três capítulos atribuídos a Nuit, Hadit e Ra-Hoor-Khuit."
 tags: [capitulo:5, casa:9, signo:leao]
 relacionados: [verdadeira-vontade, pesagem-do-coracao, golden-dawn]

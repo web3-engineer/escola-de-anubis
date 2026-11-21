@@ -2,9 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { ehEstante, type EstanteSlug } from "./estantes";
+import { ehNatureza, type Natureza } from "./natureza";
 
 export type Fonte = { autor: string; obra: string; ano: number; pagina?: string; link?: string };
-export type VerbeteResumo = { slug: string; titulo: string; tradicao: string; resumo: string; tags: string[] };
+export type VerbeteResumo = { slug: string; titulo: string; tradicao: string; natureza: Natureza; resumo: string; tags: string[] };
 export type Verbete = VerbeteResumo & { corpo: string; fontes: Fonte[]; relacionados: string[] };
 export type Secao = { ancora: string; original: string; traducao: string };
 export type Capitulo = { n: number; titulo: string; secoes: Secao[] };
@@ -17,6 +18,7 @@ export type Texto = {
   fonte?: string;
   nota?: string;
   estante: EstanteSlug;
+  natureza: Natureza;
   resumo: string;
   edicao?: string;
   avisoEditorial?: string;
@@ -34,7 +36,7 @@ export type Texto = {
   capitulos: Capitulo[];
   secoes: Secao[];
 };
-export type ObraResumo = Pick<Texto, "obra" | "titulo" | "autor" | "ano" | "tradutor" | "estante" | "resumo" | "serie" | "ordem" | "capa" | "capaCor" | "capaTitulo" | "paginasAprox">;
+export type ObraResumo = Pick<Texto, "obra" | "titulo" | "autor" | "ano" | "tradutor" | "estante" | "natureza" | "resumo" | "serie" | "ordem" | "capa" | "capaCor" | "capaTitulo" | "paginasAprox">;
 
 export const RAIZ_BIBLIOTECA = path.join(process.cwd(), "content", "biblioteca");
 const SLUG = /^[a-z0-9-]+$/;
@@ -53,10 +55,13 @@ function verbeteDe(raiz: string, slug: string): Verbete | null {
   const arq = path.join(raiz, "verbetes", `${slug}.md`);
   if (!SLUG.test(slug) || !fs.existsSync(arq)) return null;
   const { data, content } = matter(fs.readFileSync(arq, "utf8"));
+  const natureza = String(data.natureza ?? "");
+  if (!ehNatureza(natureza)) throw new Error(`Verbete ${slug}: natureza inválida (${natureza || "vazia"})`);
   return {
     slug,
     titulo: String(data.titulo),
     tradicao: String(data.tradicao),
+    natureza,
     resumo: String(data.resumo ?? ""),
     tags: (data.tags ?? []).map(String),
     corpo: content.trim(),
@@ -76,7 +81,7 @@ export function todosVerbetes(raiz = RAIZ_BIBLIOTECA): Verbete[] {
 }
 
 export function listarVerbetes(raiz = RAIZ_BIBLIOTECA): VerbeteResumo[] {
-  return todosVerbetes(raiz).map(({ slug, titulo, tradicao, resumo, tags }) => ({ slug, titulo, tradicao, resumo, tags }));
+  return todosVerbetes(raiz).map(({ slug, titulo, tradicao, natureza, resumo, tags }) => ({ slug, titulo, tradicao, natureza, resumo, tags }));
 }
 
 export function lerVerbete(slug: string, raiz = RAIZ_BIBLIOTECA): Verbete | null {
@@ -103,6 +108,8 @@ export function lerTexto(obra: string, raiz = RAIZ_BIBLIOTECA): Texto | null {
       });
     const estante = String(data.estante ?? "");
     if (!ehEstante(estante)) throw new Error(`Obra ${obra}: estante inválida (${estante || "vazia"})`);
+    const natureza = String(data.natureza ?? "");
+    if (!ehNatureza(natureza)) throw new Error(`Obra ${obra}: natureza inválida (${natureza || "vazia"})`);
     return {
       obra,
       titulo: String(data.titulo),
@@ -112,6 +119,7 @@ export function lerTexto(obra: string, raiz = RAIZ_BIBLIOTECA): Texto | null {
       ...(data.fonte ? { fonte: String(data.fonte) } : {}),
       ...(data.nota ? { nota: String(data.nota) } : {}),
       estante,
+      natureza,
       resumo: String(data.resumo ?? "").trim(),
       ...(data.edicao ? { edicao: String(data.edicao) } : {}),
       ...(data.aviso_editorial ? { avisoEditorial: String(data.aviso_editorial) } : {}),
@@ -142,5 +150,5 @@ export function listarObras(raiz = RAIZ_BIBLIOTECA): ObraResumo[] {
     .sort()
     .map((obra) => lerTexto(obra, raiz))
     .filter((t): t is Texto => t !== null)
-    .map(({ obra, titulo, autor, ano, tradutor, estante, resumo, serie, ordem, capa, capaCor, capaTitulo, paginasAprox }) => ({ obra, titulo, autor, ano, tradutor, estante, resumo, serie, ordem, capa, capaCor, capaTitulo, paginasAprox }));
+    .map(({ obra, titulo, autor, ano, tradutor, estante, natureza, resumo, serie, ordem, capa, capaCor, capaTitulo, paginasAprox }) => ({ obra, titulo, autor, ano, tradutor, estante, natureza, resumo, serie, ordem, capa, capaCor, capaTitulo, paginasAprox }));
 }

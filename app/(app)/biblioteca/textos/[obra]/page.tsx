@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { CapaDesenhada } from "@/components/biblioteca/CapaDesenhada";
 import { ContinuarLeitura } from "@/components/biblioteca/ContinuarLeitura";
+import { SeloNatureza } from "@/components/biblioteca/SeloNatureza";
 import { IrParaAncora } from "@/components/biblioteca/IrParaAncora";
 import { lerTexto } from "@/lib/biblioteca/carregar";
 import { nomeEstante } from "@/lib/biblioteca/estantes";
@@ -56,6 +57,7 @@ export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[o
             {t.tradutor ? ` · tradução inglesa de ${t.tradutor}` : ""}
             {t.paginasAprox ? ` · cerca de ${t.paginasAprox} páginas` : ""}
           </p>
+          <SeloNatureza natureza={t.natureza} className="mt-3" />
         </div>
       </div>
       {t.imagem && (

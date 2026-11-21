@@ -1,6 +1,7 @@
 ---
 titulo: Hermes Trismegisto
 tradicao: hermetismo
+natureza: historico
 resumo: "O 'três vezes grande', figura que funde o Thoth egípcio e o Hermes grego. A tradição o fez autor de textos que a crítica histórica data dos séculos I a III d.C."
 tags: [capitulo:1, signo:gemeos, casa:3]
 relacionados: [o-caibalion, solve-et-coagula, golden-dawn, pesagem-do-coracao]
