@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { gravarNivelLetra, gravarProgresso, lerNivelLetra, lerProgresso, TAMANHOS_LETRA } from "./preferencias";
+import { gravarNivelLetra, gravarProgresso, gravarUltimoVerbete, lerNivelLetra, lerProgresso, lerUltimoVerbete, listarProgressos, TAMANHOS_LETRA } from "./preferencias";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -33,4 +33,35 @@ describe("preferências do leitor", () => {
     expect(() => gravarNivelLetra(3)).not.toThrow();
     expect(() => gravarProgresso("x", { cap: 1, ancora: "I-1" })).not.toThrow();
   });
+
+  it("lista progressos do mais recente ao mais antigo; antigo sem data vai ao fim", () => {
+    localStorage.setItem("anubis:progresso:velho", JSON.stringify({ cap: 1, ancora: "I-1" }));
+    vi.spyOn(Date, "now").mockReturnValue(1000);
+    gravarProgresso("kybalion", { cap: 3, ancora: "III-2" });
+    vi.spyOn(Date, "now").mockReturnValue(2000);
+    gravarProgresso("liber-al", { cap: 1, ancora: "I-40" });
+    expect(listarProgressos()).toEqual([
+      { obra: "liber-al", cap: 1, ancora: "I-40", em: 2000 },
+      { obra: "kybalion", cap: 3, ancora: "III-2", em: 1000 },
+      { obra: "velho", cap: 1, ancora: "I-1", em: 0 },
+    ]);
+  });
+  it("lerProgresso mantém o formato antigo mesmo com a data gravada", () => {
+    gravarProgresso("liber-al", { cap: 2, ancora: "II-3" });
+    expect(lerProgresso("liber-al")).toEqual({ cap: 2, ancora: "II-3" });
+  });
+  it("guarda o último verbete aberto", () => {
+    expect(lerUltimoVerbete()).toBeNull();
+    vi.spyOn(Date, "now").mockReturnValue(5);
+    gravarUltimoVerbete("golden-dawn");
+    expect(lerUltimoVerbete()).toEqual({ slug: "golden-dawn", em: 5 });
+  });
+  it("chave corrompida ou de outro app não quebra a lista", () => {
+    localStorage.setItem("anubis:progresso:x", "{oops");
+    localStorage.setItem("outra:coisa", "1");
+    localStorage.setItem("anubis:ultimo-verbete", "{oops");
+    expect(listarProgressos()).toEqual([]);
+    expect(lerUltimoVerbete()).toBeNull();
+  });
 });
+

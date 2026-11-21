@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CartaoVerbete } from "@/components/biblioteca/CartaoVerbete";
 import { Markdown } from "@/components/biblioteca/Markdown";
+import { RegistrarVerbete } from "@/components/biblioteca/RegistrarVerbete";
 import { SeloNatureza } from "@/components/biblioteca/SeloNatureza";
 import { lerVerbete } from "@/lib/biblioteca/carregar";
 import { nomeTradicao } from "@/lib/biblioteca/tradicoes";
@@ -18,6 +19,7 @@ export default async function Verbete({ params }: PageProps<"/biblioteca/v/[slug
   const relacionados = v.relacionados.map((r) => lerVerbete(r)).filter((x) => x !== null);
   return (
     <article>
+      <RegistrarVerbete slug={v.slug} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <Link href={`/biblioteca/${v.tradicao}`} className="text-sm text-cinza hover:text-pergaminho">← {nomeTradicao(v.tradicao)}</Link>
         <SeloNatureza natureza={v.natureza} />
