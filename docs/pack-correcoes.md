@@ -54,7 +54,8 @@ Tamanho: P (uma tarde), M (precisa de tabela nova ou várias telas), G (projeto 
 
 ## Pendências do lote estudo contínuo
 
-- Aplicar a migração `20261121000000_caderno.sql` e rodar `supabase/tests/caderno.test.sql` (pgTAP) — não rodou: disco do Mac com 2 GB livres, Docker não subiu.
+- ~~Aplicar a migração `20261121000000_caderno.sql`~~ — aplicada em produção em 2026-11-21 (RLS ligada, 4 policies do dono, `authenticated` com select/insert/delete e update só em `texto`, `anon` sem acesso).
+- Rodar `supabase/tests/caderno.test.sql` (pgTAP) num banco local — não rodou: disco do Mac com 2 GB livres, Docker não subiu.
 - Conferir no navegador (celular e computador) e o painel com teclado aberto no iPhone.
 - Revisar a classificação de natureza (12 verbetes, 10 livros) e as 62 frases do Pergaminho.
 
