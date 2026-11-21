@@ -1,6 +1,7 @@
 ---
 titulo: Hermes Trismegisto
 tradicao: hermetismo
+natureza: historico
 resumo: O três vezes grande, patrono do Hermetismo.
 tags: [capitulo:6, casa:9]
 relacionados: [verdadeira-vontade]

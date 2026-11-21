@@ -1,6 +1,7 @@
 ---
 titulo: O Caibalion e os Sete Princípios
 tradicao: hermetismo
+natureza: filosofico
 resumo: "Livro de 1908 assinado por 'Três Iniciados' que resume o hermetismo em sete princípios. Influente, mas é obra moderna do Novo Pensamento, não texto antigo."
 tags: [capitulo:1, casa:3, signo:gemeos]
 relacionados: [hermes-trismegisto, solve-et-coagula, golden-dawn]

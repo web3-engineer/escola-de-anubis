@@ -1,6 +1,7 @@
 ---
 titulo: Popol Vuh
 tradicao: maias
+natureza: tradicional
 resumo: "O 'Livro do Conselho' dos maias k'iche' da Guatemala: a criação do mundo, as tentativas de fazer o ser humano e a descida dos Gêmeos Heróis a Xibalbá, o mundo dos mortos."
 tags: [capitulo:4, casa:8, signo:gemeos]
 relacionados: [pesagem-do-coracao, sirius-e-os-dogon, atman-e-brahman]

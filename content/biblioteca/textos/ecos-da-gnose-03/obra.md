@@ -5,6 +5,7 @@ ano: 1907
 fonte: "https://archive.org/download/2-echoesthe-hymns-of-hermes-echoes-from-the-gnosis-vol-ii/3ECHOESEchoes_from_the_Gnosis_the_vision_of_Ari.pdf"
 nota: "Original em domínio público. Tradução da Escola (feita com IA e revisada), não oficial."
 estante: "hermetismo"
+natureza: tradicional
 serie: "Ecos da Gnose"
 ordem: 3
 resumo: "A visão do além que fecha o tratado de Plutarco Sobre a demora da justiça divina: Arideu, um canalha de Soles, cai, fica três dias como morto e volta transformado, depois de ver as almas dos mortos, os castigos e o caminho de descida para o nascimento. Mead traduz o relato e o comenta como descrição dos estados da alma depois da morte e como eco dos ritos de iniciação que Plutarco conhecia de perto. É o mais detalhado quadro antigo do Hades, mais rico que o mito de Er de Platão."

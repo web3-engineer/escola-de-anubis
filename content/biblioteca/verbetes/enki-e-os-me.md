@@ -1,6 +1,7 @@
 ---
 titulo: Enki e os Me
 tradicao: sumeria
+natureza: historico
 resumo: "No mito sumério 'Inana e Enki', a deusa leva de Eridu a Uruk os 'me', os poderes que fazem a civilização funcionar. Um dos mitos mais antigos sobre a origem do saber."
 tags: [capitulo:6, casa:9, signo:aquario]
 relacionados: [arvore-da-vida, atman-e-brahman, hermes-trismegisto]

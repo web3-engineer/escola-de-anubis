@@ -1,6 +1,7 @@
 ---
 titulo: Verdadeira Vontade
 tradicao: thelema
+natureza: tradicional
 resumo: O propósito profundo de cada ser, que a Lei de Thelema manda descobrir e cumprir.
 tags: [capitulo:5, signo:leao]
 relacionados: [hermes-trismegisto]

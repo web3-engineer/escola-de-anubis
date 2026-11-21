@@ -21,6 +21,8 @@ const PERGUNTAS_CADERNO: [string, string][] = [
 
 type Foto = { path: string; previa: string };
 
+const LIMITE_POST = 8000;
+
 export function Editor({ userId, espaco = "forum", tipos, inicial }: { userId: string; espaco?: Espaco; tipos: TipoPost[]; inicial?: { tipo?: string; texto?: string } }) {
   const [estado, agir, enviando] = useActionState<EstadoPost, FormData>(criarPost, {});
   const [tipo, setTipo] = useState<TipoPost>((tipos.includes(inicial?.tipo as TipoPost) ? inicial?.tipo : tipos[0]) as TipoPost);
@@ -31,6 +33,7 @@ export function Editor({ userId, espaco = "forum", tipos, inicial }: { userId: s
   const [ocorridoIso, setOcorridoIso] = useState(estado.valores?.ocorrido_em ?? "");
   const entradaFotos = useRef<HTMLInputElement>(null);
   const v = estado.valores ?? {};
+  const [tamanho, setTamanho] = useState((v.texto ?? inicial?.texto ?? "").length);
 
   async function anexar(arquivos: FileList | null) {
     if (!arquivos?.length) return;
@@ -92,7 +95,19 @@ export function Editor({ userId, espaco = "forum", tipos, inicial }: { userId: s
         ) : (
           <div>
             <Rotulo htmlFor="texto">O que aconteceu</Rotulo>
-            <AreaTexto id="texto" name="texto" required maxLength={8000} defaultValue={v.texto ?? inicial?.texto} placeholder="Conte do jeito que veio." />
+            {(inicial?.texto?.length ?? 0) > LIMITE_POST && (
+              <p className="mb-2 border-l-2 border-brasa/70 pl-3 text-sm text-pergaminho/95">O Fórum aceita até 8000 caracteres — corte antes de publicar.</p>
+            )}
+            <AreaTexto
+              id="texto"
+              name="texto"
+              required
+              maxLength={LIMITE_POST}
+              defaultValue={v.texto ?? inicial?.texto}
+              onChange={(e) => setTamanho(e.target.value.length)}
+              placeholder="Conte do jeito que veio."
+            />
+            <p className={`mt-1 text-xs ${tamanho > LIMITE_POST ? "text-brasa" : "text-cinza"}`}>{tamanho}/{LIMITE_POST}</p>
           </div>
         )}
 

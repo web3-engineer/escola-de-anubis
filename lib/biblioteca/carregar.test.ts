@@ -20,6 +20,13 @@ describe("carregar biblioteca", () => {
     expect(lerVerbete("../segredo", RAIZ)).toBeNull();
   });
 
+  it("verbete e obra trazem a natureza", () => {
+    expect(lerVerbete("verdadeira-vontade", RAIZ)!.natureza).toBe("tradicional");
+    expect(listarVerbetes(RAIZ).map((v) => v.natureza)).toEqual(["historico", "tradicional"]);
+    expect(lerTexto("liber-al", RAIZ)!.natureza).toBe("tradicional");
+    expect(listarObras(RAIZ)[0]!.natureza).toBe("tradicional");
+  });
+
   it("lê um texto-fonte por capítulos, com âncoras", () => {
     const t = lerTexto("liber-al", RAIZ)!;
     expect(t).toMatchObject({ titulo: "Liber AL vel Legis", autor: "Aleister Crowley", ano: 1904 });
@@ -53,5 +60,7 @@ describe("carregar biblioteca", () => {
 
   it("estante inválida não publica", () => {
     expect(() => lerTexto("sem-estante", path.join(RAIZ, "ruim"))).toThrow(/estante/);
+    expect(() => lerTexto("natureza-ruim", path.join(RAIZ, "ruim"))).toThrow(/natureza/);
+    expect(() => lerVerbete("sem-natureza", path.join(RAIZ, "ruim"))).toThrow(/natureza/);
   });
 });

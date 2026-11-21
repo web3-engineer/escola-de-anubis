@@ -5,6 +5,7 @@ ano: 1907
 fonte: "https://archive.org/details/echoesfromgnosis00mead"
 nota: "Original em domínio público. Tradução da Escola (feita com IA e revisada), não oficial."
 estante: "hermetismo"
+natureza: tradicional
 serie: "Ecos da Gnose"
 ordem: 2
 resumo: "Os poucos hinos que sobraram do hinário dos discípulos de Hermes Trismegisto, na tradução de Mead, cada um com comentário: o Triplo Trisagion do Pimandro, o Hino a Deus Pai de Todos, o Hinário Secreto da iniciação de Tat, o Hino de Graças pela Gnose do Sermão Perfeito e um Canto de Louvor ao Éon tirado dos papiros mágicos gregos. Mead lê o canto como o centro da vida gnóstica: quem renasce na Mente passa a cantar com as Potências e faz de si mesmo uma oferenda racional."

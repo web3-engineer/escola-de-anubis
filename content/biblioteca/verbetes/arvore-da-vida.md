@@ -1,6 +1,7 @@
 ---
 titulo: A Árvore da Vida
 tradicao: cabala
+natureza: tradicional
 resumo: "O diagrama das dez sefirot ligadas por 22 caminhos. Nasce da leitura cabalística do Sefer Yetzirah e foi adotado e reinterpretado pelo ocultismo ocidental."
 tags: [capitulo:1, casa:9, signo:sagitario]
 relacionados: [golden-dawn, hermes-trismegisto, atman-e-brahman, enki-e-os-me]

@@ -18,12 +18,14 @@ const dados = {
     { id: "i2", user_id: "outro", endpoint: "https://web.push.apple.com/x", p256dh: "p", auth: "a", criado_em: "2026-11-19T12:00:00Z" },
   ],
   avisos: [{ id: "a1", user_id: EU, corpo: "x" }, { id: "a2", user_id: "outro", corpo: "y" }],
+  caderno: [{ id: "k1", user_id: EU, texto: "meu" }, { id: "k2", user_id: "outro", texto: "alheio" }],
 };
 
 describe("montarExportacao", () => {
   it("traz as chaves esperadas, com os dados da pessoa", () => {
     const e = montarExportacao(dados, EU, new Date("2026-11-17T12:00:00Z"));
-    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "alquimia", "ritual"]);
+    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "alquimia", "ritual", "caderno"]);
+    expect(e.caderno.map((p) => p.id)).toEqual(["k1"]);
     expect(e.gerado_em).toBe("2026-11-17T12:00:00.000Z");
     expect(e.oraculo.mensagens.map((m) => m.id)).toEqual(["m1"]);
   });

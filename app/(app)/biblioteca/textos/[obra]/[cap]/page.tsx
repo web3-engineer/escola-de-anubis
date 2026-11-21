@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CapituloLivro } from "@/components/biblioteca/CapituloLivro";
+import { NotasSobreIsto } from "@/components/caderno/NotasSobreIsto";
 import { lerTexto } from "@/lib/biblioteca/carregar";
+import { notasSobreObra } from "@/lib/caderno/consultas";
+import { exigirMembro } from "@/lib/sessao";
 
 async function carregar(params: PageProps<"/biblioteca/textos/[obra]/[cap]">["params"]) {
   const { obra, cap } = await params;
@@ -20,6 +23,8 @@ export default async function Capitulo({ params }: PageProps<"/biblioteca/textos
   const r = await carregar(params);
   if (!r) notFound();
   const { t, c } = r;
+  const s = await exigirMembro();
+  const notas = await notasSobreObra(s.supabase, s.user.id, t.obra, c.n);
   const base = `/biblioteca/textos/${t.obra}`;
   return (
     <article>
@@ -31,6 +36,7 @@ export default async function Capitulo({ params }: PageProps<"/biblioteca/textos
         <Link href={base} className="text-cinza hover:text-pergaminho">Sumário</Link>
         {c.n < t.capitulos.length ? <Link href={`${base}/${c.n + 1}`} className="text-pergaminho hover:text-ouro">Próximo capítulo →</Link> : <span />}
       </nav>
+      <NotasSobreIsto paginas={notas} />
     </article>
   );
 }

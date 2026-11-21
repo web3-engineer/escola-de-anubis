@@ -1,4 +1,6 @@
-import { RAIZ_BIBLIOTECA, listarObras, lerTexto, todosVerbetes } from "./carregar";
+import { RAIZ_BIBLIOTECA, listarObras, lerTexto, todosVerbetes, type ObraResumo, type VerbeteResumo } from "./carregar";
+import type { FiltrosBusca } from "./filtros";
+import type { Natureza } from "./natureza";
 
 export type ResultadoBusca = {
   tipo: "verbete" | "texto" | "livro";
@@ -7,6 +9,7 @@ export type ResultadoBusca = {
   titulo: string;
   trecho: string;
   href: string;
+  natureza: Natureza;
 };
 
 export const normalizar = (s: string) =>
@@ -38,13 +41,32 @@ function recorte(texto: string, termo: string, raio = 90): string {
   return `${ini > 0 ? "…" : ""}${limpo.slice(ini, fim)}${fim < limpo.length ? "…" : ""}`;
 }
 
+const verbeteBate = (v: VerbeteResumo, f: FiltrosBusca) =>
+  (!f.tipo || f.tipo === "verbete") && (!f.natureza || v.natureza === f.natureza) && (!f.tradicao || v.tradicao === f.tradicao);
+/** Livros não têm tradição (têm estante): com filtro de tradição ativo, saem. Trechos herdam a natureza do livro. */
+const obraBate = (o: ObraResumo, f: FiltrosBusca, tipo: "livro" | "texto") =>
+  (!f.tipo || f.tipo === tipo) && (!f.natureza || o.natureza === f.natureza) && !f.tradicao;
+
+const resultadoDeVerbete = (v: VerbeteResumo, trecho: string): ResultadoBusca => ({ tipo: "verbete", slug: v.slug, titulo: v.titulo, trecho, href: `/biblioteca/v/${v.slug}`, natureza: v.natureza });
+const resultadoDeLivro = (o: ObraResumo): ResultadoBusca => ({ tipo: "livro", slug: o.obra, titulo: o.titulo, trecho: recorte(o.resumo, ""), href: `/biblioteca/textos/${o.obra}`, natureza: o.natureza });
+
+/** Sem termo de busca: verbetes e livros que batem com os filtros, em ordem alfabética. Trechos exigem termo. */
+export function listarPorFiltros(filtros: FiltrosBusca, raiz = RAIZ_BIBLIOTECA): ResultadoBusca[] {
+  if (filtros.tipo === "texto") return [];
+  return [
+    ...todosVerbetes(raiz).filter((v) => verbeteBate(v, filtros)).map((v) => resultadoDeVerbete(v, v.resumo)),
+    ...listarObras(raiz).filter((o) => obraBate(o, filtros, "livro")).map(resultadoDeLivro),
+  ].sort((a, b) => a.titulo.localeCompare(b.titulo, "pt"));
+}
+
 /** Busca por termos, sem acento, em verbetes (título, resumo, tags, corpo), nos livros (título, autor, resumo) e nos parágrafos dos livros. */
-export function buscarBiblioteca(q: string, limite = 5, raiz = RAIZ_BIBLIOTECA): ResultadoBusca[] {
+export function buscarBiblioteca(q: string, limite = 5, raiz = RAIZ_BIBLIOTECA, filtros: FiltrosBusca = {}): ResultadoBusca[] {
   const termos = termosDe(q);
   if (termos.length === 0) return [];
   const achados: (ResultadoBusca & { pontos: number })[] = [];
 
   for (const v of todosVerbetes(raiz)) {
+    if (!verbeteBate(v, filtros)) continue;
     const pontos = pontuar(termos, [
       [normalizar(v.titulo), 10],
       [normalizar(v.resumo), 4],
@@ -53,16 +75,19 @@ export function buscarBiblioteca(q: string, limite = 5, raiz = RAIZ_BIBLIOTECA):
     ]);
     if (pontos > 0) {
       const trechoFonte = normalizar(v.resumo).includes(termos[0]!) ? v.resumo : v.corpo;
-      achados.push({ tipo: "verbete", slug: v.slug, titulo: v.titulo, trecho: recorte(trechoFonte, termos[0]!), href: `/biblioteca/v/${v.slug}`, pontos: pontos + 0.5 });
+      achados.push({ ...resultadoDeVerbete(v, recorte(trechoFonte, termos[0]!)), pontos: pontos + 0.5 });
     }
   }
 
   for (const o of listarObras(raiz)) {
+    if (!obraBate(o, filtros, "livro")) continue;
     const pontos = pontuar(termos, [[normalizar(o.titulo), 10], [normalizar(`${o.autor} ${o.resumo}`), 3]]);
-    if (pontos > 0) achados.push({ tipo: "livro", slug: o.obra, titulo: o.titulo, trecho: recorte(o.resumo, ""), href: `/biblioteca/textos/${o.obra}`, pontos: pontos + 1 });
+    if (pontos > 0) achados.push({ ...resultadoDeLivro(o), pontos: pontos + 1 });
   }
 
-  for (const { obra } of listarObras(raiz)) {
+  for (const o of listarObras(raiz)) {
+    if (!obraBate(o, filtros, "texto")) continue;
+    const obra = o.obra;
     const t = lerTexto(obra, raiz);
     if (!t) continue;
     for (const c of t.capitulos) for (const s of c.secoes) {
@@ -81,6 +106,7 @@ export function buscarBiblioteca(q: string, limite = 5, raiz = RAIZ_BIBLIOTECA):
         titulo: `${t.titulo} ${s.ancora.replace("-", ":")}`,
         trecho: recorte(s.traducao, centro),
         href: `/biblioteca/textos/${obra}/${c.n}#${s.ancora}`,
+        natureza: o.natureza,
         pontos: pontos + bonus,
       });
     }

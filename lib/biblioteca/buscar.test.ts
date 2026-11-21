@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buscarBiblioteca, normalizar } from "./buscar";
+import { buscarBiblioteca, listarPorFiltros, normalizar } from "./buscar";
 
 const RAIZ = path.join(__dirname, "__fixtures__");
 
@@ -23,4 +23,40 @@ describe("buscarBiblioteca", () => {
     expect(buscarBiblioteca(" a ", 5, RAIZ)).toEqual([]);
     expect(buscarBiblioteca("de", 1, RAIZ)).toHaveLength(1);
   });
+
+  it("todo resultado traz a natureza; trecho herda a do livro", () => {
+    expect(buscarBiblioteca("vontade", 50, RAIZ).find((r) => r.tipo === "verbete")!.natureza).toBe("tradicional");
+    expect(buscarBiblioteca("wilt", 50, RAIZ, { tipo: "texto" })[0]!.natureza).toBe("tradicional");
+  });
+
+  it("filtro de tipo deixa só aquele tipo", () => {
+    const r = buscarBiblioteca("vontade", 50, RAIZ, { tipo: "verbete" });
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((x) => x.tipo === "verbete")).toBe(true);
+    expect(buscarBiblioteca("wilt", 50, RAIZ, { tipo: "verbete" })).toEqual([]);
+  });
+
+  it("filtro de natureza", () => {
+    expect(buscarBiblioteca("hermes", 50, RAIZ, { natureza: "historico" }).map((x) => x.slug)).toEqual(["hermes-trismegisto"]);
+    expect(buscarBiblioteca("hermes", 50, RAIZ, { natureza: "pratico" })).toEqual([]);
+  });
+
+  it("filtro de tradição tira livros e trechos", () => {
+    const r = buscarBiblioteca("vontade", 50, RAIZ, { tradicao: "thelema" });
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((x) => x.tipo === "verbete")).toBe(true);
+    expect(buscarBiblioteca("liber", 50, RAIZ, { tradicao: "thelema" }).some((x) => x.tipo === "livro")).toBe(false);
+  });
+
+  it("sem termo: só verbetes e livros que batem, em ordem alfabética", () => {
+    const r = listarPorFiltros({ natureza: "tradicional" }, RAIZ);
+    expect(r.map((x) => x.slug)).toEqual(["liber-al", "verdadeira-vontade"]);
+    expect(r.some((x) => x.tipo === "texto")).toBe(false);
+    expect(listarPorFiltros({ tradicao: "hermetismo" }, RAIZ).map((x) => x.slug)).toEqual(["hermes-trismegisto"]);
+  });
+
+  it("sem termo e tipo=texto: lista vazia", () => {
+    expect(listarPorFiltros({ tipo: "texto" }, RAIZ)).toEqual([]);
+  });
 });
+

@@ -1,6 +1,7 @@
 ---
 titulo: A Ordem Hermética da Aurora Dourada
 tradicao: ocultismo-moderno
+natureza: historico
 resumo: "Sociedade iniciática fundada em Londres em 1888 por Westcott, Mathers e Woodman. Organizou cabala, astrologia, tarô e magia cerimonial num só sistema."
 tags: [capitulo:4, casa:9, signo:aquario]
 relacionados: [arvore-da-vida, liber-al, verdadeira-vontade, hermes-trismegisto]

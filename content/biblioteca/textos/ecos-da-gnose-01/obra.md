@@ -5,6 +5,7 @@ ano: 1906
 fonte: "https://archive.org/details/echoesfromgnosis01mead"
 nota: "Original em domínio público. Tradução da Escola (feita com IA e revisada), não oficial."
 estante: "hermetismo"
+natureza: tradicional
 serie: "Ecos da Gnose"
 ordem: 1
 resumo: "O livreto que abre a série Ecos da Gnose: Mead, recém-saído da tradução dos sermões de Hermes Trismegisto, resume o que chama de Religião da Mente, a gnose dos discípulos de Hermes no Egito dos primeiros séculos. Fala do Logos, da iniciação como renascimento na Mente e da gnose como conhecimento de si que leva ao conhecimento de Deus, e fecha com uma pequena antologia de passagens herméticas sobre a Gnose. É a porta de entrada mais curta para o hermetismo lido pela teosofia do início do século XX."

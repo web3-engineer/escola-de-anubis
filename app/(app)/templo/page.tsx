@@ -2,12 +2,14 @@ import Link from "next/link";
 import { FundoTemplo } from "@/components/fundo/FundoTemplo";
 import { CartaoRitual } from "@/components/mesa/CartaoRitual";
 import { Lua } from "@/components/ornamentos/Lua";
+import { PergaminhoDoDia } from "@/components/templo/PergaminhoDoDia";
+import { RetomarEstudos } from "@/components/templo/RetomarEstudos";
 import { BotaoLink } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
 import { NOME_SIGNO } from "@/lib/astro/nomes";
 import { luaDoDia, NOME_FASE } from "@/lib/astro/luaDoDia";
 import type { Mapa } from "@/lib/astro/tipos";
-import { listarVerbetes } from "@/lib/biblioteca/carregar";
+import { lerTexto, listarObras, listarVerbetes } from "@/lib/biblioteca/carregar";
 import { nomeTradicao } from "@/lib/biblioteca/tradicoes";
 import { lerCarta } from "@/lib/conteudo/tarot";
 import { capitulo } from "@/lib/desperto/capitulos";
@@ -39,6 +41,8 @@ export default async function Templo() {
   const lua = luaDoDia(new Date());
   const cap = capitulo(s.perfil.capitulo ?? 1);
   const leitura = chart ? recomendarVerbete(chart.dados, cap.n, listarVerbetes()) : null;
+  const nomesObras = Object.fromEntries(listarObras().map((o) => [o.obra, { titulo: o.titulo, capitulos: lerTexto(o.obra)?.capitulos.length ?? 0 }]));
+  const nomesVerbetes = Object.fromEntries(listarVerbetes().map((v) => [v.slug, v.titulo]));
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
 
   return (
@@ -52,7 +56,11 @@ export default async function Templo() {
         </p>
       </header>
 
+      <PergaminhoDoDia />
+
       <CartaoRitual ultima={tiragem && cartaDoRitual ? { dia: tiragem.dia, titulo: tituloDaCarta(cartaDoRitual.titulo, tiragem.invertida) } : null} />
+
+      <RetomarEstudos obras={nomesObras} verbetes={nomesVerbetes} />
 
       <Painel className="flex items-center gap-5">
         <Lua className="h-20 w-20 shrink-0" />

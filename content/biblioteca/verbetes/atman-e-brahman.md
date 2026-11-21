@@ -1,6 +1,7 @@
 ---
 titulo: Atman e Brahman
 tradicao: vedas
+natureza: filosofico
 resumo: "Nos Upanishads, a parte final do corpus védico, o eu mais íntimo (atman) é identificado com o fundamento de tudo (brahman): 'tat tvam asi', 'tu és isso'."
 tags: [capitulo:7, casa:12, signo:peixes]
 relacionados: [arvore-da-vida, hermes-trismegisto, enki-e-os-me]

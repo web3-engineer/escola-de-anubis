@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { limparCacheLocal } from "@/components/pwa/RegistrarSW";
+import { limparDadosDoAparelho } from "@/lib/perfil/aparelho";
 import { apagarConta, type EstadoApagar } from "@/lib/perfil/acoes";
 import { Botao } from "@/components/ui/Botao";
 import { Entrada, Erro, Rotulo } from "@/components/ui/Campo";
@@ -9,7 +10,10 @@ import { Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 export function ApagarConta() {
   const [estado, agir, enviando] = useActionState<EstadoApagar, FormData>(apagarConta, {});
   return (
-    <form action={agir} onSubmit={() => limparCacheLocal()} className="space-y-3">
+    <form action={agir} onSubmit={() => {
+        limparCacheLocal();
+        limparDadosDoAparelho();
+      }} className="space-y-3">
       <p className="font-leitura text-lg text-pergaminho/95">
         Apaga para sempre seu perfil, nascimento, Selo, conversas com o Oráculo, relatos, comentários e fotos. Não dá para desfazer.
       </p>

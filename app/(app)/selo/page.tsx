@@ -36,6 +36,7 @@ export default async function Selo() {
           Sol em {NOME_SIGNO[sol.signo]} · Lua em {NOME_SIGNO[lua.signo]}
           {asc ? ` · Ascendente em ${NOME_SIGNO[asc.signo]}` : ""}
         </p>
+        <Link href="/selo/caderno" className="mt-3 inline-block font-titulo text-sm tracking-[0.1em] text-ouro underline-offset-4 hover:underline">Meu caderno</Link>
       </header>
 
       <div className="my-8">

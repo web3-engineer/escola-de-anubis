@@ -1,6 +1,7 @@
 ---
 titulo: Solve et Coagula e a Nigredo
 tradicao: alquimia
+natureza: simbolico
 resumo: "'Dissolve e coagula': a dupla operação da alquimia. A nigredo, o enegrecimento, é a primeira fase da Obra, a putrefação de onde algo novo pode sair."
 tags: [capitulo:6, casa:8, signo:capricornio]
 relacionados: [hermes-trismegisto, o-caibalion, golden-dawn]

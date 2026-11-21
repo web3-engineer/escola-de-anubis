@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { CapaDesenhada } from "@/components/biblioteca/CapaDesenhada";
 import { ContinuarLeitura } from "@/components/biblioteca/ContinuarLeitura";
+import { SeloNatureza } from "@/components/biblioteca/SeloNatureza";
+import { NotasSobreIsto } from "@/components/caderno/NotasSobreIsto";
+import { notasSobreObra } from "@/lib/caderno/consultas";
+import { exigirMembro } from "@/lib/sessao";
 import { IrParaAncora } from "@/components/biblioteca/IrParaAncora";
 import { lerTexto } from "@/lib/biblioteca/carregar";
 import { nomeEstante } from "@/lib/biblioteca/estantes";
@@ -17,6 +21,8 @@ export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[o
   const { obra } = await params;
   const t = lerTexto(obra);
   if (!t) notFound();
+  const s = await exigirMembro();
+  const notas = await notasSobreObra(s.supabase, s.user.id, t.obra);
   const mapa = Object.fromEntries(t.capitulos.flatMap((c) => c.secoes.map((s) => [s.ancora, c.n])));
   return (
     <article>
@@ -56,6 +62,7 @@ export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[o
             {t.tradutor ? ` · tradução inglesa de ${t.tradutor}` : ""}
             {t.paginasAprox ? ` · cerca de ${t.paginasAprox} páginas` : ""}
           </p>
+          <SeloNatureza natureza={t.natureza} className="mt-3" />
         </div>
       </div>
       {t.imagem && (
@@ -88,6 +95,7 @@ export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[o
           ))}
         </ol>
       </section>
+      <NotasSobreIsto paginas={notas} />
     </article>
   );
 }

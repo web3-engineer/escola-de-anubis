@@ -1,18 +1,25 @@
 import Link from "next/link";
 import { Busca } from "@/components/biblioteca/Busca";
 import { Estante } from "@/components/biblioteca/Estante";
+import { FiltrosBiblioteca } from "@/components/biblioteca/FiltrosBiblioteca";
+import { SeloNatureza } from "@/components/biblioteca/SeloNatureza";
 import { listarObras, listarVerbetes } from "@/lib/biblioteca/carregar";
-import { buscarBiblioteca } from "@/lib/biblioteca/buscar";
+import { buscarBiblioteca, listarPorFiltros } from "@/lib/biblioteca/buscar";
+import { filtrosAtivos, lerFiltros } from "@/lib/biblioteca/filtros";
 import { ESTANTES } from "@/lib/biblioteca/estantes";
 import { TRADICOES } from "@/lib/biblioteca/tradicoes";
 
 export const metadata = { title: "Biblioteca" };
 
-export default async function Biblioteca({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q = "" } = await searchParams;
+export default async function Biblioteca({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q : "";
+  const filtros = lerFiltros(sp);
+  const comTermo = q.trim() !== "";
   const verbetes = listarVerbetes();
   const obras = listarObras();
-  const resultados = q.trim() ? buscarBiblioteca(q, 20) : null;
+  const resultados = comTermo ? buscarBiblioteca(q, 50, undefined, filtros) : filtrosAtivos(filtros) ? listarPorFiltros(filtros) : null;
+  const pedeTermo = !comTermo && filtros.tipo === "texto";
   const porTradicao = (t: string) => verbetes.filter((v) => v.tradicao === t).length;
 
   return (
@@ -20,19 +27,29 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
       <header>
         <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">Biblioteca</h1>
         <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">Estudo sério: cada afirmação com autor, obra e página.</p>
-        <div className="mt-6"><Busca q={q} /></div>
+        <div className="mt-6"><Busca q={q} filtros={filtros} /></div>
+        <FiltrosBiblioteca q={q} filtros={filtros} />
       </header>
 
       {resultados ? (
         <section aria-live="polite">
           <h2 className="mb-4 font-titulo text-[1.1rem] text-ouro">
-            {resultados.length ? `${resultados.length} achado${resultados.length > 1 ? "s" : ""} para “${q}”` : `Nada encontrado para “${q}”.`}
+            {pedeTermo
+              ? "Digite um termo para buscar dentro dos livros."
+              : resultados.length
+                ? `${resultados.length} achado${resultados.length > 1 ? "s" : ""}${comTermo ? ` para “${q}”` : ""}`
+                : comTermo
+                  ? `Nada encontrado para “${q}”.`
+                  : "Nada com esses filtros."}
           </h2>
           <ul className="space-y-3">
             {resultados.map((r) => (
               <li key={r.href}>
                 <Link href={r.href} className="block border-l-2 border-bronze/40 py-1 pl-4 hover:border-ouro">
-                  <span className="font-titulo text-[0.72rem] tracking-[0.2em] text-brasa">{r.tipo === "verbete" ? "VERBETE" : r.tipo === "livro" ? "LIVRO" : "TRECHO DE LIVRO"}</span>
+                  <span className="flex flex-wrap gap-x-3">
+                    <span className="font-titulo text-[0.72rem] tracking-[0.2em] text-brasa">{r.tipo === "verbete" ? "VERBETE" : r.tipo === "livro" ? "LIVRO" : "TRECHO DE LIVRO"}</span>
+                    <SeloNatureza natureza={r.natureza} simples className="text-bronze" />
+                  </span>
                   <p className="font-titulo text-[1.05rem] text-ouro">{r.titulo}</p>
                   <p className="font-leitura text-[1.05rem] text-pergaminho/95">{r.trecho}</p>
                 </Link>
