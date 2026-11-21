@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FundoTemplo } from "@/components/fundo/FundoTemplo";
 import { CartaoRitual } from "@/components/mesa/CartaoRitual";
 import { Lua } from "@/components/ornamentos/Lua";
+import { PergaminhoDoDia } from "@/components/templo/PergaminhoDoDia";
 import { BotaoLink } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
 import { NOME_SIGNO } from "@/lib/astro/nomes";
@@ -51,6 +52,8 @@ export default async function Templo() {
           Capítulo {cap.n}, {cap.nome}. {cap.tema}
         </p>
       </header>
+
+      <PergaminhoDoDia />
 
       <CartaoRitual ultima={tiragem && cartaDoRitual ? { dia: tiragem.dia, titulo: tituloDaCarta(cartaDoRitual.titulo, tiragem.invertida) } : null} />
 
