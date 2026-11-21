@@ -44,4 +44,22 @@ describe("criarSalvador", () => {
     expect(terminou).toBe(true);
     expect(salvar).toHaveBeenCalledTimes(1);
   });
+  it("cancelar descarta o pendente e espera a gravação em andamento", async () => {
+    let terminou = false;
+    const salvar = vi.fn(async () => { await new Promise((r) => setTimeout(r, 300)); terminou = true; });
+    const s = criarSalvador(salvar, 1000);
+    s.mudou("primeiro");
+    await vi.advanceTimersByTimeAsync(1000);
+    s.mudou("segundo");
+    const c = s.cancelar();
+    await vi.advanceTimersByTimeAsync(300);
+    await c;
+    expect(terminou).toBe(true);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(salvar).toHaveBeenCalledTimes(1);
+    s.mudou("depois");
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(salvar).toHaveBeenCalledTimes(1);
+  });
 });
+

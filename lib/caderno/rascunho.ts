@@ -1,5 +1,5 @@
 /** Rascunho do caderno guardado no aparelho quando a gravação falha (sem rede). Sobe na próxima abertura. */
-export type Rascunho = { id: string; texto: string; caminho: string | null; ancora: string | null; conhecidaEm: string | null; em: number };
+export type Rascunho = { id: string; dono: string; texto: string; caminho: string | null; ancora: string | null; conhecidaEm: string | null; em: number };
 
 const PREFIXO = "anubis:caderno:rascunho:";
 
@@ -19,22 +19,39 @@ export function apagarRascunho(id: string) {
   }
 }
 
-const valido = (r: Partial<Rascunho> | null): r is Rascunho =>
-  !!r && typeof r.id === "string" && typeof r.texto === "string" && typeof r.em === "number";
+/** Apaga o rascunho só se ele ainda for o texto que acabou de ser gravado (o membro pode ter seguido digitando). */
+export function apagarRascunhoSe(id: string, textoGravado: string) {
+  try {
+    const r = JSON.parse(localStorage.getItem(PREFIXO + id) ?? "null");
+    if (!r || r.texto === textoGravado) localStorage.removeItem(PREFIXO + id);
+  } catch {
+    apagarRascunho(id);
+  }
+}
 
-export function lerRascunhos(): Rascunho[] {
+const valido = (r: Partial<Rascunho> | null): r is Rascunho =>
+  !!r && typeof r.id === "string" && typeof r.dono === "string" && typeof r.texto === "string" && typeof r.em === "number";
+
+/** Rascunhos deste membro. Os de outra pessoa (aparelho compartilhado) ou sem dono são descartados, nunca enviados. */
+export function lerRascunhos(dono: string): Rascunho[] {
   const lista: Rascunho[] = [];
+  const descartar: string[] = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const chave = localStorage.key(i);
       if (!chave?.startsWith(PREFIXO)) continue;
       try {
         const r = JSON.parse(localStorage.getItem(chave) ?? "null");
-        if (valido(r)) lista.push({ id: r.id, texto: r.texto, caminho: r.caminho ?? null, ancora: r.ancora ?? null, conhecidaEm: r.conhecidaEm ?? null, em: r.em });
+        if (!valido(r) || r.dono !== dono) {
+          if (r && typeof r === "object") descartar.push(chave);
+          continue;
+        }
+        lista.push({ id: r.id, dono: r.dono, texto: r.texto, caminho: r.caminho ?? null, ancora: r.ancora ?? null, conhecidaEm: r.conhecidaEm ?? null, em: r.em });
       } catch {
         /* chave corrompida: ignora */
       }
     }
+    for (const k of descartar) localStorage.removeItem(k);
   } catch {
     return [];
   }

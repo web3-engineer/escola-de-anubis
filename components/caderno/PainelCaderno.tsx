@@ -6,7 +6,9 @@ import { DateTime } from "luxon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { lerProgresso } from "@/lib/biblioteca/preferencias";
 import { arrancarPagina, listarPaginas, salvarPagina } from "@/lib/caderno/acoes";
-import { apagarRascunho, guardarRascunho, lerRascunhos } from "@/lib/caderno/rascunho";
+import { ancoraDoHash } from "@/lib/caderno/ancora";
+import { marcaDeConflito } from "@/lib/caderno/gravacao";
+import { apagarRascunho, apagarRascunhoSe, guardarRascunho, lerRascunhos } from "@/lib/caderno/rascunho";
 import { criarSalvador } from "@/lib/caderno/salvador";
 import { LIMITE_PAGINA, type ContextoPagina, type PaginaCaderno } from "@/lib/caderno/tipos";
 import { chamarServidor } from "@/lib/ritual/chamar";
@@ -20,7 +22,7 @@ const EPOCA = new Date(0).toISOString();
 
 /** Âncora de onde o membro está: a do endereço ou, lendo um capítulo, o parágrafo visível que o leitor guardou. */
 function ancoraAtual(caminho: string): string | null {
-  const hash = decodeURIComponent(window.location.hash.slice(1));
+  const hash = ancoraDoHash(window.location.hash);
   if (hash) return hash;
   const m = CAPITULO.exec(caminho);
   if (!m) return null;
@@ -36,15 +38,18 @@ function quando(iso: string | null): string {
   return d.setLocale("pt-BR").toFormat("d 'de' LLLL 'de' yyyy · HH'h'mm");
 }
 
-type Props = { alvo: { id: string | null; pedido: number }; aoFechar: () => void; registrar: (fechar: (() => Promise<void>) | null) => void };
+type Props = { dono: string; alvo: { id: string | null; pedido: number }; aoFechar: () => void; registrar: (fechar: (() => Promise<void>) | null) => void };
 
-export function PainelCaderno({ alvo, aoFechar, registrar }: Props) {
+export function PainelCaderno({ dono, alvo, aoFechar, registrar }: Props) {
   const caminho = usePathname();
   const router = useRouter();
   const [paginas, setPaginas] = useState<PaginaCaderno[]>([]);
   const [atual, setAtual] = useState<Atual | null>(null);
   const [status, setStatus] = useState<Status>("");
-  const [altura, setAltura] = useState<number | null>(null);
+  const [tela, setTela] = useState<{ altura: number; baixo: number } | null>(null);
+  // Por página: a versão do banco que este aparelho conhece, e se a última gravação falhou (sem rede).
+  const conhecida = useRef<Record<string, string>>({});
+  const falhou = useRef<Record<string, boolean>>({});
   const atualRef = useRef<Atual | null>(null);
   const salvador = useRef<ReturnType<typeof criarSalvador> | null>(null);
   const texto = useRef<HTMLTextAreaElement>(null);
@@ -68,15 +73,32 @@ export function PainelCaderno({ alvo, aoFechar, registrar }: Props) {
     setAtual((a) => (a && a.id === id && pagina ? { ...a, contexto: pagina.contexto, criado_em: pagina.criado_em, atualizado_em: pagina.atualizado_em, salva: true } : a));
   }, []);
 
-  /** Grava o texto da página `p` no servidor. Falhou: o rascunho fica no aparelho. */
+  /**
+   * Grava o texto da página `p` no servidor. Falhou: o rascunho fica no aparelho e a próxima gravação vai com a
+   * versão conhecida — se a página mudou noutro aparelho, o servidor guarda este texto como cópia e o painel passa a ela.
+   */
   const gravar = useCallback(
-    async (p: Atual, valor: string, saindo: boolean) => {
+    async function gravarPagina(p: Atual, valor: string, saindo: boolean): Promise<void> {
       setStatus("salvando");
-      const r = await chamarServidor(() => salvarPagina({ id: p.id, texto: valor, caminho: p.caminho, ancora: p.ancora, saindo, rascunhoDe: null }));
-      if (!r.ok) return setStatus("offline");
-      if (!r.valor.ok) return setStatus("erro");
-      apagarRascunho(p.id);
-      aplicar(p.id, r.valor.pagina, r.valor.copia);
+      const rascunhoDe = marcaDeConflito({ salva: p.id in conhecida.current, falhou: !!falhou.current[p.id], conhecida: conhecida.current[p.id] ?? null });
+      const r = await chamarServidor(() => salvarPagina({ id: p.id, texto: valor, caminho: p.caminho, ancora: p.ancora, saindo, rascunhoDe }));
+      if (!r.ok || !r.valor.ok) {
+        falhou.current[p.id] = true;
+        return setStatus(r.ok ? "erro" : "offline");
+      }
+      falhou.current[p.id] = false;
+      const { pagina, copia } = r.valor;
+      if (pagina) conhecida.current[p.id] = pagina.atualizado_em;
+      else delete conhecida.current[p.id];
+      apagarRascunhoSe(p.id, valor);
+      aplicar(p.id, pagina, copia);
+      if (copia) {
+        // O texto deste aparelho virou cópia: seguir escrevendo nela, não na versão do outro aparelho.
+        const daCopia = deServidor(copia);
+        conhecida.current[copia.id] = copia.atualizado_em;
+        salvador.current = criarSalvador((v) => gravarPagina(daCopia, v, false), 1000);
+        setAtual(daCopia);
+      }
       setStatus("salvo");
     },
     [aplicar],
@@ -88,6 +110,7 @@ export function PainelCaderno({ alvo, aoFechar, registrar }: Props) {
       const a = atualRef.current;
       await salvador.current?.descarregar();
       if (a && a.salva && a.texto.trim() === "") await gravar(a, "", true);
+      if (proxima.salva && proxima.atualizado_em) conhecida.current[proxima.id] = proxima.atualizado_em;
       salvador.current = criarSalvador((v) => gravar(proxima, v, false), 1000);
       setAtual(proxima);
       setStatus("");
@@ -100,9 +123,11 @@ export function PainelCaderno({ alvo, aoFechar, registrar }: Props) {
   useEffect(() => {
     let vivo = true;
     (async () => {
-      for (const r of lerRascunhos()) {
+      for (const r of lerRascunhos(dono)) {
+        // O rascunho da página aberta já segue pela gravação automática.
+        if (r.id === atualRef.current?.id) continue;
         const c = await chamarServidor(() => salvarPagina({ id: r.id, texto: r.texto, caminho: r.caminho, ancora: r.ancora, saindo: false, rascunhoDe: r.conhecidaEm ?? EPOCA }));
-        if (c.ok && c.valor.ok) apagarRascunho(r.id);
+        if (c.ok && c.valor.ok) apagarRascunhoSe(r.id, r.texto);
       }
       const l = await chamarServidor(() => listarPaginas());
       if (!vivo) return;
@@ -115,7 +140,7 @@ export function PainelCaderno({ alvo, aoFechar, registrar }: Props) {
     return () => {
       vivo = false;
     };
-  }, [alvo, ir, novaEmBranco]);
+  }, [alvo, dono, ir, novaEmBranco]);
 
   const fechar = useCallback(async () => {
     const a = atualRef.current;
@@ -141,20 +166,28 @@ export function PainelCaderno({ alvo, aoFechar, registrar }: Props) {
     };
   }, [fechar]);
 
-  // No celular, com o teclado aberto, o painel cabe na parte visível da tela.
+  // No celular, o teclado encolhe só a área visível (iOS, Chrome): o painel sobe junto e cabe acima dele.
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
-    const medir = () => setAltura(vv.height);
+    const celular = window.matchMedia("(max-width: 767px)");
+    const medir = () =>
+      setTela(celular.matches ? { altura: vv.height, baixo: Math.max(0, window.innerHeight - vv.height - vv.offsetTop) } : null);
     medir();
     vv.addEventListener("resize", medir);
-    return () => vv.removeEventListener("resize", medir);
+    vv.addEventListener("scroll", medir);
+    celular.addEventListener("change", medir);
+    return () => {
+      vv.removeEventListener("resize", medir);
+      vv.removeEventListener("scroll", medir);
+      celular.removeEventListener("change", medir);
+    };
   }, []);
 
   const escrever = (valor: string) => {
     if (!atual) return;
-    setAtual({ ...atual, texto: valor });
-    guardarRascunho({ id: atual.id, texto: valor, caminho: atual.caminho, ancora: atual.ancora, conhecidaEm: atual.atualizado_em, em: Date.now() });
+    setAtual((a) => a && { ...a, texto: valor });
+    guardarRascunho({ id: atual.id, dono, texto: valor, caminho: atual.caminho, ancora: atual.ancora, conhecidaEm: atual.atualizado_em, em: Date.now() });
     salvador.current?.mudou(valor);
   };
 
@@ -168,12 +201,18 @@ export function PainelCaderno({ alvo, aoFechar, registrar }: Props) {
   const arrancar = async () => {
     if (!atual || !confirm("Arrancar esta página? Não dá para desfazer.")) return;
     const a = atual;
+    // Primeiro para a gravação automática (e espera a que já ia), senão ela recriaria a página arrancada.
+    await salvador.current?.cancelar();
+    if (a.salva || a.id in conhecida.current) {
+      const r = await chamarServidor(() => arrancarPagina(a.id));
+      if (!r.ok || !r.valor.ok) {
+        salvador.current = criarSalvador((v) => gravar(a, v, false), 1000);
+        return setStatus(r.ok ? "erro" : "offline");
+      }
+    }
     salvador.current = null;
     apagarRascunho(a.id);
-    if (a.salva) {
-      const r = await chamarServidor(() => arrancarPagina(a.id));
-      if (!r.ok || !r.valor.ok) return setStatus(r.ok ? "erro" : "offline");
-    }
+    delete conhecida.current[a.id];
     const resto = paginas.filter((p) => p.id !== a.id);
     setPaginas(resto);
     atualRef.current = null;
@@ -192,7 +231,7 @@ export function PainelCaderno({ alvo, aoFechar, registrar }: Props) {
       <section
         role="dialog"
         aria-label="Caderno"
-        style={altura ? { maxHeight: `${Math.round(altura * 0.92)}px` } : undefined}
+        style={tela ? { maxHeight: `${Math.round(tela.altura * 0.92)}px`, bottom: `${tela.baixo}px` } : undefined}
         className="fixed inset-x-0 bottom-0 z-50 flex h-[60dvh] flex-col p-2 md:inset-x-auto md:top-0 md:right-0 md:h-dvh md:w-[420px] md:p-4"
       >
         <div className="pergaminho flex min-h-0 flex-1 flex-col px-5 pt-4 pb-3">

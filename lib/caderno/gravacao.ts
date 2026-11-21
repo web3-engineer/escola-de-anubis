@@ -18,3 +18,11 @@ export function decidirGravacao(
   if (vazia && e.saindo) return "remover";
   return "atualizar";
 }
+
+/**
+ * Marca de conflito de uma gravação: depois de uma falha (sem rede), o texto pendente é um rascunho e vai com a
+ * versão que o aparelho conhecia — se a página mudou noutro aparelho nesse meio-tempo, vira cópia em vez de sobrescrever.
+ */
+export function marcaDeConflito(p: { salva: boolean; falhou: boolean; conhecida: string | null }): string | null {
+  return p.salva && p.falhou && p.conhecida ? p.conhecida : null;
+}

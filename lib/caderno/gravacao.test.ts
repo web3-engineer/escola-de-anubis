@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decidirGravacao } from "./gravacao";
+import { decidirGravacao, marcaDeConflito } from "./gravacao";
 
 const SALVA = { texto: "velho", atualizado_em: "2026-11-21T10:00:00.000Z" };
 
@@ -27,3 +27,14 @@ describe("decidirGravacao", () => {
     expect(decidirGravacao(null, { texto: "offline", saindo: false, rascunhoDe: "2026-11-21T09:00:00.000Z" })).toBe("inserir");
   });
 });
+
+describe("marcaDeConflito", () => {
+  it("depois de uma falha, a página salva leva a versão conhecida (o texto pendente é um rascunho)", () => {
+    expect(marcaDeConflito({ salva: true, falhou: true, conhecida: "2026-11-21T10:00:00.000Z" })).toBe("2026-11-21T10:00:00.000Z");
+  });
+  it("gravação comum, ou página nunca salva, não leva marca", () => {
+    expect(marcaDeConflito({ salva: true, falhou: false, conhecida: "2026-11-21T10:00:00.000Z" })).toBeNull();
+    expect(marcaDeConflito({ salva: false, falhou: true, conhecida: null })).toBeNull();
+  });
+});
+

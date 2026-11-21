@@ -9,7 +9,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   const s = await exigirMembro();
   const naoLidas = await contarNaoLidas(s.supabase);
   return (
-    <CadernoProvider>
+    <CadernoProvider dono={s.user.id}>
       <div className="relative z-10 min-h-dvh md:pl-56">
         {/* No celular o sino e o lápis ficam no topo (fora da barra inferior, que desfoca o fundo e prende elementos fixos). */}
         <div className="fixed top-2 right-3 z-30 flex gap-2 md:hidden">

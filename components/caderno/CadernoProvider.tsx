@@ -13,7 +13,7 @@ export function useCaderno(): Caderno {
 }
 
 /** Guarda o estado do caderno no layout do membro: o painel continua aberto enquanto se navega. */
-export function CadernoProvider({ children }: { children: ReactNode }) {
+export function CadernoProvider({ dono, children }: { dono: string; children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   const [alvo, setAlvo] = useState<{ id: string | null; pedido: number }>({ id: null, pedido: 0 });
   const abrir = useCallback((idPagina?: string) => {
@@ -38,7 +38,7 @@ export function CadernoProvider({ children }: { children: ReactNode }) {
   return (
     <Contexto.Provider value={valor}>
       {children}
-      {aberto && <PainelCaderno alvo={alvo} aoFechar={finalizar} registrar={registrar} />}
+      {aberto && <PainelCaderno dono={dono} alvo={alvo} aoFechar={finalizar} registrar={registrar} />}
     </Contexto.Provider>
   );
 }
