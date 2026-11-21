@@ -12,6 +12,7 @@ export type DadosExportacao = {
   preferencias: Linha | null;
   inscricoes: Linha[];
   avisos: Linha[];
+  caderno: Linha[];
 };
 
 const doDono = (uid: string, campo: string) => (l: Linha | null | undefined) => !!l && l[campo] === uid;
@@ -42,5 +43,6 @@ export function montarExportacao(d: DadosExportacao, uid: string, agora = new Da
       avisos: d.avisos.filter(doDono(uid, "user_id")),
       inscricoes: d.inscricoes.filter(doDono(uid, "user_id")).map((i) => ({ id: i.id, criado_em: i.criado_em, servico: servicoDe(i.endpoint) })),
     },
+    caderno: d.caderno.filter(doDono(uid, "user_id")),
   };
 }

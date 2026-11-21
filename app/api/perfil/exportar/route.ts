@@ -8,7 +8,7 @@ export async function GET() {
   if (!s) return NextResponse.json({ erro: "Entre na Escola." }, { status: 401 });
   const uid = s.user.id;
   const sb = s.supabase;
-  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, candidatura, ritual, preferencias, inscricoes, avisos] = await Promise.all([
+  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, candidatura, ritual, preferencias, inscricoes, avisos, caderno] = await Promise.all([
     sb.from("profiles").select("*").eq("id", uid).maybeSingle(),
     sb.from("birth_data").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("charts").select("*").eq("user_id", uid).maybeSingle(),
@@ -22,6 +22,7 @@ export async function GET() {
     // As chaves do push (p256dh, auth) nem saem do banco: a exportação só mostra o serviço.
     sb.from("push_inscricoes").select("id, user_id, endpoint, criado_em").eq("user_id", uid),
     sb.from("notificacoes").select("*").eq("user_id", uid),
+    sb.from("caderno_paginas").select("*").eq("user_id", uid).order("criado_em"),
   ]);
   const corpo = montarExportacao(
     {
@@ -37,6 +38,7 @@ export async function GET() {
       preferencias: preferencias.data,
       inscricoes: inscricoes.data ?? [],
       avisos: avisos.data ?? [],
+      caderno: caderno.data ?? [],
     },
     uid,
   );
