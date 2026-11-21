@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CartaoVerbete } from "@/components/biblioteca/CartaoVerbete";
+import { NotasSobreIsto } from "@/components/caderno/NotasSobreIsto";
 import { Markdown } from "@/components/biblioteca/Markdown";
 import { RegistrarVerbete } from "@/components/biblioteca/RegistrarVerbete";
 import { SeloNatureza } from "@/components/biblioteca/SeloNatureza";
 import { lerVerbete } from "@/lib/biblioteca/carregar";
 import { nomeTradicao } from "@/lib/biblioteca/tradicoes";
+import { notasSobreVerbete } from "@/lib/caderno/consultas";
+import { exigirMembro } from "@/lib/sessao";
 
 export async function generateMetadata({ params }: PageProps<"/biblioteca/v/[slug]">) {
   const { slug } = await params;
@@ -16,6 +19,8 @@ export default async function Verbete({ params }: PageProps<"/biblioteca/v/[slug
   const { slug } = await params;
   const v = lerVerbete(slug);
   if (!v) notFound();
+  const s = await exigirMembro();
+  const notas = await notasSobreVerbete(s.supabase, s.user.id, v.slug);
   const relacionados = v.relacionados.map((r) => lerVerbete(r)).filter((x) => x !== null);
   return (
     <article>
@@ -49,6 +54,8 @@ export default async function Verbete({ params }: PageProps<"/biblioteca/v/[slug
           })}
         </ol>
       </section>
+
+      <NotasSobreIsto paginas={notas} />
 
       {relacionados.length > 0 && (
         <section className="mt-10">
