@@ -19,13 +19,17 @@ const dados = {
   ],
   avisos: [{ id: "a1", user_id: EU, corpo: "x" }, { id: "a2", user_id: "outro", corpo: "y" }],
   caderno: [{ id: "k1", user_id: EU, texto: "meu" }, { id: "k2", user_id: "outro", texto: "alheio" }],
+  provas: [{ user_id: EU, capitulo: 1, prova: "ritual" }, { user_id: "outro", capitulo: 1, prova: "ritual" }],
+  travessias: [{ user_id: EU, capitulo: 1, respostas: ["a", "b", "c"] }, { user_id: "outro", capitulo: 1, respostas: ["x", "y", "z"] }],
 };
 
 describe("montarExportacao", () => {
   it("traz as chaves esperadas, com os dados da pessoa", () => {
     const e = montarExportacao(dados, EU, new Date("2026-11-17T12:00:00Z"));
-    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "alquimia", "ritual", "caderno"]);
+    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "alquimia", "ritual", "caderno", "caminho"]);
     expect(e.caderno.map((p) => p.id)).toEqual(["k1"]);
+    expect(e.caminho.provas).toHaveLength(1);
+    expect(e.caminho.travessias).toHaveLength(1);
     expect(e.gerado_em).toBe("2026-11-17T12:00:00.000Z");
     expect(e.oraculo.mensagens.map((m) => m.id)).toEqual(["m1"]);
   });

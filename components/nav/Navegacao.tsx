@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Sino } from "@/components/avisos/Sino";
 import { Ankh } from "@/components/ornamentos/Ankh";
+import { Porta } from "@/components/ornamentos/Porta";
 
 const Icone = ({ children }: { children: ReactNode }) => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
@@ -89,10 +90,21 @@ export function Navegacao({ naoLidas = 0 }: { naoLidas?: number }) {
           </li>
         ))}
       </ul>
-      <div className="hidden md:mt-4 md:block">
+      {/* Só no desktop: no celular o Caminho abre pelo Templo, e o perfil e o sino ficam no topo. */}
+      <div className="hidden md:mt-4 md:block md:px-3">
+        <Link
+          href="/caminho"
+          aria-current={ativo("/caminho") ? "page" : undefined}
+          className={`flex items-center gap-3 px-3 py-2 text-[0.95rem] transition-colors ${ativo("/caminho") ? "bg-sangue/30 text-ouro" : "text-cinza hover:text-pergaminho"}`}
+        >
+          <Porta tamanho={22} />
+          <span className="titulo-chamas font-titulo">O Caminho</span>
+        </Link>
+      </div>
+      <div className="hidden md:mt-2 md:block">
         <Sino naoLidas={naoLidas} comRotulo className="px-6 py-2 text-[0.95rem]" />
       </div>
-      <Link href="/perfil" aria-current={ativo("/perfil") ? "page" : undefined} className={`absolute top-0 right-0 hidden px-3 py-2 text-sm md:static md:mt-6 md:block md:px-6 ${ativo("/perfil") ? "text-ouro" : "text-cinza hover:text-pergaminho"}`}>
+      <Link href="/perfil" aria-current={ativo("/perfil") ? "page" : undefined} className={`hidden px-6 py-2 text-sm md:mt-6 md:block ${ativo("/perfil") ? "text-ouro" : "text-cinza hover:text-pergaminho"}`}>
         Perfil e privacidade
       </Link>
     </nav>
