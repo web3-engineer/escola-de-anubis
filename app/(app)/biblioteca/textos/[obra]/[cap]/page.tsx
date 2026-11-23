@@ -27,7 +27,8 @@ export default async function Capitulo({ params }: PageProps<"/biblioteca/textos
   const notas = await notasSobreObra(s.supabase, s.user.id, t.obra, c.n);
   const base = `/biblioteca/textos/${t.obra}`;
   return (
-    <article>
+    // Folga extra embaixo: a BarraVoz é fixa e cobriria a navegação do fim do capítulo.
+    <article className="pb-8 md:pb-12">
       <Link href={base} className="text-sm text-cinza hover:text-pergaminho">← {t.titulo}</Link>
       <h1 className="mt-3 font-titulo text-[1.6rem] leading-tight tracking-[0.03em] text-ouro">{c.titulo}</h1>
       <CapituloLivro obra={t.obra} cap={c.n} secoes={c.secoes} proximoCapitulo={c.n < t.capitulos.length ? `${base}/${c.n + 1}` : undefined} />

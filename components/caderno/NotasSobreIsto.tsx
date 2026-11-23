@@ -16,7 +16,7 @@ export function NotasSobreIsto({ paginas }: { paginas: PaginaCaderno[] }) {
           <li key={p.id}>
             <AbrirNoCaderno id={p.id} className="border-l-2 border-bronze/40 py-1 pl-4 hover:border-ouro">
               <span className="block text-xs text-cinza">{dataDaPagina(p.criado_em)}{p.contexto ? ` · ${p.contexto.titulo}` : ""}</span>
-              <span className="block font-leitura text-[1.05rem] text-pergaminho/95">{previaDaPagina(p.texto)}</span>
+              <span className="block font-leitura text-[1.05rem] wrap-anywhere text-pergaminho/95">{previaDaPagina(p.texto)}</span>
             </AbrirNoCaderno>
           </li>
         ))}

@@ -56,7 +56,7 @@ export function LeitorLivro({ obra, cap, secoes, ativa, aoOuvir }: Props) {
 
   return (
     <div className="mt-6">
-      <div className="sticky top-0 z-10 -mx-1 mb-4 flex items-center justify-between gap-3 bg-noite/90 px-1 py-2 backdrop-blur">
+      <div className="sticky top-[env(safe-area-inset-top)] z-10 -mx-1 mb-4 flex items-center justify-between gap-3 bg-noite/90 px-1 py-2 backdrop-blur">
         <ControleLetra />
         <label className="hidden items-center gap-2 text-sm text-cinza md:flex">
           <input type="checkbox" checked={lado} onChange={(e) => setLado(e.target.checked)} className="accent-[var(--color-ouro)]" />
@@ -69,22 +69,22 @@ export function LeitorLivro({ obra, cap, secoes, ativa, aoOuvir }: Props) {
             const nota = s.ancora.startsWith("nota-");
             const mostrarOriginal = lado || abertos.has(s.ancora);
             return (
-              <li key={s.ancora} id={s.ancora} data-ativa={ativa === s.ancora} className={`group scroll-mt-24 rounded-sm px-2 py-1 transition-colors target:bg-[rgb(192_57_43/0.12)] ${nota ? "text-[0.85em] opacity-85" : ""} ${lado ? "md:grid md:grid-cols-2 md:gap-8" : ""}`}>
+              <li key={s.ancora} id={s.ancora} data-ativa={ativa === s.ancora} className={`group scroll-mt-[calc(6rem+env(safe-area-inset-top))] rounded-sm px-2 py-1 transition-colors target:bg-[rgb(192_57_43/0.12)] ${nota ? "text-[0.85em] opacity-85" : ""} ${lado ? "md:grid md:grid-cols-2 md:gap-8" : ""}`}>
                 <p className="whitespace-pre-line">{s.traducao}</p>
                 {mostrarOriginal && (
                   <p lang="en" className={`whitespace-pre-line text-[0.85em] text-[#49321e] italic ${lado ? "mt-2 md:mt-0" : "mt-2 border-l-2 border-[#b08d57] pl-3"}`}>
                     {s.original}
                   </p>
                 )}
-                <div className="mt-1 flex gap-4 font-titulo text-[0.7rem] tracking-[0.15em] text-[#543819] opacity-100 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                  <a href={`#${s.ancora}`} aria-label={`Link para ${s.ancora}`}>{s.ancora.replace("-", ":")}</a>
+                <div className="flex flex-wrap gap-x-5 font-titulo text-[0.7rem] tracking-[0.15em] text-[#543819] opacity-100 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                  <a href={`#${s.ancora}`} className="py-2" aria-label={`Link para ${s.ancora}`}>{s.ancora.replace("-", ":")}</a>
                   {!lado && (
-                    <button type="button" onClick={() => alternar(s.ancora)} aria-expanded={abertos.has(s.ancora)}>
+                    <button type="button" className="py-2" onClick={() => alternar(s.ancora)} aria-expanded={abertos.has(s.ancora)}>
                       {abertos.has(s.ancora) ? "FECHAR ORIGINAL" : "VER ORIGINAL (EN)"}
                     </button>
                   )}
                   {aoOuvir && (
-                    <button type="button" onClick={() => aoOuvir(s.ancora)}>OUVIR DAQUI</button>
+                    <button type="button" className="py-2" onClick={() => aoOuvir(s.ancora)}>OUVIR DAQUI</button>
                   )}
                 </div>
               </li>

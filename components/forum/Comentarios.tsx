@@ -23,7 +23,7 @@ export function Comentarios({ postId, comentarios }: { postId: string; comentari
             <p className="text-sm">
               <Link href={`/membro/${c.autor.id}`} className="font-titulo text-ouro hover:underline">{c.autor.nome_exibicao}</Link>
             </p>
-            <p className="font-leitura text-lg whitespace-pre-line text-pergaminho/95">{c.texto}</p>
+            <p className="font-leitura text-lg whitespace-pre-line wrap-anywhere text-pergaminho/95">{c.texto}</p>
             {!c.meu && <Denunciar alvoTipo="comment" alvoId={c.id} />}
           </li>
         ))}

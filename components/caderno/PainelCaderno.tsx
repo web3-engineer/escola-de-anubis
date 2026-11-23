@@ -197,6 +197,11 @@ export function PainelCaderno({ dono, alvo, aoFechar, registrar }: Props) {
   const vazia = !atual || atual.texto.trim() === "";
   const outroLugar = atual && naBiblioteca(caminho) && atual.contexto?.href.split("#")[0] !== caminho;
 
+  // Teclado aberto no celular (a área visível encolheu bem mais que a barra do navegador): painel enxuto, sobra espaço para escrever.
+  const teclado = Boolean(tela && tela.baixo > 80);
+  const textoStatus =
+    status === "salvando" ? "salvando…" : status === "salvo" ? "salvo" : status === "offline" ? "sem conexão — guardado neste aparelho" : status === "erro" ? "não consegui salvar" : "";
+
   const nova = () => !vazia && ir(novaEmBranco());
   const arrancar = async () => {
     if (!atual || !confirm("Arrancar esta página? Não dá para desfazer.")) return;
@@ -232,19 +237,21 @@ export function PainelCaderno({ dono, alvo, aoFechar, registrar }: Props) {
         role="dialog"
         aria-label="Caderno"
         style={tela ? { maxHeight: `${Math.round(tela.altura * 0.92)}px`, bottom: `${tela.baixo}px` } : undefined}
-        className="fixed inset-x-0 bottom-0 z-50 flex h-[60dvh] flex-col p-2 md:inset-x-auto md:top-0 md:right-0 md:h-dvh md:w-[420px] md:p-4"
+        className={`fixed inset-x-0 bottom-0 z-50 flex h-[60dvh] flex-col md:inset-x-auto md:top-0 md:right-0 md:h-dvh md:w-[420px] md:p-4 ${teclado ? "p-1" : "p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"}`}
       >
-        <div className="pergaminho flex min-h-0 flex-1 flex-col px-5 pt-4 pb-3">
+        <div className={`pergaminho flex min-h-0 flex-1 flex-col md:px-5 md:pt-4 md:pb-3 ${teclado ? "px-4 pt-2 pb-2" : "px-5 pt-4 pb-3"}`}>
           <header className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-titulo text-[0.75rem] tracking-[0.18em] text-[#7a3b1d] uppercase">{atual ? quando(atual.criado_em) : "Abrindo o caderno…"}</p>
+              <p className="font-titulo text-[0.75rem] tracking-[0.18em] text-[#7a3b1d] uppercase">{atual ? quando(atual.criado_em) : "Abrindo o caderno…"}
+                {teclado && textoStatus && <span className="ml-2 font-sans text-xs tracking-normal normal-case italic">· {textoStatus}</span>}
+              </p>
               {atual?.contexto && (
                 <p className="truncate text-sm text-[#5a3a20]">
                   escrita em: <Link href={atual.contexto.href} className="underline underline-offset-2">{atual.contexto.titulo}</Link>
                 </p>
               )}
             </div>
-            <button type="button" onClick={fechar} aria-label="Fechar caderno" className="-mt-1 px-1 text-xl leading-none text-[#5a3a20] hover:text-[#27180e]">
+            <button type="button" onClick={fechar} aria-label="Fechar caderno" className="-mt-2 -mr-2 flex h-10 w-10 shrink-0 items-center justify-center text-2xl leading-none text-[#5a3a20] hover:text-[#27180e]">
               ×
             </button>
           </header>
@@ -264,21 +271,21 @@ export function PainelCaderno({ dono, alvo, aoFechar, registrar }: Props) {
             disabled={!atual}
             maxLength={LIMITE_PAGINA}
             placeholder="Escreva o que vier…"
-            className="caderno-pauta mt-3 min-h-0 flex-1 resize-none bg-transparent font-leitura text-[#27180e] outline-none"
+            className={`caderno-pauta min-h-0 ${teclado ? "mt-1" : "mt-3"} flex-1 resize-none bg-transparent font-leitura text-[#27180e] outline-none`}
           />
 
-          <footer className="mt-2 space-y-2 border-t border-[#b08d57]/60 pt-2 text-sm text-[#5a3a20]">
+          <footer className="mt-1 border-t border-[#b08d57]/60 pt-2 text-sm text-[#5a3a20]">
             <div className="flex items-center justify-between gap-2">
-              <button type="button" disabled={!anterior} onClick={() => anterior && ir(deServidor(anterior))} className="disabled:opacity-30">‹ anterior</button>
-              <button type="button" disabled={vazia} onClick={nova} className="font-titulo tracking-[0.08em] text-[#27180e] disabled:opacity-40">Nova página</button>
-              <button type="button" disabled={!proxima} onClick={() => proxima && ir(deServidor(proxima))} className="disabled:opacity-30">próxima ›</button>
+              <button type="button" disabled={!anterior} onClick={() => anterior && ir(deServidor(anterior))} className="py-2 disabled:opacity-30">‹ anterior</button>
+              <button type="button" disabled={vazia} onClick={nova} className="py-2 font-titulo tracking-[0.08em] text-[#27180e] disabled:opacity-40">Nova página</button>
+              <button type="button" disabled={!proxima} onClick={() => proxima && ir(deServidor(proxima))} className="py-2 disabled:opacity-30">próxima ›</button>
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <button type="button" onClick={levarAoForum} disabled={!atual?.salva || vazia} className="underline-offset-2 hover:underline disabled:opacity-40">Levar ao Fórum</button>
-              <button type="button" onClick={arrancar} disabled={!atual} className="underline-offset-2 hover:underline disabled:opacity-40">Arrancar página</button>
-              <Link href="/selo/caderno" onClick={fechar} className="underline-offset-2 hover:underline">Todas as páginas</Link>
+            <div className={`flex-wrap items-center gap-x-4 md:flex ${teclado ? "hidden" : "flex"}`}>
+              <button type="button" onClick={levarAoForum} disabled={!atual?.salva || vazia} className="py-1.5 underline-offset-2 hover:underline disabled:opacity-40">Levar ao Fórum</button>
+              <button type="button" onClick={arrancar} disabled={!atual} className="py-1.5 underline-offset-2 hover:underline disabled:opacity-40">Arrancar página</button>
+              <Link href="/selo/caderno" onClick={fechar} className="py-1.5 underline-offset-2 hover:underline">Todas as páginas</Link>
               <span role="status" className="ml-auto text-xs italic">
-                {status === "salvando" ? "salvando…" : status === "salvo" ? "salvo" : status === "offline" ? "sem conexão — guardado neste aparelho" : status === "erro" ? "não consegui salvar" : ""}
+                {textoStatus}
               </span>
             </div>
           </footer>

@@ -30,7 +30,7 @@ export default async function MeuCaderno() {
                   {dataDaPagina(p.criado_em)}
                   {p.contexto ? ` · ${p.contexto.titulo}` : ""}
                 </span>
-                <span className="line-clamp-2 block font-leitura text-lg text-pergaminho/95">{previaDaPagina(p.texto)}</span>
+                <span className="line-clamp-2 block font-leitura text-lg wrap-anywhere text-pergaminho/95">{previaDaPagina(p.texto)}</span>
               </AbrirNoCaderno>
             </li>
           ))}

@@ -138,13 +138,13 @@ export function Editor({ userId, espaco = "forum", tipos, inicial }: { userId: s
                 <li key={f.path} className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={f.previa} alt="" className="h-20 w-20 border border-bronze/40 object-cover" />
-                  <button type="button" onClick={() => remover(f.path)} aria-label="Remover foto" className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-noite text-sm text-pergaminho">×</button>
+                  <button type="button" onClick={() => remover(f.path)} aria-label="Remover foto" className="absolute -top-3 -right-3 flex h-8 w-8 items-center justify-center rounded-full border border-bronze/40 bg-noite text-base text-pergaminho">×</button>
                 </li>
               ))}
             </ul>
           )}
           {fotos.length < 4 && (
-            <input ref={entradaFotos} type="file" accept="image/*" multiple disabled={subindo} onChange={(e) => anexar(e.target.files)} className="text-sm text-cinza file:mr-3 file:border file:border-bronze/50 file:bg-transparent file:px-3 file:py-1.5 file:text-pergaminho" />
+            <input ref={entradaFotos} type="file" accept="image/*" multiple disabled={subindo} onChange={(e) => anexar(e.target.files)} className="w-full max-w-full text-sm text-cinza file:mr-3 file:border file:border-bronze/50 file:bg-transparent file:px-3 file:py-1.5 file:text-pergaminho" />
           )}
           <Ajuda>{subindo ? "Preparando as fotos…" : "A localização (GPS) e os dados da câmera são removidos antes de subir."}</Ajuda>
           <Erro>{erroFoto}</Erro>

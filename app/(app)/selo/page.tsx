@@ -31,7 +31,7 @@ export default async function Selo() {
     <article>
       <header className="text-center">
         <p className="font-titulo text-sm tracking-[0.22em] text-bronze">MEU SELO</p>
-        <h1 className="mt-2 font-titulo text-[2rem] tracking-[0.04em] text-ouro">{s.perfil.nome_exibicao}</h1>
+        <h1 className="mt-2 font-titulo text-[2rem] tracking-[0.04em] wrap-anywhere text-ouro">{s.perfil.nome_exibicao}</h1>
         <p className="mt-2 font-leitura text-lg text-pergaminho/95 italic">
           Sol em {NOME_SIGNO[sol.signo]} · Lua em {NOME_SIGNO[lua.signo]}
           {asc ? ` · Ascendente em ${NOME_SIGNO[asc.signo]}` : ""}

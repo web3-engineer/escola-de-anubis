@@ -80,7 +80,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
       <ol className="space-y-10">
         {trocas.map((t, i) => (
           <li key={i}>
-            <p className="mb-4 border-l-2 border-brasa pl-4 font-leitura text-xl text-pergaminho italic">{t.pergunta}</p>
+            <p className="mb-4 border-l-2 border-brasa pl-4 font-leitura text-xl wrap-anywhere text-pergaminho italic">{t.pergunta}</p>
             {t.camadas ? <Resposta camadas={t.camadas} verbetes={verbetes} links={t.links} /> : <MarkdownOraculo texto={t.texto} verbetes={verbetes} links={t.links} />}
             <Link
               href={`/forum/novo?tipo=relato3h&texto=${encodeURIComponent(t.pergunta)}`}
@@ -92,7 +92,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
         ))}
         {parcial && (
           <li aria-live="polite">
-            <p className="mb-4 border-l-2 border-brasa pl-4 font-leitura text-xl text-pergaminho italic">{parcial.pergunta}</p>
+            <p className="mb-4 border-l-2 border-brasa pl-4 font-leitura text-xl wrap-anywhere text-pergaminho italic">{parcial.pergunta}</p>
             {parcial.status && <p className="mb-2 animate-pulse text-sm text-ouro">{parcial.status}</p>}
             {parcial.texto && (
               <div className="font-leitura text-[1.15rem] leading-relaxed whitespace-pre-wrap text-pergaminho/95">
@@ -104,7 +104,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
       </ol>
       <div ref={fim} />
 
-      <form onSubmit={perguntar} className="sticky bottom-20 mt-10 border border-bronze/40 bg-noite/95 p-4 backdrop-blur md:bottom-4">
+      <form onSubmit={perguntar} className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] mt-10 border border-bronze/40 bg-noite/95 p-4 backdrop-blur md:bottom-4">
         <label htmlFor="pergunta" className="sr-only">Sua pergunta ao Oráculo</label>
         <textarea
           id="pergunta"

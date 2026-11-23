@@ -50,7 +50,7 @@ export default async function Templo() {
       <FundoTemplo />
       <header className="relative">
         <Link href="/perfil" className="absolute top-1 right-0 text-sm text-cinza hover:text-pergaminho md:hidden">Perfil</Link>
-        <h1 className="font-titulo text-[1.9rem] leading-tight tracking-[0.03em] text-ouro">{saudacao(s.perfil.nome_exibicao)}</h1>
+        <h1 className="pr-16 font-titulo text-[1.9rem] leading-tight tracking-[0.03em] text-ouro md:pr-0">{saudacao(s.perfil.nome_exibicao)}</h1>
         <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">
           Capítulo {cap.n}, {cap.nome}. {cap.tema}
         </p>
@@ -100,7 +100,7 @@ export default async function Templo() {
               <li key={p.id}>
                 <Link href={`/forum/p/${p.id}`} className="block py-3 hover:bg-carvao/60">
                   <span className="font-titulo text-[0.75rem] tracking-[0.18em] text-bronze uppercase">{TIPO_POST[p.tipo] ?? p.tipo}</span>
-                  <p className="line-clamp-2 font-leitura text-lg text-pergaminho/95">{p.texto}</p>
+                  <p className="line-clamp-2 font-leitura text-lg wrap-anywhere text-pergaminho/95">{p.texto}</p>
                 </Link>
               </li>
             ))}

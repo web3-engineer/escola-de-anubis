@@ -34,7 +34,7 @@ export function NovosRelatos({ espaco }: { espaco: string }) {
         setNovos(0);
         router.refresh();
       }}
-      className="sticky top-3 z-20 mx-auto mb-4 block border border-ouro/60 bg-sangue/70 px-5 py-2 font-titulo text-sm tracking-[0.1em] text-ouro backdrop-blur"
+      className="sticky top-[calc(3.25rem+env(safe-area-inset-top))] z-20 md:top-3 mx-auto mb-4 block border border-ouro/60 bg-sangue/70 px-5 py-2 font-titulo text-sm tracking-[0.1em] text-ouro backdrop-blur"
     >
       {novos} {novos === 1 ? "novo relato" : "novos relatos"}
     </button>

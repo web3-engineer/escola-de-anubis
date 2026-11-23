@@ -9,7 +9,7 @@ export function BarraVoz({ n, proximoCapitulo }: { n: ReturnType<typeof useNarra
   const botao = "flex h-10 w-10 items-center justify-center border border-bronze/50 text-ouro transition-colors hover:border-ouro disabled:opacity-35";
   const proximaVel = VELOCIDADES[(VELOCIDADES.indexOf(n.velocidade as (typeof VELOCIDADES)[number]) + 1) % VELOCIDADES.length]!;
   return (
-    <div className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-3 md:bottom-4 md:left-56">
+    <div className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-3 md:bottom-[calc(1rem+env(safe-area-inset-bottom))] md:left-[calc(14rem+env(safe-area-inset-left))]">
       <div className="mx-auto flex max-w-3xl items-center gap-2 border border-bronze/40 bg-noite/95 px-3 py-2 shadow-[0_8px_30px_rgb(0_0_0/0.6)] backdrop-blur">
         <button type="button" className={botao} onClick={() => n.pular(-1)} disabled={!n.ativa} aria-label="Parágrafo anterior">⏮</button>
         <button type="button" className={`${botao} w-12 bg-sangue/40`} onClick={n.tocando ? n.pausar : n.retomar} aria-label={n.tocando ? "Pausar" : "Ouvir"}>
