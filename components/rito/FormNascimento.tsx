@@ -25,6 +25,13 @@ export function FormNascimento({ inicial }: { inicial: Inicial }) {
   const consulta = busca.trim();
   const buscar = consulta.length >= 2 && !(cidade && busca === cidade.rotulo);
   const visiveis = buscar ? opcoes : [];
+  const temOpcoes = visiveis.length > 0;
+
+  // No celular, quando a lista aparece, sobe o campo para o topo: a lista cabe entre ele e o teclado.
+  useEffect(() => {
+    if (!temOpcoes || !window.matchMedia("(max-width: 767px)").matches) return;
+    document.getElementById("cidade-busca")?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [temOpcoes]);
 
   useEffect(() => {
     if (!buscar) return;
@@ -85,6 +92,7 @@ export function FormNascimento({ inicial }: { inicial: Inicial }) {
           <Rotulo htmlFor="cidade-busca">Cidade onde nasceu</Rotulo>
           <Entrada
             id="cidade-busca"
+            className="scroll-mt-[calc(1rem+env(safe-area-inset-top))]"
             role="combobox"
             aria-expanded={visiveis.length > 0}
             aria-controls={lista}
@@ -100,7 +108,7 @@ export function FormNascimento({ inicial }: { inicial: Inicial }) {
           {buscar && buscando && <Ajuda>Procurando…</Ajuda>}
           {erroBusca && <Ajuda>{erroBusca}</Ajuda>}
           {visiveis.length > 0 && (
-            <ul id={lista} role="listbox" className="absolute z-20 mt-1 max-h-64 w-full overflow-auto border border-bronze/50 bg-noite">
+            <ul id={lista} role="listbox" className="absolute z-20 mt-1 max-h-[min(16rem,35dvh)] w-full overflow-auto overscroll-contain border border-bronze/50 bg-noite">
               {visiveis.map((c) => (
                 <li key={`${c.lat},${c.lon}`} role="option" aria-selected={false}>
                   <button type="button" onClick={() => escolher(c)} className="w-full px-3 py-2.5 text-left hover:bg-sangue/40 focus:bg-sangue/40">

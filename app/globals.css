@@ -37,6 +37,8 @@ body {
   color: var(--color-pergaminho);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+  /* Palavra ou URL longa quebra em vez de alargar a página no celular. Texto de membro usa wrap-anywhere. */
+  overflow-wrap: break-word;
 }
 
 html[data-modo="3am"] body {

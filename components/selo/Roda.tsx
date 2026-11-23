@@ -65,7 +65,7 @@ export function Roda({ mapa }: { mapa: Mapa }) {
         return (
           <g key={i}>
             <line {...linha(cusp, 62, 160)} stroke={angular ? "var(--color-brasa)" : "currentColor"} strokeOpacity={angular ? 0.9 : 0.22} strokeWidth={angular ? 1.4 : 1} />
-            <text x={n.x} y={n.y} textAnchor="middle" dominantBaseline="central" fontSize={10} fill="var(--color-cinza)">
+            <text x={n.x} y={n.y} textAnchor="middle" dominantBaseline="central" fontSize={12} fill="var(--color-cinza)">
               {i + 1}
             </text>
           </g>
@@ -73,7 +73,8 @@ export function Roda({ mapa }: { mapa: Mapa }) {
       })}
 
       {mapa.asc !== null && (
-        <text {...(() => { const p = ponto(mapa.asc!, 202); return { x: p.x - 6, y: p.y }; })()} textAnchor="end" dominantBaseline="central" fontSize={9} letterSpacing={1.5} fill="var(--color-brasa)">
+        // Dentro do círculo central, na ponta da linha do Ascendente (fora da roda ele caía além do viewBox e sumia).
+        <text {...ponto(mapa.asc, 57)} textAnchor="start" dominantBaseline="central" fontSize={10} letterSpacing={1.5} fill="var(--color-brasa)">
           ASC
         </text>
       )}

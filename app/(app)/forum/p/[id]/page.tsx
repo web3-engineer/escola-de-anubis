@@ -25,7 +25,7 @@ export default async function PaginaPost({ params }: PageProps<"/forum/p/[id]">)
       <div className="mt-3 flex gap-5">
         {r.post.meu ? (
           <form action={apagarPost.bind(null, r.post.id)}>
-            <button type="submit" className="text-xs text-cinza hover:text-brasa">Apagar meu relato</button>
+            <button type="submit" className="py-2 text-xs text-cinza hover:text-brasa">Apagar meu relato</button>
           </form>
         ) : (
           <Denunciar alvoTipo="post" alvoId={r.post.id} />

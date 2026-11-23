@@ -69,16 +69,17 @@ export function Navegacao({ naoLidas = 0 }: { naoLidas?: number }) {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-bronze/30 bg-noite/92 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:pb-0"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-bronze/30 bg-noite/92 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-y-0 md:right-auto md:w-[calc(14rem+env(safe-area-inset-left))] md:overflow-y-auto md:overscroll-contain md:border-t-0 md:border-r md:pb-4 md:pl-[env(safe-area-inset-left)]"
     >
       <p className="hidden px-6 pt-8 pb-10 font-titulo text-lg tracking-[0.12em] text-ouro md:block">Escola de Anúbis</p>
-      <ul className="flex justify-around md:flex-col md:gap-1 md:px-3">
+      {/* No celular, 5 colunas iguais: cabe em 320px sem empurrar "Selo" para fora da tela. */}
+      <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-1 md:px-3">
         {ITENS.map((i) => (
-          <li key={i.href}>
+          <li key={i.href} className="min-w-0">
             <Link
               href={i.href}
               aria-current={ativo(i.href, i.tambem) ? "page" : undefined}
-              className={`flex flex-col items-center gap-1 px-3 py-2.5 text-[0.7rem] tracking-[0.06em] transition-colors md:flex-row md:gap-3 md:px-3 md:text-[0.95rem] ${
+              className={`flex flex-col items-center gap-1 px-0.5 py-2.5 text-[0.62rem] tracking-[0.02em] whitespace-nowrap transition-colors min-[380px]:text-[0.7rem] min-[380px]:tracking-[0.06em] md:flex-row md:gap-3 md:px-3 md:text-[0.95rem] ${
                 ativo(i.href, i.tambem) ? "text-ouro md:bg-sangue/30" : "text-cinza hover:text-pergaminho"
               }`}
             >

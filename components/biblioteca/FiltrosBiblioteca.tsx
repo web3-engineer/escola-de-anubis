@@ -20,14 +20,14 @@ function href(q: string, f: FiltrosBusca, chave: Chave, valor: string): string {
 
 function Linha({ nome, opcoes, ativo, q, f, chave }: { nome: string; opcoes: { valor: string; rotulo: string }[]; ativo?: string; q: string; f: FiltrosBusca; chave: Chave }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+    <div className="flex flex-wrap items-baseline gap-x-4">
       <span className="w-20 shrink-0 font-titulo text-[0.7rem] tracking-[0.2em] text-bronze uppercase">{nome}</span>
       {opcoes.map((o) => (
         <Link
           key={o.valor}
           href={href(q, f, chave, o.valor)}
           aria-current={ativo === o.valor ? "true" : undefined}
-          className={`text-sm underline-offset-4 hover:underline ${ativo === o.valor ? "text-ouro" : "text-cinza hover:text-pergaminho"}`}
+          className={`py-1.5 text-sm underline-offset-4 hover:underline ${ativo === o.valor ? "text-ouro" : "text-cinza hover:text-pergaminho"}`}
         >
           {o.rotulo}
         </Link>
