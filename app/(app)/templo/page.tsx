@@ -4,6 +4,7 @@ import { CartaoRitual } from "@/components/mesa/CartaoRitual";
 import { Lua } from "@/components/ornamentos/Lua";
 import { PergaminhoDoDia } from "@/components/templo/PergaminhoDoDia";
 import { RetomarEstudos } from "@/components/templo/RetomarEstudos";
+import { SuaPorta } from "@/components/templo/SuaPorta";
 import { BotaoLink } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
 import { NOME_SIGNO } from "@/lib/astro/nomes";
@@ -11,6 +12,9 @@ import { luaDoDia, NOME_FASE } from "@/lib/astro/luaDoDia";
 import type { Mapa } from "@/lib/astro/tipos";
 import { lerTexto, listarObras, listarVerbetes } from "@/lib/biblioteca/carregar";
 import { nomeTradicao } from "@/lib/biblioteca/tradicoes";
+import { provasMarcadas, travessias } from "@/lib/caminho/consultas";
+import { caminhoCompleto, montarCaminho, normalizarCapitulo, podePesar, provasFeitas } from "@/lib/caminho/estado";
+import { porta } from "@/lib/caminho/portas";
 import { lerCarta } from "@/lib/conteudo/tarot";
 import { capitulo } from "@/lib/desperto/capitulos";
 import { recomendarVerbete } from "@/lib/recomendar";
@@ -32,14 +36,18 @@ function saudacao(nome: string) {
 
 export default async function Templo() {
   const s = await exigirMembro();
-  const [{ data: chart }, { data: posts }, tiragem] = await Promise.all([
+  const atual = normalizarCapitulo(s.perfil.capitulo);
+  const [{ data: chart }, { data: posts }, tiragem, feitas, ts] = await Promise.all([
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>(),
     s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").order("criado_em", { ascending: false }).limit(5),
     ultimaTiragem(s.supabase),
+    provasMarcadas(s.supabase, s.user.id, atual),
+    travessias(s.supabase, s.user.id),
   ]);
+  const completo = caminhoCompleto(atual, ts);
   const cartaDoRitual = tiragem ? lerCarta(tiragem.carta) : null;
   const lua = luaDoDia(new Date());
-  const cap = capitulo(s.perfil.capitulo ?? 1);
+  const cap = capitulo(atual);
   const leitura = chart ? recomendarVerbete(chart.dados, cap.n, listarVerbetes()) : null;
   const nomesObras = Object.fromEntries(listarObras().map((o) => [o.obra, { titulo: o.titulo, capitulos: lerTexto(o.obra)?.capitulos.length ?? 0 }]));
   const nomesVerbetes = Object.fromEntries(listarVerbetes().map((v) => [v.slug, v.titulo]));
@@ -49,16 +57,21 @@ export default async function Templo() {
     <div className="relative isolate space-y-8">
       <FundoTemplo />
       <header className="relative">
-        <Link href="/perfil" className="absolute top-1 right-0 text-sm text-cinza hover:text-pergaminho md:hidden">Perfil</Link>
-        <h1 className="pr-16 font-titulo text-[1.9rem] leading-tight tracking-[0.03em] text-ouro md:pr-0">{saudacao(s.perfil.nome_exibicao)}</h1>
-        <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">
-          Capítulo {cap.n}, {cap.nome}. {cap.tema}
-        </p>
+        <h1 className="font-titulo text-[1.9rem] leading-tight tracking-[0.03em] wrap-anywhere text-ouro">{saudacao(s.perfil.nome_exibicao)}</h1>
       </header>
 
-      <PergaminhoDoDia />
+      <SuaPorta
+        portas={montarCaminho(atual, ts)}
+        atual={cap.n}
+        feitas={provasFeitas(atual, feitas)}
+        total={porta(atual)?.provas.length ?? 3}
+        pesar={!completo && podePesar(atual, feitas)}
+        completo={completo}
+      />
 
       <CartaoRitual ultima={tiragem && cartaDoRitual ? { dia: tiragem.dia, titulo: tituloDaCarta(cartaDoRitual.titulo, tiragem.invertida) } : null} />
+
+      <PergaminhoDoDia />
 
       <RetomarEstudos obras={nomesObras} verbetes={nomesVerbetes} />
 

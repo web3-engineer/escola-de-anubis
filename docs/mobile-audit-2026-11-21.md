@@ -23,7 +23,7 @@ Fixes 1–5 are applied. The tab bar and long-text wrapping were measured at 320
 
 All of these are fixed. Notes:
 - **#8, #9 and #14:** page content now starts below the floating buttons on mobile. On desktop, `main` keeps right padding until 1120px wide, so the notebook button doesn't cover the text.
-- **#8:** Perfil can still only be reached from the Templo page on mobile. That is a navigation decision, left for the redesign.
+- **#8:** On mobile, Perfil now has its own button (the member's initial) in the top cluster with Lápis and Sino (2026-11-23, O Caminho redesign).
 - **Checked in the browser:** the landscape sidebar now scrolls (474px of content in 390px). The ASC label sits inside the wheel's center circle.
 
 | # | Where | What breaks | Fix |
