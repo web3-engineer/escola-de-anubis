@@ -5,8 +5,8 @@
  * - Interruptor: se /sw-desligar responder 200, o SW limpa os caches e se desregistra.
  * - Push: mostra o aviso do ritual (título e texto genéricos, sem dado pessoal) e, ao tocar, abre /ritual.
  */
-const VERSAO = "anubis-v3";
-const CASCA = ["/offline", "/manifest.webmanifest", "/icones/icone-192.png", "/icones/icone-512.png", "/arte/anubis.webp"];
+const VERSAO = "anubis-v4";
+const CASCA = ["/offline", "/manifest.webmanifest", "/icones/icone-192.png", "/icones/icone-512.png", "/arte/julgamento.webp"];
 const GUARDAR = [/^\/selo$/, /^\/biblioteca(\/.*)?$/, /^\/templo$/, /^\/ritual(\/codice)?$/];
 const NUNCA = [/^\/api\//, /^\/auth\//, /^\/rito/, /^\/admin/];
 
