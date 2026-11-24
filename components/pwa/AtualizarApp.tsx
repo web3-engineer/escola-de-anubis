@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { existeAtualizacao } from "@/lib/pwa/atualizacao";
-import { Botao } from "@/components/ui/Botao";
 
 /** Aguarda o novo worker assumir antes de buscar novamente a página. */
 async function aguardarWorker(worker: ServiceWorker) {
@@ -65,12 +64,14 @@ export function AtualizarApp({ versaoAtual }: { versaoAtual: string }) {
   }
   if (!disponivel) return null;
   return (
-    <div role="status" className="vidro fixed inset-x-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-lg flex-wrap items-center gap-3 p-4 md:bottom-6">
-      <p className="flex-1 font-leitura text-lg text-pergaminho">Uma nova versão da Escola está disponível.</p>
-      <Botao type="button" variante="sutil" onClick={atualizar} disabled={atualizando}>
-        {atualizando ? "Atualizando…" : "Atualizar aplicativo"}
-      </Botao>
-      {erro && <p className="w-full text-sm text-cinza">{erro}</p>}
+    <div className="fixed top-[calc(.5rem+env(safe-area-inset-top))] left-[calc(3.5rem+env(safe-area-inset-left))] z-50 md:top-[calc(1rem+env(safe-area-inset-top))] md:right-[calc(7.5rem+env(safe-area-inset-right))] md:left-auto">
+      <div role="status" className="sr-only">Uma nova versão da Escola está disponível.</div>
+      <button type="button" onClick={atualizar} disabled={atualizando} aria-label={atualizando ? "Atualizando aplicativo" : "Nova versão disponível. Atualizar aplicativo"} className="vidro flex h-9 items-center gap-2 rounded-full px-3 font-titulo text-xs text-ouro transition-colors hover:text-pergaminho disabled:opacity-60 md:h-10">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.5-2L20 12M4 12l2.9 5a7 7 0 0 0 11.5-2"/></svg>
+        <span>{atualizando ? "Atualizando…" : "Atualizar app"}</span>
+        {!atualizando && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ouro" />}
+      </button>
+      {erro && <p role="alert" className="vidro mt-2 max-w-60 p-3 text-sm text-pergaminho">{erro}</p>}
     </div>
   );
 }
