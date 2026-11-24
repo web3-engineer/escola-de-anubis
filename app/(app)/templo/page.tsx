@@ -56,8 +56,8 @@ export default async function Templo() {
   return (
     <div className="relative isolate space-y-8">
       <FundoTemplo />
-      <header className="relative">
-        <h1 className="font-titulo text-[1.9rem] leading-tight tracking-[0.03em] wrap-anywhere text-ouro">{saudacao(s.perfil.nome_exibicao)}</h1>
+      <header className="relative min-h-[min(85vw,24rem)] md:min-h-[26rem]">
+        <h1 className="font-titulo text-[1.9rem] leading-tight tracking-[0.03em] wrap-anywhere text-ouro md:max-w-[16ch]">{saudacao(s.perfil.nome_exibicao)}</h1>
       </header>
 
       <SuaPorta

@@ -38,12 +38,6 @@ export function Portal() {
       >
         Escola de Anúbis
       </h1>
-      <p
-        className="surgir relative mt-3 max-w-[34ch] text-center font-leitura text-xl leading-snug text-pergaminho/95 italic"
-        style={{ animationDelay: "1.2s" }}
-      >
-        Para quem acorda às três da manhã e não tem com quem falar sobre isso.
-      </p>
 
       <div className="surgir relative mt-8 flex flex-col items-center gap-4" style={{ animationDelay: "1.6s" }}>
         <Link
