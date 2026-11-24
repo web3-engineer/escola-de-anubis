@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, Cinzel, Cormorant_Garamond } from "next/font/google";
 import { Modo3am } from "@/components/fundo/Modo3am";
 import { AlternarTema } from "@/components/tema/AlternarTema";
+import { AtualizarApp } from "@/components/pwa/AtualizarApp";
+import { versaoDoServidor } from "@/lib/pwa/versao";
 import { RegistrarSW } from "@/components/pwa/RegistrarSW";
 import { ROTEIRO_LETRA } from "@/lib/biblioteca/preferencias";
 import "./globals.css";
@@ -46,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Modo3am />
         <AlternarTema />
         <RegistrarSW />
+        <AtualizarApp versaoAtual={versaoDoServidor()} />
         {children}
       </body>
     </html>

@@ -5,6 +5,7 @@ const PUBLICAS = ["/", "/rito", "/rito/convite", "/rito/credencial", "/rito/entr
 
 /** Renova a sessão do Supabase e manda quem não está logado de volta ao Portal. */
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/api/versao") return NextResponse.next();
   let resposta = NextResponse.next({ request });
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
