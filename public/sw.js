@@ -5,7 +5,7 @@
  * - Interruptor: se /sw-desligar responder 200, o SW limpa os caches e se desregistra.
  * - Push: mostra o aviso do ritual (título e texto genéricos, sem dado pessoal) e, ao tocar, abre /ritual.
  */
-const VERSAO = "anubis-v4";
+const VERSAO = "anubis-v5";
 const CASCA = ["/offline", "/manifest.webmanifest", "/icones/icone-192.png", "/icones/icone-512.png", "/arte/julgamento.webp"];
 const GUARDAR = [/^\/selo$/, /^\/biblioteca(\/.*)?$/, /^\/templo$/, /^\/ritual(\/codice)?$/];
 const NUNCA = [/^\/api\//, /^\/auth\//, /^\/rito/, /^\/admin/];
@@ -35,6 +35,7 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("message", (e) => {
+  if (e.data === "ativar") self.skipWaiting();
   if (e.data === "limpar") e.waitUntil((async () => { for (const k of await caches.keys()) await caches.delete(k); })());
 });
 

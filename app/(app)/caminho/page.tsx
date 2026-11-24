@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { ProvaItem } from "@/components/caminho/ProvaItem";
 import { Porta } from "@/components/ornamentos/Porta";
 import { BotaoLink } from "@/components/ui/Botao";
@@ -54,16 +55,16 @@ export default async function Caminho({ searchParams }: PageProps<"/caminho">) {
         </Painel>
       )}
 
-      <ol className="relative">
-        <span aria-hidden className="absolute top-6 bottom-6 left-5 w-px bg-gradient-to-b from-ouro/60 via-bronze/30 to-bronze/10" />
-        {portas.map((p) => {
+      <ol className="caminho-timeline relative">
+        <span aria-hidden className="caminho-traco absolute top-6 bottom-6 left-5 w-px bg-gradient-to-b from-ouro/60 via-bronze/30 to-bronze/10" />
+        {portas.map((p, indice) => {
           const cap = capitulo(p.capitulo);
           const dados = porta(p.capitulo)!;
           const aberta = p.situacao === "atual" && !completo;
           return (
-            <li key={p.capitulo} aria-current={p.situacao === "atual" ? "step" : undefined} className="relative flex gap-4 pb-8 last:pb-0">
+            <li key={p.capitulo} aria-current={p.situacao === "atual" ? "step" : undefined} className="caminho-porta relative flex gap-4 pb-8 last:pb-0" style={{ "--ordem": indice } as CSSProperties}>
               <div className="relative z-10 flex w-10 shrink-0 justify-center bg-noite py-1">
-                <Porta tamanho={40} cheia={p.situacao === "atravessada" || p.situacao === "vivida"} className={COR[p.situacao]} />
+                <Porta tamanho={40} cheia={p.situacao === "atravessada" || p.situacao === "vivida"} className={`${COR[p.situacao]} ${aberta ? "caminho-porta-atual" : ""}`} />
               </div>
               <div className="min-w-0 flex-1 pt-1">
                 <p className={`font-titulo text-[0.75rem] tracking-[0.22em] ${p.situacao === "fechada" ? "text-cinza/70" : "text-brasa"}`}>PORTA {romano(p.capitulo)}</p>

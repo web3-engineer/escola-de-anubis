@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Sino } from "@/components/avisos/Sino";
 import { CadernoProvider } from "@/components/caderno/CadernoProvider";
 import { Lapis } from "@/components/caderno/Lapis";
+import { TransicaoPagina } from "@/components/transicao/TransicaoPagina";
 import { Navegacao } from "@/components/nav/Navegacao";
 import { contarNaoLidas } from "@/lib/avisos/consultas";
 import { exigirMembro } from "@/lib/sessao";
@@ -31,7 +32,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
         </div>
         <Navegacao naoLidas={naoLidas} />
         {/* Celular: o topo começa abaixo do lápis e do sino. Desktop: folga à direita até a tela ser larga o bastante para o lápis não cobrir o texto. */}
-        <main className="mx-auto w-full max-w-3xl px-5 pt-[calc(3.5rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-10 md:pt-10 md:pr-20 md:pb-16 min-[1120px]:pr-10">{children}</main>
+        <main className="mx-auto w-full max-w-3xl px-5 pt-[calc(3.5rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-10 md:pt-10 md:pr-20 md:pb-16 min-[1120px]:pr-10"><TransicaoPagina>{children}</TransicaoPagina></main>
       </div>
     </CadernoProvider>
   );

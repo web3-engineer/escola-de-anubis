@@ -264,3 +264,15 @@ body::before {
   background-attachment: local;
 }
 .caderno-pauta::placeholder { color: rgb(39 24 14 / 0.45); font-style: italic; }
+
+/* O caminho se revela como uma travessia, da primeira à última porta. */
+@keyframes caminho-tracar { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes caminho-revelar { from { opacity: 0; transform: translate3d(-12px, 14px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes caminho-pulsar { 0%, 100% { filter: drop-shadow(0 0 5px rgb(192 57 43 / .4)); } 50% { filter: drop-shadow(0 0 13px rgb(201 164 92 / .9)); } }
+.caminho-traco { transform-origin: top; animation: caminho-tracar 1.8s var(--ease-rito) both; }
+.caminho-porta { animation: caminho-revelar .7s var(--ease-rito) both; animation-delay: calc(var(--ordem) * 110ms); }
+.caminho-porta-atual { animation: caminho-pulsar 4s ease-in-out infinite; }
+.caminho-timeline details[open] dl { animation: caminho-revelar .35s var(--ease-rito) both; }
+@media (prefers-reduced-motion: reduce) {
+  .caminho-traco, .caminho-porta, .caminho-porta-atual, .caminho-timeline details[open] dl { animation: none; }
+}
