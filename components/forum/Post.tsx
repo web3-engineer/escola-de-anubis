@@ -43,7 +43,7 @@ export function Post({ p, completo = false }: { p: PostVisto; completo?: boolean
     </>
   );
   return (
-    <article className="border border-bronze/30 bg-carvao/60 p-5">
+    <article className="vidro p-5">
       <header className="mb-3 flex items-center gap-3">
         <Avatar nome={p.autor.nome_exibicao} url={p.autor.avatar_url} />
         <div className="min-w-0">

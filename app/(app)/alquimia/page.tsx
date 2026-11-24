@@ -16,11 +16,11 @@ export default async function Alquimia() {
       <p className="mt-1 mb-8 font-leitura text-lg text-pergaminho/95 italic">Estudar como cientista e alquimista: com método, fontes e responsabilidade.</p>
       {aprovado ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          {tem("a") && <Link href="/alquimia/a" className="block border border-bronze/40 bg-carvao/60 p-6 hover:border-ouro/60">
+          {tem("a") && <Link href="/alquimia/a" className="block vidro p-6 hover:border-ouro/60">
             <p className="font-titulo text-sm tracking-[0.2em] text-brasa">SALA A</p>
             <p className="mt-1 font-titulo text-[1.3rem] text-ouro">Plantas, Óleos e Essências</p>
           </Link>}
-          {tem("b") && <Link href="/alquimia/b" className="block border border-bronze/40 bg-carvao/60 p-6 hover:border-ouro/60">
+          {tem("b") && <Link href="/alquimia/b" className="block vidro p-6 hover:border-ouro/60">
             <p className="font-titulo text-sm tracking-[0.2em] text-brasa">SALA B</p>
             <p className="mt-1 font-titulo text-[1.3rem] text-ouro">Substâncias Sagradas e Redução de Danos</p>
           </Link>}

@@ -64,7 +64,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {TRADICOES.map((t) => (
                 <li key={t.slug}>
-                  <Link href={`/biblioteca/${t.slug}`} className="flex h-full flex-col justify-between border border-bronze/30 bg-carvao/60 p-4 hover:border-ouro/60">
+                  <Link href={`/biblioteca/${t.slug}`} className="flex h-full flex-col justify-between vidro p-4 hover:border-ouro/60">
                     <span className="font-titulo text-[1rem] text-ouro">{t.nome}</span>
                     <span className="mt-2 text-sm text-cinza">{porTradicao(t.slug) || "em breve"}{porTradicao(t.slug) ? ` verbete${porTradicao(t.slug) > 1 ? "s" : ""}` : ""}</span>
                   </Link>

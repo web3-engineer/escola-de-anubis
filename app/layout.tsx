@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, Cinzel, Cormorant_Garamond } from "next/font/google";
 import { Modo3am } from "@/components/fundo/Modo3am";
+import { AlternarTema } from "@/components/tema/AlternarTema";
 import { RegistrarSW } from "@/components/pwa/RegistrarSW";
 import { ROTEIRO_LETRA } from "@/lib/biblioteca/preferencias";
 import "./globals.css";
@@ -39,9 +40,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Tamanho de letra do leitor de livros, aplicado antes da pintura no primeiro carregamento. */}
         <script dangerouslySetInnerHTML={{ __html: ROTEIRO_LETRA }} />
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("anubis:tema");document.documentElement.dataset.tema=t==="claro"||t==="escuro"?t:(matchMedia("(prefers-color-scheme: light)").matches?"claro":"escuro")}catch(e){document.documentElement.dataset.tema="escuro"}` }} />
       </head>
       <body className="relative min-h-full">
         <Modo3am />
+        <AlternarTema />
         <RegistrarSW />
         {children}
       </body>

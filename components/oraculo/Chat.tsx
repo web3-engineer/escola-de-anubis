@@ -104,7 +104,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
       </ol>
       <div ref={fim} />
 
-      <form onSubmit={perguntar} className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] mt-10 border border-bronze/40 bg-noite/95 p-4 backdrop-blur md:bottom-4">
+      <form onSubmit={perguntar} className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] mt-10 vidro p-4 md:bottom-4">
         <label htmlFor="pergunta" className="sr-only">Sua pergunta ao Oráculo</label>
         <textarea
           id="pergunta"

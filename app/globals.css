@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-noite: #0b0707;
-  --color-carvao: #160d0c;
-  --color-sangue: #7e1a17;
-  --color-brasa: #c0392b;
-  --color-ouro: #c9a45c;
-  --color-bronze: #c5a878;
-  --color-pergaminho: #fff3dc;
-  --color-cinza: #c4b8ad;
+  --color-noite: #0c0d0f;
+  --color-carvao: #202226;
+  --color-sangue: #665637;
+  --color-brasa: #d0ac6d;
+  --color-ouro: #dfc181;
+  --color-bronze: #b2a48c;
+  --color-pergaminho: #f3f3f1;
+  --color-cinza: #b6b7ba;
 
   --font-titulo: var(--fonte-cinzel), "Trajan Pro", serif;
   --font-leitura: var(--fonte-cormorant), Georgia, serif;
@@ -32,7 +32,8 @@ html {
 
 body {
   background:
-    radial-gradient(120% 80% at 50% -10%, rgb(126 26 23 / 0.18), transparent 60%),
+    radial-gradient(100% 70% at 75% -10%, rgb(135 119 83 / 0.13), transparent 60%),
+    radial-gradient(70% 60% at 0% 50%, rgb(91 103 120 / 0.10), transparent 70%),
     var(--color-noite);
   color: var(--color-pergaminho);
   font-family: var(--font-sans);
@@ -41,11 +42,7 @@ body {
   overflow-wrap: break-word;
 }
 
-html[data-modo="3am"] body {
-  background:
-    radial-gradient(120% 80% at 50% -10%, rgb(126 26 23 / 0.32), transparent 55%),
-    #070404;
-}
+
 
 /* grão de papel queimado */
 body::before {
@@ -127,58 +124,17 @@ body::before {
 .pergaminho ::selection { background: rgb(192 57 43 / 0.25); }
 .pergaminho [data-ativa="true"] { background: rgb(201 164 92 / 0.28); box-shadow: -6px 0 0 #a0522d; }
 
-/* Títulos incandescentes com contorno claro e chamas acima das letras. */
-@keyframes chamas-titulo {
-  0%, 100% {
-    text-shadow: 0 1px 1px #160704, 0 -1px 2px #ffe5a0,
-      1px -3px 5px #ffad42, -1px -6px 10px #e85c20,
-      1px -10px 17px rgb(154 32 18 / .65);
-  }
-  50% {
-    text-shadow: 0 1px 1px #160704, 0 -1px 2px #fff0bc,
-      -1px -4px 6px #ffb74e, 1px -8px 12px #df4c19,
-      -1px -13px 20px rgb(154 32 18 / .55);
-  }
-}
-
+/* O dourado marca a hierarquia sem comprometer a leitura. */
 :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas) {
-  color: #fff0c9;
+  color: var(--color-ouro);
   font-weight: 600;
   text-wrap: balance;
-  animation: chamas-titulo 4.5s ease-in-out infinite;
 }
-
-/* O título do portal conserva a entrada suave e o brilho do fogo. */
-:is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas).surgir {
-  animation: surgir 1.6s var(--ease-rito) forwards, chamas-titulo 4.5s ease-in-out infinite;
-}
-
-/* A tinta do pergaminho acompanha o fundo claro durante a leitura. */
-.pergaminho :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas) {
-  color: #442309;
-  text-shadow: 0 1px 0 rgb(255 255 255 / .5);
-  animation: none;
-}
-
-/* Vermelho legível para legendas e ações sobre as superfícies escuras. */
-.text-brasa { color: #ffb09c; }
-.hover\:text-brasa:hover { color: #ffd0c2; }
-::placeholder { color: #bfb1a4; opacity: 1; }
-
-@media (prefers-reduced-motion: reduce) {
-  :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas),
-  :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas).surgir {
-    animation: none;
-    text-shadow: 0 1px 1px #160704, 0 -2px 4px #eaae4b,
-      0 -5px 10px rgb(192 57 43 / .5);
-  }
-  .pergaminho :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas) { text-shadow: none; }
-}
-
-@media (forced-colors: active) {
-  :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas),
-  :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas).surgir { animation: none; text-shadow: none; }
-}
+.pergaminho :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas) { color: #442309; text-shadow: none; }
+.prosa blockquote, .prosa strong { color: var(--color-pergaminho); }
+.text-brasa { color: var(--color-brasa); }
+.hover\:text-brasa:hover { color: var(--color-ouro); }
+::placeholder { color: var(--color-cinza); opacity: 1; }
 
 /* ── Templo: fundo cósmico atrás do Anúbis ── */
 .templo-nebulosa {
@@ -276,3 +232,30 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .caminho-traco, .caminho-porta, .caminho-porta-atual, .caminho-timeline details[open] dl { animation: none; }
 }
+
+/* Superfícies translúcidas nos dois modos. */
+:root { --vidro: rgba(38, 40, 44, .65); --vidro-borda: rgba(255,255,255,.13); --vidro-sombra: 0 18px 45px -26px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.12); }
+html[data-tema="claro"] {
+  color-scheme: light;
+  --color-noite: #edf0ef;
+  --color-carvao: #ffffff;
+  --color-sangue: #d5c6a6;
+  --color-brasa: #785a27;
+  --color-ouro: #77581e;
+  --color-bronze: #86785f;
+  --color-pergaminho: #202328;
+  --color-cinza: #545a60;
+  --vidro: rgba(255,255,255,.64);
+  --vidro-borda: rgba(109,116,120,.23);
+  --vidro-sombra: 0 18px 45px -28px rgba(46,54,58,.35), inset 0 1px 0 rgba(255,255,255,.9);
+}
+html[data-tema="claro"] body { background: radial-gradient(90% 65% at 80% 0%, #fffdf7, transparent 65%), radial-gradient(80% 70% at 0% 45%, #dae3e4, transparent 70%), var(--color-noite); }
+html[data-tema="claro"] body::before { opacity: .025; }
+.vidro, .alternar-tema { background: var(--vidro); border: 1px solid var(--vidro-borda); box-shadow: var(--vidro-sombra); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.vidro { border-radius: 20px; }
+.alternar-tema { color: var(--color-ouro); transition: transform .25s, background .25s; }
+.alternar-tema:hover { transform: scale(1.08); }
+html[data-tema="claro"] .templo-nebulosa { opacity: .12; }
+html[data-tema="claro"] .fundo-templo-arte { opacity: .32; mix-blend-mode: multiply; filter: grayscale(1) invert(1) sepia(.35); }
+html[data-tema="claro"] .fundo-templo-escurecer { display: none; }
+@media (prefers-reduced-motion: reduce) { .alternar-tema { transition: none; } }

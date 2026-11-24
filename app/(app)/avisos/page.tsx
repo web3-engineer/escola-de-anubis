@@ -33,7 +33,7 @@ export default async function Avisos() {
                     <input type="hidden" name="href" value={f.href ?? ""} />
                     <button
                       type="submit"
-                      className={`block w-full border px-4 py-3 text-left transition-colors hover:border-ouro/70 ${lida ? "border-bronze/25 bg-carvao/40" : "border-ouro/60 bg-carvao/80"}`}
+                      className={`vidro block w-full px-4 py-3 text-left transition-colors hover:border-ouro/70 ${lida ? "border-bronze/25 bg-carvao/40" : "border-ouro/60 bg-carvao/80"}`}
                     >
                       <span className="flex items-baseline justify-between gap-3">
                         <span className={`font-titulo text-[0.95rem] tracking-[0.05em] ${lida ? "text-cinza" : "text-ouro"}`}>{f.titulo}</span>

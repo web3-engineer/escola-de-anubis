@@ -54,10 +54,10 @@ export function FundoTemplo() {
         fetchPriority="high"
         loading="eager"
         sizes="(min-width: 768px) 464px, (min-width: 480px) 480px, 100vw"
-        className="absolute -top-4 left-1/2 h-auto w-[min(100%,30rem)] -translate-x-1/2 opacity-85 mix-blend-screen [mask-image:linear-gradient(to_right,transparent,black_8%,black_95%,transparent)] md:-top-8 md:right-0 md:left-auto md:w-[29rem] md:translate-x-0"
+        className="fundo-templo-arte absolute -top-4 left-1/2 h-auto w-[min(100%,30rem)] -translate-x-1/2 opacity-85 mix-blend-screen [mask-image:linear-gradient(to_right,transparent,black_8%,black_95%,transparent)] md:-top-8 md:right-0 md:left-auto md:w-[29rem] md:translate-x-0"
       />
 
-      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(11_7_7/.9)_12%,rgb(11_7_7/.72)_29%,transparent_47%)] md:bg-[linear-gradient(to_right,rgb(11_7_7/.9)_4%,rgb(11_7_7/.6)_39%,transparent_66%)]" />
+      <div className="fundo-templo-escurecer absolute inset-0 bg-[linear-gradient(to_bottom,rgb(11_7_7/.9)_12%,rgb(11_7_7/.72)_29%,transparent_47%)] md:bg-[linear-gradient(to_right,rgb(11_7_7/.9)_4%,rgb(11_7_7/.6)_39%,transparent_66%)]" />
     </div>
   );
 }

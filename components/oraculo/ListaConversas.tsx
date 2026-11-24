@@ -3,7 +3,7 @@ import Link from "next/link";
 export function ListaConversas({ conversas, atual }: { conversas: { id: string; titulo: string; atualizado_em: string }[]; atual?: string }) {
   if (!conversas.length) return null;
   return (
-    <details className="mb-8 border border-bronze/30 bg-carvao/50 px-4 py-3" open={!atual}>
+    <details className="vidro mb-8 px-4 py-3" open={!atual}>
       <summary className="cursor-pointer font-titulo text-sm tracking-[0.15em] text-bronze">CONVERSAS ANTERIORES</summary>
       <ul className="mt-3 space-y-1.5">
         {atual && (
