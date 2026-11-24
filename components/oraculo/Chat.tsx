@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Botao } from "@/components/ui/Botao";
+import { Olho } from "./Olho";
 import { Erro } from "@/components/ui/Campo";
 import { separarCamadas, type Camadas } from "@/lib/oraculo/camadas";
 import { MarkdownOraculo, semLinks } from "./MarkdownOraculo";
@@ -77,7 +77,33 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
 
   return (
     <div>
-      <ol className="space-y-10">
+      <div className="oraculo-portal relative mx-auto max-w-2xl">
+        <Olho />
+        <form onSubmit={perguntar} className="oraculo-campo vidro relative flex items-end gap-3 p-3 sm:p-4">
+          <label htmlFor="pergunta" className="sr-only">Sua pergunta ao Oráculo</label>
+          <textarea
+            id="pergunta"
+            value={pergunta}
+            onChange={(e) => setPergunta(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
+            rows={2}
+            maxLength={2000}
+            placeholder="Escreva sua pergunta…"
+            className="min-h-12 w-full resize-y border-0 bg-transparent px-2 py-2 font-leitura text-xl text-pergaminho placeholder:text-cinza focus:ring-0 focus:outline-none"
+          />
+          <button type="submit" aria-label={parcial ? "Aguardando resposta" : "Enviar pergunta"} title={parcial ? "Aguardando resposta" : "Enviar pergunta"} disabled={!!parcial || pergunta.trim().length < 2 || restantes === 0} className="oraculo-enviar flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ouro transition-opacity disabled:cursor-not-allowed disabled:opacity-35">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          </button>
+        </form>
+        <Erro>{erro}</Erro>
+        {restantes === 0 && <p role="status" className="mt-3 text-center text-sm text-cinza">Você já fez as perguntas de hoje. O Oráculo volta a ouvir à meia-noite.</p>}
+      </div>
+      <ol className="mt-10 space-y-10 empty:mt-0">
         {trocas.map((t, i) => (
           <li key={i}>
             <p className="mb-4 border-l-2 border-brasa pl-4 font-leitura text-xl wrap-anywhere text-pergaminho italic">{t.pergunta}</p>
@@ -104,31 +130,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
       </ol>
       <div ref={fim} />
 
-      <form onSubmit={perguntar} className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] mt-10 vidro p-4 md:bottom-4">
-        <label htmlFor="pergunta" className="sr-only">Sua pergunta ao Oráculo</label>
-        <textarea
-          id="pergunta"
-          value={pergunta}
-          onChange={(e) => setPergunta(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              e.currentTarget.form?.requestSubmit();
-            }
-          }}
-          rows={2}
-          maxLength={2000}
-          placeholder="Acordei às 3h de novo e vi uma luz parada no céu…"
-          className="w-full resize-none border-0 bg-transparent font-leitura text-lg text-pergaminho placeholder:text-cinza focus:ring-0 focus:outline-none"
-        />
-        <Erro>{erro}</Erro>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <span className="text-xs text-cinza">{restantes === null ? "Sem limite (admin)" : `${restantes} pergunta${restantes === 1 ? "" : "s"} restante${restantes === 1 ? "" : "s"} hoje`}</span>
-          <Botao type="submit" disabled={!!parcial || pergunta.trim().length < 2 || restantes === 0}>
-            {parcial ? "Ouvindo…" : "Perguntar"}
-          </Botao>
-        </div>
-      </form>
+
     </div>
   );
 }

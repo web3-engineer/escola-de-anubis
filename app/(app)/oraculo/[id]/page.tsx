@@ -5,7 +5,7 @@ import { separarCamadas } from "@/lib/oraculo/camadas";
 import { exigirMembro } from "@/lib/sessao";
 import { listarConversas, mapaVerbetes, restantesHoje } from "../dados";
 
-export const metadata = { title: "Oráculo 3AM" };
+export const metadata = { title: "Oráculo" };
 
 export default async function Conversa({ params }: PageProps<"/oraculo/[id]">) {
   const { id } = await params;
@@ -31,9 +31,9 @@ export default async function Conversa({ params }: PageProps<"/oraculo/[id]">) {
   }
   return (
     <div>
-      <h1 className="mb-6 font-titulo text-[1.6rem] tracking-[0.03em] text-ouro">Oráculo 3AM</h1>
-      <ListaConversas conversas={conversas} atual={id} />
+      <h1 className="sr-only">Oráculo</h1>
       <Chat threadId={id} trocas={trocas} verbetes={mapaVerbetes()} restantes={restantes} />
+      <div className="mt-10"><ListaConversas conversas={conversas} atual={id} /></div>
     </div>
   );
 }

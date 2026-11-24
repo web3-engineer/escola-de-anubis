@@ -14,15 +14,9 @@ export default async function Perguntar({ searchParams }: { searchParams: Promis
   const [conversas, restantes, perguntaInicial] = await Promise.all([listarConversas(s), restantesHoje(s), de === "ritual" ? perguntaDoUltimoRitual(s) : undefined]);
   return (
     <div>
-      <header className="mb-8">
-        <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">Oráculo 3AM</h1>
-        <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">
-          Pergunte o que te acordou. A resposta vem em três camadas: o que as tradições registraram, quem viu isso hoje e o que diz ao seu Selo. Todo link
-          vem de uma busca real.
-        </p>
-      </header>
-      <ListaConversas conversas={conversas} />
+      <h1 className="sr-only">Oráculo</h1>
       <Chat trocas={[]} verbetes={mapaVerbetes()} restantes={restantes} perguntaInicial={perguntaInicial} />
+      <div className="mt-10"><ListaConversas conversas={conversas} /></div>
     </div>
   );
 }

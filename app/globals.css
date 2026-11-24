@@ -259,3 +259,23 @@ html[data-tema="claro"] .templo-nebulosa { opacity: .12; }
 html[data-tema="claro"] .fundo-templo-arte { opacity: .32; mix-blend-mode: multiply; filter: grayscale(1) invert(1) sepia(.35); }
 html[data-tema="claro"] .fundo-templo-escurecer { display: none; }
 @media (prefers-reduced-motion: reduce) { .alternar-tema { transition: none; } }
+
+/* O olho é o foco do Oráculo; os anéis e a luz permanecem discretos em repouso. */
+.oraculo-portal { padding-top: .5rem; }
+.oraculo-visao { position: relative; display: grid; place-items: center; width: min(100%, 20rem); height: clamp(12rem, 42vw, 17rem); margin: 0 auto -1rem; color: var(--color-ouro); }
+.oraculo-visao::before { content: ""; position: absolute; inset: 16% 4%; background: radial-gradient(ellipse, rgb(201 164 92 / .2), transparent 68%); filter: blur(24px); animation: oraculo-luz 5s ease-in-out infinite; }
+.oraculo-aureola { position: absolute; border: 1px solid color-mix(in srgb, var(--color-ouro) 26%, transparent); border-radius: 50%; aspect-ratio: 1; }
+.oraculo-aureola-externa { width: 77%; border-style: dashed; animation: oraculo-girar 90s linear infinite; }
+.oraculo-aureola-interna { width: 64%; border-color: color-mix(in srgb, var(--color-ouro) 18%, transparent); box-shadow: 0 0 32px color-mix(in srgb, var(--color-ouro) 12%, transparent), inset 0 0 28px color-mix(in srgb, var(--color-ouro) 8%, transparent); }
+.oraculo-simbolo { position: relative; width: 100%; overflow: visible; filter: drop-shadow(0 0 10px rgb(207 163 82 / .32)); }
+.oraculo-olho { transform-origin: 140px 90px; animation: oraculo-piscar 8s ease-in-out infinite; }
+.oraculo-raios { transform-origin: 140px 90px; animation: oraculo-girar 65s linear infinite reverse; }
+.oraculo-campo { border-color: color-mix(in srgb, var(--color-ouro) 42%, transparent); box-shadow: var(--vidro-sombra), 0 0 34px color-mix(in srgb, var(--color-ouro) 11%, transparent); }
+.oraculo-campo:focus-within { border-color: var(--color-ouro); box-shadow: var(--vidro-sombra), 0 0 36px color-mix(in srgb, var(--color-ouro) 20%, transparent); }
+.oraculo-enviar { border: 1px solid color-mix(in srgb, var(--color-ouro) 45%, transparent); background: color-mix(in srgb, var(--color-ouro) 12%, transparent); }
+.oraculo-enviar:not(:disabled):hover { background: color-mix(in srgb, var(--color-ouro) 25%, transparent); }
+html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) drop-shadow(0 0 8px rgb(164 130 66 / .18)); }
+@keyframes oraculo-girar { to { transform: rotate(360deg); } }
+@keyframes oraculo-luz { 0%, 100% { opacity: .5; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes oraculo-piscar { 0%, 45%, 48%, 100% { transform: scaleY(1); } 46.5% { transform: scaleY(.08); } }
+@media (prefers-reduced-motion: reduce) { .oraculo-visao::before, .oraculo-aureola-externa, .oraculo-olho, .oraculo-raios { animation: none; } }
