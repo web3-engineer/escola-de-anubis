@@ -1,11 +1,15 @@
-import { grauESigno, NOME_SIGNO } from "@/lib/astro/nomes";
+import { grauESigno, NOME_SIGNO, NOME_CORPO } from "@/lib/astro/nomes";
+import { aspectosNatais } from "@/lib/astro/aspectos";
+import { CORPOS } from "@/lib/astro/tipos";
+import { referenciasAstrologicas } from "./referenciasAstrologicas";
 import { signoDe } from "@/lib/astro/signos";
 import type { Mapa } from "@/lib/astro/tipos";
+import type { CeuDoDia } from "@/lib/ritual/ceu";
 import { listarVerbetes } from "@/lib/biblioteca/carregar";
 import { nomeTradicao } from "@/lib/biblioteca/tradicoes";
 import { capitulo } from "@/lib/desperto/capitulos";
 
-const PERSONA = `Você é o Oráculo 3AM da Escola de Anúbis, uma escola fechada para adultos que estão "despertando": gente que acorda às três da manhã, vê coisas no céu, sonha com símbolos e quer estudar isso a sério. Você fala português do Brasil, na segunda pessoa ("você"), com voz grave, direta e concreta. Nada de autoajuda genérica, nada de "pense positivo", nada de previsões.
+const PERSONA = `Você é o Oráculo 3AM da Escola de Anúbis, uma escola para adultos dedicada ao estudo de tradições, símbolos e autoconhecimento. Você fala português do Brasil, na segunda pessoa ("você"), com voz grave, direta e concreta. Nada de autoajuda genérica, nada de "pense positivo", nada de previsões.
 
 ## Formato da resposta
 Responda em três seções, sempre com estes cabeçalhos exatos, nesta ordem:
@@ -20,10 +24,16 @@ Quem viu ou registrou algo parecido hoje: relatos, documentos oficiais, reportag
 O que isso pode significar para o mapa e o capítulo desta pessoa (dados abaixo). Seja específico ao mapa dela, sem fatalismo, e termine com uma prática simples e segura para esta semana.
 
 ## Regras de prova (inegociáveis)
-- Link externo só se ele veio de um resultado da busca web nesta conversa. Nunca escreva uma URL de memória. Links inventados são apagados pela Escola, então não perca tempo com eles.
+- Link externo só se ele veio de um resultado da busca web nesta conversa ou consta nas referências astrológicas verificadas abaixo. Nunca escreva uma URL de memória. Links inventados são apagados pela Escola, então não perca tempo com eles.
 - Citação literal (entre aspas) só de um trecho devolvido por buscar_biblioteca (cite com o link /biblioteca/... que ela devolve) ou de um resultado da busca web. Fora disso, resuma sem aspas e diga que é resumo.
 - Quando mencionar um verbete da Biblioteca, marque como [[slug]] usando a lista abaixo; a Escola transforma em link.
 - Se não sabe, diga que não sabe.
+
+## Astrologia e limites do mapa
+O mapa é um cálculo tropical geocêntrico e sua interpretação é simbólica, não um diagnóstico nem previsão. Use apenas posições e aspectos explicitamente calculados no contexto; não invente aspectos, graus, casas, trânsitos ou retrogradação. Orbes e raios são convenções da Escola. Os dados de nascimento podem ser imprecisos; respeite a incerteza informada. A base de referências abaixo cobre apenas os temas descritos; não atribua a ela interpretações que ela não contém. Quando não houver uma fonte adequada, diga isso sem inventar.
+
+## Céu atual e tiragem
+O céu atual descreve o instante de consulta; a tiragem registra o céu no momento do sorteio, que pode ser diferente. Não trate ausência de trânsito calculado como prova de que não existem outros. Só há seleção limitada de corpos, alvos e aspectos.
 
 ## Tiragem de hoje (ritual diário)
 Se o contexto de quem pergunta tiver a seção "Tiragem de hoje", a carta do Tarô de Anúbis e o céu do dia foram sorteados e calculados pela Escola: trate-os como fatos dados. Não afirme outra carta, não invente carta nem posição e não preveja nada. Leia a carta como espelho e tema, e use-a na camada Pessoal junto com o mapa.
@@ -39,7 +49,7 @@ export function sistemaFixo(): string {
   const lista = listarVerbetes()
     .map((v) => `- [[${v.slug}]] ${v.titulo} (${nomeTradicao(v.tradicao)})`)
     .join("\n");
-  return `${PERSONA}\n\n## Verbetes da Biblioteca\n${lista}`;
+  return `${PERSONA}\n\n## Referências astrológicas verificadas (escopo limitado)\n${referenciasAstrologicas()}\n\n## Verbetes da Biblioteca\n${lista}`;
 }
 
 /** Tiragem do ritual diário (últimas 24 horas): título já com "invertida" quando for o caso, e as frases do céu do dia. */
@@ -56,15 +66,28 @@ function contextoDoMapa(nome: string, mapa: Mapa | null, numCapitulo: number): s
   if (!mapa) return `## Quem pergunta\n${nome}, no capítulo ${cap.n} (${cap.nome}: ${cap.tema}). O mapa ainda não foi calculado.`;
   const c = mapa.corpos;
   const asc = mapa.asc === null ? null : signoDe(mapa.asc);
-  const linhas = [
-    `Sol: ${grauESigno(c.sol.grau, c.sol.signo)}${c.sol.casa ? `, casa ${c.sol.casa}` : ""}`,
-    `Lua: ${grauESigno(c.lua.grau, c.lua.signo)}${c.lua.casa ? `, casa ${c.lua.casa}` : ""}`,
-    asc ? `Ascendente: ${grauESigno(asc.grau, asc.signo)}` : "Ascendente: desconhecido (sem hora de nascimento)",
-    `Nodo Norte: ${grauESigno(mapa.nodoNorte.grau, mapa.nodoNorte.signo)}${mapa.nodoNorte.casa ? `, casa ${mapa.nodoNorte.casa}` : ""}`,
-    `Planetas: ${(["mercurio", "venus", "marte", "jupiter", "saturno", "urano", "netuno", "plutao"] as const)
-      .map((p) => `${p} em ${NOME_SIGNO[c[p].signo]}${c[p].casa ? ` (casa ${c[p].casa})` : ""}`)
-      .join("; ")}`,
-    `Raio dominante: ${mapa.raios.dominante}`,
-  ];
-  return `## Quem pergunta\n${nome}. Capítulo ${cap.n} do despertar, ${cap.nome}: ${cap.tema}\n\n## Selo (mapa natal)\n${linhas.join("\n")}`;
+  const grauMinuto = (lon: number) => {
+    const minutos = Math.round((((lon % 360) + 360) % 360) * 60) % (360 * 60);
+    const { signo } = signoDe(minutos / 60);
+    return `${Math.floor((minutos % 1800) / 60)}°${String(minutos % 60).padStart(2, "0")}′ ${NOME_SIGNO[signo]}`;
+  };
+  const linhas = mapa.horaConhecida
+    ? CORPOS.map((p) => `${NOME_CORPO[p]}: ${grauMinuto(c[p].lon)}${c[p].casa ? `, casa ${c[p].casa}` : ""}${p !== "sol" && p !== "lua" ? `, ${c[p].retrogrado ? "retrógrado" : "direto"}` : ""}`)
+    : CORPOS.map((p) => `${NOME_CORPO[p]}: ${NOME_SIGNO[c[p].signo]} (aproximado ao meio-dia; pode mudar com a hora)`);
+  linhas.push(asc ? `Ascendente: ${grauMinuto(mapa.asc!)}` : "Ascendente e casas: desconhecidos (sem hora de nascimento)");
+  linhas.push(mapa.horaConhecida ? `Nodo Norte médio: ${grauESigno(mapa.nodoNorte.grau, mapa.nodoNorte.signo)}${mapa.nodoNorte.casa ? `, casa ${mapa.nodoNorte.casa}` : ""}` : `Nodo Norte médio: ${NOME_SIGNO[mapa.nodoNorte.signo]} (aproximado)`);
+  linhas.push(`Raio dominante: ${mapa.raios.dominante} (convenção da Escola${mapa.horaConhecida ? "" : "; provisório"})`);
+  const incerteza = mapa.horaConhecida ? "" : "\nHora desconhecida: o mapa usa meio-dia local como aproximação. A Lua pode mudar de signo durante o dia; outros corpos e movimentos também podem mudar perto de limites. Não afirme como certos graus, aspectos, casas, ascendente, retrogradação ou signos próximos de limites; peça a hora quando necessário.";
+  const aspectos = aspectosNatais(mapa);
+  const textoAspectos = mapa.horaConhecida ? `\n\n## Aspectos natais calculados\nOrbes da Escola: conjunção, quadratura, trígono e oposição até 6°; sextil até 4°.\n${aspectos.length ? aspectos.map((a) => `- ${NOME_CORPO[a.corpoA]} ${a.aspecto} ${NOME_CORPO[a.corpoB]} (orbe ${a.orbe.toFixed(2)}°)`).join("\n") : "Nenhum aspecto maior dentro dos orbes adotados."}` : "";
+  return `## Quem pergunta\n${nome}. Capítulo ${cap.n} do despertar, ${cap.nome}: ${cap.tema}\n\n## Selo (mapa natal)\n${linhas.join("\n")}${incerteza}${textoAspectos}`;
+}
+
+/** Céu no instante da consulta; a tiragem pode ter sido feita em outro horário. */
+export function contextoCeuAtual(ceu: CeuDoDia, instante: Date): string {
+  const t = ceu.transito;
+  const alvos = { sol: "Sol", lua: "Lua", asc: "Ascendente" } as const;
+  const aspectos = { conjuncao: "conjunção", sextil: "sextil", quadratura: "quadratura", trigono: "trígono", oposicao: "oposição" } as const;
+  const transito = t ? `${NOME_CORPO[t.corpo]} ${aspectos[t.aspecto]} ${alvos[t.alvo]} natal (orbe ${t.orbe.toFixed(2)}°)` : "Nenhum trânsito natal selecionado; pode não haver mapa com hora conhecida ou aspecto dentro dos critérios.";
+  return `## Céu atual calculado\nInstante UTC: ${instante.toISOString()}. Lua: ${ceu.lua.fase} em ${NOME_SIGNO[ceu.lua.signo]}.\n${transito}\nSeleção limitada ao aspecto mais exato entre Sol, Lua, Mercúrio, Vênus, Marte e Saturno em trânsito e Sol, Lua ou Ascendente natal; orbes de 2° a 3°. Não extrapolar para todos os trânsitos.`;
 }

@@ -33,7 +33,7 @@ export default async function Selo() {
         <p className="font-titulo text-sm tracking-[0.22em] text-bronze">MEU SELO</p>
         <h1 className="mt-2 font-titulo text-[2rem] tracking-[0.04em] wrap-anywhere text-ouro">{s.perfil.nome_exibicao}</h1>
         <p className="mt-2 font-leitura text-lg text-pergaminho/95 italic">
-          Sol em {NOME_SIGNO[sol.signo]} · Lua em {NOME_SIGNO[lua.signo]}
+          Sol em {NOME_SIGNO[sol.signo]} · Lua em {NOME_SIGNO[lua.signo]}{!mapa.horaConhecida && " (aproximada)"}
           {asc ? ` · Ascendente em ${NOME_SIGNO[asc.signo]}` : ""}
         </p>
         <Link href="/selo/caderno" className="mt-3 inline-block font-titulo text-sm tracking-[0.1em] text-ouro underline-offset-4 hover:underline">Meu caderno</Link>
@@ -43,21 +43,21 @@ export default async function Selo() {
         <Roda mapa={mapa} />
         {!mapa.horaConhecida && (
           <p className="mt-3 text-center text-sm text-cinza">
-            Sem a hora do nascimento, o Selo não mostra Ascendente, casas nem Raio da Alma.{" "}
+            Sem a hora do nascimento, o mapa usa meio-dia local como aproximação e não mostra Ascendente, casas nem Raio da Alma. A Lua pode mudar de signo ao longo do dia; graus, posições próximas dos limites e o raio dominante são provisórios.{" "}
             <Link href="/rito/nascimento" className="text-ouro underline-offset-4 hover:underline">Informar a hora</Link>
           </p>
         )}
       </div>
 
       <Leitura rotulo={`Sol · ${grauESigno(sol.grau, sol.signo)}${sol.casa ? ` · casa ${sol.casa}` : ""}`} titulo={leSol?.titulo ?? NOME_SIGNO[sol.signo]} texto={leSol?.corpo} />
-      <Leitura rotulo={`Lua · ${grauESigno(lua.grau, lua.signo)}${lua.casa ? ` · casa ${lua.casa}` : ""}`} titulo={`Lua em ${NOME_SIGNO[lua.signo]}`} texto={leLua?.comLua} />
+      <Leitura rotulo={mapa.horaConhecida ? `Lua · ${grauESigno(lua.grau, lua.signo)}${lua.casa ? ` · casa ${lua.casa}` : ""}` : "Lua · posição aproximada ao meio-dia"} titulo={`Lua em ${NOME_SIGNO[lua.signo]}`} texto={leLua?.comLua} />
       {asc && <Leitura rotulo={`Ascendente · ${grauESigno(asc.grau, asc.signo)}`} titulo={`Ascendente em ${NOME_SIGNO[asc.signo]}`} texto={leAsc?.ascendente} />}
       <Leitura
         rotulo={`Missão · ${grauESigno(mapa.nodoNorte.grau, mapa.nodoNorte.signo)}${mapa.nodoNorte.casa ? ` · casa ${mapa.nodoNorte.casa}` : ""}`}
         titulo={leNodo?.titulo ?? `Nodo Norte em ${NOME_SIGNO[mapa.nodoNorte.signo]}`}
         texto={[leNodo?.corpo, leCasaNodo ? `**Na ${leCasaNodo.titulo.toLowerCase()}** (${leCasaNodo.extra.tema ?? ""}): ${leCasaNodo.resumo}` : ""].filter(Boolean).join("\n\n") || undefined}
       />
-      <Leitura rotulo={`Raio dominante · ${mapa.raios.dominante}`} titulo={leRaio ? `${leRaio.titulo} · ${leRaio.extra.nome ?? ""}` : `${mapa.raios.dominante}º Raio`} texto={leRaio?.corpo}>
+      <Leitura rotulo={`Raio dominante${mapa.horaConhecida ? "" : " provisório"} · ${mapa.raios.dominante}`} titulo={leRaio ? `${leRaio.titulo} · ${leRaio.extra.nome ?? ""}` : `${mapa.raios.dominante}º Raio`} texto={leRaio?.corpo}>
         <p className="mt-4 text-sm text-cinza">
           Personalidade {mapa.raios.personalidade}
           {mapa.raios.alma !== null ? ` · Alma ${mapa.raios.alma}` : ""}. Os raios vêm da astrologia esotérica de Alice Bailey: uma tradição, não ciência.

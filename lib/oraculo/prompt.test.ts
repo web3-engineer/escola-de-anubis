@@ -27,3 +27,35 @@ describe("sistemaFixo", () => {
     expect(s).toMatch(/não (afirme|diga) outra carta/i);
   });
 });
+
+describe("contexto astral fundamentado", () => {
+  it("fornece graus, movimento, casas e aspectos apenas com hora conhecida", async () => {
+    const { calcularMapa } = await import("@/lib/astro/mapa");
+    const entrada = { data: "1990-07-14", hora: "08:15", lat: -23.55, lon: -46.63, fusoIana: "America/Sao_Paulo" };
+    const comHora = contextoPessoal("Iara", calcularMapa(entrada), 1);
+    expect(comHora).toContain("Aspectos natais calculados");
+    expect(comHora).toMatch(/Mercúrio: \d+°\d{2}′/);
+    expect(comHora).toMatch(/(retrógrado|direto)/);
+    const semHora = contextoPessoal("Iara", calcularMapa({ ...entrada, hora: null }), 1);
+    expect(semHora).toMatch(/meio-dia.*aproxima/i);
+    expect(semHora).toMatch(/Lua.*pode.*signo/i);
+    expect(semHora).not.toContain("Aspectos natais calculados");
+    expect(semHora).toMatch(/não afirme.*graus/i);
+  });
+  it("deixa claro o caráter simbólico e não define a Escola pela madrugada", () => {
+    const s = sistemaFixo();
+    expect(s).not.toContain("gente que acorda às três da manhã");
+    expect(s).toMatch(/simbólic/i);
+    expect(s).toMatch(/não invent/i);
+  });
+});
+
+describe("céu atual", () => {
+  it("envia o céu calculado mesmo sem tiragem e distingue o instante", async () => {
+    const { contextoCeuAtual } = await import("./prompt");
+    const texto = contextoCeuAtual({ lua: { signo: "touro", fase: "cheia" }, transito: { corpo: "marte", alvo: "sol", aspecto: "quadratura", orbe: 0.5 } }, new Date("2026-11-24T12:00:00Z"));
+    expect(texto).toContain("2026-11-24T12:00:00.000Z");
+    expect(texto).toContain("Marte quadratura Sol natal");
+    expect(texto).toContain("0.50°");
+  });
+});

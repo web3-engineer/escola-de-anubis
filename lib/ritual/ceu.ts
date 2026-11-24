@@ -32,12 +32,12 @@ export function aspectoEntre(lonA: number, lonB: number): { aspecto: Aspecto; or
 
 /**
  * Camada do céu do dia: a Lua (signo e fase) e, quando há mapa, o trânsito mais exato sobre o Sol, a Lua
- * ou o Ascendente natais (o Ascendente só existe se a hora de nascimento é conhecida).
+ * ou o Ascendente natais. Sem hora conhecida, posições e trânsitos natais não são tratados como exatos.
  */
 export function calcularCeu(agora: Date, mapa: Mapa | null): CeuDoDia {
   const l = luaDoDia(agora);
   const lua = { signo: l.signo, fase: l.fase };
-  if (!mapa) return { lua, transito: null };
+  if (!mapa || !mapa.horaConhecida) return { lua, transito: null };
 
   const alvos: ["sol" | "lua" | "asc", number][] = [
     ["sol", mapa.corpos.sol.lon],

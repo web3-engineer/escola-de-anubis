@@ -42,10 +42,10 @@ describe("calcularCeu", () => {
     expect(c.lua).toEqual({ signo: lua.signo, fase: lua.fase });
   });
 
-  it("sem hora de nascimento nunca aponta o Ascendente", () => {
+  it("sem hora de nascimento não afirma trânsitos natais exatos", () => {
     const semHora = calcularMapa({ data: "1990-01-01", hora: null, lat: -4.3, lon: -38.9, fusoIana: "America/Fortaleza" });
     for (let d = 0; d < 60; d++) {
-      expect(calcularCeu(new Date(Date.UTC(2026, 10, 1 + d, 12)), semHora).transito?.alvo).not.toBe("asc");
+      expect(calcularCeu(new Date(Date.UTC(2026, 10, 1 + d, 12)), semHora).transito).toBeNull();
     }
   });
 

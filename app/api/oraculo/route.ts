@@ -5,8 +5,10 @@ import type { Mapa } from "@/lib/astro/tipos";
 import { separarCamadas } from "@/lib/oraculo/camadas";
 import { limparLinks, urlsPermitidas } from "@/lib/oraculo/links";
 import { responder, type Resultado } from "@/lib/oraculo/motor";
-import { contextoPessoal, sistemaFixo } from "@/lib/oraculo/prompt";
+import { contextoCeuAtual, contextoPessoal, sistemaFixo } from "@/lib/oraculo/prompt";
 import type { CeuDoDia } from "@/lib/ritual/ceu";
+import { calcularCeu } from "@/lib/ritual/ceu";
+import { REFERENCIAS_ASTROLOGICAS } from "@/lib/oraculo/referenciasAstrologicas";
 import { tiragemDeHoje } from "@/lib/ritual/hoje";
 import { tiragemParaContexto } from "@/lib/ritual/leitura";
 import { obterSessao } from "@/lib/sessao";
@@ -58,7 +60,10 @@ export async function POST(req: NextRequest) {
     s.supabase.from("ritual_tiragens").select("dia, fuso_iana, carta, invertida, ceu").order("dia", { ascending: false }).limit(1),
   ]);
   const deHoje = tiragemDeHoje(tiragens?.[0] as { dia: string; fuso_iana: string; carta: number; invertida: boolean; ceu: CeuDoDia } | undefined, new Date());
-  const tiragem = deHoje ? tiragemParaContexto(deHoje) : null;
+  const mapa = chart?.dados ?? null;
+  const tiragem = deHoje ? tiragemParaContexto(mapa?.horaConhecida ? deHoje : { ...deHoje, ceu: { ...deHoje.ceu, transito: null } }) : null;
+  const agora = new Date();
+  const ceuAtual = contextoCeuAtual(calcularCeu(agora, mapa), agora);
   type Anterior = { papel: string; conteudo: unknown; links_validos: string[] | null; no_historico: boolean };
   const lista = (anteriores ?? []) as Anterior[];
   // Perguntas recusadas ficam na tela, mas não voltam para o modelo.
@@ -77,7 +82,7 @@ export async function POST(req: NextRequest) {
         const gerador = responder({
           cliente,
           sistemaFixo: sistemaFixo(),
-          pessoal: contextoPessoal(s.perfil.nome_exibicao, chart?.dados ?? null, s.perfil.capitulo ?? 1, tiragem),
+          pessoal: `${contextoPessoal(s.perfil.nome_exibicao, mapa, s.perfil.capitulo ?? 1, tiragem)}\n\n${ceuAtual}`,
           historico,
           pergunta,
         });
@@ -87,7 +92,7 @@ export async function POST(req: NextRequest) {
           passo = await gerador.next();
         }
         const r: Resultado = passo.value;
-        const permitidas = new Set([...linksDaConversa, ...urlsPermitidas(r.blocos)]);
+        const permitidas = new Set([...linksDaConversa, ...urlsPermitidas(r.blocos), ...REFERENCIAS_ASTROLOGICAS.map((r) => r.fonte)]);
         const texto = limparLinks(r.texto, permitidas);
 
         await s.supabase.from("oracle_messages").insert([
