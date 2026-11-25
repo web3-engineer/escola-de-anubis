@@ -279,3 +279,23 @@ html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) 
 @keyframes oraculo-luz { 0%, 100% { opacity: .5; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
 @keyframes oraculo-piscar { 0%, 45%, 48%, 100% { transform: scaleY(1); } 46.5% { transform: scaleY(.08); } }
 @media (prefers-reduced-motion: reduce) { .oraculo-visao::before, .oraculo-aureola-externa, .oraculo-olho, .oraculo-raios { animation: none; } }
+
+/* O olho reúne luz e se recompõe enquanto o Oráculo prepara a resposta. */
+.oraculo-materia { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; opacity: 0; transform: scale(.7); pointer-events: none; transition: opacity .8s ease, transform 1.2s var(--ease-rito); }
+.oraculo-materia-um { background: radial-gradient(circle, transparent 26%, color-mix(in srgb, var(--color-ouro) 28%, transparent) 28%, transparent 30%, transparent 44%, color-mix(in srgb, var(--color-ouro) 25%, transparent) 45%, transparent 47%); filter: blur(2px); }
+.oraculo-materia-dois { background: repeating-conic-gradient(from 0deg, transparent 0deg 22deg, color-mix(in srgb, var(--color-ouro) 35%, transparent) 23deg, transparent 25deg 45deg); mask-image: radial-gradient(circle, transparent 35%, #000 55%, transparent 72%); }
+.oraculo-visao[data-pensando="true"]::before { animation: oraculo-pensar-luz 2.8s ease-in-out infinite; }
+.oraculo-visao[data-pensando="true"] .oraculo-materia { opacity: .85; transform: scale(1.15); }
+.oraculo-visao[data-pensando="true"] .oraculo-materia-um { animation: oraculo-materializar 3.8s ease-in-out infinite; }
+.oraculo-visao[data-pensando="true"] .oraculo-materia-dois { animation: oraculo-girar 14s linear infinite; }
+.oraculo-visao[data-pensando="true"] .oraculo-aureola-externa { animation-duration: 18s; }
+.oraculo-visao[data-pensando="true"] .oraculo-raios { animation-duration: 12s; }
+.oraculo-visao[data-pensando="true"] .oraculo-olho { animation: oraculo-materializar-olho 3.8s ease-in-out infinite; }
+@keyframes oraculo-pensar-luz { 0%, 100% { opacity: .5; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.24); } }
+@keyframes oraculo-materializar { 0%, 100% { transform: scale(.85) rotate(0); opacity: .35; } 50% { transform: scale(1.25) rotate(35deg); opacity: .95; } }
+@keyframes oraculo-materializar-olho { 0%, 100% { opacity: .65; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) {
+  .oraculo-visao[data-pensando="true"] .oraculo-materia-um, .oraculo-visao[data-pensando="true"] .oraculo-materia-dois, .oraculo-visao[data-pensando="true"] .oraculo-olho, .oraculo-visao[data-pensando="true"] .oraculo-raios, .oraculo-visao[data-pensando="true"] .oraculo-aureola-externa, .oraculo-visao[data-pensando="true"]::before { animation: none; transition: none; }
+  .oraculo-visao[data-pensando="true"] .oraculo-materia-um { opacity: .6; transform: scale(1); }
+  .oraculo-visao[data-pensando="true"] .oraculo-materia-dois { opacity: 0; }
+}

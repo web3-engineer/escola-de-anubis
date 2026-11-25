@@ -48,7 +48,7 @@ describe("motor do Oráculo", () => {
       { content: [{ type: "text", text: "## Antiga\nA Lei." }], stop_reason: "end_turn" },
     ]);
     const { eventos, r } = await rodar(cliente);
-    expect(eventos).toContainEqual({ tipo: "status", t: "Consultando a Biblioteca…" });
+    expect(eventos.every((e) => e.tipo !== "status")).toBe(true);
     expect(r.texto).toBe("Vou consultar.\n\n## Antiga\nA Lei.");
     expect(r.turno.map((m) => m.role)).toEqual(["assistant", "user", "assistant"]);
     const resultado = (r.turno[1]!.content as { type: string; content: string; is_error: boolean }[])[0]!;
@@ -65,7 +65,7 @@ describe("motor do Oráculo", () => {
       { content: [{ type: "text", text: "Pronto." }], stop_reason: "end_turn" },
     ]);
     const { eventos, r } = await rodar(cliente);
-    expect(eventos).toContainEqual({ tipo: "status", t: "Buscando na web…" });
+    expect(eventos.every((e) => e.tipo !== "status")).toBe(true);
     expect(pedidos).toHaveLength(2);
     expect(r.texto).toBe("Pronto.");
   });
@@ -78,4 +78,14 @@ describe("motor do Oráculo", () => {
     expect(r.texto).toContain("188");
     expect(r.turno).toEqual([]);
   });
+  it("não salva uma resposta vazia como se tivesse terminado", async () => {
+    const { cliente } = clienteFalso([{ content: [], stop_reason: "end_turn" }]);
+    await expect(rodar(cliente)).rejects.toThrow("resposta vazia");
+  });
+
+  it("não encerra silenciosamente quando esgota as chamadas de ferramentas", async () => {
+    const { cliente } = clienteFalso(Array.from({ length: 8 }, () => ({ content: [], stop_reason: "pause_turn" })));
+    await expect(rodar(cliente)).rejects.toThrow("limite de etapas");
+  });
+
 });

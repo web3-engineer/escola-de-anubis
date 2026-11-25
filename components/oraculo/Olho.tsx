@@ -1,9 +1,11 @@
 /** Emblema decorativo do Oráculo; o movimento respeita a preferência do aparelho. */
-export function Olho() {
+export function Olho({ pensando = false }: { pensando?: boolean }) {
   return (
-    <div className="oraculo-visao" aria-hidden="true">
+    <div className="oraculo-visao" data-pensando={pensando} aria-hidden="true">
       <div className="oraculo-aureola oraculo-aureola-externa" />
       <div className="oraculo-aureola oraculo-aureola-interna" />
+      <div className="oraculo-materia oraculo-materia-um" />
+      <div className="oraculo-materia oraculo-materia-dois" />
       <svg className="oraculo-simbolo" viewBox="0 0 280 180" fill="none">
         <defs>
           <radialGradient id="iris-oraculo"><stop stopColor="#fff4c8"/><stop offset=".28" stopColor="#e8bd68"/><stop offset="1" stopColor="#76572a"/></radialGradient>

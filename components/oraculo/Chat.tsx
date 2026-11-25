@@ -23,7 +23,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
   const [threadId, setThreadId] = useState(inicial);
   const [trocas, setTrocas] = useState(iniciais);
   const [pergunta, setPergunta] = useState(perguntaInicial ?? "");
-  const [parcial, setParcial] = useState<{ pergunta: string; texto: string; status: string } | null>(null);
+  const [parcial, setParcial] = useState<{ pergunta: string; texto: string } | null>(null);
   const [erro, setErro] = useState<string>();
   const [restantes, setRestantes] = useState(r0);
   const fim = useRef<HTMLDivElement>(null);
@@ -33,7 +33,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
     const p = pergunta.trim();
     if (p.length < 2 || parcial) return;
     setErro(undefined);
-    setParcial({ pergunta: p, texto: "", status: "O Oráculo escuta…" });
+    setParcial({ pergunta: p, texto: "" });
     setPergunta("");
     try {
       const res = await fetch("/api/oraculo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ threadId, pergunta: p }) });
@@ -44,6 +44,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
       const leitor = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let resto = "";
       let novoId = threadId;
+      let concluiu = false;
       for (;;) {
         const { value, done } = await leitor.read();
         if (done) break;
@@ -55,14 +56,15 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
           if (ev.tipo === "inicio") {
             novoId = ev.threadId;
             setRestantes(ev.restantes);
-          } else if (ev.tipo === "status") setParcial((x) => x && { ...x, status: ev.t });
-          else if (ev.tipo === "texto") setParcial((x) => x && { ...x, texto: x.texto + ev.t, status: "" });
+          } else if (ev.tipo === "texto") setParcial((x) => x && { ...x, texto: x.texto + ev.t });
           else if (ev.tipo === "fim") {
+            concluiu = true;
             setTrocas((t) => [...t, { pergunta: p, camadas: ev.camadas, texto: ev.texto, links: ev.links }]);
             setParcial(null);
           } else if (ev.tipo === "erro") throw new Error(ev.mensagem);
         }
       }
+      if (!concluiu) throw new Error("A resposta foi interrompida. Tente novamente.");
       if (novoId && novoId !== threadId) {
         setThreadId(novoId);
         router.replace(`/oraculo/${novoId}`, { scroll: false });
@@ -78,7 +80,8 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
   return (
     <div>
       <div className="oraculo-portal relative mx-auto max-w-2xl">
-        <Olho />
+        <Olho pensando={!!parcial} />
+        <span className="sr-only" role="status">{parcial ? "O Oráculo está preparando sua resposta." : ""}</span>
         <form onSubmit={perguntar} className="oraculo-campo vidro relative flex items-end gap-3 p-3 sm:p-4">
           <label htmlFor="pergunta" className="sr-only">Sua pergunta ao Oráculo</label>
           <textarea
@@ -119,7 +122,6 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
         {parcial && (
           <li aria-live="polite">
             <p className="mb-4 border-l-2 border-brasa pl-4 font-leitura text-xl wrap-anywhere text-pergaminho italic">{parcial.pergunta}</p>
-            {parcial.status && <p className="mb-2 animate-pulse text-sm text-ouro">{parcial.status}</p>}
             {parcial.texto && (
               <div className="font-leitura text-[1.15rem] leading-relaxed whitespace-pre-wrap text-pergaminho/95">
                 {separarCamadas(semLinks(parcial.texto)).antiga || semLinks(parcial.texto)}

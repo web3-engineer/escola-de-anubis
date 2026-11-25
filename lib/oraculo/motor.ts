@@ -39,6 +39,7 @@ export async function* responder(opts: {
   const textos: string[] = [];
   let tokensEntrada = 0;
   let tokensSaida = 0;
+  let terminou = false;
 
   for (let volta = 0; volta < MAX_VOLTAS; volta++) {
     const stream = opts.cliente.beta.messages.stream({
@@ -58,10 +59,6 @@ export async function* responder(opts: {
 
     let escreveuNestaVolta = false;
     for await (const ev of stream) {
-      if (ev.type === "content_block_start") {
-        if (ev.content_block.type === "server_tool_use") yield { tipo: "status", t: "Buscando na web…" };
-        if (ev.content_block.type === "tool_use") yield { tipo: "status", t: "Consultando a Biblioteca…" };
-      }
       if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
         if (!escreveuNestaVolta && textos.length > 0) yield { tipo: "texto", t: "\n\n" };
         escreveuNestaVolta = true;
@@ -83,7 +80,10 @@ export async function* responder(opts: {
 
     if (msg.stop_reason === "pause_turn") continue;
     const chamadas = msg.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
-    if (msg.stop_reason !== "tool_use" || chamadas.length === 0) break;
+    if (msg.stop_reason !== "tool_use" || chamadas.length === 0) {
+      terminou = msg.stop_reason === "end_turn";
+      break;
+    }
 
     turno.push({
       role: "user",
@@ -94,5 +94,7 @@ export async function* responder(opts: {
     });
   }
 
+  if (!terminou) throw new Error("O Oráculo atingiu o limite de etapas antes de concluir.");
+  if (!textos.join("").trim()) throw new Error("O Oráculo retornou uma resposta vazia.");
   return { turno, blocos, texto: textos.join("\n\n"), recusou: false, tokensEntrada, tokensSaida };
 }

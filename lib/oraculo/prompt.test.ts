@@ -28,6 +28,16 @@ describe("sistemaFixo", () => {
   });
 });
 
+describe("respostas úteis e transparentes", () => {
+  it("responde diretamente, adapta a estrutura e não inventa informações", () => {
+    const s = sistemaFixo();
+    expect(s).toMatch(/responda diretamente/i);
+    expect(s).toMatch(/não invent/i);
+    expect(s).toMatch(/sem anunciar.*busca/i);
+    expect(s).toMatch(/quando forem relevantes/i);
+  });
+});
+
 describe("contexto astral fundamentado", () => {
   it("fornece graus, movimento, casas e aspectos apenas com hora conhecida", async () => {
     const { calcularMapa } = await import("@/lib/astro/mapa");
