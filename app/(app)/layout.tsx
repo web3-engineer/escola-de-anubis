@@ -7,6 +7,17 @@ import { Navegacao } from "@/components/nav/Navegacao";
 import { contarNaoLidas } from "@/lib/avisos/consultas";
 import { exigirMembro } from "@/lib/sessao";
 
+function Sacola({ className }: { className: string }) {
+  return (
+    <Link href="/loja" aria-label="Abrir loja" title="Loja" className={className}>
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 8h14l1 12H4L5 8Z" />
+        <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+      </svg>
+    </Link>
+  );
+}
+
 export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   const s = await exigirMembro();
   const naoLidas = await contarNaoLidas(s.supabase);
@@ -18,6 +29,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
         <div className="fixed top-[calc(0.5rem+env(safe-area-inset-top))] right-[calc(0.75rem+env(safe-area-inset-right))] z-30 flex gap-2 md:hidden">
           <Lapis className="h-9 w-9 justify-center rounded-full bg-noite/70" />
           <Sino naoLidas={naoLidas} className="h-9 w-9 justify-center rounded-full bg-noite/70" />
+          <Sacola className="flex h-9 w-9 items-center justify-center rounded-full border border-bronze/40 bg-noite/70 text-ouro hover:bg-sangue/40" />
           <Link
             href="/perfil"
             aria-label="Perfil e privacidade"
@@ -27,7 +39,8 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
           </Link>
         </div>
         {/* No computador o sino fica na barra lateral; o lápis, no canto de cima. */}
-        <div className="fixed top-[calc(1rem+env(safe-area-inset-top))] right-[calc(1.5rem+env(safe-area-inset-right))] z-30 hidden md:block">
+        <div className="fixed top-[calc(1rem+env(safe-area-inset-top))] right-[calc(1.5rem+env(safe-area-inset-right))] z-30 hidden items-center gap-2 md:flex">
+          <Sacola className="flex h-10 w-10 items-center justify-center rounded-full border border-bronze/40 bg-noite/80 text-ouro hover:bg-sangue/40" />
           <Lapis className="h-10 w-10 justify-center rounded-full border border-bronze/40 bg-noite/80" />
         </div>
         <Navegacao naoLidas={naoLidas} />

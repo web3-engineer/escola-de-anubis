@@ -3,28 +3,29 @@
 import { useRef, useState } from "react";
 import type { Produto } from "@/lib/loja/produtos";
 
-function FotoProduto({ produto, grande = false }: { produto: Produto; grande?: boolean }) {
+function FotoProduto({ produto, grande = false, aoFalhar }: { produto: Produto; grande?: boolean; aoFalhar?: () => void }) {
   const [falhou, setFalhou] = useState(false);
   if (!produto.imagem || falhou) return <div className="flex h-full min-h-48 flex-col items-center justify-center gap-3 text-cinza"><span aria-hidden className="text-4xl text-ouro/50">✧</span><span className="text-sm">Foto indisponível</span></div>;
   return (
     // A imagem corresponde ao anúncio; se deixar de carregar, a vitrine informa a ausência.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={produto.imagem} alt={produto.nome} loading={grande ? "eager" : "lazy"} onError={() => setFalhou(true)} className={grande ? "h-full w-full object-contain" : "h-full w-full object-cover"} />
+    <img src={produto.imagem} alt={produto.nome} loading={grande ? "eager" : "lazy"} onError={() => { setFalhou(true); aoFalhar?.(); }} className={grande ? "h-full w-full object-contain" : "h-full w-full object-cover"} />
   );
 }
 
 export function Vitrine({ produtos }: { produtos: Produto[] }) {
   const [selecionado, setSelecionado] = useState<Produto | null>(null);
   const [fotoAtual, setFotoAtual] = useState(0);
+  const [imagensIndisponiveis, setImagensIndisponiveis] = useState<Set<string>>(() => new Set());
   const dialogo = useRef<HTMLDialogElement>(null);
   const fotos = selecionado?.galeria?.length ? selecionado.galeria : selecionado?.imagem ? [selecionado.imagem] : [];
   return (
     <div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {produtos.map((p) => <li key={p.id} className="loja-card vidro overflow-hidden">
+        {produtos.filter((p) => !imagensIndisponiveis.has(p.id)).map((p) => <li key={p.id} className="loja-card vidro overflow-hidden">
           <div className="loja-imagem relative aspect-square overflow-hidden">
             <button type="button" onClick={() => { setSelecionado(p); setFotoAtual(0); dialogo.current?.showModal(); }} aria-label={`Ver detalhes de ${p.nome}`} className="block h-full w-full text-left">
-              <FotoProduto produto={p} />
+              <FotoProduto produto={p} aoFalhar={() => setImagensIndisponiveis((anteriores) => new Set(anteriores).add(p.id))} />
             </button>
             <span className="loja-etiqueta pointer-events-none absolute top-3 left-3">{p.categoria}</span>
           </div>

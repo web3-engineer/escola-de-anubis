@@ -372,7 +372,7 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Acessórios",
     "descricao": "Japamala com 108 contas de madeira e pedras de hematita.",
     "afiliado": "https://s.shopee.com.br/5fqZtKTj8v",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/d65dcfff2047a9a7a49e35a499605866"
   },
   {
     "id": "58201481978",
@@ -532,7 +532,7 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Livros",
     "descricao": "Edição física do Grimório Sagrado e Secreto de São Bento.",
     "afiliado": "https://s.shopee.com.br/7pv4ukFycB",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-81ztc-mjkinab07uv738"
   },
   {
     "id": "42328926334",
@@ -724,7 +724,7 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Livros",
     "descricao": "Livro atribuído aos Três Iniciados.",
     "afiliado": "https://s.shopee.com.br/8pnc9IahYC",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/b6d696c81b426af7b7e51bc1f61aae09"
   },
   {
     "id": "22093686655",

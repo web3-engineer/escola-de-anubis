@@ -14,7 +14,7 @@ export default function Loja() {
           <p className="mt-5 max-w-[34ch] font-leitura text-xl leading-snug text-pergaminho/90">Boas compras</p>
         </div>
       </header>
-      <Vitrine produtos={PRODUTOS} />
+      <Vitrine produtos={PRODUTOS.filter((produto) => Boolean(produto.imagem))} />
       <p className="border-t border-bronze/20 pt-5 text-sm leading-relaxed text-cinza">Os links levam à Shopee. Preços, disponibilidade e entrega são informados no anúncio. A Escola pode receber uma comissão pelas compras feitas através destes links.</p>
     </div>
   );
