@@ -72,7 +72,7 @@ export default async function Templo() {
       <CartaoRitual ultima={tiragem && cartaDoRitual ? { dia: tiragem.dia, titulo: tituloDaCarta(cartaDoRitual.titulo, tiragem.invertida) } : null} />
 
       <Painel as="article" className="flex flex-wrap items-center justify-between gap-4">
-        <div><h2 className="font-titulo text-lg text-ouro">A Loja</h2><p className="font-leitura text-lg text-cinza">Objetos para sua jornada.</p></div>
+        <div><h2 className="font-titulo text-lg text-ouro">A Loja</h2><p className="font-leitura text-lg text-cinza">Boas compras</p></div>
         <BotaoLink href="/loja" variante="sutil">Conhecer a loja</BotaoLink>
       </Painel>
 

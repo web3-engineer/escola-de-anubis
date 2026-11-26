@@ -11,7 +11,7 @@ export default function Loja() {
         <div className="relative max-w-xl">
           <p className="font-titulo text-xs tracking-[.2em] text-bronze">ESCOLA DE ANÚBIS</p>
           <h1 className="mt-3 font-titulo text-[clamp(2.3rem,7vw,4rem)] leading-none text-ouro">A Loja</h1>
-          <p className="mt-5 max-w-[34ch] font-leitura text-xl leading-snug text-pergaminho/90">Objetos para acompanhar seus estudos, rituais e momentos de descoberta.</p>
+          <p className="mt-5 max-w-[34ch] font-leitura text-xl leading-snug text-pergaminho/90">Boas compras</p>
         </div>
       </header>
       <Vitrine produtos={PRODUTOS} />

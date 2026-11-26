@@ -307,9 +307,6 @@ html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) 
 .loja-selo::before { inset: 10%; border-style: dashed; }
 .loja-selo::after { inset: 25%; }
 .loja-selo span { font-size: 4rem; }
-.loja-filtro, .loja-busca { border: 1px solid var(--vidro-borda); border-radius: 999px; background: var(--vidro); color: var(--color-cinza); }
-.loja-filtro { padding: .55rem .95rem; font-size: .8rem; transition: color .2s, border-color .2s; }
-.loja-filtro[aria-pressed="true"] { color: var(--color-ouro); border-color: var(--color-ouro); }
 .loja-card { transition: transform .3s var(--ease-rito), border-color .3s; }
 .loja-card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--color-ouro) 50%, transparent); }
 .loja-imagem { background: linear-gradient(140deg, color-mix(in srgb, var(--color-ouro) 11%, var(--color-carvao)), var(--color-noite)); }
@@ -317,7 +314,7 @@ html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) 
 .loja-card:hover .loja-imagem img { transform: scale(1.04); }
 .loja-etiqueta { border: 1px solid rgb(255 255 255 / .22); border-radius: 999px; background: rgb(10 10 12 / .7); color: #f3e4c4; padding: .35rem .7rem; font-size: .7rem; backdrop-filter: blur(12px); }
 .loja-acao { border-top: 1px solid color-mix(in srgb, var(--color-ouro) 25%, transparent); }
-@media (prefers-reduced-motion: reduce) { .loja-card, .loja-imagem img, .loja-filtro { transition: none; } .loja-card:hover, .loja-card:hover .loja-imagem img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .loja-card, .loja-imagem img { transition: none; } .loja-card:hover, .loja-card:hover .loja-imagem img { transform: none; } }
 
 .loja-dialogo::backdrop { background: rgb(0 0 0 / .68); backdrop-filter: blur(5px); }
 .loja-dialogo[open] { margin: auto; }

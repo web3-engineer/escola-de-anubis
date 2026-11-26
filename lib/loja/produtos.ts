@@ -5,6 +5,7 @@ export type Produto = {
   descricao: string;
   afiliado: string;
   imagem: string | null;
+  galeria?: string[];
 };
 
 /** Apenas anúncios identificados, com os links originais de afiliado. */
@@ -23,7 +24,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Oráculos",
     "descricao": "Caixa com mensagens para momentos de reflexão.",
     "afiliado": "https://s.shopee.com.br/20xHScjv5d",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134201-820lv-mqxby7urb2fb05@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134201-820lv-mqxby7urb2fb05@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-81z1k-mg319rj8qih375@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-81z1k-mg319rj8marr68@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "22198332961",
@@ -31,7 +37,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Incensos",
     "descricao": "Três aromas de incenso e um porta-incenso com coruja e lua.",
     "afiliado": "https://s.shopee.com.br/AKcPNzqzdx",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820m9-mtqv63oocg0072@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-820m9-mtqv63oocg0072@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820ln-mtqv63oodukgb8@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820mb-mtqv63oof94w9a@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "45404703600",
@@ -47,7 +58,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Bem-estar",
     "descricao": "Frasco com 120 cápsulas de 500 mg, conforme o anúncio.",
     "afiliado": "https://s.shopee.com.br/2La7rf7gn7",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/sg-11134201-82596-mfvfiplllgjx42@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/sg-11134201-82596-mfvfiplllgjx42@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/sg-11134201-8259n-mfvfiqycoow894@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/sg-11134201-82586-mfvfishkwpal89@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "23099339040",
@@ -79,7 +95,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Ervas e chás",
     "descricao": "Alfazema para chá, embalagem de 500 g.",
     "afiliado": "https://s.shopee.com.br/1qdrH1krPs",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/sg-11134201-822y0-mo7gs6s3m8lhe2@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/sg-11134201-822y0-mo7gs6s3m8lhe2@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/sg-11134201-822wy-mo7gs5xy1og69d@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/sg-11134201-822x5-mo7gs55b51xe79@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "58264914547",
@@ -87,7 +108,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Incensos",
     "descricao": "Incensos em varetas da Linha Mística; confira as opções no anúncio.",
     "afiliado": "https://s.shopee.com.br/1CD5n1o7U",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820m3-muaqe0syh3wi48@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-820m3-muaqe0syh3wi48@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820ld-muaqe0sybhmqf8@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820lc-muaqe0swvjep51@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "58211821453",
@@ -127,7 +153,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Ervas e chás",
     "descricao": "Banho de ervas de 45 g, com opções de quantidade no anúncio.",
     "afiliado": "https://s.shopee.com.br/8AXup9s9Ed",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820lo-mqnkywwr8h6qef@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-820lo-mqnkywwr8h6qef@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820lz-mqnkywwqt0xu98@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820lo-mqnkywwpy4g27a@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "23194211254",
@@ -135,7 +166,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Ervas e chás",
     "descricao": "Banho de ervas de 45 g, com opções de quantidade no anúncio.",
     "afiliado": "https://s.shopee.com.br/3Vm5GdDVse",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820m9-mp08l5r4uebpbe@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-820m9-mp08l5r4uebpbe@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820ln-mp08l5mo5zph38@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820lb-mp08l5nqll37fa@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "22098731863",
@@ -143,7 +179,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Ervas e chás",
     "descricao": "Banho de ervas de 45 g, com opções de quantidade no anúncio.",
     "afiliado": "https://s.shopee.com.br/5qA02yh13V",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820lr-mqm7w90besqqb1@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-820lr-mqm7w90besqqb1@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820ls-mqm7w90bltky03@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820m6-mqm7w90bn85efd@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "22094694595",
@@ -151,7 +192,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Bem-estar",
     "descricao": "Frasco de anil Wagi de 500 ml.",
     "afiliado": "https://s.shopee.com.br/gRttYGfUc",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820ly-mrjgc3n52ps694@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-820ly-mrjgc3n52ps694@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820li-mrjgc3n544cm05@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820l5-mrjgc3myejgnf0@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "23299551870",
@@ -159,7 +205,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Ervas e chás",
     "descricao": "Banho de ervas de 45 g.",
     "afiliado": "https://s.shopee.com.br/7KynpvJKPB",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820m3-msfx5kpgzqbq2a@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-820m3-msfx5kpgzqbq2a@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/sg-11134201-825ad-mq3to9mv2n0i05@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/sg-11134201-8259u-mq3to9mqmia6f6@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "22494653645",
@@ -167,7 +218,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Bem-estar",
     "descricao": "Kit de alfazema com duas unidades, conforme opções do anúncio.",
     "afiliado": "https://s.shopee.com.br/1CD6UxAFc",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820l7-mrz7dk9l0rgnb1@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-820l7-mrz7dk9l0rgnb1@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820lg-mrz7dk9l4z5zd5@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820lz-mrz7dk9l6dqfed@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "58257165276",
@@ -175,7 +231,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Bem-estar",
     "descricao": "Kit com alfazema e água de flor de laranjeira, de 1 litro cada.",
     "afiliado": "https://s.shopee.com.br/6VPgqUosJI",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820l4-msyb6woh924l9c@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-820l4-msyb6woh924l9c@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820lx-mrz7dk9nh98kf0@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820m4-mrz7dk9kpix377@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "23694883352",
@@ -183,7 +244,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Bem-estar",
     "descricao": "Banho de sal preto em embalagem de 300 g.",
     "afiliado": "https://s.shopee.com.br/3g5VTTqPic",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820m5-msbi5kogfk7b3f@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-820m5-msbi5kogfk7b3f@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820lh-msbi5kobcydi56@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-820mg-msbi5ko7japxfa@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "58255310764",
@@ -191,7 +257,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Bem-estar",
     "descricao": "Extrato de cúrcuma em frasco de 30 ml.",
     "afiliado": "https://s.shopee.com.br/1W10tq7IUn",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-81zte-mksg8c8g74sge5@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-81zte-mksg8c8g74sge5@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-81zui-mksg8c8g5q8017@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-81ztd-mkshz3ss969t33@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "58255310514",
@@ -207,7 +278,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Bem-estar",
     "descricao": "Extrato de maracujá em frasco de 30 ml.",
     "afiliado": "https://s.shopee.com.br/3LSf5MaHQn",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-81zu9-mksg8c8a87wj5b@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-81zu9-mksg8c8a87wj5b@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-81zu3-mksg8c8fypds73@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-81zu9-mkshz3swjoqq3b@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "58255308221",
@@ -215,7 +291,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Bem-estar",
     "descricao": "Extrato de gengibre em frasco de 30 ml.",
     "afiliado": "https://s.shopee.com.br/2VtY5vB2ir",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-81ztr-mksg8c8gcr28fd@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-81ztr-mksg8c8gcr28fd@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-81zti-mksg8c8gbchs8c@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-81zu0-mkshz3ss6d4x0e@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "23393666540",
@@ -231,7 +312,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Oráculos",
     "descricao": "Baralho com 36 cartas e manual. Consulte a disponibilidade no anúncio.",
     "afiliado": "https://s.shopee.com.br/70LxT2Phd2",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/e9e003ce5b62f9d1b710bfb12ff9d0f1@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/e9e003ce5b62f9d1b710bfb12ff9d0f1@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/81e89e83f7f4f1bef3936610ac065ded@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-7qukw-lh0vbbge0q7q75@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "22894021316",
@@ -247,7 +333,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Acessórios",
     "descricao": "Pulseira Purple com pentagrama.",
     "afiliado": "https://s.shopee.com.br/8KrL42fg6M",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-81ztc-mjhjem8lm7ep69@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-81ztc-mjhjem8lm7ep69@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-7r98o-m6uq40622p8081@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-81z1k-meis773kd3pec1@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "9239015922",
@@ -255,7 +346,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Acessórios",
     "descricao": "Pulseira de hematita com medalha de São Bento.",
     "afiliado": "https://s.shopee.com.br/4LLCIk2Ufy",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134201-820l8-mqx7leoueyh0b9@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134201-820l8-mqx7leoueyh0b9@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-7r98o-mdux2i4zf6yo68@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-7r98o-mduwg1c4rqps89@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "23697422497",
@@ -263,7 +359,12 @@ export const PRODUTOS: Produto[] = [
     "categoria": "Acessórios",
     "descricao": "Japamala tradicional de 108 contas, modelo olho grego.",
     "afiliado": "https://s.shopee.com.br/AKcPRrqlqZ",
-    "imagem": null
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-7r98o-lter7mqj4mprc8@resize_w900_nl.webp",
+    "galeria": [
+      "https://down-br.img.susercontent.com/file/br-11134207-7r98o-lter7mqj4mprc8@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134207-7r98o-lter7mqj61a7c6@resize_w900_nl.webp",
+      "https://down-br.img.susercontent.com/file/br-11134201-820lh-mr5pncyzt3wk64@resize_w900_nl.webp"
+    ]
   },
   {
     "id": "13292983389",
