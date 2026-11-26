@@ -101,6 +101,9 @@ export function Navegacao({ naoLidas = 0 }: { naoLidas?: number }) {
           <span className="titulo-chamas font-titulo">O Caminho</span>
         </Link>
       </div>
+      <Link href="/loja" aria-current={ativo("/loja") ? "page" : undefined} className={`hidden px-6 py-2 text-sm md:block ${ativo("/loja") ? "text-ouro" : "text-cinza hover:text-pergaminho"}`}>
+        Loja
+      </Link>
       <div className="hidden md:mt-2 md:block">
         <Sino naoLidas={naoLidas} comRotulo className="px-6 py-2 text-[0.95rem]" />
       </div>
