@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AvisosLoja } from "@/components/avisos/AvisosLoja";
 import { AjustesAvisos } from "@/components/avisos/AjustesAvisos";
 import { ApagarConta } from "@/components/perfil/ApagarConta";
 import { BotaoSair } from "@/components/perfil/BotaoSair";
@@ -20,7 +21,7 @@ export default async function Perfil() {
   const s = await exigirMembro();
   const vis = s.perfil.visibilidade ?? {};
   const [{ data: prefs }, { count: inscricoes }] = await Promise.all([
-    s.supabase.from("notificacao_preferencias").select("lembrete_ativo, lembrete_hora, ceu_ativo").maybeSingle<{ lembrete_ativo: boolean; lembrete_hora: string; ceu_ativo: boolean }>(),
+    s.supabase.from("notificacao_preferencias").select("lembrete_ativo, lembrete_hora, ceu_ativo, loja_ativo").maybeSingle<{ lembrete_ativo: boolean; lembrete_hora: string; ceu_ativo: boolean; loja_ativo: boolean }>(),
     s.supabase.from("push_inscricoes").select("id", { count: "exact", head: true }),
   ]);
   return (
@@ -57,6 +58,7 @@ export default async function Perfil() {
           prefs={prefs ? { lembreteAtivo: prefs.lembrete_ativo, lembreteHora: String(prefs.lembrete_hora).slice(0, 5), ceuAtivo: prefs.ceu_ativo } : null}
           temInscricao={(inscricoes ?? 0) > 0}
         />
+        <AvisosLoja ativo={prefs?.loja_ativo ?? false} temInscricao={(inscricoes ?? 0) > 0} />
       </Painel>
 
       <Painel>

@@ -60,7 +60,7 @@ export async function desligarAvisos(endpoint?: string): Promise<{ ok: boolean }
   }
   const { error } = await s.supabase
     .from("notificacao_preferencias")
-    .update({ lembrete_ativo: false, ceu_ativo: false, forum_ativo: false, atualizado_em: new Date().toISOString() })
+    .update({ lembrete_ativo: false, ceu_ativo: false, forum_ativo: false, loja_ativo: false, atualizado_em: new Date().toISOString() })
     .eq("user_id", s.user.id);
   await s.supabase.from("push_inscricoes").delete().eq("user_id", s.user.id);
   revalidatePath("/perfil");
@@ -119,4 +119,17 @@ export async function abrirAviso(form: FormData): Promise<void> {
   await marcarLida(String(form.get("id") ?? ""));
   const href = String(form.get("href") ?? "");
   redirect(href.startsWith("/") && !href.startsWith("//") ? href : "/avisos");
+}
+
+/** Ofertas só são ativadas por escolha explícita no Perfil. */
+export async function definirAvisosLoja(ativo: boolean, fuso: string): Promise<{ ok: boolean; erro?: string }> {
+  const s = await exigirMembro();
+  if (typeof ativo !== "boolean" || !fusoValido(fuso)) return { ok: false, erro: "Não reconheci o fuso do aparelho." };
+  const { error } = await s.supabase.from("notificacao_preferencias").upsert(
+    { user_id: s.user.id, fuso_iana: fuso, loja_ativo: ativo, atualizado_em: new Date().toISOString() },
+    { onConflict: "user_id" },
+  );
+  if (error) return { ok: false, erro: "Não consegui atualizar as sugestões da loja." };
+  revalidatePath("/perfil");
+  return { ok: true };
 }

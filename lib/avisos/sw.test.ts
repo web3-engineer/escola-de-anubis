@@ -85,6 +85,14 @@ describe("service worker: clique na notificação", () => {
     expect(sw.abertas).toEqual([]);
   });
 
+  it("abre o produto específico sem sair do app", async () => {
+    const sw = carregarSW({ janelas: [{ url: "https://escola.exemplo/templo" }] });
+    await sw.disparar("push", { data: comJson({ titulo: "Descoberta", corpo: "Uma sugestão", href: "/loja?produto=42" }) });
+    expect(sw.mostradas[0]!.opcoes).toMatchObject({ tag: "loja", data: { href: "/loja?produto=42" } });
+    await sw.disparar("notificationclick", clique("/loja?produto=42"));
+    expect(sw.navegadas).toEqual(["https://escola.exemplo/loja?produto=42"]);
+  });
+
   it("não usa janela de outra origem e nunca abre outro site", async () => {
     const sw = carregarSW({ janelas: [{ url: "https://outro.site/" }] });
     await sw.disparar("notificationclick", clique("https://atacante.com/"));

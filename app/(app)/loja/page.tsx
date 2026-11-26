@@ -3,7 +3,8 @@ import { PRODUTOS } from "@/lib/loja/produtos";
 
 export const metadata = { title: "Loja" };
 
-export default function Loja() {
+export default async function Loja({ searchParams }: { searchParams: Promise<{ produto?: string }> }) {
+  const { produto } = await searchParams;
   return (
     <div className="loja-pagina space-y-9">
       <header className="loja-hero vidro relative overflow-hidden px-7 py-10 sm:px-10 sm:py-14">
@@ -14,7 +15,7 @@ export default function Loja() {
           <p className="mt-5 max-w-[34ch] font-leitura text-xl leading-snug text-pergaminho/90">Boas compras</p>
         </div>
       </header>
-      <Vitrine produtos={PRODUTOS.filter((produto) => Boolean(produto.imagem))} />
+      <Vitrine key={produto ?? "vitrine"} produtos={PRODUTOS.filter((item) => Boolean(item.imagem))} produtoInicial={produto} />
       <p className="border-t border-bronze/20 pt-5 text-sm leading-relaxed text-cinza">Os links levam à Shopee. Preços, disponibilidade e entrega são informados no anúncio. A Escola pode receber uma comissão pelas compras feitas através destes links.</p>
     </div>
   );

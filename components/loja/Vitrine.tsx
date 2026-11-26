@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Produto } from "@/lib/loja/produtos";
 
 function FotoProduto({ produto, grande = false, aoFalhar }: { produto: Produto; grande?: boolean; aoFalhar?: () => void }) {
@@ -13,11 +13,14 @@ function FotoProduto({ produto, grande = false, aoFalhar }: { produto: Produto; 
   );
 }
 
-export function Vitrine({ produtos }: { produtos: Produto[] }) {
-  const [selecionado, setSelecionado] = useState<Produto | null>(null);
+export function Vitrine({ produtos, produtoInicial }: { produtos: Produto[]; produtoInicial?: string }) {
+  const [selecionado, setSelecionado] = useState<Produto | null>(() => produtos.find((p) => p.id === produtoInicial) ?? null);
   const [fotoAtual, setFotoAtual] = useState(0);
   const [imagensIndisponiveis, setImagensIndisponiveis] = useState<Set<string>>(() => new Set());
   const dialogo = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (produtoInicial && produtos.some((p) => p.id === produtoInicial) && dialogo.current && !dialogo.current.open) dialogo.current.showModal();
+  }, [produtoInicial, produtos]);
   const fotos = selecionado?.galeria?.length ? selecionado.galeria : selecionado?.imagem ? [selecionado.imagem] : [];
   return (
     <div>
@@ -36,7 +39,7 @@ export function Vitrine({ produtos }: { produtos: Produto[] }) {
           </div>
         </li>)}
       </ul>
-      <dialog ref={dialogo} onClose={() => setSelecionado(null)} aria-labelledby="loja-detalhe-titulo" className="loja-dialogo vidro w-[min(92vw,48rem)] max-w-none p-0 text-pergaminho">
+      <dialog ref={dialogo} onClose={() => { setSelecionado(null); if (produtoInicial) window.history.replaceState(window.history.state, "", "/loja"); }} aria-labelledby="loja-detalhe-titulo" className="loja-dialogo vidro w-[min(92vw,48rem)] max-w-none p-0 text-pergaminho">
         {selecionado && <div className="relative grid md:grid-cols-2">
           <button type="button" onClick={() => dialogo.current?.close()} aria-label="Fechar detalhes" className="absolute top-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-bronze/40 bg-noite/90 text-ouro">×</button>
           <div>

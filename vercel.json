@@ -3,5 +3,20 @@
   "framework": "nextjs",
   "regions": [
     "gru1"
-  ]
+  ],
+  "functions": {
+    "api/avisos-loja.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "sugestoes-loja": {
+      "schedule": "*/15 * * * *",
+      "function": "api/avisos-loja"
+    }
+  }
 }
