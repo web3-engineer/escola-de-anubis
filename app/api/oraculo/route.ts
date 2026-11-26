@@ -53,12 +53,16 @@ export async function POST(req: NextRequest) {
     threadId = data.id;
   }
 
-  const [{ data: anteriores }, { data: chart }, { data: tiragens }] = await Promise.all([
-    s.supabase.from("oracle_messages").select("papel, conteudo, links_validos, no_historico").eq("thread_id", threadId).order("criado_em"),
+  const [{ data: anteriores, error: erroHistorico }, { data: chart }, { data: tiragens }] = await Promise.all([
+    s.supabase.from("oracle_messages").select("papel, conteudo, links_validos, no_historico").eq("thread_id", threadId).order("criado_em").order("papel", { ascending: false }),
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).maybeSingle<{ dados: Mapa }>(),
     // Última tiragem do ritual; só conta como "de hoje" se o dia dela é o de hoje no fuso em que foi sorteada.
     s.supabase.from("ritual_tiragens").select("dia, fuso_iana, carta, invertida, ceu").order("dia", { ascending: false }).limit(1),
   ]);
+  if (erroHistorico) {
+    console.error("[oraculo] Falha ao ler a conversa", erroHistorico);
+    return json(500, "Não foi possível carregar esta conversa. Tente novamente.");
+  }
   const deHoje = tiragemDeHoje(tiragens?.[0] as { dia: string; fuso_iana: string; carta: number; invertida: boolean; ceu: CeuDoDia } | undefined, new Date());
   const mapa = chart?.dados ?? null;
   const tiragem = deHoje ? tiragemParaContexto(mapa?.horaConhecida ? deHoje : { ...deHoje, ceu: { ...deHoje.ceu, transito: null } }) : null;
@@ -95,7 +99,7 @@ export async function POST(req: NextRequest) {
         const permitidas = new Set([...linksDaConversa, ...urlsPermitidas(r.blocos), ...REFERENCIAS_ASTROLOGICAS.map((r) => r.fonte)]);
         const texto = limparLinks(r.texto, permitidas);
 
-        await s.supabase.from("oracle_messages").insert([
+        const { error: erroAoSalvar } = await s.supabase.from("oracle_messages").insert([
           { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta, no_historico: !r.recusou },
           {
             thread_id: threadId,
@@ -109,6 +113,11 @@ export async function POST(req: NextRequest) {
             tokens_saida: r.tokensSaida,
           },
         ]);
+        if (erroAoSalvar) {
+          console.error("[oraculo] Falha ao salvar a conversa", erroAoSalvar);
+          enviar({ tipo: "erro", mensagem: "Não foi possível salvar a resposta. Sua pergunta foi preservada para tentar novamente." });
+          return;
+        }
         await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
         enviar({ tipo: "fim", texto, camadas: separarCamadas(texto), recusou: r.recusou, links: [...permitidas] });
       } catch (e) {
