@@ -1,8 +1,8 @@
 import { handleSchedule } from "@vercel/schedules";
 import { createClient } from "@supabase/supabase-js";
 import { DateTime } from "luxon";
-import { recomendarProduto } from "../lib/avisos/loja";
-import { enviarPush, enviadorWebPush, type InscricaoPush } from "../lib/avisos/enviar";
+import { recomendarProduto } from "../lib/avisos/loja.ts";
+import { enviarPush, enviadorWebPush, type InscricaoPush } from "../lib/avisos/enviar.ts";
 
 type Preferencia = { user_id: string; fuso_iana: string; silencio_inicio: string; silencio_fim: string };
 type Aviso = { user_id: string; tipo: string; criada_em: string; push_em: string | null };

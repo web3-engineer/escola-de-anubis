@@ -1,4 +1,4 @@
-import { endpointPermitido } from "./validar";
+import { endpointPermitido } from "./validar.ts";
 
 export type InscricaoPush = { id: string; endpoint: string; p256dh: string; auth: string; falhas: number };
 

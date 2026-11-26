@@ -1,6 +1,6 @@
 import { DateTime } from "luxon";
-import { PRODUTOS } from "@/lib/loja/produtos";
-import { emSilencio } from "./decidir";
+import { PRODUTOS } from "../loja/produtos.ts";
+import { emSilencio } from "./decidir.ts";
 
 export type PreferenciaLoja = { userId: string; fuso: string; inicio: string; fim: string; ativo: boolean; ultimoAviso: string | null; pushHoje: boolean };
 export type Recomendacao = { tipo: "loja"; titulo: string; corpo: string; href: string; dia: string };
