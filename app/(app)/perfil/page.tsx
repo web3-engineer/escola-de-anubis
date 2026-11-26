@@ -58,7 +58,7 @@ export default async function Perfil() {
           prefs={prefs ? { lembreteAtivo: prefs.lembrete_ativo, lembreteHora: String(prefs.lembrete_hora).slice(0, 5), ceuAtivo: prefs.ceu_ativo } : null}
           temInscricao={(inscricoes ?? 0) > 0}
         />
-        <AvisosLoja ativo={prefs?.loja_ativo ?? false} temInscricao={(inscricoes ?? 0) > 0} />
+        <AvisosLoja ativo={prefs?.loja_ativo ?? true} temInscricao={(inscricoes ?? 0) > 0} />
       </Painel>
 
       <Painel>

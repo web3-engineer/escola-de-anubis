@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Sino } from "@/components/avisos/Sino";
+import { InicializarAvisos } from "@/components/avisos/InicializarAvisos";
 import { CadernoProvider } from "@/components/caderno/CadernoProvider";
 import { Lapis } from "@/components/caderno/Lapis";
 import { TransicaoPagina } from "@/components/transicao/TransicaoPagina";
@@ -24,6 +25,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   const inicial = [...s.perfil.nome_exibicao.trim()][0]?.toLocaleUpperCase("pt-BR") ?? "☥";
   return (
     <CadernoProvider dono={s.user.id}>
+      <InicializarAvisos />
       <div className="relative z-10 min-h-dvh md:pl-[calc(14rem+env(safe-area-inset-left))]">
         {/* No celular o lápis, o sino e o perfil ficam no topo (fora da barra inferior, que desfoca o fundo e prende elementos fixos). */}
         <div className="fixed top-[calc(0.5rem+env(safe-area-inset-top))] right-[calc(0.75rem+env(safe-area-inset-right))] z-30 flex gap-2 md:hidden">

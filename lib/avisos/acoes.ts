@@ -133,3 +133,14 @@ export async function definirAvisosLoja(ativo: boolean, fuso: string): Promise<{
   revalidatePath("/perfil");
   return { ok: true };
 }
+
+/** Cria as preferências só se ainda não existirem; jamais altera uma escolha anterior. */
+export async function inicializarAvisosPadrao(fuso: string): Promise<void> {
+  const s = await exigirMembro();
+  if (!fusoValido(fuso)) return;
+  const { error } = await s.supabase.from("notificacao_preferencias").upsert(
+    { user_id: s.user.id, fuso_iana: fuso },
+    { onConflict: "user_id", ignoreDuplicates: true },
+  );
+  if (error) console.error("Não foi possível inicializar as preferências de aviso.");
+}
