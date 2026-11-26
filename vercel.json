@@ -5,7 +5,7 @@
     "gru1"
   ],
   "functions": {
-    "api/avisos-loja.ts": {
+    "api/avisos-loja.mjs": {
       "experimentalTriggers": [
         {
           "type": "schedule/v1beta"
