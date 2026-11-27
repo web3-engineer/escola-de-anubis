@@ -27,6 +27,7 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
   const local = useDiaLocal();
   const [resultado, setResultado] = useState<ResultadoRitual | null>(null);
   const [revelada, setRevelada] = useState(false);
+  const [cartaSelecionada, setCartaSelecionada] = useState(false);
   const [leituraPronta, setLeituraPronta] = useState(false);
   const [erro, setErro] = useState<string>();
   const [tentativa, setTentativa] = useState(0);
@@ -48,12 +49,12 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
         return;
       }
       setResultado({ tiragem: r.tiragem, leitura: r.leitura });
-      requestAnimationFrame(() => setRevelada(true));
+
     });
   }
 
   const mostrarLeitura = atual !== null && (resultado === null || leituraPronta);
-  const mostrandoCarta = atual !== null;
+  const mostrandoCarta = atual !== null && (resultado === null || cartaSelecionada);
 
   return (
     <div className="space-y-10">
@@ -74,10 +75,10 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
           {local === null ? (
             <p className="py-24 text-center font-leitura text-lg text-cinza italic">Preparando o baralho…</p>
           ) : mostrandoCarta ? (
-            <Carta carta={atual.leitura.carta} invertida={atual.leitura.invertida} revelada={resultado === null ? true : revelada} onRevelada={() => setLeituraPronta(true)} />
+            <Carta carta={atual.leitura.carta} invertida={atual.leitura.invertida} revelada={resultado === null ? true : revelada} entrada={false} onRevelada={() => setLeituraPronta(true)} />
           ) : (
             <div>
-              <Baralho key={tentativa} onCortar={cortar} desabilitado={pendente} />
+              <Baralho key={tentativa} onCortar={cortar} desabilitado={pendente} cartaSorteada={resultado?.leitura.carta.n} onSelecionada={() => { setCartaSelecionada(true); requestAnimationFrame(() => setRevelada(true)); }} />
               {pendente && <p role="status" className="mt-4 text-center font-leitura text-lg text-cinza italic">O baralho se abre…</p>}
               {erro && (
                 <p role="alert" className="mt-4 text-center text-brasa">

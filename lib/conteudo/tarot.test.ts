@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { lerCarta, lerDicionarioCeu, listarCartas } from "./tarot";
 
 describe("cartas do Tarô de Anúbis", () => {
@@ -9,6 +11,14 @@ describe("cartas do Tarô de Anúbis", () => {
       expect(c.titulo.length).toBeGreaterThan(2);
       expect(c.slug).toMatch(/^[a-z-]+$/);
       for (const k of ["resumo", "luz", "sombra", "pratica", "corpo"] as const) expect(c[k].length).toBeGreaterThan(10);
+    }
+  });
+
+  it("cada carta sem arte própria tem um PNG válido no baralho clássico", () => {
+    const assinatura = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+    for (const carta of listarCartas().filter((c) => !c.arte)) {
+      const arquivo = path.join(process.cwd(), "public/arte/tarot", `${String(carta.n).padStart(2, "0")}.png`);
+      expect(readFileSync(arquivo).subarray(0, 8)).toEqual(assinatura);
     }
   });
 
