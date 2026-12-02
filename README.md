@@ -73,7 +73,7 @@ Tudo em Markdown versionado, editável sem mexer em código:
 5. **Domínio próprio** (começa em `*.vercel.app`).
 6. **Revisar o Tarô de Anúbis.** As 22 cartas e o dicionário do céu (`content/tarot/`) são rascunho: leia o tom (espelho, tema e prática, nunca previsão) e troque para `revisado: true`.
 7. **Arte das 22 cartas.** Até lá a Mesa mostra um placeholder ornamental. Cada imagem final vai em `public/arte/tarot/<slug>.webp` (o slug é o nome do arquivo da carta sem o número, ex.: `a-torre`) e a carta ganha `arte: true`.
-8. **Lembretes (push):** gerar o par de chaves (`node scripts/gerar-vapid.mjs`), cadastrar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` e `CRON_SECRET`, e escolher o agendador (Vercel Cron no plano pago, ou `pg_cron` no Supabase): veja a seção 7 de [`docs/DEPLOY.md`](docs/DEPLOY.md).
+8. **Lembretes (push):** gerar o par de chaves (`node scripts/gerar-vapid.mjs`), cadastrar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`. O agendador já vem ligado pela Vercel Schedules (`lembretes-ritual` no `vercel.json`): veja a seção 7 de [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Operação
 

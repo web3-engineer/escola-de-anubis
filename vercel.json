@@ -11,12 +11,23 @@
           "type": "schedule/v1beta"
         }
       ]
+    },
+    "api/lembretes-ritual.mjs": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
     }
   },
   "schedules": {
     "sugestoes-loja": {
       "schedule": "*/15 * * * *",
       "function": "api/avisos-loja"
+    },
+    "lembretes-ritual": {
+      "schedule": "*/15 * * * *",
+      "function": "api/lembretes-ritual"
     }
   }
 }

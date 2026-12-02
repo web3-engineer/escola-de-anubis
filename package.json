@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:avisos": "esbuild jobs/avisos-loja.ts --bundle --platform=node --format=esm --target=node22 --packages=external --outfile=api/avisos-loja.mjs"
+    "build:avisos": "esbuild jobs/avisos-loja.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:server-only=./jobs/sem-server-only.ts --outfile=api/avisos-loja.mjs && esbuild jobs/lembretes-ritual.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:server-only=./jobs/sem-server-only.ts --outfile=api/lembretes-ritual.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.10.0",
