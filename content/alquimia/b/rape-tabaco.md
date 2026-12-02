@@ -49,7 +49,7 @@ fontes:
   - autor: "Instituto Nacional de Câncer (INCA); Ministério da Saúde"
     obra: "Programa Nacional de Controle do Tabagismo (Portaria GM/MS nº 502, de 1º de junho de 2023)"
     ano: 2023
-    link: "https://antigo.inca.gov.br/programa-nacional-de-controle-do-tabagismo"
+    link: "https://www.gov.br/inca/pt-br/assuntos/gestor-e-profissional-de-saude/programa-nacional-de-controle-do-tabagismo"
 ---
 
 ## Contexto
