@@ -15,6 +15,13 @@ let el: HTMLDivElement;
 beforeEach(() => { el = document.createElement("div"); document.body.appendChild(el); root = createRoot(el); });
 afterEach(() => { act(() => root.unmount()); el.remove(); vi.unstubAllGlobals(); });
 
+function respostaNdjson(eventos: object[]) {
+  const body = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(eventos.map((e) => JSON.stringify(e)).join("\n") + "\n")); c.close(); } });
+  return new Response(body, { status: 200 });
+}
+
+const ID = "123e4567-e89b-12d3-a456-426614174000";
+
 describe("conversa com o Oráculo", () => {
   it("tranca o campo durante a resposta e abre o compositor abaixo da conversa", async () => {
     let responder!: (value: Response) => void;
@@ -42,5 +49,47 @@ describe("conversa com o Oráculo", () => {
     await act(async () => { el.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await Promise.resolve(); });
     expect(el.querySelector("textarea")?.value).toBe("Uma pergunta");
     expect(el.textContent).toContain("Tente novamente.");
+  });
+
+  it("envia o fuso do navegador junto com a pergunta", async () => {
+    const fetch = vi.fn(async () => respostaNdjson([{ tipo: "inicio", threadId: ID, restantes: null }, { tipo: "fim", texto: "Ok.", camadas: { antiga: "Ok.", recente: "", pessoal: "" }, links: [], recusou: false }]));
+    vi.stubGlobal("fetch", fetch);
+    act(() => root.render(createElement(Chat, { trocas: [], verbetes: {}, restantes: null, perguntaInicial: "Uma pergunta" })));
+    await act(async () => { el.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+    const corpo = JSON.parse((fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body as string) as { fuso: string };
+    expect(corpo.fuso).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  });
+
+  it("mostra o selo da ação com o link, abaixo da resposta", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => respostaNdjson([
+      { tipo: "inicio", threadId: ID, restantes: null },
+      { tipo: "acao", nome: "guardar_no_caderno", rotulo: "Guardado no seu caderno", href: "/selo/caderno" },
+      { tipo: "fim", texto: "Guardei.", camadas: { antiga: "Guardei.", recente: "", pessoal: "" }, links: [], recusou: false },
+    ])));
+    act(() => root.render(createElement(Chat, { trocas: [], verbetes: {}, restantes: null, perguntaInicial: "Guarde isso no meu caderno" })));
+    await act(async () => { el.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+    const link = el.querySelector<HTMLAnchorElement>('li a[href="/selo/caderno"]');
+    expect(link?.textContent).toBe("abrir");
+    expect(link?.closest("li")?.textContent).toContain("Guardado no seu caderno");
+  });
+
+  it("mostra os selos guardados ao recarregar a conversa", () => {
+    const trocas = [{ pergunta: "Anote na carta", camadas: null, texto: "Anotei.", links: [], selos: [{ rotulo: "Anotado na carta de hoje", href: "/ritual/diario" }] }];
+    act(() => root.render(createElement(Chat, { threadId: ID, trocas, verbetes: {}, restantes: null })));
+    expect(el.querySelector('a[href="/ritual/diario"]')?.closest("li")?.textContent).toContain("Anotado na carta de hoje · abrir");
+  });
+
+  it("erro depois de uma ação mantém a troca com o selo e não devolve a pergunta", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => respostaNdjson([
+      { tipo: "inicio", threadId: ID, restantes: null },
+      { tipo: "acao", nome: "guardar_no_caderno", rotulo: "Guardado no seu caderno", href: "/selo/caderno" },
+      { tipo: "erro", mensagem: "O Oráculo não conseguiu responder agora. Tente de novo." },
+    ])));
+    act(() => root.render(createElement(Chat, { trocas: [], verbetes: {}, restantes: null, perguntaInicial: "Guarde isso" })));
+    await act(async () => { el.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+    expect(el.textContent).toContain("A resposta foi interrompida.");
+    expect(el.querySelector('a[href="/selo/caderno"]')).not.toBeNull();
+    expect(el.textContent).toContain("O Oráculo não conseguiu responder agora.");
+    expect(el.querySelector("textarea")?.value).toBe("");
   });
 });

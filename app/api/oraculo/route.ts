@@ -3,8 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import type { Mapa } from "@/lib/astro/tipos";
 import { separarCamadas } from "@/lib/oraculo/camadas";
+import { criarFerramentas, pedeCaderno } from "@/lib/oraculo/ferramentas";
 import { limparLinks, urlsPermitidas } from "@/lib/oraculo/links";
-import { responder, type Resultado } from "@/lib/oraculo/motor";
+import { ErroComTurno, responder, type Resultado } from "@/lib/oraculo/motor";
 import { contextoCeuAtual, contextoPessoal, sistemaFixo } from "@/lib/oraculo/prompt";
 import type { CeuDoDia } from "@/lib/ritual/ceu";
 import { calcularCeu } from "@/lib/ritual/ceu";
@@ -15,11 +16,25 @@ import { obterSessao } from "@/lib/sessao";
 
 export const maxDuration = 300;
 
-const Corpo = z.object({ threadId: z.string().uuid().optional(), pergunta: z.string().trim().min(2).max(2000) });
+const Corpo = z.object({ threadId: z.string().uuid().optional(), pergunta: z.string().trim().min(2).max(2000), fuso: z.string().max(64).optional() });
+
+const FUSO_PADRAO = "America/Sao_Paulo";
+const INTERROMPIDA = "A resposta foi interrompida.";
+
+/** Fuso IANA do navegador, se for um que o servidor reconhece; senão o padrão. */
+function fusoValido(fuso: string | undefined): string {
+  if (!fuso) return FUSO_PADRAO;
+  try {
+    new Intl.DateTimeFormat("pt-BR", { timeZone: fuso });
+    return fuso;
+  } catch {
+    return FUSO_PADRAO;
+  }
+}
 
 const json = (status: number, erro: string) => NextResponse.json({ erro }, { status });
 
-/** POST { threadId?, pergunta } → NDJSON: inicio, status*, texto*, fim | erro. */
+/** POST { threadId?, pergunta, fuso? } → NDJSON: inicio, status*, texto*, acao*, fim | erro. */
 export async function POST(req: NextRequest) {
   const s = await obterSessao();
   if (!s) return json(401, "Entre na Escola para falar com o Oráculo.");
@@ -29,6 +44,7 @@ export async function POST(req: NextRequest) {
   const corpo = Corpo.safeParse(await req.json().catch(() => null));
   if (!corpo.success) return json(400, "Escreva uma pergunta (até 2000 caracteres).");
   const { pergunta } = corpo.data;
+  const fuso = fusoValido(corpo.data.fuso);
 
   if (!process.env.ANTHROPIC_API_KEY) return json(503, "O Oráculo ainda não foi desperto: falta a chave da Anthropic no servidor.");
 
@@ -77,11 +93,25 @@ export async function POST(req: NextRequest) {
   const linksDaConversa = lista.flatMap((m) => m.links_validos ?? []);
 
   const cliente = new Anthropic();
+  // Presas à sessão do membro (RLS); ler_caderno só existe se a pergunta fala do caderno.
+  const ferramentas = criarFerramentas({ supabase: s.supabase, userId: s.user.id, capitulo: s.perfil.capitulo ?? 1, fuso, leCaderno: pedeCaderno(pergunta) });
   const enc = new TextEncoder();
   const corpoStream = new ReadableStream({
     async start(ctrl) {
       const enviar = (o: object) => ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
       enviar({ tipo: "inicio", threadId, restantes });
+      /**
+       * Algo já foi escrito no app e o turno não terminou: guarda a pergunta e o turno parcial (que termina num
+       * tool_result) para os selos voltarem ao recarregar. Um turno recusado continua fora do histórico do modelo.
+       */
+      const guardarInterrompida = async (turno: Resultado["turno"], tokensEntrada: number, tokensSaida: number, noHistorico: boolean) => {
+        const { error } = await s.supabase.from("oracle_messages").insert([
+          { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta, no_historico: noHistorico },
+          { thread_id: threadId, user_id: s.user.id, papel: "assistant", conteudo: turno, texto: INTERROMPIDA, links_validos: [], no_historico: noHistorico, tokens_entrada: tokensEntrada, tokens_saida: tokensSaida },
+        ]);
+        if (error) console.error("[oraculo] Falha ao salvar o turno interrompido", error);
+        else await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
+      };
       try {
         const gerador = responder({
           cliente,
@@ -89,6 +119,7 @@ export async function POST(req: NextRequest) {
           pessoal: `${contextoPessoal(s.perfil.nome_exibicao, mapa, s.perfil.capitulo ?? 1, tiragem)}\n\n${ceuAtual}`,
           historico,
           pergunta,
+          ferramentas,
         });
         let passo = await gerador.next();
         while (!passo.done) {
@@ -96,6 +127,11 @@ export async function POST(req: NextRequest) {
           passo = await gerador.next();
         }
         const r: Resultado = passo.value;
+        if (r.recusou && r.acoes.length > 0) {
+          await guardarInterrompida(r.turno, r.tokensEntrada, r.tokensSaida, false);
+          enviar({ tipo: "fim", texto: r.texto, camadas: separarCamadas(r.texto), recusou: true, links: [] });
+          return;
+        }
         const permitidas = new Set([...linksDaConversa, ...urlsPermitidas(r.blocos), ...REFERENCIAS_ASTROLOGICAS.map((r) => r.fonte)]);
         const texto = limparLinks(r.texto, permitidas);
 
@@ -115,16 +151,21 @@ export async function POST(req: NextRequest) {
         ]);
         if (erroAoSalvar) {
           console.error("[oraculo] Falha ao salvar a conversa", erroAoSalvar);
-          enviar({ tipo: "erro", mensagem: "Não foi possível salvar a resposta. Sua pergunta foi preservada para tentar novamente." });
+          enviar({
+            tipo: "erro",
+            mensagem: r.acoes.length > 0 ? "Não foi possível salvar a resposta, mas o que o Oráculo registrou ficou guardado." : "Não foi possível salvar a resposta. Sua pergunta foi preservada para tentar novamente.",
+          });
           return;
         }
         await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
         enviar({ tipo: "fim", texto, camadas: separarCamadas(texto), recusou: r.recusou, links: [...permitidas] });
       } catch (e) {
+        if (e instanceof ErroComTurno) await guardarInterrompida(e.turno, e.tokensEntrada, e.tokensSaida, true);
+        const causa = e instanceof ErroComTurno ? e.cause : e;
         const msg =
-          e instanceof Anthropic.RateLimitError
+          causa instanceof Anthropic.RateLimitError
             ? "O Oráculo está sobrecarregado. Tente de novo em um minuto."
-            : e instanceof Anthropic.APIError
+            : causa instanceof Anthropic.APIError
               ? "O Oráculo não conseguiu responder agora. Tente de novo."
               : "A conexão com o Oráculo caiu. Tente de novo.";
         console.error("[oraculo]", e);

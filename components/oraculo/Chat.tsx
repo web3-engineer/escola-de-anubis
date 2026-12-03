@@ -8,11 +8,13 @@ import type { Camadas } from "@/lib/oraculo/camadas";
 import { MarkdownOraculo } from "./MarkdownOraculo";
 import { Resposta } from "./Resposta";
 
-export type Troca = { pergunta: string; camadas: Camadas | null; texto: string; links: string[] };
+export type Selo = { rotulo: string; href: string };
+export type Troca = { pergunta: string; camadas: Camadas | null; texto: string; links: string[]; selos: Selo[] };
 type Evento =
   | { tipo: "inicio"; threadId: string; restantes: number | null }
   | { tipo: "status"; t: string }
   | { tipo: "texto"; t: string }
+  | { tipo: "acao"; nome: string; rotulo: string; href: string }
   | { tipo: "fim"; texto: string; camadas: Camadas; recusou: boolean; links: string[] }
   | { tipo: "erro"; mensagem: string };
 
@@ -21,6 +23,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
   const [trocas, setTrocas] = useState(iniciais);
   const [pergunta, setPergunta] = useState(perguntaInicial ?? "");
   const [pendente, setPendente] = useState<string | null>(null);
+  const [selosPendentes, setSelosPendentes] = useState<Selo[]>([]);
   const [erro, setErro] = useState<string>();
   const [restantes, setRestantes] = useState(r0);
   const enviando = useRef(false);
@@ -34,7 +37,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
     setPendente(p);
     setPergunta("");
     try {
-      const res = await fetch("/api/oraculo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ threadId, pergunta: p }) });
+      const res = await fetch("/api/oraculo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ threadId, pergunta: p, fuso: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
       if (!res.ok || !res.body) {
         const j = (await res.json().catch(() => ({}))) as { erro?: string };
         throw new Error(j.erro ?? "O Oráculo não respondeu.");
@@ -43,6 +46,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
       let resto = "";
       let novoId = threadId;
       let concluiu = false;
+      const selos: Selo[] = [];
       for (;;) {
         const { value, done } = await leitor.read();
         if (done) break;
@@ -54,10 +58,19 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
           if (ev.tipo === "inicio") {
             novoId = ev.threadId;
             setRestantes(ev.restantes);
+          } else if (ev.tipo === "acao") {
+            selos.push({ rotulo: ev.rotulo, href: ev.href });
+            setSelosPendentes([...selos]);
           } else if (ev.tipo === "fim") {
             concluiu = true;
-            setTrocas((t) => [...t, { pergunta: p, camadas: ev.camadas, texto: ev.texto, links: ev.links }]);
-          } else if (ev.tipo === "erro") throw new Error(ev.mensagem);
+            setTrocas((t) => [...t, { pergunta: p, camadas: ev.camadas, texto: ev.texto, links: ev.links, selos }]);
+          } else if (ev.tipo === "erro") {
+            if (selos.length === 0) throw new Error(ev.mensagem);
+            // Algo já foi escrito e a conversa foi guardada: mostra o que foi feito em vez de devolver a pergunta.
+            concluiu = true;
+            setTrocas((t) => [...t, { pergunta: p, camadas: null, texto: "A resposta foi interrompida.", links: [], selos }]);
+            setErro(ev.mensagem);
+          }
         }
       }
       if (!concluiu) throw new Error("A resposta foi interrompida. Tente novamente.");
@@ -71,6 +84,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
     } finally {
       enviando.current = false;
       setPendente(null);
+      setSelosPendentes([]);
     }
   }
 
@@ -111,12 +125,27 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
             <div className="oraculo-pergaminho">
               {t.camadas ? <Resposta camadas={t.camadas} verbetes={verbetes} links={t.links} /> : <MarkdownOraculo texto={t.texto} verbetes={verbetes} links={t.links} />}
             </div>
+            <Selos selos={t.selos} />
             <Link href={`/forum/novo?tipo=relato3h&texto=${encodeURIComponent(t.pergunta)}`} className="mt-3 inline-block text-sm text-cinza underline-offset-4 hover:text-pergaminho hover:underline">Publicar como relato no Fórum</Link>
           </li>
         ))}
-        {pendente && <li><p className="oraculo-pergunta font-leitura text-lg wrap-anywhere text-pergaminho">{pendente}</p></li>}
+        {pendente && <li><p className="oraculo-pergunta font-leitura text-lg wrap-anywhere text-pergaminho">{pendente}</p><Selos selos={selosPendentes} /></li>}
       </ol>
       {trocas.length > 0 && <div className="mt-7">{campo}</div>}
     </div>
+  );
+}
+
+/** O que Anúbis fez no app durante a resposta, discreto, com o caminho para ver. */
+function Selos({ selos }: { selos: Selo[] }) {
+  if (selos.length === 0) return null;
+  return (
+    <ul className="mt-3 space-y-1" aria-label="O que o Oráculo registrou">
+      {selos.map((s, i) => (
+        <li key={i} className="text-sm text-cinza">
+          <span aria-hidden="true">✧ </span>{s.rotulo} · <Link href={s.href} className="underline-offset-4 hover:text-pergaminho hover:underline">abrir</Link>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -1,31 +1,72 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
-import { executarBiblioteca, FERRAMENTA_BIBLIOTECA } from "./ferramentas";
+import type { ResultadoFerramenta } from "./ferramentas";
+import { SELOS_DE_ESCRITA } from "./selos";
 
 type Msg = Anthropic.Beta.BetaMessageParam;
 type Bloco = Anthropic.Beta.BetaContentBlock;
 
 export const MODELO = "claude-opus-5-5";
 const MAX_VOLTAS = 8;
+/** Uma resposta faz no máximo 2 escritas (caderno, carta do dia); as tentativas seguintes voltam com erro. */
+export const LIMITE_ESCRITAS = 2;
+const AVISO_LIMITE = `Limite de ${LIMITE_ESCRITAS} registros por resposta.`;
 
 export const RECUSA =
   "O Oráculo não vai responder a isso. Se você está passando por um momento difícil, não fique sozinho: o CVV atende 24 horas pelo telefone 188 (ou cvv.org.br), e em emergência ligue para o SAMU, 192.";
 
-export type Evento = { tipo: "texto"; t: string } | { tipo: "status"; t: string };
+export type Acao = { nome: string; rotulo: string; href: string };
+export type Evento = { tipo: "texto"; t: string } | { tipo: "status"; t: string } | ({ tipo: "acao" } & Acao);
 export type Resultado = {
   /** Mensagens do turno depois da pergunta (assistant, tool_result, …), para guardar e reenviar sem editar. */
   turno: Msg[];
   blocos: Bloco[];
   texto: string;
   recusou: boolean;
+  /** Escritas que deram certo neste turno (viram selos na conversa). */
+  acoes: Acao[];
   tokensEntrada: number;
   tokensSaida: number;
 };
 
+/** Ferramentas do cliente, criadas por pedido e presas à sessão do membro (`criarFerramentas`). */
+export type Ferramentas = {
+  definicoes: Anthropic.Beta.BetaTool[];
+  executar(nome: string, input: unknown): Promise<ResultadoFerramenta>;
+};
+
 /**
- * Um turno do Oráculo: stream do Claude com busca web (servidor) e buscar_biblioteca (aqui), repetindo enquanto
- * houver ferramenta a executar ou `pause_turn`. O histórico só cresce (raciocínio preservado); se algo mudar no
- * meio da conversa, `drop_block` descarta o raciocínio antigo em vez de falhar.
+ * Falha depois de uma escrita bem-sucedida: o que foi escrito já está no banco, então a rota guarda o turno
+ * parcial (para os selos) em vez de descartá-lo. `cause` é o erro original.
+ */
+export class ErroComTurno extends Error {
+  constructor(
+    cause: unknown,
+    readonly turno: Msg[],
+    readonly acoes: Acao[],
+    readonly tokensEntrada: number,
+    readonly tokensSaida: number,
+  ) {
+    super(cause instanceof Error ? cause.message : "O turno do Oráculo foi interrompido.", { cause });
+    this.name = "ErroComTurno";
+  }
+}
+
+/** Turno parcial seguro para reenviar: termina no último resultado de ferramenta, sem `assistant` pela metade. */
+function turnoParcial(turno: Msg[]): Msg[] {
+  const parcial = [...turno];
+  while (parcial.length > 0 && parcial[parcial.length - 1]!.role === "assistant") parcial.pop();
+  return parcial;
+}
+
+/**
+ * Um turno do Oráculo: stream do Claude com busca web (servidor) e as ferramentas injetadas (aqui), repetindo
+ * enquanto houver ferramenta a executar ou `pause_turn`. O histórico só cresce (raciocínio preservado); se algo
+ * mudar no meio da conversa, `drop_block` descarta o raciocínio antigo em vez de falhar.
+ *
+ * Chamadas paralelas rodam em ordem e voltam juntas numa só mensagem. Só executa com `stop_reason: "tool_use"`
+ * (com eager input streaming, uma resposta cortada pode trazer entrada incompleta). Escritas além de
+ * `LIMITE_ESCRITAS` voltam com `is_error`. Se algo falhar depois de uma escrita, lança `ErroComTurno`.
  */
 export async function* responder(opts: {
   cliente: Anthropic;
@@ -33,68 +74,81 @@ export async function* responder(opts: {
   pessoal: string;
   historico: Msg[];
   pergunta: string;
+  ferramentas: Ferramentas;
 }): AsyncGenerator<Evento, Resultado> {
   const turno: Msg[] = [];
   const blocos: Bloco[] = [];
   const textos: string[] = [];
+  const acoes: Acao[] = [];
+  let escritas = 0;
   let tokensEntrada = 0;
   let tokensSaida = 0;
   let terminou = false;
 
-  for (let volta = 0; volta < MAX_VOLTAS; volta++) {
-    const stream = opts.cliente.beta.messages.stream({
-      model: MODELO,
-      max_tokens: 32000,
-      betas: ["server-side-fallback-2026-07-01", "thinking-binding-controls-2026-08-01"],
-      fallbacks: "default",
-      thinking: { type: "adaptive", block_binding: { prefix_mismatch_behavior: "drop_block" } },
-      output_config: { effort: "medium" },
-      system: [
-        { type: "text", text: opts.sistemaFixo, cache_control: { type: "ephemeral" } },
-        { type: "text", text: opts.pessoal },
-      ],
-      tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 5 }, FERRAMENTA_BIBLIOTECA],
-      messages: [...opts.historico, { role: "user", content: opts.pergunta }, ...turno],
-    });
+  try {
+    for (let volta = 0; volta < MAX_VOLTAS; volta++) {
+      const stream = opts.cliente.beta.messages.stream({
+        model: MODELO,
+        max_tokens: 32000,
+        betas: ["server-side-fallback-2026-07-01", "thinking-binding-controls-2026-08-01"],
+        fallbacks: "default",
+        thinking: { type: "adaptive", block_binding: { prefix_mismatch_behavior: "drop_block" } },
+        output_config: { effort: "medium" },
+        system: [
+          { type: "text", text: opts.sistemaFixo, cache_control: { type: "ephemeral" } },
+          { type: "text", text: opts.pessoal },
+        ],
+        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 5 }, ...opts.ferramentas.definicoes],
+        messages: [...opts.historico, { role: "user", content: opts.pergunta }, ...turno],
+      });
 
-    let escreveuNestaVolta = false;
-    for await (const ev of stream) {
-      if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
-        if (!escreveuNestaVolta && textos.length > 0) yield { tipo: "texto", t: "\n\n" };
-        escreveuNestaVolta = true;
-        yield { tipo: "texto", t: ev.delta.text };
+      let escreveuNestaVolta = false;
+      for await (const ev of stream) {
+        if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
+          if (!escreveuNestaVolta && textos.length > 0) yield { tipo: "texto", t: "\n\n" };
+          escreveuNestaVolta = true;
+          yield { tipo: "texto", t: ev.delta.text };
+        }
       }
+      const msg = await stream.finalMessage();
+      tokensEntrada += msg.usage.input_tokens + (msg.usage.cache_read_input_tokens ?? 0) + (msg.usage.cache_creation_input_tokens ?? 0);
+      tokensSaida += msg.usage.output_tokens;
+
+      if (msg.stop_reason === "refusal") {
+        // Sem escrita, nada do turno fica; com escrita, o turno parcial fica para os selos.
+        return { turno: acoes.length > 0 ? turnoParcial(turno) : [], blocos, texto: RECUSA, recusou: true, acoes, tokensEntrada, tokensSaida };
+      }
+
+      blocos.push(...msg.content);
+      turno.push({ role: "assistant", content: msg.content });
+      const texto = msg.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+      if (texto.trim()) textos.push(texto);
+
+      if (msg.stop_reason === "pause_turn") continue;
+      const chamadas = msg.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
+      if (msg.stop_reason !== "tool_use" || chamadas.length === 0) {
+        terminou = msg.stop_reason === "end_turn";
+        break;
+      }
+
+      const resultados: Anthropic.Beta.BetaToolResultBlockParam[] = [];
+      for (const c of chamadas) {
+        const passou = Object.hasOwn(SELOS_DE_ESCRITA, c.name) && ++escritas > LIMITE_ESCRITAS;
+        const r: ResultadoFerramenta = passou ? { conteudo: AVISO_LIMITE, erro: true } : await opts.ferramentas.executar(c.name, c.input);
+        if (r.acao && !r.erro) {
+          acoes.push(r.acao);
+          yield { tipo: "acao", ...r.acao };
+        }
+        resultados.push({ type: "tool_result", tool_use_id: c.id, content: r.conteudo, is_error: r.erro });
+      }
+      turno.push({ role: "user", content: resultados });
     }
-    const msg = await stream.finalMessage();
-    tokensEntrada += msg.usage.input_tokens + (msg.usage.cache_read_input_tokens ?? 0) + (msg.usage.cache_creation_input_tokens ?? 0);
-    tokensSaida += msg.usage.output_tokens;
 
-    if (msg.stop_reason === "refusal") {
-      return { turno: [], blocos, texto: RECUSA, recusou: true, tokensEntrada, tokensSaida };
-    }
-
-    blocos.push(...msg.content);
-    turno.push({ role: "assistant", content: msg.content });
-    const texto = msg.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-    if (texto.trim()) textos.push(texto);
-
-    if (msg.stop_reason === "pause_turn") continue;
-    const chamadas = msg.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
-    if (msg.stop_reason !== "tool_use" || chamadas.length === 0) {
-      terminou = msg.stop_reason === "end_turn";
-      break;
-    }
-
-    turno.push({
-      role: "user",
-      content: chamadas.map((c) => {
-        const r = c.name === FERRAMENTA_BIBLIOTECA.name ? executarBiblioteca(c.input) : { conteudo: `Ferramenta desconhecida: ${c.name}`, erro: true };
-        return { type: "tool_result" as const, tool_use_id: c.id, content: r.conteudo, is_error: r.erro };
-      }),
-    });
+    if (!terminou) throw new Error("O Oráculo atingiu o limite de etapas antes de concluir.");
+    if (!textos.join("").trim()) throw new Error("O Oráculo retornou uma resposta vazia.");
+  } catch (e) {
+    if (acoes.length > 0) throw new ErroComTurno(e, turnoParcial(turno), acoes, tokensEntrada, tokensSaida);
+    throw e;
   }
-
-  if (!terminou) throw new Error("O Oráculo atingiu o limite de etapas antes de concluir.");
-  if (!textos.join("").trim()) throw new Error("O Oráculo retornou uma resposta vazia.");
-  return { turno, blocos, texto: textos.join("\n\n"), recusou: false, tokensEntrada, tokensSaida };
+  return { turno, blocos, texto: textos.join("\n\n"), recusou: false, acoes, tokensEntrada, tokensSaida };
 }
