@@ -1,10 +1,12 @@
 import { Vitrine } from "@/components/loja/Vitrine";
-import { PRODUTOS } from "@/lib/loja/produtos";
+import { produtosPublicados } from "@/lib/loja/consultas";
+import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Loja" };
 
 export default async function Loja({ searchParams }: { searchParams: Promise<{ produto?: string }> }) {
-  const { produto } = await searchParams;
+  const s = await exigirMembro();
+  const [{ produto }, produtos] = await Promise.all([searchParams, produtosPublicados(s.supabase)]);
   return (
     <div className="loja-pagina space-y-9">
       <header className="loja-hero vidro relative overflow-hidden px-7 py-10 sm:px-10 sm:py-14">
@@ -15,8 +17,8 @@ export default async function Loja({ searchParams }: { searchParams: Promise<{ p
           <p className="mt-5 max-w-[34ch] font-leitura text-xl leading-snug text-pergaminho/90">Boas compras</p>
         </div>
       </header>
-      <Vitrine key={produto ?? "vitrine"} produtos={PRODUTOS.filter((item) => Boolean(item.imagem))} produtoInicial={produto} />
-      <p className="border-t border-bronze/20 pt-5 text-sm leading-relaxed text-cinza">Os links levam à Shopee. Preços, disponibilidade e entrega são informados no anúncio. A Escola pode receber uma comissão pelas compras feitas através destes links.</p>
+      <Vitrine key={produto ?? "vitrine"} produtos={produtos} produtoInicial={produto} />
+      <p className="border-t border-bronze/20 pt-5 text-sm leading-relaxed text-cinza">Os links levam a lojas parceiras, como a Shopee. Preços, disponibilidade e entrega são informados no anúncio de cada loja. A Escola pode receber uma comissão pelas compras feitas através destes links.</p>
     </div>
   );
 }

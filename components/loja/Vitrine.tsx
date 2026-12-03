@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Produto } from "@/lib/loja/produtos";
+import type { Produto } from "@/lib/loja/produto";
 
 function FotoProduto({ produto, grande = false, aoFalhar }: { produto: Produto; grande?: boolean; aoFalhar?: () => void }) {
   const [falhou, setFalhou] = useState(false);
@@ -21,7 +21,7 @@ export function Vitrine({ produtos, produtoInicial }: { produtos: Produto[]; pro
   useEffect(() => {
     if (produtoInicial && produtos.some((p) => p.id === produtoInicial) && dialogo.current && !dialogo.current.open) dialogo.current.showModal();
   }, [produtoInicial, produtos]);
-  const fotos = selecionado?.galeria?.length ? selecionado.galeria : selecionado?.imagem ? [selecionado.imagem] : [];
+  const fotos = selecionado?.galeria ?? [];
   return (
     <div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -35,7 +35,7 @@ export function Vitrine({ produtos, produtoInicial }: { produtos: Produto[]; pro
           <div className="flex min-h-48 flex-col p-5">
             <h2 className="font-titulo text-lg leading-snug text-ouro">{p.nome}</h2>
             <p className="mt-2 flex-1 font-leitura text-lg leading-snug text-pergaminho/90">{p.descricao}</p>
-            <a href={p.afiliado} target="_blank" rel="noopener noreferrer sponsored" className="loja-acao mt-5 inline-flex items-center justify-between gap-2 py-3 font-titulo text-sm text-ouro"><span>Ver na Shopee</span><span aria-hidden>↗</span></a>
+            <a href={p.link} target="_blank" rel="noopener noreferrer sponsored" className="loja-acao mt-5 inline-flex items-center justify-between gap-2 py-3 font-titulo text-sm text-ouro"><span>{p.botao}</span><span aria-hidden>↗</span></a>
           </div>
         </li>)}
       </ul>
@@ -51,7 +51,7 @@ export function Vitrine({ produtos, produtoInicial }: { produtos: Produto[]; pro
             <h2 id="loja-detalhe-titulo" className="mt-2 font-titulo text-2xl leading-snug text-ouro">{selecionado.nome}</h2>
             <p className="mt-3 font-leitura text-xl text-pergaminho/90">{selecionado.descricao}</p>
             <p className="mt-4 text-sm text-cinza">Confira preço, variações e entrega no anúncio da Shopee.</p>
-            <a href={selecionado.afiliado} target="_blank" rel="noopener noreferrer sponsored" className="loja-acao mt-5 py-3 font-titulo text-sm text-ouro">Ver na Shopee ↗</a>
+            <a href={selecionado.link} target="_blank" rel="noopener noreferrer sponsored" className="loja-acao mt-5 py-3 font-titulo text-sm text-ouro">{selecionado.botao} ↗</a>
           </div>
         </div>}
       </dialog>

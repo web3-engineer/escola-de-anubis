@@ -14,6 +14,15 @@ export const POST = handleSchedule(async () => {
   if (!url || !chave) throw new Error("Banco de avisos não configurado");
   const sb = createClient(url, chave, { auth: { persistSession: false } });
   const agora = new Date();
+  const { data: catalogo, error: erroCatalogo } = await sb.from("loja_produtos").select("id, legado_id, nome, imagens").eq("publicado", true);
+  if (erroCatalogo) throw erroCatalogo;
+  const publicados = ((catalogo ?? []) as { id: string; legado_id: string | null; nome: string; imagens: string[] }[])
+    .filter((p) => p.imagens.length > 0)
+    .map((p) => ({ id: p.legado_id ?? p.id, nome: p.nome }));
+  if (!publicados.length) {
+    console.info("Ciclo de sugestões: nenhum produto publicado");
+    return;
+  }
   let enviados = 0;
   // Paginação impede que a execução ignore membros ao crescer o número de inscritos.
   for (let offset = 0; ; offset += 200) {
@@ -39,7 +48,7 @@ export const POST = handleSchedule(async () => {
         const meus = avisos.filter((a) => a.user_id === p.user_id);
         const ultimo = meus.filter((a) => a.tipo === "loja").sort((a, b) => b.criada_em.localeCompare(a.criada_em))[0];
         const pushHoje = meus.some((a) => a.push_em && DateTime.fromISO(a.push_em).setZone(p.fuso_iana).hasSame(local, "day"));
-        const sugestao = recomendarProduto(agora, { userId: p.user_id, fuso: p.fuso_iana, inicio: p.silencio_inicio, fim: p.silencio_fim, ativo: true, ultimoAviso: ultimo?.criada_em ?? null, pushHoje });
+        const sugestao = recomendarProduto(agora, { userId: p.user_id, fuso: p.fuso_iana, inicio: p.silencio_inicio, fim: p.silencio_fim, ativo: true, ultimoAviso: ultimo?.criada_em ?? null, pushHoje }, publicados);
         if (!sugestao) continue;
         const { error: gravar } = await sb.from("notificacoes").insert({ user_id: p.user_id, ...sugestao });
         if (gravar?.code === "23505") continue;
