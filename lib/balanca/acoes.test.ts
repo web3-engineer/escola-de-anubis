@@ -1,11 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const rpc = vi.fn();
-vi.mock("@/lib/sessao", () => ({ exigirMembro: vi.fn(async () => ({ supabase: { rpc }, user: { id: "u1" } })) }));
+/** delete().eq().select() do Supabase: registra o id e devolve o resultado dado. */
+const apagar = { id: null as string | null, resultado: { data: [] as unknown[] | null, error: null as { message: string } | null } };
+const from = vi.fn(() => ({
+  delete: () => ({
+    eq: (_col: string, id: string) => {
+      apagar.id = id;
+      return { select: async () => apagar.resultado };
+    },
+  }),
+}));
+vi.mock("@/lib/sessao", () => ({ exigirMembro: vi.fn(async () => ({ supabase: { rpc, from }, user: { id: "u1" } })) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { revalidatePath } from "next/cache";
-import { gravarPesagem, type Resposta } from "./acoes";
+import { apagarPesagem, gravarPesagem, type Resposta } from "./acoes";
 
 const respostas: Resposta[] = [
   { n: 1, peso: "leve", linha: "  oi  " },
@@ -18,6 +28,9 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-12-03T15:00:00Z"));
   rpc.mockReset();
+  from.mockClear();
+  apagar.id = null;
+  apagar.resultado = { data: [], error: null };
   vi.mocked(revalidatePath).mockClear();
 });
 
@@ -72,5 +85,36 @@ describe("gravarPesagem", () => {
     const r = await gravarPesagem("2026-12-03", "Marte/Fobos", respostas);
     expect(r).toEqual({ ok: false, erro: "Não reconheci o fuso horário do seu aparelho." });
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("apagarPesagem", () => {
+  const ID = "123e4567-e89b-12d3-a456-426614174000";
+
+  it("id inválido não chega ao banco", async () => {
+    expect(await apagarPesagem("nao-e-uuid")).toEqual({ ok: false, erro: "Pesagem inválida." });
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it("apaga pelo RLS e revalida o histórico e a balança", async () => {
+    apagar.resultado = { data: [{ id: ID }], error: null };
+    expect(await apagarPesagem(ID)).toEqual({ ok: true });
+    expect(from).toHaveBeenCalledWith("pesagens");
+    expect(apagar.id).toBe(ID);
+    expect(revalidatePath).toHaveBeenCalledWith("/balanca/historico");
+    expect(revalidatePath).toHaveBeenCalledWith("/balanca");
+  });
+
+  it("nada apagado (a de hoje, ou de outra pessoa): avisa sem revalidar", async () => {
+    apagar.resultado = { data: [], error: null };
+    expect(await apagarPesagem(ID)).toEqual({ ok: false, erro: "A pesagem de hoje fica na balança até o dia virar." });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("erro do banco vira português, nunca o texto do banco", async () => {
+    apagar.resultado = { data: null, error: { message: "permission denied for table pesagens" } };
+    const r = await apagarPesagem(ID);
+    expect(r).toEqual({ ok: false, erro: "Não consegui apagar agora. Tente de novo em instantes." });
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

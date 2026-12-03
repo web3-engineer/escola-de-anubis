@@ -61,3 +61,19 @@ export async function gravarPesagem(diaDaPagina: string, fuso: string, respostas
   revalidatePath("/templo");
   return { ok: true, pesagem };
 }
+
+/**
+ * Apaga uma pesagem de um dia anterior (privacidade), como o diário de cartas. O RLS só deixa apagar as próprias e
+ * recusa a de hoje (apagá-la reabriria a pesagem e a leitura do dia). O ciclo não volta: o contador é do banco.
+ */
+export async function apagarPesagem(id: string): Promise<{ ok: boolean; erro?: string }> {
+  const s = await exigirMembro();
+  const v = z.string().uuid().safeParse(id);
+  if (!v.success) return { ok: false, erro: "Pesagem inválida." };
+  const { data, error } = await s.supabase.from("pesagens").delete().eq("id", v.data).select("id");
+  if (error) return { ok: false, erro: "Não consegui apagar agora. Tente de novo em instantes." };
+  if (!data?.length) return { ok: false, erro: "A pesagem de hoje fica na balança até o dia virar." };
+  revalidatePath("/balanca/historico");
+  revalidatePath("/balanca");
+  return { ok: true };
+}

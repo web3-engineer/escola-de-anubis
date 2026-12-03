@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { DateTime } from "luxon";
+import { ApagarPesagem } from "@/components/balanca/ApagarPesagem";
 import { Prato } from "@/components/balanca/Prato";
 import { Painel } from "@/components/ui/Painel";
 import { listarDeclaracoes } from "@/lib/balanca/declaracoes";
 import { listarPesagens } from "@/lib/balanca/consultas";
 import { textoDaBalanca } from "@/lib/balanca/inclinacao";
 import { pesos, resumoPorDeclaracao } from "@/lib/balanca/resumo";
+import { diaLocal } from "@/lib/ritual/dia";
 import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Pesagens anteriores" };
@@ -13,11 +15,21 @@ export const metadata = { title: "Pesagens anteriores" };
 const DIAS = 90;
 const dia = (iso: string) => DateTime.fromISO(iso).setLocale("pt-BR").toFormat("d 'de' LLLL 'de' yyyy");
 
+/** Dia anterior ao de hoje no fuso em que a pesagem foi feita (a mesma regra do RLS que deixa apagar). */
+function ehDeDiaAnterior(p: { dia: string; fuso_iana: string }, agora: Date): boolean {
+  try {
+    return p.dia < diaLocal(agora, p.fuso_iana);
+  } catch {
+    return false;
+  }
+}
+
 export default async function HistoricoPage() {
   const s = await exigirMembro();
   const pesagens = await listarPesagens(s.supabase, DIAS);
   const declaracoes = listarDeclaracoes();
   const resumo = resumoPorDeclaracao(pesagens);
+  const agora = new Date();
   return (
     <div className="mx-auto max-w-2xl space-y-10">
       <header className="text-center">
@@ -53,6 +65,11 @@ export default async function HistoricoPage() {
                         </ul>
                       ) : (
                         <p className="mt-2 text-sm text-cinza">Sem linhas escritas neste dia.</p>
+                      )}
+                      {ehDeDiaAnterior(p, agora) && (
+                        <p className="mt-3">
+                          <ApagarPesagem id={p.id} dia={dia(p.dia)} />
+                        </p>
                       )}
                     </div>
                   </Painel>
