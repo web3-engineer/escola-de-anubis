@@ -74,6 +74,8 @@ export function excluirSuspensos(prefs: LinhaPrefs[], suspensos: string[]): Linh
 
 /** O baralho só reabre 18 horas depois da última tiragem (regra do banco); até lá, lembrar do ritual seria um convite recusado. */
 const INTERVALO_MS = 18 * 3600 * 1000;
+/** Uma pesagem nova só abre 12 horas depois da anterior (regra de `pesagem_gravar`). */
+const INTERVALO_PESAGEM_MS = 12 * 3600 * 1000;
 
 /** Junta as linhas do banco de UMA pessoa. "Hoje" é o dia local dela (fuso do aparelho), não o UTC. */
 export function montarCandidato(agora: Date, p: LinhaPrefs, inscricoes: LinhaInscricao[], avisos: LinhaAviso[], tiragens: LinhaTiragem[], pesagens: LinhaPesagem[]): Candidato {
@@ -91,8 +93,9 @@ export function montarCandidato(agora: Date, p: LinhaPrefs, inscricoes: LinhaIns
     },
     // "Sem ritual disponível": já tirou hoje OU ainda está dentro das 18 horas (a tiragem de 23:00 não pode ser lembrada às 09:00).
     temTiragemHoje: tiragens.some((t) => t.user_id === p.user_id && (t.dia === hoje || agora.getTime() - new Date(t.criado_em).getTime() < INTERVALO_MS)),
-    // `dia` da pesagem já é a data local de quem pesou.
-    temPesagemHoje: pesagens.some((x) => x.user_id === p.user_id && x.dia === hoje),
+    // `dia` da pesagem já é a data local de quem pesou. Dentro das 12 horas a balança ainda está fechada: quem pesou
+    // às 23:00 não é chamado às 09:00 para uma pesagem que o banco recusaria.
+    temPesagemHoje: pesagens.some((x) => x.user_id === p.user_id && (x.dia === hoje || agora.getTime() - Date.parse(x.criado_em) < INTERVALO_PESAGEM_MS)),
     jaAvisadoHoje: {
       ritual: meus.some((a) => a.tipo === "ritual"),
       ceu: meus.some((a) => a.tipo === "ceu"),

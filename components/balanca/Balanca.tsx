@@ -14,6 +14,8 @@ import { pesos } from "@/lib/balanca/resumo";
 import { Prato } from "./Prato";
 
 const LIMITE = 3;
+/** Uma pesagem nova só abre 12 horas depois da anterior (regra de `pesagem_gravar`). */
+const INTERVALO_MS = 12 * 3600 * 1000;
 const ESGOTADO = "Anúbis já leu seu coração três vezes hoje.";
 type Evento = { tipo: "texto"; t: string } | { tipo: "fim"; texto: string; restantes: number; recusou: boolean } | { tipo: "erro"; mensagem: string; restantes?: number };
 type Edicao = { peso?: "leve" | "pesa"; linha?: string };
@@ -25,10 +27,23 @@ export function diaPorExtenso(dia: string): string {
 
 /**
  * A pesagem de hoje. O servidor entrega a última pesagem e os dois trios possíveis; o cliente decide, pelo fuso do
- * aparelho, se a última é de hoje (mostra e deixa corrigir) ou se começa a próxima em branco.
+ * aparelho, se a última é de hoje (mostra e deixa corrigir) ou se começa a próxima em branco. Se a última é de outro
+ * dia mas tem menos de 12 horas, o banco recusaria uma nova: mostra a hora em que a balança reabre.
  */
-export function Balanca({ ultima, trioUltima, trioProxima }: { ultima: Pesagem | null; trioUltima: Declaracao[] | null; trioProxima: Declaracao[] }) {
+export function Balanca({
+  ultima,
+  ultimaCriadaEm,
+  trioUltima,
+  trioProxima,
+}: {
+  ultima: Pesagem | null;
+  /** `criado_em` da última pesagem (ISO), para a regra das 12 horas. */
+  ultimaCriadaEm: string | null;
+  trioUltima: Declaracao[] | null;
+  trioProxima: Declaracao[];
+}) {
   const local = useDiaLocal();
+  const [abertaEm] = useState(() => Date.now());
   const [salva, setSalva] = useState<Pesagem | null>(null);
   const [edicoes, setEdicoes] = useState<Record<number, Edicao>>({});
   const [leitura, setLeitura] = useState<string | null>(null);
@@ -53,6 +68,24 @@ export function Balanca({ ultima, trioUltima, trioProxima }: { ultima: Pesagem |
   const completo = trioAtual.every((d) => valor(d.n).peso);
   const textoLeitura = leitura ?? atual?.leitura ?? null;
   const [a, b] = [trioAtual[0].n, trioAtual[trioAtual.length - 1].n];
+  const reabre = !atual && ultimaCriadaEm ? Date.parse(ultimaCriadaEm) + INTERVALO_MS : null;
+
+  if (reabre !== null && reabre > abertaEm) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-8">
+        <header className="text-center">
+          <p className="font-titulo text-[0.78rem] tracking-[0.22em] text-brasa">A BALANÇA</p>
+          <h1 className="mt-1 font-titulo text-[1.6rem] text-ouro">Pesagem de {diaPorExtenso(local.hoje)}</h1>
+        </header>
+        <Painel>
+          <p role="status" className="text-center font-leitura text-xl text-pergaminho/95">
+            A próxima pesagem abre às {DateTime.fromMillis(reabre, { zone: local.fuso }).toFormat("HH:mm")}.
+          </p>
+        </Painel>
+        <p className="text-center"><Link href="/balanca/historico" className="font-titulo text-sm text-ouro underline-offset-4 hover:underline">Ver pesagens anteriores</Link></p>
+      </div>
+    );
+  }
 
   async function lerStream(pesagemId: string) {
     const res = await fetch("/api/balanca/leitura", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pesagemId }) });

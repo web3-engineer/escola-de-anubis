@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Declaracao } from "@/lib/balanca/declaracoes";
 import type { Pesagem } from "@/lib/balanca/acoes";
+import { DateTime } from "luxon";
 import { diaLocal } from "@/lib/ritual/dia";
 
 const gravarPesagem = vi.fn();
@@ -29,8 +30,8 @@ let el: HTMLDivElement;
 beforeEach(() => { gravarPesagem.mockReset(); el = document.createElement("div"); document.body.appendChild(el); root = createRoot(el); });
 afterEach(() => { act(() => root.unmount()); el.remove(); vi.unstubAllGlobals(); });
 
-const render = (props: { ultima: Pesagem | null }) =>
-  act(() => root.render(createElement(Balanca, { ultima: props.ultima, trioUltima: props.ultima ? trio : null, trioProxima: proximo })));
+const render = (props: { ultima: Pesagem | null; criadaEm?: string | null }) =>
+  act(() => root.render(createElement(Balanca, { ultima: props.ultima, ultimaCriadaEm: props.criadaEm ?? null, trioUltima: props.ultima ? trio : null, trioProxima: proximo })));
 const botao = () => [...el.querySelectorAll("button")].find((b) => b.textContent === "Pôr na balança")!;
 const marcar = (n: number, valor: "leve" | "pesa") => act(() => { (el.querySelector(`input[name="peso-${n}"][value="${valor}"]`) as HTMLInputElement).click(); });
 const ndjson = (eventos: object[]) => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(eventos.map((e) => JSON.stringify(e)).join("\n") + "\n")); c.close(); } }), { status: 200 });
@@ -84,6 +85,32 @@ describe("A Balança", () => {
     await act(async () => { botao().click(); await Promise.resolve(); });
     await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
     expect(el.textContent).toContain("Anúbis ainda não foi desperto");
+  });
+
+  it("última pesagem de ontem com menos de 12 horas: mostra quando a balança reabre, sem formulário", () => {
+    const ontem = DateTime.now().setZone(fuso).minus({ days: 1 }).toISODate()!;
+    const criada = Date.now() - 3600 * 1000;
+    render({ ultima: pesagem({ dia: ontem }), criadaEm: new Date(criada).toISOString() });
+    const hora = DateTime.fromMillis(criada + 12 * 3600 * 1000, { zone: fuso }).toFormat("HH:mm");
+    expect(hora).toMatch(/^\d{2}:\d{2}$/);
+    expect(el.textContent).toContain(`A próxima pesagem abre às ${hora}.`);
+    expect(el.querySelector('a[href="/balanca/historico"]')).not.toBeNull();
+    expect(el.querySelector("form")).toBeNull();
+    expect(el.querySelectorAll('input[type="radio"]').length).toBe(0);
+  });
+
+  it("última pesagem de ontem com mais de 12 horas: a próxima pesagem abre normalmente", () => {
+    const ontem = DateTime.now().setZone(fuso).minus({ days: 1 }).toISODate()!;
+    render({ ultima: pesagem({ dia: ontem }), criadaEm: new Date(Date.now() - 13 * 3600 * 1000).toISOString() });
+    expect(el.textContent).not.toContain("A próxima pesagem abre");
+    expect(el.textContent).toContain("declarações 4 a 6");
+    expect(botao()).toBeDefined();
+  });
+
+  it("a pesagem de hoje continua corrigível mesmo criada há pouco", () => {
+    render({ ultima: pesagem(), criadaEm: new Date().toISOString() });
+    expect(el.textContent).not.toContain("A próxima pesagem abre");
+    expect(botao()).toBeDefined();
   });
 
   it("mostra o erro da gravação", async () => {

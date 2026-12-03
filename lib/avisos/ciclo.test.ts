@@ -157,13 +157,28 @@ describe("montarCandidato", () => {
 
 describe("montarCandidato: balança", () => {
   const prefs = { user_id: "u1", fuso_iana: "America/Sao_Paulo", lembrete_ativo: true, lembrete_hora: "09:00:00", silencio_inicio: "22:00:00", silencio_fim: "08:00:00", ceu_ativo: false };
-  const pes = (user_id: string, dia: string) => ({ user_id, dia, criado_em: `${dia}T15:00:00Z` });
+  const pes = (user_id: string, dia: string, criado_em = `${dia}T15:00:00Z`) => ({ user_id, dia, criado_em });
 
   it("a pesagem conta pelo dia local (dia já é a data local)", () => {
     // 02:00Z de 19/11 ainda é 18/11 em São Paulo
     const tarde = new Date("2026-11-19T02:00:00Z");
-    expect(montarCandidato(tarde, prefs, [], [], [], [pes("u1", "2026-11-18")]).temPesagemHoje).toBe(true);
-    expect(montarCandidato(tarde, prefs, [], [], [], [pes("u1", "2026-11-19")]).temPesagemHoje).toBe(false);
+    expect(montarCandidato(tarde, prefs, [], [], [], [pes("u1", "2026-11-18", "2026-11-18T13:00:00Z")]).temPesagemHoje).toBe(true);
+    // 19/11 em Kiritimati (UTC+14), pesada há mais de 12 horas: não é o dia de hoje em São Paulo
+    expect(montarCandidato(tarde, prefs, [], [], [], [pes("u1", "2026-11-19", "2026-11-18T11:00:00Z")]).temPesagemHoje).toBe(false);
+  });
+
+  it("quem pesou há menos de 12 horas não é lembrado, mesmo que o dia local já tenha virado", () => {
+    // pesou às 23:00 de 18/11 em São Paulo (02:00Z); "agora" é 09:00 de 19/11: a balança só reabre às 14:00.
+    expect(montarCandidato(agora, prefs, [], [], [], [pes("u1", "2026-11-18", "2026-11-19T02:00:00Z")]).temPesagemHoje).toBe(true);
+  });
+
+  it("com mais de 12 horas e de outro dia, o lembrete da balança vale", () => {
+    // pesou às 20:00 de 18/11 em São Paulo (23:00Z): 13 horas antes das 09:00 de 19/11.
+    expect(montarCandidato(agora, prefs, [], [], [], [pes("u1", "2026-11-18", "2026-11-18T23:00:00Z")]).temPesagemHoje).toBe(false);
+  });
+
+  it("a pesagem recente de outra pessoa não conta", () => {
+    expect(montarCandidato(agora, prefs, [], [], [], [pes("outro", "2026-11-18", "2026-11-19T02:00:00Z")]).temPesagemHoje).toBe(false);
   });
 
   it("pesagem de outra pessoa ou de ontem não conta", () => {
