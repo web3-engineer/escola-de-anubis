@@ -1,4 +1,4 @@
-import type Anthropic from "@anthropic-ai/sdk";
+import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 import { executarBiblioteca, FERRAMENTA_BIBLIOTECA, type ResultadoFerramenta } from "./ferramentas";
 import { ErroComTurno, RECUSA, responder, type Evento, type Ferramentas, type Resultado } from "./motor";
@@ -7,7 +7,7 @@ type Resposta = { content: unknown[]; stop_reason: string } | Error;
 
 /** Cliente falso: cada chamada a stream() devolve a próxima resposta, emitindo os deltas de texto. */
 function clienteFalso(respostas: Resposta[]) {
-  const pedidos: { messages: unknown[]; tools: { name: string }[] }[] = [];
+  const pedidos: { messages: unknown[]; tools: { name: string; eager_input_streaming?: boolean }[] }[] = [];
   const cliente = {
     beta: {
       messages: {
@@ -178,6 +178,70 @@ describe("motor do Oráculo", () => {
     const falha = new Error("caiu");
     const { cliente } = clienteFalso([falha]);
     await expect(rodar(cliente)).rejects.toBe(falha);
+  });
+
+  const recusa400 = () => new Anthropic.BadRequestError(400, { type: "error", error: { type: "invalid_request_error", message: "tools.1: schema inválido" } }, "tools.1: schema inválido", new Headers());
+
+  it("400 no primeiro pedido com ferramentas novas: repete só com web_search e a Biblioteca e termina", async () => {
+    const erro = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { cliente, pedidos } = clienteFalso([recusa400(), { content: [{ type: "text", text: "Resposta." }], stop_reason: "end_turn" }]);
+    const { r } = await rodar(cliente);
+    expect(pedidos).toHaveLength(2);
+    expect(pedidos[0]!.tools.map((t) => t.name)).toEqual(["web_search", "buscar_biblioteca", "guardar_no_caderno", "anotar_carta_do_dia"]);
+    expect(pedidos[1]!.tools.map((t) => t.name)).toEqual(["web_search", "buscar_biblioteca"]);
+    // A Biblioteca volta como era antes do harness, sem eager_input_streaming.
+    expect(pedidos[1]!.tools[1]).not.toHaveProperty("eager_input_streaming");
+    expect(r.texto).toBe("Resposta.");
+    expect(erro).toHaveBeenCalledWith("[oraculo] ferramentas novas recusadas pela API", expect.stringContaining("schema inválido"));
+    erro.mockRestore();
+  });
+
+  it("depois do recuo, as voltas seguintes seguem só com as ferramentas básicas e despacham pela Biblioteca", async () => {
+    const erro = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { cliente, pedidos } = clienteFalso([
+      recusa400(),
+      { content: [{ type: "tool_use", id: "t1", name: "buscar_biblioteca", input: { consulta: "vontade" } }], stop_reason: "tool_use" },
+      { content: [{ type: "text", text: "A Lei." }], stop_reason: "end_turn" },
+    ]);
+    const f = ferramentasFalsas();
+    const { r } = await rodar(cliente, f);
+    expect(f.executar).toHaveBeenCalledWith("buscar_biblioteca", { consulta: "vontade" });
+    expect(pedidos[2]!.tools.map((t) => t.name)).toEqual(["web_search", "buscar_biblioteca"]);
+    expect(r.texto).toBe("A Lei.");
+    erro.mockRestore();
+  });
+
+  it("um segundo 400 (já sem as ferramentas novas) propaga", async () => {
+    const erro = vi.spyOn(console, "error").mockImplementation(() => {});
+    const segundo = recusa400();
+    const { cliente, pedidos } = clienteFalso([recusa400(), segundo]);
+    await expect(rodar(cliente)).rejects.toBe(segundo);
+    expect(pedidos).toHaveLength(2);
+    erro.mockRestore();
+  });
+
+  it("400 sem ferramentas novas no pedido não repete", async () => {
+    const primeiro = recusa400();
+    const { cliente, pedidos } = clienteFalso([primeiro]);
+    await expect(rodar(cliente, { definicoes: [FERRAMENTA_BIBLIOTECA], executar: vi.fn() })).rejects.toBe(primeiro);
+    expect(pedidos).toHaveLength(1);
+  });
+
+  it("400 numa volta seguinte não repete", async () => {
+    const depois = recusa400();
+    const { cliente, pedidos } = clienteFalso([
+      { content: [{ type: "tool_use", id: "t1", name: "buscar_biblioteca", input: { consulta: "vontade" } }], stop_reason: "tool_use" },
+      depois,
+    ]);
+    await expect(rodar(cliente)).rejects.toBe(depois);
+    expect(pedidos).toHaveLength(2);
+  });
+
+  it("outros erros da API no primeiro pedido não repetem", async () => {
+    const falha = new Anthropic.InternalServerError(500, { type: "error" }, "caiu", new Headers());
+    const { cliente, pedidos } = clienteFalso([falha]);
+    await expect(rodar(cliente)).rejects.toBe(falha);
+    expect(pedidos).toHaveLength(1);
   });
 
   it("recusa depois de uma escrita devolve o turno parcial para guardar", async () => {

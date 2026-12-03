@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import type { Mapa } from "@/lib/astro/tipos";
 import { separarCamadas } from "@/lib/oraculo/camadas";
@@ -105,98 +105,108 @@ export async function POST(req: NextRequest) {
   const enc = new TextEncoder();
   // Falso quando a pessoa foi embora: o stream foi cancelado ou um enqueue falhou.
   let aberto = true;
-  const corpoStream = new ReadableStream({
+  let ctrl!: ReadableStreamDefaultController<Uint8Array>;
+  const corpoStream = new ReadableStream<Uint8Array>({
+    start(c) {
+      ctrl = c;
+    },
     cancel() {
       aberto = false;
     },
-    async start(ctrl) {
-      const enviar = (o: object) => {
-        if (!aberto) return;
+  });
+  const enviar = (o: object) => {
+    if (!aberto) return;
+    try {
+      ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
+    } catch {
+      aberto = false;
+    }
+  };
+
+  /**
+   * O turno corre fora do stream e fica registrado em `after`: se a pessoa sai depois de uma escrita, o resto das
+   * voltas e a gravação em oracle_messages terminam mesmo com a resposta encerrada (na Vercel, via waitUntil).
+   */
+  const trabalho = (async () => {
+    enviar({ tipo: "inicio", threadId, restantes });
+    /**
+     * Algo já foi escrito no app e o turno não terminou: guarda a pergunta e o turno parcial (que termina num
+     * tool_result) para os selos voltarem ao recarregar. Um turno recusado continua fora do histórico do modelo.
+     */
+    const guardarInterrompida = async (turno: Resultado["turno"], texto: string, tokensEntrada: number, tokensSaida: number, noHistorico: boolean) => {
+      const { error } = await s.supabase.from("oracle_messages").insert([
+        { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta, no_historico: noHistorico },
+        { thread_id: threadId, user_id: s.user.id, papel: "assistant", conteudo: turno, texto, links_validos: [], no_historico: noHistorico, tokens_entrada: tokensEntrada, tokens_saida: tokensSaida },
+      ]);
+      if (error) console.error("[oraculo] Falha ao salvar o turno interrompido", error);
+      else await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
+    };
+    try {
+      const gerador = responder({
+        cliente,
+        sistemaFixo: sistemaFixo(),
+        pessoal: `${contextoPessoal(s.perfil.nome_exibicao, mapa, s.perfil.capitulo ?? 1, tiragem)}\n\n${ceuAtual}`,
+        historico,
+        pergunta,
+        ferramentas,
+      });
+      const r = await consumirTurno(gerador, enviar, () => aberto);
+      if (!r) return; // Saiu antes de qualquer escrita: nada a guardar.
+      if (r.recusou && r.acoes.length > 0) {
+        // Recusa depois de uma escrita: guarda o turno parcial com a própria recusa (CVV), fora do histórico.
+        await guardarInterrompida(r.turno, r.texto, r.tokensEntrada, r.tokensSaida, false);
+        enviar({ tipo: "fim", texto: r.texto, camadas: separarCamadas(r.texto), recusou: true, links: [] });
+        return;
+      }
+      const permitidas = new Set([...linksDaConversa, ...urlsPermitidas(r.blocos), ...REFERENCIAS_ASTROLOGICAS.map((r) => r.fonte)]);
+      const texto = limparLinks(r.texto, permitidas);
+
+      const { error: erroAoSalvar } = await s.supabase.from("oracle_messages").insert([
+        { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta, no_historico: !r.recusou },
+        {
+          thread_id: threadId,
+          user_id: s.user.id,
+          papel: "assistant",
+          conteudo: r.turno,
+          texto,
+          links_validos: [...urlsPermitidas(r.blocos)],
+          no_historico: !r.recusou,
+          tokens_entrada: r.tokensEntrada,
+          tokens_saida: r.tokensSaida,
+        },
+      ]);
+      if (erroAoSalvar) {
+        console.error("[oraculo] Falha ao salvar a conversa", erroAoSalvar);
+        enviar({
+          tipo: "erro",
+          mensagem: r.acoes.length > 0 ? "Não foi possível salvar a resposta, mas o que o Oráculo registrou ficou guardado." : "Não foi possível salvar a resposta. Sua pergunta foi preservada para tentar novamente.",
+        });
+        return;
+      }
+      await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
+      enviar({ tipo: "fim", texto, camadas: separarCamadas(texto), recusou: r.recusou, links: [...permitidas] });
+    } catch (e) {
+      if (e instanceof ErroComTurno) await guardarInterrompida(e.turno, INTERROMPIDA, e.tokensEntrada, e.tokensSaida, true);
+      const causa = e instanceof ErroComTurno ? e.cause : e;
+      const msg =
+        causa instanceof Anthropic.RateLimitError
+          ? "O Oráculo está sobrecarregado. Tente de novo em um minuto."
+          : causa instanceof Anthropic.APIError
+            ? "O Oráculo não conseguiu responder agora. Tente de novo."
+            : "A conexão com o Oráculo caiu. Tente de novo.";
+      console.error("[oraculo]", e);
+      enviar({ tipo: "erro", mensagem: msg });
+    } finally {
+      if (aberto) {
         try {
-          ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
+          ctrl.close();
         } catch {
           aberto = false;
         }
-      };
-      enviar({ tipo: "inicio", threadId, restantes });
-      /**
-       * Algo já foi escrito no app e o turno não terminou: guarda a pergunta e o turno parcial (que termina num
-       * tool_result) para os selos voltarem ao recarregar. Um turno recusado continua fora do histórico do modelo.
-       */
-      const guardarInterrompida = async (turno: Resultado["turno"], texto: string, tokensEntrada: number, tokensSaida: number, noHistorico: boolean) => {
-        const { error } = await s.supabase.from("oracle_messages").insert([
-          { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta, no_historico: noHistorico },
-          { thread_id: threadId, user_id: s.user.id, papel: "assistant", conteudo: turno, texto, links_validos: [], no_historico: noHistorico, tokens_entrada: tokensEntrada, tokens_saida: tokensSaida },
-        ]);
-        if (error) console.error("[oraculo] Falha ao salvar o turno interrompido", error);
-        else await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
-      };
-      try {
-        const gerador = responder({
-          cliente,
-          sistemaFixo: sistemaFixo(),
-          pessoal: `${contextoPessoal(s.perfil.nome_exibicao, mapa, s.perfil.capitulo ?? 1, tiragem)}\n\n${ceuAtual}`,
-          historico,
-          pergunta,
-          ferramentas,
-        });
-        const r = await consumirTurno(gerador, enviar, () => aberto);
-        if (!r) return; // Saiu antes de qualquer escrita: nada a guardar.
-        if (r.recusou && r.acoes.length > 0) {
-          // Recusa depois de uma escrita: guarda o turno parcial com a própria recusa (CVV), fora do histórico.
-          await guardarInterrompida(r.turno, r.texto, r.tokensEntrada, r.tokensSaida, false);
-          enviar({ tipo: "fim", texto: r.texto, camadas: separarCamadas(r.texto), recusou: true, links: [] });
-          return;
-        }
-        const permitidas = new Set([...linksDaConversa, ...urlsPermitidas(r.blocos), ...REFERENCIAS_ASTROLOGICAS.map((r) => r.fonte)]);
-        const texto = limparLinks(r.texto, permitidas);
-
-        const { error: erroAoSalvar } = await s.supabase.from("oracle_messages").insert([
-          { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta, no_historico: !r.recusou },
-          {
-            thread_id: threadId,
-            user_id: s.user.id,
-            papel: "assistant",
-            conteudo: r.turno,
-            texto,
-            links_validos: [...urlsPermitidas(r.blocos)],
-            no_historico: !r.recusou,
-            tokens_entrada: r.tokensEntrada,
-            tokens_saida: r.tokensSaida,
-          },
-        ]);
-        if (erroAoSalvar) {
-          console.error("[oraculo] Falha ao salvar a conversa", erroAoSalvar);
-          enviar({
-            tipo: "erro",
-            mensagem: r.acoes.length > 0 ? "Não foi possível salvar a resposta, mas o que o Oráculo registrou ficou guardado." : "Não foi possível salvar a resposta. Sua pergunta foi preservada para tentar novamente.",
-          });
-          return;
-        }
-        await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
-        enviar({ tipo: "fim", texto, camadas: separarCamadas(texto), recusou: r.recusou, links: [...permitidas] });
-      } catch (e) {
-        if (e instanceof ErroComTurno) await guardarInterrompida(e.turno, INTERROMPIDA, e.tokensEntrada, e.tokensSaida, true);
-        const causa = e instanceof ErroComTurno ? e.cause : e;
-        const msg =
-          causa instanceof Anthropic.RateLimitError
-            ? "O Oráculo está sobrecarregado. Tente de novo em um minuto."
-            : causa instanceof Anthropic.APIError
-              ? "O Oráculo não conseguiu responder agora. Tente de novo."
-              : "A conexão com o Oráculo caiu. Tente de novo.";
-        console.error("[oraculo]", e);
-        enviar({ tipo: "erro", mensagem: msg });
-      } finally {
-        if (aberto) {
-          try {
-            ctrl.close();
-          } catch {
-            aberto = false;
-          }
-        }
       }
-    },
-  });
+    }
+  })();
+  after(() => trabalho);
 
   return new Response(corpoStream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" } });
 }

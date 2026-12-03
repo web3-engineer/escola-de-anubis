@@ -52,6 +52,20 @@ export class ErroComTurno extends Error {
   }
 }
 
+/**
+ * As ferramentas que o Oráculo já usava antes do harness: só a Biblioteca (a busca web é do servidor), sem
+ * `eager_input_streaming`, exatamente como ia nos pedidos que a API já aceitava.
+ */
+function ferramentasBasicas(definicoes: Anthropic.Beta.BetaTool[]): Anthropic.Beta.BetaTool[] {
+  return definicoes
+    .filter((d) => d.name === "buscar_biblioteca")
+    .map((d) => {
+      const copia = { ...d };
+      delete copia.eager_input_streaming;
+      return copia;
+    });
+}
+
 /** Turno parcial seguro para reenviar: termina no último resultado de ferramenta, sem `assistant` pela metade. */
 function turnoParcial(turno: Msg[]): Msg[] {
   const parcial = [...turno];
@@ -84,33 +98,53 @@ export async function* responder(opts: {
   let tokensEntrada = 0;
   let tokensSaida = 0;
   let terminou = false;
+  /** Já saiu texto desta volta para a tela (então ela não pode ser repetida). */
+  let emitiu = false;
 
+  /** Uma volta: stream do Claude com as ferramentas dadas, repassando o texto; devolve a mensagem final. */
+  async function* umaVolta(definicoes: Anthropic.Beta.BetaTool[]): AsyncGenerator<Evento, Anthropic.Beta.BetaMessage> {
+    const stream = opts.cliente.beta.messages.stream({
+      model: MODELO,
+      max_tokens: 32000,
+      betas: ["server-side-fallback-2026-07-01", "thinking-binding-controls-2026-08-01"],
+      fallbacks: "default",
+      thinking: { type: "adaptive", block_binding: { prefix_mismatch_behavior: "drop_block" } },
+      output_config: { effort: "medium" },
+      system: [
+        { type: "text", text: opts.sistemaFixo, cache_control: { type: "ephemeral" } },
+        { type: "text", text: opts.pessoal },
+      ],
+      tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 5 }, ...definicoes],
+      messages: [...opts.historico, { role: "user", content: opts.pergunta }, ...turno],
+    });
+
+    let escreveuNestaVolta = false;
+    for await (const ev of stream) {
+      if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
+        if (!escreveuNestaVolta && textos.length > 0) yield { tipo: "texto", t: "\n\n" };
+        escreveuNestaVolta = true;
+        emitiu = true;
+        yield { tipo: "texto", t: ev.delta.text };
+      }
+    }
+    return stream.finalMessage();
+  }
+
+  let definicoes = opts.ferramentas.definicoes;
   try {
     for (let volta = 0; volta < MAX_VOLTAS; volta++) {
-      const stream = opts.cliente.beta.messages.stream({
-        model: MODELO,
-        max_tokens: 32000,
-        betas: ["server-side-fallback-2026-07-01", "thinking-binding-controls-2026-08-01"],
-        fallbacks: "default",
-        thinking: { type: "adaptive", block_binding: { prefix_mismatch_behavior: "drop_block" } },
-        output_config: { effort: "medium" },
-        system: [
-          { type: "text", text: opts.sistemaFixo, cache_control: { type: "ephemeral" } },
-          { type: "text", text: opts.pessoal },
-        ],
-        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 5 }, ...opts.ferramentas.definicoes],
-        messages: [...opts.historico, { role: "user", content: opts.pergunta }, ...turno],
-      });
-
-      let escreveuNestaVolta = false;
-      for await (const ev of stream) {
-        if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
-          if (!escreveuNestaVolta && textos.length > 0) yield { tipo: "texto", t: "\n\n" };
-          escreveuNestaVolta = true;
-          yield { tipo: "texto", t: ev.delta.text };
-        }
+      let msg: Anthropic.Beta.BetaMessage;
+      try {
+        msg = yield* umaVolta(definicoes);
+      } catch (e) {
+        // Rede de segurança: se a API recusar (400) o primeiro pedido com as ferramentas novas, o Oráculo não cai
+        // para todo mundo; repete esta volta uma vez só com as ferramentas de antes (busca web e Biblioteca).
+        const basicas = ferramentasBasicas(definicoes);
+        if (volta > 0 || emitiu || !(e instanceof Anthropic.BadRequestError) || basicas.length === definicoes.length) throw e;
+        console.error("[oraculo] ferramentas novas recusadas pela API", e.message);
+        definicoes = basicas;
+        msg = yield* umaVolta(definicoes);
       }
-      const msg = await stream.finalMessage();
       tokensEntrada += msg.usage.input_tokens + (msg.usage.cache_read_input_tokens ?? 0) + (msg.usage.cache_creation_input_tokens ?? 0);
       tokensSaida += msg.usage.output_tokens;
 

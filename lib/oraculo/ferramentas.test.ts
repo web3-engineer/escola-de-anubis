@@ -57,6 +57,18 @@ describe("definições", () => {
     }
   });
 
+  it("campos anuláveis usam anyOf (forma documentada dos schemas estritos), sem lista de tipos", () => {
+    const { sb } = falso({});
+    const defs = criarFerramentas(ctx(sb)).definicoes;
+    expect(JSON.stringify(defs)).not.toMatch(/"type":\[/);
+    const props = (nome: string) => (defs.find((d) => d.name === nome)!.input_schema as { properties: Record<string, { anyOf?: unknown; description?: string }> }).properties;
+    for (const [nome, campo, tipo] of [["ler_balanca", "dias", "integer"], ["ler_diario", "limite", "integer"], ["ler_caderno", "busca", "string"], ["ler_caderno", "limite", "integer"]] as const) {
+      expect(props(nome)[campo]!.anyOf, `${nome}.${campo}`).toEqual([{ type: tipo }, { type: "null" }]);
+      expect(props(nome)[campo]!.description).toBeTruthy();
+    }
+    expect(defs.find((d) => d.name === "ver_caminho")!.input_schema).toEqual({ type: "object", properties: {}, required: [], additionalProperties: false });
+  });
+
   it("as ferramentas de escrita e o caderno trazem o aviso de uso", () => {
     const { sb } = falso({});
     const d = Object.fromEntries(criarFerramentas(ctx(sb)).definicoes.map((x) => [x.name, x.description ?? ""]));
@@ -197,6 +209,28 @@ describe("leitura", () => {
     expect(j.pesagens.length).toBeLessThan(30);
   });
 
+  it("ler_balanca: se não couber, tira primeiro as declarações que menos pesaram e mantém os dias", async () => {
+    // 14 pesagens cobrem as 42 declarações; pesam só as de n par.
+    const pesagens = Array.from({ length: 14 }, (_, i) => ({
+      id: `p${i}`, dia: `2026-11-${String(30 - i).padStart(2, "0")}`, ciclo_pos: i, leituras_no_dia: 0, leitura: null,
+      respostas: [1, 2, 3].map((k) => {
+        const n = 3 * i + k;
+        return { n, peso: n % 2 === 0 ? "pesa" : "leve", linha: null };
+      }),
+    }));
+    const { sb } = falso({ pesagens });
+    const r = await criarFerramentas(ctx(sb)).executar("ler_balanca", { dias: 14 });
+    expect(r.conteudo.length).toBeLessThanOrEqual(4000);
+    const j = JSON.parse(r.conteudo) as { truncado?: boolean; pesagens: unknown[]; porDeclaracao: { n: number; pesou: number }[] };
+    expect(j.truncado).toBe(true);
+    expect(j.pesagens).toHaveLength(14);
+    expect(j.porDeclaracao.length).toBeGreaterThan(0);
+    expect(j.porDeclaracao.length).toBeLessThan(42);
+    // As que pesaram (21) saem por último: ou todas ficaram, ou só restam declarações que pesaram.
+    const pesaram = j.porDeclaracao.filter((d) => d.pesou > 0).length;
+    expect(pesaram).toBe(Math.min(21, j.porDeclaracao.length));
+  });
+
   it("ler_balanca aceita dias nulo", async () => {
     const { sb } = falso({ pesagens: [] });
     const r = await criarFerramentas(ctx(sb)).executar("ler_balanca", { dias: null });
@@ -266,5 +300,12 @@ describe("pedeCaderno", () => {
     expect(pedeCaderno("O que você acha do que escrevi ontem?")).toBe(true);
     expect(pedeCaderno("Leia MINHAS PÁGINAS")).toBe(true);
     expect(pedeCaderno("o que é a vontade?")).toBe(false);
+    expect(pedeCaderno("Olha minhas anotações de ontem")).toBe(true);
+    expect(pedeCaderno("Meu CADERNO, o que diz?")).toBe(true);
+  });
+
+  it("só palavras inteiras: 'descrevi' e 'reanotei' não abrem o caderno", () => {
+    expect(pedeCaderno("Eu descrevi o sonho para você")).toBe(false);
+    expect(pedeCaderno("reanotei a data")).toBe(false);
   });
 });
