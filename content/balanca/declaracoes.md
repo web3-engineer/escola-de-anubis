@@ -1,7 +1,7 @@
 ---
 titulo: "As 42 declarações da Balança"
 fonte: "https://web.archive.org/web/2002/http://www.sacred-texts.com/egy/ebod/ebod36.htm"
-edicao: "E. A. Wallis Budge, The Egyptian Book of the Dead (The Papyrus of Ani), 1895, pranchas XXXI–XXXII (capítulo CXXV, a Negativa Confissão). Texto de sacred-texts.com, com correções de OCR: \"Hall\" e \"Flail\" viram \"Hail\"; o \"(40\" impresso por engano na 41ª linha vira \"(41)\"; \"why comest\" vira \"who comest\"."
+edicao: "E. A. Wallis Budge, The Egyptian Book of the Dead (The Papyrus of Ani), 1895, pranchas XXXI–XXXII (capítulo CXXV, a Negativa Confissão). Texto de sacred-texts.com, com correções de OCR: \"Hall\" e \"Flail\" viram \"Hail\"; o \"(40\" impresso por engano na 41ª linha vira \"(41)\"; \"why comest\" vira \"who comest\"; \"thou. being\" (20ª) vira \"thou, being\"."
 nota: "Original em domínio público. Tradução da Escola (feita com IA), não revisada."
 revisado: false
 declaracoes:
@@ -123,7 +123,7 @@ declaracoes:
     juiz: "tu, ser de dupla maldade"
     lugar: "Ati (?)"
     invocacao: "Ó tu, ser de dupla maldade, que vens de Ati (?),"
-    original: "Hail, thou. being of two-fold wickedness, who comest forth from Ati (?) I have not defiled the wife of any man."
+    original: "Hail, thou, being of two-fold wickedness, who comest forth from Ati (?) I have not defiled the wife of any man."
     texto: "Não contaminei a mulher de homem algum."
   - n: 21
     juiz: "tu, serpente de duas cabeças"
