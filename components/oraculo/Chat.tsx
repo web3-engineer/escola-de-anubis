@@ -5,10 +5,10 @@ import { useRef, useState } from "react";
 import { Olho } from "./Olho";
 import { Erro } from "@/components/ui/Campo";
 import type { Camadas } from "@/lib/oraculo/camadas";
+import type { Selo } from "@/lib/oraculo/selos";
 import { MarkdownOraculo } from "./MarkdownOraculo";
 import { Resposta } from "./Resposta";
 
-export type Selo = { rotulo: string; href: string };
 export type Troca = { pergunta: string; camadas: Camadas | null; texto: string; links: string[]; selos: Selo[] };
 type Evento =
   | { tipo: "inicio"; threadId: string; restantes: number | null }

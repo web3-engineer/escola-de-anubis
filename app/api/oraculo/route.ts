@@ -5,6 +5,7 @@ import type { Mapa } from "@/lib/astro/tipos";
 import { separarCamadas } from "@/lib/oraculo/camadas";
 import { criarFerramentas, pedeCaderno } from "@/lib/oraculo/ferramentas";
 import { limparLinks, urlsPermitidas } from "@/lib/oraculo/links";
+import { consumirTurno } from "@/lib/oraculo/fluxo";
 import { ErroComTurno, responder, type Resultado } from "@/lib/oraculo/motor";
 import { contextoCeuAtual, contextoPessoal, sistemaFixo } from "@/lib/oraculo/prompt";
 import type { CeuDoDia } from "@/lib/ritual/ceu";
@@ -34,7 +35,13 @@ function fusoValido(fuso: string | undefined): string {
 
 const json = (status: number, erro: string) => NextResponse.json({ erro }, { status });
 
-/** POST { threadId?, pergunta, fuso? } → NDJSON: inicio, status*, texto*, acao*, fim | erro. */
+/**
+ * POST { threadId?, pergunta, fuso? } → NDJSON: inicio, status*, texto*, acao*, fim | erro.
+ *
+ * Se a pessoa sai no meio (recarrega, fecha a aba), o stream deixa de enviar sem quebrar. Antes de qualquer escrita
+ * o turno para e nada se guarda; depois de uma escrita ele segue até o fim e é guardado (inteiro ou interrompido),
+ * para a conversa registrar o que foi feito no app e os selos voltarem ao recarregar (ver `consumirTurno`).
+ */
 export async function POST(req: NextRequest) {
   const s = await obterSessao();
   if (!s) return json(401, "Entre na Escola para falar com o Oráculo.");
@@ -96,18 +103,30 @@ export async function POST(req: NextRequest) {
   // Presas à sessão do membro (RLS); ler_caderno só existe se a pergunta fala do caderno.
   const ferramentas = criarFerramentas({ supabase: s.supabase, userId: s.user.id, capitulo: s.perfil.capitulo ?? 1, fuso, leCaderno: pedeCaderno(pergunta) });
   const enc = new TextEncoder();
+  // Falso quando a pessoa foi embora: o stream foi cancelado ou um enqueue falhou.
+  let aberto = true;
   const corpoStream = new ReadableStream({
+    cancel() {
+      aberto = false;
+    },
     async start(ctrl) {
-      const enviar = (o: object) => ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
+      const enviar = (o: object) => {
+        if (!aberto) return;
+        try {
+          ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`));
+        } catch {
+          aberto = false;
+        }
+      };
       enviar({ tipo: "inicio", threadId, restantes });
       /**
        * Algo já foi escrito no app e o turno não terminou: guarda a pergunta e o turno parcial (que termina num
        * tool_result) para os selos voltarem ao recarregar. Um turno recusado continua fora do histórico do modelo.
        */
-      const guardarInterrompida = async (turno: Resultado["turno"], tokensEntrada: number, tokensSaida: number, noHistorico: boolean) => {
+      const guardarInterrompida = async (turno: Resultado["turno"], texto: string, tokensEntrada: number, tokensSaida: number, noHistorico: boolean) => {
         const { error } = await s.supabase.from("oracle_messages").insert([
           { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta, no_historico: noHistorico },
-          { thread_id: threadId, user_id: s.user.id, papel: "assistant", conteudo: turno, texto: INTERROMPIDA, links_validos: [], no_historico: noHistorico, tokens_entrada: tokensEntrada, tokens_saida: tokensSaida },
+          { thread_id: threadId, user_id: s.user.id, papel: "assistant", conteudo: turno, texto, links_validos: [], no_historico: noHistorico, tokens_entrada: tokensEntrada, tokens_saida: tokensSaida },
         ]);
         if (error) console.error("[oraculo] Falha ao salvar o turno interrompido", error);
         else await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
@@ -121,14 +140,11 @@ export async function POST(req: NextRequest) {
           pergunta,
           ferramentas,
         });
-        let passo = await gerador.next();
-        while (!passo.done) {
-          enviar(passo.value);
-          passo = await gerador.next();
-        }
-        const r: Resultado = passo.value;
+        const r = await consumirTurno(gerador, enviar, () => aberto);
+        if (!r) return; // Saiu antes de qualquer escrita: nada a guardar.
         if (r.recusou && r.acoes.length > 0) {
-          await guardarInterrompida(r.turno, r.tokensEntrada, r.tokensSaida, false);
+          // Recusa depois de uma escrita: guarda o turno parcial com a própria recusa (CVV), fora do histórico.
+          await guardarInterrompida(r.turno, r.texto, r.tokensEntrada, r.tokensSaida, false);
           enviar({ tipo: "fim", texto: r.texto, camadas: separarCamadas(r.texto), recusou: true, links: [] });
           return;
         }
@@ -160,7 +176,7 @@ export async function POST(req: NextRequest) {
         await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
         enviar({ tipo: "fim", texto, camadas: separarCamadas(texto), recusou: r.recusou, links: [...permitidas] });
       } catch (e) {
-        if (e instanceof ErroComTurno) await guardarInterrompida(e.turno, e.tokensEntrada, e.tokensSaida, true);
+        if (e instanceof ErroComTurno) await guardarInterrompida(e.turno, INTERROMPIDA, e.tokensEntrada, e.tokensSaida, true);
         const causa = e instanceof ErroComTurno ? e.cause : e;
         const msg =
           causa instanceof Anthropic.RateLimitError
@@ -171,7 +187,13 @@ export async function POST(req: NextRequest) {
         console.error("[oraculo]", e);
         enviar({ tipo: "erro", mensagem: msg });
       } finally {
-        ctrl.close();
+        if (aberto) {
+          try {
+            ctrl.close();
+          } catch {
+            aberto = false;
+          }
+        }
       }
     },
   });

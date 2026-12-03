@@ -4,12 +4,13 @@ type Msg = Anthropic.Beta.BetaMessageParam;
 export type Selo = { rotulo: string; href: string };
 
 /** Ferramentas de escrita e o selo que cada uma deixa na conversa (os mesmos de `ResultadoFerramenta.acao`). */
-export const SELOS_DE_ESCRITA: Readonly<Record<string, Selo>> = {
+export const SELOS_DE_ESCRITA = {
   guardar_no_caderno: { rotulo: "Guardado no seu caderno", href: "/selo/caderno" },
   anotar_carta_do_dia: { rotulo: "Anotado na carta de hoje", href: "/ritual/diario" },
-};
+} as const satisfies Record<string, Selo>;
 
-const ehEscrita = (nome: string) => Object.hasOwn(SELOS_DE_ESCRITA, nome);
+export type FerramentaDeEscrita = keyof typeof SELOS_DE_ESCRITA;
+export const ehEscrita = (nome: string): nome is FerramentaDeEscrita => Object.hasOwn(SELOS_DE_ESCRITA, nome);
 
 type Bloco = { type?: unknown; id?: unknown; name?: unknown; tool_use_id?: unknown; is_error?: unknown };
 const blocosDe = (m: unknown): Bloco[] => {
@@ -27,5 +28,5 @@ export function selosDoTurno(turno: Msg[]): Selo[] {
   const deuCerto = new Set(blocos.filter((b) => b.type === "tool_result" && b.is_error !== true).map((b) => b.tool_use_id));
   return blocos
     .filter((b) => b.type === "tool_use" && typeof b.name === "string" && ehEscrita(b.name) && deuCerto.has(b.id))
-    .map((b) => ({ ...SELOS_DE_ESCRITA[b.name as string]! }));
+    .map((b) => ({ ...SELOS_DE_ESCRITA[b.name as FerramentaDeEscrita] }));
 }

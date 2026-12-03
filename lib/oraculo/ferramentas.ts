@@ -14,6 +14,7 @@ import { tiragemDeHoje } from "@/lib/ritual/hoje";
 import { listarTiragens } from "@/lib/ritual/consultas";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
 import { lerCarta } from "@/lib/conteudo/tarot";
+import { SELOS_DE_ESCRITA } from "./selos";
 
 export const FERRAMENTA_BIBLIOTECA = {
   name: "buscar_biblioteca",
@@ -56,8 +57,10 @@ const LIMITE_TEXTO_CARTA = 1000;
 const PREVIA_CADERNO = 600;
 const AVISO_ESCRITA = "Use só quando a pessoa pediu isso na pergunta deste turno ou aceitou uma oferta sua.";
 
-const ACAO_CADERNO = { nome: "guardar_no_caderno", rotulo: "Guardado no seu caderno", href: "/selo/caderno" };
-const ACAO_CARTA = { nome: "anotar_carta_do_dia", rotulo: "Anotado na carta de hoje", href: "/ritual/diario" };
+// Rótulo e link vêm de SELOS_DE_ESCRITA: a mesma lista dá o limite de escritas no motor e os selos na conversa.
+const acaoDe = (nome: keyof typeof SELOS_DE_ESCRITA) => ({ nome, ...SELOS_DE_ESCRITA[nome] });
+const ACAO_CADERNO = acaoDe("guardar_no_caderno");
+const ACAO_CARTA = acaoDe("anotar_carta_do_dia");
 
 const semAcento = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 

@@ -1,7 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import type { ResultadoFerramenta } from "./ferramentas";
-import { SELOS_DE_ESCRITA } from "./selos";
+import { ehEscrita } from "./selos";
 
 type Msg = Anthropic.Beta.BetaMessageParam;
 type Bloco = Anthropic.Beta.BetaContentBlock;
@@ -133,7 +133,7 @@ export async function* responder(opts: {
 
       const resultados: Anthropic.Beta.BetaToolResultBlockParam[] = [];
       for (const c of chamadas) {
-        const passou = Object.hasOwn(SELOS_DE_ESCRITA, c.name) && ++escritas > LIMITE_ESCRITAS;
+        const passou = ehEscrita(c.name) && ++escritas > LIMITE_ESCRITAS;
         const r: ResultadoFerramenta = passou ? { conteudo: AVISO_LIMITE, erro: true } : await opts.ferramentas.executar(c.name, c.input);
         if (r.acao && !r.erro) {
           acoes.push(r.acao);

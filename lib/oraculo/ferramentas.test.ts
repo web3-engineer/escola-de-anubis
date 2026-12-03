@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { diaLocal } from "@/lib/ritual/dia";
 import { criarFerramentas, pedeCaderno, type ContextoFerramentas } from "./ferramentas";
+import { SELOS_DE_ESCRITA } from "./selos";
 
 type Chamada = { tabela: string; op: "insert" | "update"; valor: Record<string, unknown> };
 
@@ -62,6 +63,39 @@ describe("definições", () => {
     expect(d.guardar_no_caderno).toMatch(/^Use só quando a pessoa pediu isso na pergunta deste turno ou aceitou uma oferta sua\./);
     expect(d.anotar_carta_do_dia).toMatch(/^Use só quando a pessoa pediu isso na pergunta deste turno ou aceitou uma oferta sua\./);
     expect(d.ler_caderno).toMatch(/^O caderno é privado: use só porque a pessoa pediu para você ler o que ela escreveu\./);
+  });
+});
+
+describe("escritas e selos", () => {
+  it("toda ferramenta que pode trazer acao é uma chave de SELOS_DE_ESCRITA, com o mesmo rótulo e link", async () => {
+    // Entradas válidas para cada ferramenta: uma ferramenta nova sem entrada aqui faz o teste falhar.
+    const entradas: Record<string, unknown> = {
+      buscar_biblioteca: { consulta: "vontade" },
+      ler_balanca: { dias: null },
+      ler_diario: { limite: null },
+      ver_caminho: {},
+      ler_caderno: { busca: null, limite: null },
+      guardar_no_caderno: { texto: "Uma página." },
+      anotar_carta_do_dia: { texto: "Uma nota." },
+    };
+    const { sb } = falso({
+      ritual_tiragens: [{ id: "t1", dia: hoje(), fuso_iana: FUSO, carta: 16, invertida: false, ceu: {}, nota: null, criado_em: "x" }],
+      caderno_paginas: [],
+      pesagens: [],
+      caminho_provas: [],
+    });
+    const f = criarFerramentas(ctx(sb));
+    const comAcao: string[] = [];
+    for (const d of f.definicoes) {
+      expect(Object.hasOwn(entradas, d.name), `falta entrada de teste para ${d.name}`).toBe(true);
+      const r = await f.executar(d.name, entradas[d.name]);
+      expect(r.erro, d.name).toBe(false);
+      if (r.acao) {
+        comAcao.push(d.name);
+        expect(r.acao).toEqual({ nome: d.name, ...SELOS_DE_ESCRITA[d.name as keyof typeof SELOS_DE_ESCRITA] });
+      }
+    }
+    expect(comAcao.sort()).toEqual(Object.keys(SELOS_DE_ESCRITA).sort());
   });
 });
 
