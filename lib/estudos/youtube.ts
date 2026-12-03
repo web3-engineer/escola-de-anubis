@@ -31,3 +31,16 @@ export function lerFeed(xml: string): Video[] {
     return ID.test(id) && titulo && !Number.isNaN(Date.parse(publicado)) ? [{ id, titulo, publicado }] : [];
   });
 }
+
+/** Título para a lista do Fórum: sem hashtags, @canal, chamadas de inscrição e símbolos soltos. Sobrando nada, um título neutro. */
+export function tituloLimpo(titulo: string): string {
+  const limpo = titulo
+    .replace(/#[\p{L}\p{N}_]+/gu, " ")
+    .replace(/@[\w.]+/g, " ")
+    .replace(/\binscreva-se( em nosso canal)?\b/giu, " ")
+    .replace(/(^|\s)(\/\/|[_|•·]+)(?=\s|$)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^[\s\-–—:,.]+|[\s\-–—:,]+$/g, "");
+  return /[\p{L}\p{N}]/u.test(limpo) ? limpo : "Vídeo do canal";
+}
