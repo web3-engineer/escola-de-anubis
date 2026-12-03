@@ -15,6 +15,8 @@ export default async function AdminLoja({ searchParams }: { searchParams: Promis
   const termo = semAcento(q.trim());
   const lista = termo ? produtos.filter((p) => semAcento(`${p.nome} ${p.categoria}`).includes(termo)) : produtos;
   const publicados = produtos.filter((p) => p.publicado).length;
+  // Produto novo entra na frente da vitrine.
+  const ordemInicial = produtos.length ? Math.max(-100000, Math.min(...produtos.map((p) => p.ordem)) - 1) : 0;
   return (
     <div className="space-y-6">
       <h1 className="font-titulo text-3xl text-ouro">Loja</h1>
@@ -22,7 +24,7 @@ export default async function AdminLoja({ searchParams }: { searchParams: Promis
       <p className="font-leitura text-lg text-pergaminho/90">
         {produtos.length} produtos, {publicados} publicados. Os rascunhos só aparecem aqui. <Link href="/loja" className="text-ouro underline-offset-4 hover:underline">Ver a loja ↗</Link>
       </p>
-      <details className="vidro p-5"><summary className="cursor-pointer font-titulo text-ouro">Novo produto</summary><div className="mt-5"><FormProduto categorias={categorias} /></div></details>
+      <details className="vidro p-5"><summary className="cursor-pointer font-titulo text-ouro">Novo produto</summary><div className="mt-5"><FormProduto categorias={categorias} ordemInicial={ordemInicial} /></div></details>
       <form action="/admin/loja" role="search" className="flex gap-3">
         <label htmlFor="busca-produto" className="sr-only">Buscar produto</label>
         <input id="busca-produto" name="q" defaultValue={q} placeholder="Buscar por nome ou categoria" className="w-full rounded-lg border border-bronze/40 bg-carvao/70 px-3 py-2 text-pergaminho focus:border-ouro" />

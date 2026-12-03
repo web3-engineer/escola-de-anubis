@@ -11,6 +11,7 @@ describe("fotos da loja", () => {
     expect(caminhoNoBucket(shopee, base)).toBeNull();
     expect(caminhoNoBucket(`${base}/storage/v1/object/public/loja/../fotos/a.webp`, base)).toBeNull();
     expect(caminhoNoBucket(`${base}/storage/v1/object/public/fotos/produtos/a.webp`, base)).toBeNull();
+    expect(caminhoNoBucket(`${base}/storage/v1/object/public/loja/produtos/%E0%A4%A.webp`, base)).toBeNull();
   });
 
   it("lista para apagar só as fotos do painel que saíram do produto", () => {

@@ -50,7 +50,7 @@ export function Vitrine({ produtos, produtoInicial }: { produtos: Produto[]; pro
             <p className="text-sm text-bronze">{selecionado.categoria}</p>
             <h2 id="loja-detalhe-titulo" className="mt-2 font-titulo text-2xl leading-snug text-ouro">{selecionado.nome}</h2>
             <p className="mt-3 font-leitura text-xl text-pergaminho/90">{selecionado.descricao}</p>
-            <p className="mt-4 text-sm text-cinza">Confira preço, variações e entrega no anúncio da Shopee.</p>
+            <p className="mt-4 text-sm text-cinza">Confira preço, variações e entrega no anúncio da loja.</p>
             <a href={selecionado.link} target="_blank" rel="noopener noreferrer sponsored" className="loja-acao mt-5 py-3 font-titulo text-sm text-ouro">{selecionado.botao} ↗</a>
           </div>
         </div>}

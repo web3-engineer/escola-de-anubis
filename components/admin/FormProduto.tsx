@@ -11,7 +11,7 @@ const campo = "mt-1 w-full rounded-lg border border-bronze/40 bg-carvao/70 px-3 
 const botaoPequeno = "rounded border border-bronze/40 px-2 py-1 text-xs text-pergaminho hover:border-ouro disabled:opacity-40";
 
 /** Formulário de um produto da loja (novo quando `produto` não vem). Fotos vão direto para o bucket "loja". */
-export function FormProduto({ produto, categorias }: { produto?: LinhaProduto; categorias: string[] }) {
+export function FormProduto({ produto, categorias, ordemInicial = 0 }: { produto?: LinhaProduto; categorias: string[]; ordemInicial?: number }) {
   const router = useRouter();
   const [nome, setNome] = useState(produto?.nome ?? "");
   const [categoria, setCategoria] = useState(produto?.categoria ?? "");
@@ -20,7 +20,9 @@ export function FormProduto({ produto, categorias }: { produto?: LinhaProduto; c
   const [botao, setBotao] = useState(produto?.botao ?? "");
   const [imagens, setImagens] = useState<string[]>(produto?.imagens ?? []);
   const [publicado, setPublicado] = useState(produto?.publicado ?? false);
-  const [ordem, setOrdem] = useState(produto?.ordem ?? 0);
+  const [ordem, setOrdem] = useState(produto?.ordem ?? ordemInicial);
+  // Fotos enviadas agora e ainda não salvas: se saírem da lista antes de salvar, são apagadas do armazenamento.
+  const [naoSalvas, setNaoSalvas] = useState<Set<string>>(() => new Set());
   const [urlFoto, setUrlFoto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string>();
@@ -48,6 +50,7 @@ export function FormProduto({ produto, categorias }: { produto?: LinhaProduto; c
       }
       novas.push(sb.storage.from("loja").getPublicUrl(caminho).data.publicUrl);
     }
+    setNaoSalvas((atual) => new Set([...atual, ...novas]));
     setImagens((atual) => [...atual, ...novas].slice(0, MAX_FOTOS));
     setEnviando(false);
   }
@@ -58,6 +61,14 @@ export function FormProduto({ produto, categorias }: { produto?: LinhaProduto; c
     setErro(undefined);
     setImagens((atual) => (atual.includes(u) ? atual : [...atual, u].slice(0, MAX_FOTOS)));
     setUrlFoto("");
+  }
+
+  function tirar(u: string) {
+    setImagens((a) => a.filter((x) => x !== u));
+    if (!naoSalvas.has(u)) return;
+    const caminho = u.split("/storage/v1/object/public/loja/")[1];
+    if (caminho) void criarClienteNavegador().storage.from("loja").remove([decodeURIComponent(caminho)]);
+    setNaoSalvas((atual) => { const n = new Set(atual); n.delete(u); return n; });
   }
 
   const mover = (i: number, d: -1 | 1) =>
@@ -77,8 +88,9 @@ export function FormProduto({ produto, categorias }: { produto?: LinhaProduto; c
       const r = await salvarProduto(produto?.id ?? null, { nome, categoria, descricao, link, botao, imagens, publicado, ordem });
       if (!r.ok) return setErro(r.erro);
       setAviso(produto ? "Produto salvo." : "Produto criado.");
+      setNaoSalvas(new Set());
       if (!produto) {
-        setNome(""); setCategoria(""); setDescricao(""); setLink(""); setBotao(""); setImagens([]); setPublicado(false); setOrdem(0);
+        setNome(""); setCategoria(""); setDescricao(""); setLink(""); setBotao(""); setImagens([]); setPublicado(false); setOrdem(ordemInicial - 1);
       }
       router.refresh();
     });
@@ -116,7 +128,7 @@ export function FormProduto({ produto, categorias }: { produto?: LinhaProduto; c
                 <div className="flex gap-1">
                   <button type="button" className={botaoPequeno} onClick={() => mover(i, -1)} disabled={i === 0} aria-label={`Mover foto ${i + 1} para antes`}>←</button>
                   <button type="button" className={botaoPequeno} onClick={() => mover(i, 1)} disabled={i === imagens.length - 1} aria-label={`Mover foto ${i + 1} para depois`}>→</button>
-                  <button type="button" className={botaoPequeno} onClick={() => setImagens((a) => a.filter((x) => x !== u))} aria-label={`Tirar foto ${i + 1}`}>✕</button>
+                  <button type="button" className={botaoPequeno} onClick={() => tirar(u)} aria-label={`Tirar foto ${i + 1}`}>✕</button>
                 </div>
               </li>
             ))}
@@ -139,7 +151,7 @@ export function FormProduto({ produto, categorias }: { produto?: LinhaProduto; c
       {aviso && <p role="status" className="text-ouro">{aviso}</p>}
       <div className="flex flex-wrap items-center gap-4">
         <button className="rounded-lg border border-ouro/60 px-5 py-2 font-titulo text-ouro hover:bg-ouro/10 disabled:opacity-50" type="submit" disabled={pendente || enviando}>{produto ? "Salvar produto" : "Criar produto"}</button>
-        {produto && <button type="button" onClick={apagar} disabled={pendente} className="text-sm text-brasa underline-offset-4 hover:underline">Apagar produto</button>}
+        {produto && <button type="button" onClick={apagar} disabled={pendente || enviando} className="text-sm text-brasa underline-offset-4 hover:underline">Apagar produto</button>}
       </div>
     </form>
   );

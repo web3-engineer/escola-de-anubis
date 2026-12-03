@@ -1,10 +1,19 @@
 -- Loja cadastrável pelo painel admin: produtos no banco e fotos no armazenamento.
 -- Membros veem só o que está publicado; só administradores criam, editam e apagam.
 
--- O app exige https nas fotos de fora; aqui também vale http, porque o armazenamento do Supabase local (desenvolvimento) não tem https.
+-- Fotos em https; http só para o armazenamento do Supabase local (desenvolvimento), que não tem https.
 create or replace function public.loja_urls_validas(urls text[]) returns boolean
 language sql immutable as $$
-  select coalesce(bool_and(u ~ '^https?://[^[:space:]]+$' and char_length(u) <= 500), true) from unnest(urls) as u;
+  select coalesce(bool_and(
+    (u ~ '^https://[^[:space:]]+$' or u ~ '^http://(127\.0\.0\.1|localhost)(:[0-9]+)?/storage/v1/object/public/loja/[^[:space:]]+$')
+    and char_length(u) <= 500
+  ), true) from unnest(urls) as u;
+$$;
+
+-- Admin suspenso perde o acesso de administrador também pelo banco (o app já o barrava em exigirAdmin).
+create or replace function public.eh_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and papel = 'admin' and not suspenso);
 $$;
 
 create table public.loja_produtos (
@@ -19,6 +28,7 @@ create table public.loja_produtos (
   imagens text[] not null default '{}' check (cardinality(imagens) <= 10 and public.loja_urls_validas(imagens)),
   publicado boolean not null default false,
   ordem integer not null default 0 check (ordem between -100000 and 100000),
+  check (not publicado or cardinality(imagens) > 0),
   criado_em timestamptz not null default now(),
   atualizado_em timestamptz not null default now()
 );

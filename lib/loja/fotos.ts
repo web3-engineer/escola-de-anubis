@@ -5,7 +5,12 @@ export const prefixoFotosLoja = (base: string) => `${base.replace(/\/+$/, "")}/s
 export function caminhoNoBucket(url: string, base: string): string | null {
   const prefixo = prefixoFotosLoja(base);
   if (!url.startsWith(prefixo)) return null;
-  const caminho = decodeURIComponent(url.slice(prefixo.length).split("?")[0] ?? "");
+  let caminho: string;
+  try {
+    caminho = decodeURIComponent(url.slice(prefixo.length).split("?")[0] ?? "");
+  } catch {
+    return null;
+  }
   return /^produtos\/[A-Za-z0-9-]+\.(jpe?g|webp|png)$/.test(caminho) ? caminho : null;
 }
 
