@@ -41,11 +41,12 @@ function recorte(texto: string, termo: string, raio = 90): string {
   return `${ini > 0 ? "…" : ""}${limpo.slice(ini, fim)}${fim < limpo.length ? "…" : ""}`;
 }
 
+/** Verbetes não têm estante (têm tradição): com filtro de estante ativo, saem. */
 const verbeteBate = (v: VerbeteResumo, f: FiltrosBusca) =>
-  (!f.tipo || f.tipo === "verbete") && (!f.natureza || v.natureza === f.natureza) && (!f.tradicao || v.tradicao === f.tradicao);
-/** Livros não têm tradição (têm estante): com filtro de tradição ativo, saem. Trechos herdam a natureza do livro. */
+  (!f.tipo || f.tipo === "verbete") && (!f.natureza || v.natureza === f.natureza) && (!f.tradicao || v.tradicao === f.tradicao) && !f.estante;
+/** Livros não têm tradição (têm estante): com filtro de tradição ativo, saem. Trechos herdam a natureza e a estante do livro. */
 const obraBate = (o: ObraResumo, f: FiltrosBusca, tipo: "livro" | "texto") =>
-  (!f.tipo || f.tipo === tipo) && (!f.natureza || o.natureza === f.natureza) && !f.tradicao;
+  (!f.tipo || f.tipo === tipo) && (!f.natureza || o.natureza === f.natureza) && !f.tradicao && (!f.estante || o.estante === f.estante);
 
 const resultadoDeVerbete = (v: VerbeteResumo, trecho: string): ResultadoBusca => ({ tipo: "verbete", slug: v.slug, titulo: v.titulo, trecho, href: `/biblioteca/v/${v.slug}`, natureza: v.natureza });
 const resultadoDeLivro = (o: ObraResumo): ResultadoBusca => ({ tipo: "livro", slug: o.obra, titulo: o.titulo, trecho: recorte(o.resumo, ""), href: `/biblioteca/textos/${o.obra}`, natureza: o.natureza });

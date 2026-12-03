@@ -6,8 +6,8 @@ import { Livro } from "./Livro";
 export function Estante({ nome, livros }: { nome: string; livros: ObraResumo[] }) {
   return (
     <section aria-label={nome}>
-      <h3 className="mb-4 font-titulo text-[0.8rem] tracking-[0.2em] text-brasa">{nome.toUpperCase()}</h3>
-      <ul className="grid grid-cols-3 gap-x-6 gap-y-6 sm:grid-cols-4 md:grid-cols-5">
+      <h3 className="mb-4 font-titulo text-sm tracking-wide text-brasa">{nome}</h3>
+      <ul className="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-5">
         {livros.map((o) => (
           <li key={o.obra} className="flex flex-col items-center">
             <div className="livro-prateleira w-full">

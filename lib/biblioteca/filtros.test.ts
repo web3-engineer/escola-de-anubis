@@ -12,6 +12,11 @@ describe("filtros da Biblioteca", () => {
     expect(lerFiltros({ natureza: ["pratico", "historico"] })).toEqual({});
     expect(lerFiltros({})).toEqual({});
   });
+  it("lê a estante só quando ela existe", () => {
+    expect(lerFiltros({ estante: "magia" })).toEqual({ estante: "magia" });
+    expect(lerFiltros({ estante: "atlantida" })).toEqual({});
+    expect(filtrosAtivos({ estante: "egito" })).toBe(true);
+  });
   it("sabe se há filtro ativo", () => {
     expect(filtrosAtivos({})).toBe(false);
     expect(filtrosAtivos({ natureza: "pratico" })).toBe(true);

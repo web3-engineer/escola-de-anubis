@@ -18,6 +18,14 @@ describe("buscarBiblioteca", () => {
     expect(normalizar("Manifestação")).toBe("manifestacao");
   });
 
+  it("limita a busca às obras e aos trechos da estante selecionada", () => {
+    const resultados = buscarBiblioteca("de", 20, RAIZ, { estante: "magia" });
+    expect(resultados.map((r) => r.tipo)).toEqual(["texto", "texto"]);
+    expect(buscarBiblioteca("liber al", 1, RAIZ, { estante: "magia" })[0]).toMatchObject({ tipo: "livro", slug: "liber-al" });
+    expect(buscarBiblioteca("de", 20, RAIZ, { estante: "egito" })).toEqual([]);
+    expect(buscarBiblioteca("liber al", 1, RAIZ, { estante: "egito" })).toEqual([]);
+  });
+
   it("consulta vazia ou curta → []; respeita o limite", () => {
     expect(buscarBiblioteca("", 5, RAIZ)).toEqual([]);
     expect(buscarBiblioteca(" a ", 5, RAIZ)).toEqual([]);

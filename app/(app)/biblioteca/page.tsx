@@ -18,7 +18,10 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
   const comTermo = q.trim() !== "";
   const verbetes = listarVerbetes();
   const obras = listarObras();
-  const resultados = comTermo ? buscarBiblioteca(q, 50, undefined, filtros) : filtrosAtivos(filtros) ? listarPorFiltros(filtros) : null;
+  // Só a estante escolhida, sem termo nem outros filtros: mostra a própria estante em vez de uma lista.
+  const soEstante = !comTermo && Boolean(filtros.estante) && !filtros.tipo && !filtros.natureza && !filtros.tradicao;
+  const resultados = comTermo ? buscarBiblioteca(q, 50, undefined, filtros) : filtrosAtivos(filtros) && !soEstante ? listarPorFiltros(filtros) : null;
+  const estantes = ESTANTES.filter((e) => obras.some((o) => o.estante === e.slug));
   const pedeTermo = !comTermo && filtros.tipo === "texto";
   const porTradicao = (t: string) => verbetes.filter((v) => v.tradicao === t).length;
 
@@ -28,7 +31,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
         <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">Biblioteca</h1>
         <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">Estudo sério: cada afirmação com autor, obra e página.</p>
         <div className="mt-6"><Busca q={q} filtros={filtros} /></div>
-        <FiltrosBiblioteca q={q} filtros={filtros} />
+        <FiltrosBiblioteca q={q} filtros={filtros} estantes={estantes} />
       </header>
 
       {resultados ? (
@@ -59,7 +62,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
         </section>
       ) : (
         <>
-          <section>
+          {!soEstante && <section>
             <h2 className="mb-4 font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Tradições</h2>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {TRADICOES.map((t) => (
@@ -71,12 +74,12 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
                 </li>
               ))}
             </ul>
-          </section>
+          </section>}
           <section>
             <h2 className="mb-1 font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Livros</h2>
             <p className="mb-5 font-leitura text-lg text-pergaminho/95 italic">Obras raras em domínio público, traduzidas pela Escola. Leia em pergaminho ou ouça.</p>
             <div className="space-y-12">
-              {ESTANTES.map((e) => {
+              {estantes.filter((e) => !filtros.estante || e.slug === filtros.estante).map((e) => {
                 const livros = obras
                   .filter((o) => o.estante === e.slug)
                   .sort((a, b) => (a.serie ?? a.titulo).localeCompare(b.serie ?? b.titulo, "pt") || (a.ordem ?? 0) - (b.ordem ?? 0));
