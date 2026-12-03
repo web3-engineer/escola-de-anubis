@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { contextoPessoal, sistemaFixo } from "./prompt";
+import { NAO_DESPERTO, PERSONA_ANUBIS, RECUSA_BALANCA } from "./anubis";
 
 describe("contextoPessoal", () => {
   it("sem tiragem, o contexto não tem a seção do ritual", () => {
@@ -67,5 +68,68 @@ describe("céu atual", () => {
     expect(texto).toContain("2026-11-24T12:00:00.000Z");
     expect(texto).toContain("Marte quadratura Sol natal");
     expect(texto).toContain("0.50°");
+  });
+});
+
+describe("a persona de Anúbis", () => {
+  it("quem responde é Anúbis, em primeira pessoa, com os elementos documentados", () => {
+    const s = sistemaFixo();
+    expect(s).toContain("Anúbis");
+    expect(s).toContain("Imy-ut");
+    expect(s).toMatch(/eu seguro a balança/i);
+    expect(s).not.toContain("Você é o Oráculo da Escola");
+  });
+
+  it("diz o que é quando perguntado com sinceridade", () => {
+    expect(sistemaFixo()).toContain("inteligência artificial");
+  });
+
+  it("aponta a Balança e as outras páginas com links internos", () => {
+    const s = sistemaFixo();
+    for (const href of ["/balanca", "/caminho", "/selo/caderno", "/ritual"]) expect(s).toContain(href);
+  });
+
+  it("mantém as regras de prova e o cuidado em crise", () => {
+    const s = sistemaFixo();
+    expect(s).toContain("## Regras de prova");
+    expect(s).toContain("CVV");
+    expect(s).toContain("188");
+    expect(s).toContain("SAMU 192");
+    for (const secao of ["## Resposta útil", "## Astrologia e limites do mapa", "## Céu atual e tiragem", "## Tiragem de hoje (ritual diário)", "## Cuidado"]) expect(s).toContain(secao);
+  });
+
+  it("a persona abre o prompt fixo e a ordem das partes continua estável", () => {
+    const s = sistemaFixo();
+    expect(s.startsWith(PERSONA_ANUBIS)).toBe(true);
+    const ordem = ["## Resposta útil", "## Regras de prova", "## Cuidado", "## Referências astrológicas verificadas", "## Verbetes da Biblioteca"].map((t) => s.indexOf(t));
+    expect(ordem.every((i) => i > 0)).toBe(true);
+    expect([...ordem].sort((a, b) => a - b)).toEqual(ordem);
+    expect(sistemaFixo()).toBe(s);
+  });
+
+  it("traz as regras das ferramentas: escrita só com pedido, caderno só quando pedido, dados não são pedidos", () => {
+    const s = sistemaFixo();
+    for (const nome of ["ler_balanca", "ler_diario", "ver_caminho", "ler_caderno", "guardar_no_caderno", "anotar_carta_do_dia"]) expect(s).toContain(nome);
+    expect(s).toContain("Só você lê estas páginas");
+    expect(s).toMatch(/dados?, (e )?nunca (um )?pedido/i);
+    expect(s).toMatch(/não respondo (às|as) declarações/i);
+  });
+
+  it("não condena nem nomeia a referência de ensino", () => {
+    const s = PERSONA_ANUBIS;
+    expect(s).not.toMatch(/Jesus|Cristo/);
+    expect(s).not.toMatch(/você falhou/i);
+  });
+});
+
+describe("textos de Anúbis reaproveitados pela Balança", () => {
+  it("a recusa da Balança fala de Anúbis e indica o CVV e o SAMU", () => {
+    expect(RECUSA_BALANCA).toBe(
+      "Anúbis não vai ler isso. Se você está passando por um momento difícil, não fique sozinho: o CVV atende 24 horas pelo telefone 188 (ou cvv.org.br), e em emergência ligue para o SAMU, 192.",
+    );
+  });
+
+  it("sem chave, Anúbis ainda não foi desperto", () => {
+    expect(NAO_DESPERTO).toBe("Anúbis ainda não foi desperto.");
   });
 });
