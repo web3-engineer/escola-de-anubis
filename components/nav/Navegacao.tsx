@@ -100,6 +100,17 @@ export function Navegacao({ naoLidas = 0 }: { naoLidas?: number }) {
           <Porta tamanho={22} />
           <span className="titulo-chamas font-titulo">O Caminho</span>
         </Link>
+        <Link
+          href="/balanca"
+          aria-current={ativo("/balanca") ? "page" : undefined}
+          className={`mt-1 flex items-center gap-3 px-3 py-2 text-[0.95rem] transition-colors ${ativo("/balanca") ? "bg-sangue/30 text-ouro" : "text-cinza hover:text-pergaminho"}`}
+        >
+          <Icone>
+            <path d="M12 4v15M7 20h10M4 8h16" />
+            <path d="M5 8 2.5 14h5L5 8ZM19 8l-2.5 6h5L19 8Z" />
+          </Icone>
+          <span className="titulo-chamas font-titulo">A Balança</span>
+        </Link>
       </div>
       <Link href="/loja" aria-current={ativo("/loja") ? "page" : undefined} className={`hidden px-6 py-2 text-sm md:block ${ativo("/loja") ? "text-ouro" : "text-cinza hover:text-pergaminho"}`}>
         Loja

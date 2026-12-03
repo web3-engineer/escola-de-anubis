@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FundoTemplo } from "@/components/fundo/FundoTemplo";
+import { CartaoBalanca } from "@/components/balanca/CartaoBalanca";
 import { CartaoRitual } from "@/components/mesa/CartaoRitual";
 import { Lua } from "@/components/ornamentos/Lua";
 import { PergaminhoDoDia } from "@/components/templo/PergaminhoDoDia";
@@ -10,6 +11,7 @@ import { Painel } from "@/components/ui/Painel";
 import { NOME_SIGNO } from "@/lib/astro/nomes";
 import { luaDoDia, NOME_FASE } from "@/lib/astro/luaDoDia";
 import type { Mapa } from "@/lib/astro/tipos";
+import { ultimaPesagem } from "@/lib/balanca/consultas";
 import { lerTexto, listarObras, listarVerbetes } from "@/lib/biblioteca/carregar";
 import { nomeTradicao } from "@/lib/biblioteca/tradicoes";
 import { provasMarcadas, travessias } from "@/lib/caminho/consultas";
@@ -37,12 +39,13 @@ function saudacao(nome: string) {
 export default async function Templo() {
   const s = await exigirMembro();
   const atual = normalizarCapitulo(s.perfil.capitulo);
-  const [{ data: chart }, { data: posts }, tiragem, feitas, ts] = await Promise.all([
+  const [{ data: chart }, { data: posts }, tiragem, feitas, ts, pesagem] = await Promise.all([
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>(),
     s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").order("criado_em", { ascending: false }).limit(5),
     ultimaTiragem(s.supabase),
     provasMarcadas(s.supabase, s.user.id, atual),
     travessias(s.supabase, s.user.id),
+    ultimaPesagem(s.supabase),
   ]);
   const completo = caminhoCompleto(atual, ts);
   const cartaDoRitual = tiragem ? lerCarta(tiragem.carta) : null;
@@ -70,6 +73,8 @@ export default async function Templo() {
       />
 
       <CartaoRitual ultima={tiragem && cartaDoRitual ? { dia: tiragem.dia, titulo: tituloDaCarta(cartaDoRitual.titulo, tiragem.invertida) } : null} />
+
+      <CartaoBalanca ultima={pesagem ? { dia: pesagem.dia } : null} />
 
       <Painel as="article" className="flex flex-wrap items-center justify-between gap-4">
         <div><h2 className="font-titulo text-lg text-ouro">A Loja</h2><p className="font-leitura text-lg text-cinza">Boas compras</p></div>
