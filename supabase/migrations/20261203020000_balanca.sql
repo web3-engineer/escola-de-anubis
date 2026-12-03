@@ -192,6 +192,33 @@ end $$;
 revoke execute on function public.pesagem_reservar_leitura(uuid) from public, anon;
 grant execute on function public.pesagem_reservar_leitura(uuid) to authenticated;
 
+-- ───────────────────────── liberar a reserva ─────────────────────────
+-- Recusa do modelo, falha ou desconexão antes de guardar: solta a reserva para a pessoa poder tentar de novo na hora,
+-- sem esperar os 2 minutos. Só a pesagem de hoje da própria pessoa; em qualquer outra linha não faz nada.
+-- A tentativa gasta continua contada (o limite de 6 por dia segue valendo).
+create or replace function public.pesagem_liberar_leitura(p_id uuid)
+returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'balanca_sem_sessao' using errcode = '28000';
+  end if;
+  if not public.eh_membro() then
+    raise exception 'balanca_nao_autorizado' using errcode = '42501';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext('balanca:' || uid::text));
+
+  update public.pesagens p
+    set leitura_em_andamento_ate = null
+    where p.id = p_id and p.user_id = uid and p.dia = (now() at time zone p.fuso_iana)::date
+      and p.leitura_em_andamento_ate is not null;
+end $$;
+revoke execute on function public.pesagem_liberar_leitura(uuid) from public, anon;
+grant execute on function public.pesagem_liberar_leitura(uuid) to authenticated;
+
 -- ───────────────────────── guardar a leitura ─────────────────────────
 -- Até 3 leituras por pesagem; só a pesagem do dia local da própria pessoa. Devolve quantas leituras o dia tem agora.
 create or replace function public.pesagem_guardar_leitura(p_id uuid, p_texto text)

@@ -4,7 +4,7 @@ import { NAO_DESPERTO, RECUSA_BALANCA, PERSONA_ANUBIS } from "@/lib/oraculo/anub
 import type { Pesagem } from "./acoes";
 import type { Declaracao } from "./declaracoes";
 import { diaLocal } from "@/lib/ritual/dia";
-import { contextoDaLeitura, lerCoracao, processarLeitura, type EventoLeitura } from "./leitura";
+import { contextoDaLeitura, LeituraCortada, lerCoracao, processarLeitura, type EventoLeitura } from "./leitura";
 
 vi.mock("server-only", () => ({}));
 
@@ -100,11 +100,17 @@ describe("lerCoracao", () => {
     const { retorno } = await coletar(lerCoracao({ cliente, contexto: "C" }));
     expect(retorno).toEqual({ texto: RECUSA_BALANCA, recusou: true });
   });
+
+  it("resposta cortada em max_tokens lança LeituraCortada", async () => {
+    const { cliente } = clienteFalso({ content: [{ type: "text", text: "Meia leit" }], stop_reason: "max_tokens" });
+    await expect(coletar(lerCoracao({ cliente, contexto: "C" }))).rejects.toBeInstanceOf(LeituraCortada);
+  });
 });
 
 function deps(over: Partial<Parameters<typeof processarLeitura>[0]> = {}) {
   const reservar = vi.fn(async () => ({ erro: null as string | null }));
   const guardar = vi.fn(async () => ({ leiturasDepois: 1 as number | null, erro: null as string | null }));
+  const liberar = vi.fn(async (): Promise<{ erro: string | null }> => ({ erro: null }));
   const { cliente, pedidos } = clienteFalso({ content: [{ type: "text", text: "Leitura." }], stop_reason: "end_turn" });
   const d = {
     temChave: true,
@@ -113,10 +119,11 @@ function deps(over: Partial<Parameters<typeof processarLeitura>[0]> = {}) {
     carregar: async () => ({ hoje: pesagem(), anteriores: [] as Pesagem[] }),
     reservar,
     guardar,
+    liberar,
     criarCliente: () => cliente,
     ...over,
   };
-  return { d, guardar, reservar, pedidos };
+  return { d, guardar, reservar, liberar, pedidos };
 }
 
 describe("processarLeitura", () => {
@@ -197,6 +204,78 @@ describe("processarLeitura", () => {
     const { d, reservar } = deps();
     await coletar<EventoLeitura, void>(processarLeitura(d));
     expect(reservar).toHaveBeenCalledTimes(1);
+  });
+
+  it("sucesso não libera (o banco já soltou a reserva ao guardar)", async () => {
+    const { d, liberar } = deps();
+    await coletar<EventoLeitura, void>(processarLeitura(d));
+    expect(liberar).not.toHaveBeenCalled();
+  });
+
+  it("recusa libera a reserva depois do fim", async () => {
+    const { cliente } = clienteFalso({ content: [], stop_reason: "refusal" });
+    const { d, liberar } = deps({ criarCliente: () => cliente });
+    const { eventos } = await coletar<EventoLeitura, void>(processarLeitura(d));
+    expect(eventos.at(-1)).toMatchObject({ tipo: "fim", recusou: true });
+    expect(liberar).toHaveBeenCalledExactlyOnceWith("p1");
+  });
+
+  it("erro da API libera a reserva", async () => {
+    const erro = vi.spyOn(console, "error").mockImplementation(() => {});
+    const Ant = (await import("@anthropic-ai/sdk")).default;
+    const { cliente } = clienteFalso(new Ant.APIError(500, { message: "x" }, "x", new Headers()));
+    const { d, liberar } = deps({ criarCliente: () => cliente });
+    await coletar<EventoLeitura, void>(processarLeitura(d));
+    expect(liberar).toHaveBeenCalledExactlyOnceWith("p1");
+    erro.mockRestore();
+  });
+
+  it("max_tokens: não grava a leitura cortada, avisa como falha da API e libera", async () => {
+    const erro = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { cliente } = clienteFalso({ content: [{ type: "text", text: "Meia leit" }], stop_reason: "max_tokens" });
+    const { d, guardar, liberar } = deps({ criarCliente: () => cliente });
+    const { eventos } = await coletar<EventoLeitura, void>(processarLeitura(d));
+    expect(eventos.at(-1)).toEqual({ tipo: "erro", mensagem: "Anúbis não conseguiu ler agora. Tente de novo." });
+    expect(guardar).not.toHaveBeenCalled();
+    expect(liberar).toHaveBeenCalledExactlyOnceWith("p1");
+    erro.mockRestore();
+  });
+
+  it("falha ao guardar libera a reserva", async () => {
+    const erro = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { d, guardar, liberar } = deps();
+    guardar.mockResolvedValueOnce({ leiturasDepois: null, erro: "conexão perdida" });
+    const { eventos } = await coletar<EventoLeitura, void>(processarLeitura(d));
+    expect(eventos.at(-1)).toEqual({ tipo: "erro", mensagem: "Não consegui guardar a leitura. Tente de novo." });
+    expect(liberar).toHaveBeenCalledExactlyOnceWith("p1");
+    erro.mockRestore();
+  });
+
+  it("reserva recusada não libera nada", async () => {
+    const { d, reservar, liberar } = deps();
+    reservar.mockResolvedValueOnce({ erro: "balanca_leitura_em_andamento" });
+    await coletar<EventoLeitura, void>(processarLeitura(d));
+    expect(liberar).not.toHaveBeenCalled();
+  });
+
+  it("quem consome encerra no meio (desconexão): libera e não grava", async () => {
+    const { d, guardar, liberar } = deps();
+    const g = processarLeitura(d);
+    expect((await g.next()).value).toEqual({ tipo: "texto", t: "Leitura." });
+    await g.return(undefined);
+    expect(guardar).not.toHaveBeenCalled();
+    expect(liberar).toHaveBeenCalledExactlyOnceWith("p1");
+  });
+
+  it("falha ao liberar não encobre o erro original", async () => {
+    const erro = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { cliente } = clienteFalso(new Error("rede"));
+    const { d, liberar } = deps({ criarCliente: () => cliente });
+    liberar.mockRejectedValueOnce(new Error("banco fora"));
+    const { eventos } = await coletar<EventoLeitura, void>(processarLeitura(d));
+    expect(eventos).toEqual([{ tipo: "erro", mensagem: "A conexão com Anúbis caiu. Tente de novo." }]);
+    expect(erro).toHaveBeenCalledWith("[balanca] Falha ao liberar a reserva", expect.any(Error));
+    erro.mockRestore();
   });
 
   it("pesagem não encontrada não chama o modelo", async () => {

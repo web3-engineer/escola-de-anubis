@@ -12,7 +12,7 @@ export const maxDuration = 120;
 const Corpo = z.object({ pesagemId: z.string().uuid() });
 const json = (status: number, erro: string) => NextResponse.json({ erro }, { status });
 
-/** POST { pesagemId } → NDJSON: texto*, fim | erro. */
+/** POST { pesagemId } → NDJSON: texto*, fim | erro. Se a pessoa sai no meio, a leitura para e não é guardada. */
 export async function POST(req: NextRequest) {
   // Como a rota do Oráculo: resposta JSON em vez de redirecionamento (exigirMembro redireciona).
   const s = await obterSessao();
@@ -43,16 +43,44 @@ export async function POST(req: NextRequest) {
       const { data, error } = await s.supabase.rpc("pesagem_guardar_leitura", { p_id: id, p_texto: texto });
       return { leiturasDepois: typeof data === "number" ? data : null, erro: error?.message ?? null };
     },
+    liberar: async (id) => {
+      const { error } = await s.supabase.rpc("pesagem_liberar_leitura", { p_id: id });
+      return { erro: error?.message ?? null };
+    },
     criarCliente: () => new Anthropic(),
   });
 
   const enc = new TextEncoder();
+  // Falso quando a pessoa foi embora: o stream foi cancelado ou um enqueue falhou. Aqui nada se guarda depois disso:
+  // o gerador é encerrado (aborta o stream do Claude e libera a reserva da leitura).
+  let aberto = true;
   const corpoStream = new ReadableStream({
+    cancel() {
+      aberto = false;
+    },
     async start(ctrl) {
       try {
-        for await (const ev of eventos) ctrl.enqueue(enc.encode(`${JSON.stringify(ev)}\n`));
+        for (let passo = await eventos.next(); !passo.done; passo = await eventos.next()) {
+          if (aberto) {
+            try {
+              ctrl.enqueue(enc.encode(`${JSON.stringify(passo.value)}\n`));
+            } catch {
+              aberto = false;
+            }
+          }
+          if (!aberto) {
+            await eventos.return(undefined);
+            return;
+          }
+        }
       } finally {
-        ctrl.close();
+        if (aberto) {
+          try {
+            ctrl.close();
+          } catch {
+            aberto = false;
+          }
+        }
       }
     },
   });

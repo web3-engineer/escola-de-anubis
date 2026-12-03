@@ -64,7 +64,18 @@ export function contextoDaLeitura(hoje: Pesagem, anteriores: Pesagem[], decl: De
   ].join("\n");
 }
 
-/** Uma chamada ao Claude, sem ferramentas, em streaming. Recusa do modelo vira `RECUSA_BALANCA`. */
+/** A resposta parou no limite de tokens: uma leitura cortada não se guarda (vira o mesmo aviso de falha da API). */
+export class LeituraCortada extends Error {
+  constructor() {
+    super("A leitura de Anúbis foi cortada no limite de tokens.");
+    this.name = "LeituraCortada";
+  }
+}
+
+/**
+ * Uma chamada ao Claude, sem ferramentas, em streaming. Recusa do modelo vira `RECUSA_BALANCA`; resposta cortada
+ * em `max_tokens` lança `LeituraCortada`.
+ */
 export async function* lerCoracao(opts: { cliente: Anthropic; contexto: string }): AsyncGenerator<{ tipo: "texto"; t: string }, { texto: string; recusou: boolean }> {
   const stream = opts.cliente.beta.messages.stream({
     model: MODELO,
@@ -84,6 +95,7 @@ export async function* lerCoracao(opts: { cliente: Anthropic; contexto: string }
   }
   const msg = await stream.finalMessage();
   if (msg.stop_reason === "refusal") return { texto: RECUSA_BALANCA, recusou: true };
+  if (msg.stop_reason === "max_tokens") throw new LeituraCortada();
   const texto = msg.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
   if (!texto) throw new Error("Leitura vazia.");
   return { texto, recusou: false };
@@ -104,15 +116,23 @@ export type DepsLeitura = {
   reservar: (id: string) => Promise<{ erro: string | null }>;
   /** `pesagem_guardar_leitura`: leituras do dia depois desta, ou o código do erro. */
   guardar: (id: string, texto: string) => Promise<{ leiturasDepois: number | null; erro: string | null }>;
+  /** `pesagem_liberar_leitura`: solta a reserva quando a leitura não foi guardada (recusa, falha, desconexão). */
+  liberar: (id: string) => Promise<{ erro: string | null }>;
   criarCliente: () => Anthropic;
 };
 
-/** A orquestração da rota: valida, lê com Claude, grava (só leitura de verdade) e devolve os eventos NDJSON. */
+/**
+ * A orquestração da rota: valida, lê com Claude, grava (só leitura de verdade) e devolve os eventos NDJSON.
+ * Depois de reservar, se a leitura não for guardada (recusa, erro, resposta cortada ou quem consome encerrar o
+ * gerador), a reserva é liberada para a pessoa poder tentar de novo sem esperar os 2 minutos.
+ */
 export async function* processarLeitura(d: DepsLeitura): AsyncGenerator<EventoLeitura> {
   if (!d.temChave) {
     yield { tipo: "erro", mensagem: NAO_DESPERTO };
     return;
   }
+  let reservada: string | null = null;
+  let guardada = false;
   try {
     const { hoje, anteriores } = await d.carregar();
     if (!hoje || hoje.id !== d.pesagemId) {
@@ -147,6 +167,7 @@ export async function* processarLeitura(d: DepsLeitura): AsyncGenerator<EventoLe
       }
       return;
     }
+    reservada = hoje.id;
 
     const contexto = contextoDaLeitura(hoje, anteriores.filter((p) => p.id !== hoje.id).slice(0, 5), d.declaracoes);
     const gerador = lerCoracao({ cliente: d.criarCliente(), contexto });
@@ -162,6 +183,8 @@ export async function* processarLeitura(d: DepsLeitura): AsyncGenerator<EventoLe
     }
 
     const g = await d.guardar(hoje.id, texto);
+    // A função do banco já solta a reserva quando guarda.
+    guardada = !g.erro && g.leiturasDepois !== null;
     if (g.erro?.includes("balanca_limite_leituras")) {
       yield { tipo: "erro", mensagem: MSG_LIMITE, restantes: 0 };
       return;
@@ -178,6 +201,16 @@ export async function* processarLeitura(d: DepsLeitura): AsyncGenerator<EventoLe
     yield { tipo: "fim", texto, restantes: Math.max(0, LIMITE_DIA - g.leiturasDepois), recusou: false };
   } catch (e) {
     console.error("[balanca] leitura", e);
-    yield { tipo: "erro", mensagem: e instanceof Anthropic.RateLimitError ? MSG_SOBRECARGA : e instanceof Anthropic.APIError ? MSG_FALHA : MSG_QUEDA };
+    yield { tipo: "erro", mensagem: e instanceof Anthropic.RateLimitError ? MSG_SOBRECARGA : e instanceof Anthropic.APIError || e instanceof LeituraCortada ? MSG_FALHA : MSG_QUEDA };
+  } finally {
+    // Nunca encobre o erro original: uma falha ao liberar só fica no log (a reserva expira sozinha em 2 minutos).
+    if (reservada && !guardada) {
+      try {
+        const r = await d.liberar(reservada);
+        if (r.erro) console.error("[balanca] Falha ao liberar a reserva", r.erro);
+      } catch (e) {
+        console.error("[balanca] Falha ao liberar a reserva", e);
+      }
+    }
   }
 }

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(53);
+select plan(60);
 
 -- A (grava), B (dono dos dados que A não vê), D (rito incompleto), E (suspenso), F (apaga a de ontem), G (fim do ciclo)
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -38,6 +38,10 @@ insert into public.balanca_estado (user_id, pesagens_feitas) values
   ('00000000-0000-0000-0000-000000000011', 1),
   ('00000000-0000-0000-0000-000000000012', 1),
   ('00000000-0000-0000-0000-00000000000f', 1);
+
+-- Reservas em andamento em linhas que A não pode liberar (de B, e de A num dia anterior)
+update public.pesagens set leitura_em_andamento_ate = now() + interval '2 minutes'
+  where id in ('40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000002');
 
 select lives_ok(
   $$ insert into public.notificacoes (user_id, tipo, titulo, corpo, href, dia) values ('00000000-0000-0000-0000-00000000000a', 'balanca', 'x', 'y', '/balanca', '2026-01-01') $$,
@@ -108,6 +112,17 @@ select throws_ok($$ select public.pesagem_reservar_leitura('40000000-0000-0000-0
 select is(public.pesagem_reservar_leitura((select id from t1)), 3::smallint, 'a primeira reserva devolve 3 leituras restantes');
 select throws_ok($$ select public.pesagem_reservar_leitura((select id from t1)) $$,
   'P0001', 'balanca_leitura_em_andamento', 'segunda reserva enquanto a primeira está em andamento é recusada');
+-- Liberar (recusa ou falha do modelo): a reserva some e a pessoa pode tentar de novo na hora
+select lives_ok($$ select public.pesagem_liberar_leitura((select id from t1)) $$, 'liberar a própria reserva de hoje funciona');
+select is((select leitura_em_andamento_ate from public.pesagens where id = (select id from t1)), null, 'liberar limpa a reserva');
+select is(public.pesagem_reservar_leitura((select id from t1)), 3::smallint, 'depois de liberar, uma nova reserva é aceita');
+select lives_ok($$ select public.pesagem_liberar_leitura('40000000-0000-0000-0000-000000000002') $$, 'liberar a pesagem de outro membro não falha');
+select lives_ok($$ select public.pesagem_liberar_leitura('40000000-0000-0000-0000-000000000001') $$, 'liberar uma pesagem de outro dia não falha');
+reset role;
+select is((select count(*)::int from public.pesagens where id in ('40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000002') and leitura_em_andamento_ate is not null), 2,
+  'liberar não mexe na pesagem de outro membro nem na de outro dia');
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
 select is(public.pesagem_guardar_leitura((select id from t1), 'primeira'), 1::smallint, 'primeira leitura do dia devolve 1');
 select is((select leitura_em_andamento_ate from public.pesagens where id = (select id from t1)), null, 'guardar a leitura libera a reserva');
 -- tentativas: leva a pesagem a 5 tentativas (como dono do banco), reserva a 6ª e recusa a 7ª
@@ -183,6 +198,8 @@ set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
 select throws_ok($$ select * from public.pesagem_gravar(public._hoje_f(), 'America/Fortaleza', public._resp(0)) $$,
   '42501', null, 'anônimo não grava');
+select throws_ok($$ select public.pesagem_liberar_leitura('40000000-0000-0000-0000-000000000002') $$,
+  '42501', null, 'anônimo não libera reserva');
 
 select * from finish();
 rollback;
