@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 
-export type Declaracao = { n: number; juiz: string; lugar: string; original: string; texto: string };
+export type Declaracao = { n: number; juiz: string; lugar: string; invocacao: string; original: string; texto: string };
 
 export const ARQUIVO_DECLARACOES = path.join(process.cwd(), "content", "balanca", "declaracoes.md");
 
@@ -17,6 +17,7 @@ export function listarDeclaracoes(): Declaracao[] {
       n: Number(d.n),
       juiz: String(d.juiz ?? ""),
       lugar: String(d.lugar ?? ""),
+      invocacao: String(d.invocacao ?? ""),
       original: String(d.original ?? ""),
       texto: String(d.texto ?? ""),
     }))
