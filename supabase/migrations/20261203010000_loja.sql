@@ -1,9 +1,10 @@
 -- Loja cadastrável pelo painel admin: produtos no banco e fotos no armazenamento.
 -- Membros veem só o que está publicado; só administradores criam, editam e apagam.
 
+-- O app exige https nas fotos de fora; aqui também vale http, porque o armazenamento do Supabase local (desenvolvimento) não tem https.
 create or replace function public.loja_urls_validas(urls text[]) returns boolean
 language sql immutable as $$
-  select coalesce(bool_and(u ~ '^https://[^[:space:]]+$' and char_length(u) <= 500), true) from unnest(urls) as u;
+  select coalesce(bool_and(u ~ '^https?://[^[:space:]]+$' and char_length(u) <= 500), true) from unnest(urls) as u;
 $$;
 
 create table public.loja_produtos (
@@ -35,6 +36,8 @@ grant select, insert, update, delete on public.loja_produtos to authenticated;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('loja', 'loja', true, 5242880, array['image/jpeg', 'image/webp', 'image/png'])
 on conflict (id) do nothing;
+-- O armazenamento só apaga ou troca um arquivo que a pessoa também consegue ler pelas regras: por isso a leitura do admin.
+create policy "loja: admin lê fotos" on storage.objects for select to authenticated using (bucket_id = 'loja' and public.eh_admin());
 create policy "loja: admin envia fotos" on storage.objects for insert to authenticated with check (bucket_id = 'loja' and public.eh_admin());
 create policy "loja: admin troca fotos" on storage.objects for update to authenticated using (bucket_id = 'loja' and public.eh_admin());
 create policy "loja: admin apaga fotos" on storage.objects for delete to authenticated using (bucket_id = 'loja' and public.eh_admin());

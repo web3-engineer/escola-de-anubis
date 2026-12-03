@@ -69,10 +69,14 @@ const Entrada = z.object({
 export type EntradaProduto = z.input<typeof Entrada>;
 export type DadosProduto = Omit<z.output<typeof Entrada>, "botao"> & { botao: string | null };
 
-/** Valida o que o painel envia; botão vazio vira null (usa o texto padrão pelo link). */
-export function validarProduto(e: EntradaProduto): { ok: true; dados: DadosProduto } | { ok: false; erro: string } {
-  const r = Entrada.safeParse(e);
+/**
+ * Valida o que o painel envia; botão vazio vira null (usa o texto padrão pelo link).
+ * `prefixoProprio`: endereço das fotos do armazenamento da Escola, aceitas mesmo sem https (Supabase local).
+ */
+export function validarProduto(e: EntradaProduto, prefixoProprio?: string): { ok: true; dados: DadosProduto } | { ok: false; erro: string } {
+  const proprias = prefixoProprio ? e.imagens.filter((u) => u.startsWith(prefixoProprio) && /^https?:\/\/\S+$/.test(u)) : [];
+  const r = Entrada.safeParse({ ...e, imagens: e.imagens.map((u) => (proprias.includes(u) ? u.replace(/^http:/, "https:") : u)) });
   if (!r.success) return { ok: false, erro: r.error.issues[0]?.message ?? "Confira os campos." };
   if (r.data.publicado && r.data.imagens.length === 0) return { ok: false, erro: "Adicione ao menos uma foto antes de publicar." };
-  return { ok: true, dados: { ...r.data, botao: r.data.botao || null } };
+  return { ok: true, dados: { ...r.data, botao: r.data.botao || null, imagens: e.imagens.map((u) => u.trim()) } };
 }

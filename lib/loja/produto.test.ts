@@ -49,6 +49,15 @@ describe("produto da loja", () => {
     expect(validarProduto({ ...base, imagens: Array.from({ length: 11 }, (_, i) => `https://cdn.exemplo.com/${i}.webp`) }).ok).toBe(false);
   });
 
+  it("aceita foto do armazenamento da Escola mesmo sem https (Supabase local), e só ela", () => {
+    const base = { nome: "Vela", categoria: "Velas", descricao: "", link: "https://loja.exemplo.com", botao: "", publicado: true, ordem: 0 };
+    const propria = "http://127.0.0.1:54321/storage/v1/object/public/loja/produtos/a.png";
+    const r = validarProduto({ ...base, imagens: [propria] }, "http://127.0.0.1:54321/storage/v1/object/public/loja/");
+    expect(r.ok && r.dados.imagens).toEqual([propria]);
+    expect(validarProduto({ ...base, imagens: [propria] }).ok).toBe(false);
+    expect(validarProduto({ ...base, imagens: ["http://outro.exemplo.com/a.png"] }, "http://127.0.0.1:54321/storage/v1/object/public/loja/").ok).toBe(false);
+  });
+
   it("não publica produto sem foto", () => {
     const r = validarProduto({ nome: "Vela", categoria: "Velas", descricao: "", link: "https://loja.exemplo.com", botao: "", imagens: [], publicado: true, ordem: 0 });
     expect(r).toEqual({ ok: false, erro: "Adicione ao menos uma foto antes de publicar." });

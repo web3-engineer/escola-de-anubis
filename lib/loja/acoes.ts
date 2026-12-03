@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { exigirAdmin } from "@/lib/sessao";
-import { fotosRemovidas } from "./fotos";
+import { fotosRemovidas, prefixoFotosLoja } from "./fotos";
 import { validarProduto, type EntradaProduto } from "./produto";
 
 type Resultado = { ok: true; id: string } | { ok: false; erro: string };
@@ -18,7 +18,7 @@ function atualizarPaginas() {
 export async function salvarProduto(id: string | null, entrada: EntradaProduto): Promise<Resultado> {
   const s = await exigirAdmin();
   if (id !== null && !z.string().uuid().safeParse(id).success) return { ok: false, erro: "Produto inválido." };
-  const v = validarProduto(entrada);
+  const v = validarProduto(entrada, base() ? prefixoFotosLoja(base()) : undefined);
   if (!v.ok) return v;
   const tabela = () => s.supabase.from("loja_produtos");
 
