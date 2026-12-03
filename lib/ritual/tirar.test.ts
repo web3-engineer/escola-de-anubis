@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mensagemDeIntervalo, montarChamada, RitualErro } from "./tirar";
+import { baralhoReabreEm, mensagemDeIntervalo, montarChamada, RitualErro } from "./tirar";
 
 const agora = new Date("2026-11-19T02:59:00Z");
 
@@ -51,5 +51,17 @@ describe("mensagemDeIntervalo", () => {
   it("sem a hora de reabertura, não inventa uma", () => {
     expect(mensagemDeIntervalo(undefined, agora, "America/Sao_Paulo")).toBe("O baralho está descansando: o próximo ritual abre em breve.");
     expect(mensagemDeIntervalo("lixo", agora, "America/Sao_Paulo")).toBe("O baralho está descansando: o próximo ritual abre em breve.");
+  });
+});
+
+describe("baralhoReabreEm", () => {
+  const agora = new Date("2026-12-03T12:00:00Z");
+  it("devolve quando o baralho reabre se a última tiragem tem menos de 18 horas", () => {
+    expect(baralhoReabreEm("2026-12-02T22:35:00Z", agora)).toBe("2026-12-03T16:35:00.000Z");
+  });
+  it("devolve null quando já passou o intervalo, sem tiragem ou com data ilegível", () => {
+    expect(baralhoReabreEm("2026-12-02T17:00:00Z", agora)).toBeNull();
+    expect(baralhoReabreEm(undefined, agora)).toBeNull();
+    expect(baralhoReabreEm("ontem", agora)).toBeNull();
   });
 });

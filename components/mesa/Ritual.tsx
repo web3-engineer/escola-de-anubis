@@ -7,6 +7,7 @@ import { BotaoLink, Botao } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
 import { tirarCartaDoDia, type Tiragem } from "@/lib/ritual/acoes";
 import { chamarServidor } from "@/lib/ritual/chamar";
+import { baralhoReabreEm, mensagemDeIntervalo } from "@/lib/ritual/intervalo";
 import type { LeituraDoDia } from "@/lib/ritual/leitura";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
 import type { DiaVigilia } from "@/lib/ritual/vigilia";
@@ -36,6 +37,9 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
 
   const deHoje = local && ultima && ultima.tiragem.dia === local.hoje ? ultima : null;
   const atual = resultado ?? deHoje;
+  const [abertoEm] = useState(() => Date.now());
+  // Tiragem de ontem há menos de 18 horas: o banco recusaria o corte, então o aviso vem antes do baralho.
+  const reabre = local && !atual && ultima ? baralhoReabreEm(ultima.tiragem.criado_em, new Date(abertoEm)) : null;
 
   function cortar(entropia: string) {
     if (!local) return;
@@ -74,6 +78,13 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
         <div className="relative">
           {local === null ? (
             <p className="py-24 text-center font-leitura text-lg text-cinza italic">Preparando o baralho…</p>
+          ) : reabre && !mostrandoCarta ? (
+            <div className="py-16 text-center">
+              <p role="status" className="font-leitura text-xl text-pergaminho">{mensagemDeIntervalo(reabre, new Date(abertoEm), local.fuso)}</p>
+              <p className="mt-3 text-sm text-cinza">
+                O baralho descansa 18 horas entre um ritual e outro. <Link href="/ritual/diario" className="text-ouro underline-offset-4 hover:underline">Reler a última carta no Diário</Link>
+              </p>
+            </div>
           ) : mostrandoCarta ? (
             <Carta carta={atual.leitura.carta} invertida={atual.leitura.invertida} revelada={resultado === null ? true : revelada} entrada={false} onRevelada={() => setLeituraPronta(true)} />
           ) : (
