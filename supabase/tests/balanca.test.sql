@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(45);
 
 -- A (grava), B (dono dos dados que A não vê), D (rito incompleto), E (suspenso), F (apaga a de ontem), G (fim do ciclo)
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -9,7 +9,9 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000d', 'd@t.dev', '{}'),
   ('00000000-0000-0000-0000-00000000000e', 'e@t.dev', '{}'),
   ('00000000-0000-0000-0000-00000000000f', 'f@t.dev', '{}'),
-  ('00000000-0000-0000-0000-000000000010', 'g@t.dev', '{}');
+  ('00000000-0000-0000-0000-000000000010', 'g@t.dev', '{}'),
+  ('00000000-0000-0000-0000-000000000011', 'h@t.dev', '{}'),
+  ('00000000-0000-0000-0000-000000000012', 'j@t.dev', '{}');
 update public.profiles set rito_etapa = 'completo' where id <> '00000000-0000-0000-0000-00000000000d';
 update public.profiles set suspenso = true where id = '00000000-0000-0000-0000-00000000000e';
 
@@ -24,10 +26,18 @@ create function public._resp(base int, peso text default 'leve', linha text defa
 $$;
 
 -- Dados semeados como dono do banco
-insert into public.pesagens (id, user_id, dia, fuso_iana, ciclo_pos, respostas) values
-  ('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', public._hoje_f() - 5, 'America/Fortaleza', 3, public._resp(9)),
-  ('40000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000000b', public._hoje_f(), 'America/Fortaleza', 0, public._resp(0));
-insert into public.balanca_estado (user_id, pesagens_feitas) values ('00000000-0000-0000-0000-000000000010', 14);
+insert into public.pesagens (id, user_id, dia, fuso_iana, ciclo_pos, respostas, criado_em) values
+  ('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', public._hoje_f() - 5, 'America/Fortaleza', 3, public._resp(9), now() - interval '30 hours'),
+  ('40000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000000b', public._hoje_f(), 'America/Fortaleza', 0, public._resp(0), now()),
+  -- H: pesagem de ontem criada há 13 horas (já pode pesar de novo); J: criada há 1 hora (ainda não)
+  ('40000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000011', public._hoje_f() - 1, 'America/Fortaleza', 0, public._resp(0), now() - interval '13 hours'),
+  ('40000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000012', public._hoje_f() - 1, 'America/Fortaleza', 0, public._resp(0), now() - interval '1 hour'),
+  ('40000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-00000000000f', public._hoje_k() - 1, 'Pacific/Kiritimati', 0, public._resp(0), now() - interval '13 hours');
+insert into public.balanca_estado (user_id, pesagens_feitas) values
+  ('00000000-0000-0000-0000-000000000010', 14),
+  ('00000000-0000-0000-0000-000000000011', 1),
+  ('00000000-0000-0000-0000-000000000012', 1),
+  ('00000000-0000-0000-0000-00000000000f', 1);
 
 select lives_ok(
   $$ insert into public.notificacoes (user_id, tipo, titulo, corpo, href, dia) values ('00000000-0000-0000-0000-00000000000a', 'balanca', 'x', 'y', '/balanca', '2026-01-01') $$,
@@ -47,7 +57,12 @@ create temp table t2 as select * from public.pesagem_gravar(public._hoje_f(), 'A
 select is((select id from t2), (select id from t1), 'gravar o mesmo dia devolve a mesma linha');
 select is(public.balanca_pesagens_feitas(), 1, 'gravar o mesmo dia de novo não sobe pesagens_feitas');
 select is((select respostas->0->>'peso' from public.pesagens where id = (select id from t1)), 'pesa', 'regravar atualiza as respostas');
-select ok((select atualizado_em >= criado_em from t2), 'regravar atualiza atualizado_em');
+reset role;
+update public.pesagens set atualizado_em = now() - interval '2 hours' where id = (select id from t1);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+create temp table t2b as select * from public.pesagem_gravar(public._hoje_f(), 'America/Fortaleza', public._resp(0, 'pesa'));
+select ok((select atualizado_em from t2b) > now() - interval '1 hour', 'regravar atualiza atualizado_em');
 
 select is(
   (select respostas from public.pesagem_gravar(public._hoje_f(), 'America/Fortaleza', public._resp(0, 'leve', '  sonhei  '))) -> 0 ->> 'linha',
@@ -76,11 +91,9 @@ select throws_ok($$ select * from public.pesagem_gravar((now() at time zone 'utc
 select throws_ok($$ select * from public.pesagem_gravar(public._hoje_f(), 'Marte/Fobos', public._resp(0)) $$,
   'P0001', 'balanca_fuso_invalido', 'fuso desconhecido é recusado');
 
--- Dia seguinte: ciclo_pos 1, declarações 4..6
-create temp table t3 as select * from public.pesagem_gravar(public._hoje_f() + 1, 'America/Fortaleza', public._resp(3));
-select is((select ciclo_pos from t3), 1::smallint, 'a pesagem do dia seguinte tem ciclo_pos 1');
-select throws_ok($$ select * from public.pesagem_gravar(public._hoje_f() + 1, 'America/Fortaleza', public._resp(0)) $$,
-  'P0001', 'balanca_respostas_invalidas', 'regravar valida contra o ciclo_pos gravado');
+-- Dia de amanhã (no fuso informado) não abre pesagem nova
+select throws_ok($$ select * from public.pesagem_gravar(public._hoje_f() + 1, 'America/Fortaleza', public._resp(3)) $$,
+  'P0001', 'balanca_dia_invalido', 'pesagem nova só no dia local de hoje');
 
 -- Leituras
 select throws_ok($$ select public.pesagem_guardar_leitura((select id from t1), '') $$,
@@ -94,7 +107,7 @@ select throws_ok($$ select public.pesagem_guardar_leitura((select id from t1), '
   'P0001', 'balanca_limite_leituras', 'a quarta leitura no mesmo dia é recusada');
 select is((select leitura from public.pesagens where id = (select id from t1)), 'terceira', 'a leitura guardada é a última');
 select is((select leituras_no_dia from public.pesagens where id = (select id from t1)), 3::smallint, 'leituras_no_dia conta 3');
-select throws_ok($$ select public.pesagem_guardar_leitura((select id from t3), 'x') $$,
+select throws_ok($$ select public.pesagem_guardar_leitura('40000000-0000-0000-0000-000000000001', 'x') $$,
   'P0001', 'balanca_pesagem_nao_encontrada', 'leitura em pesagem de outro dia é recusada');
 select throws_ok($$ select public.pesagem_guardar_leitura('40000000-0000-0000-0000-000000000002', 'x') $$,
   'P0001', 'balanca_pesagem_nao_encontrada', 'leitura em pesagem de outro membro é recusada');
@@ -114,10 +127,21 @@ select is((select count(*)::int from public.pesagens where id = (select id from 
 
 -- ───────── Como F (apaga a de ontem; a próxima mantém o ciclo_pos) ─────────
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000f","role":"authenticated"}';
-create temp table tf1 as select * from public.pesagem_gravar(public._hoje_k() - 1, 'Pacific/Kiritimati', public._resp(0));
-delete from public.pesagens where id = (select id from tf1);
-create temp table tf2 as select * from public.pesagem_gravar(public._hoje_k(), 'Pacific/Kiritimati', public._resp(3));
-select is((select ciclo_pos from tf2), 1::smallint, 'apagar a pesagem de ontem não muda o ciclo_pos da próxima');
+delete from public.pesagens where id = '40000000-0000-0000-0000-000000000005';
+select is((select count(*)::int from public.pesagens where user_id = '00000000-0000-0000-0000-00000000000f'), 0, 'F apagou a pesagem de ontem');
+select is((select ciclo_pos from public.pesagem_gravar(public._hoje_k(), 'Pacific/Kiritimati', public._resp(3))), 1::smallint, 'apagar a pesagem de ontem não muda o ciclo_pos da próxima');
+
+-- ───────── Como H (pesagem de ontem criada há 13 horas) ─────────
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000011","role":"authenticated"}';
+create temp table th as select * from public.pesagem_gravar(public._hoje_f(), 'America/Fortaleza', public._resp(3));
+select is((select ciclo_pos from th), 1::smallint, 'com a anterior de mais de 12 horas, a pesagem de hoje entra com ciclo_pos 1');
+select throws_ok($$ select * from public.pesagem_gravar(public._hoje_f(), 'America/Fortaleza', public._resp(0)) $$,
+  'P0001', 'balanca_respostas_invalidas', 'regravar valida contra o ciclo_pos gravado');
+
+-- ───────── Como J (pesagem criada há 1 hora) ─────────
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000012","role":"authenticated"}';
+select throws_ok($$ select * from public.pesagem_gravar(public._hoje_f(), 'America/Fortaleza', public._resp(3)) $$,
+  'P0001', 'balanca_intervalo', 'segunda pesagem nova em menos de 12 horas é recusada');
 
 -- ───────── Como G (14 pesagens feitas: o ciclo recomeça) ─────────
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000010","role":"authenticated"}';

@@ -124,6 +124,15 @@ begin
     return resultado;
   end if;
 
+  -- Pesagem nova: só o dia local de hoje, e no máximo uma a cada 12 horas (qualquer dia/fuso).
+  -- Sem isso, dias e fusos diferentes dentro de ±1 dia UTC dariam várias pesagens (e leituras) por dia.
+  if p_dia <> (now() at time zone p_fuso)::date then
+    raise exception 'balanca_dia_invalido';
+  end if;
+  if exists (select 1 from public.pesagens p where p.user_id = uid and p.criado_em > now() - interval '12 hours') then
+    raise exception 'balanca_intervalo';
+  end if;
+
   insert into public.balanca_estado (user_id) values (uid) on conflict do nothing;
   select e.pesagens_feitas into feitas from public.balanca_estado e where e.user_id = uid;
   pos := feitas % 14;
