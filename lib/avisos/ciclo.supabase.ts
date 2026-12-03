@@ -1,7 +1,7 @@
 import "server-only";
 import { diaLocal, fusoValido } from "@/lib/ritual/dia";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
-import { excluirSuspensos, montarCandidato, type DepsCiclo, type LinhaAviso, type LinhaInscricao, type LinhaPrefs, type LinhaTiragem } from "./ciclo";
+import { excluirSuspensos, montarCandidato, type DepsCiclo, type LinhaAviso, type LinhaInscricao, type LinhaPesagem, type LinhaPrefs, type LinhaTiragem } from "./ciclo";
 import { enviadorWebPush } from "./enviar";
 
 /** Implementação do ciclo sobre o banco real, com o cliente admin (service role): o cron não tem sessão de usuário. */
@@ -27,15 +27,16 @@ export function criarDepsSupabase(): DepsCiclo {
 
       const ids = prefs.map((p) => p.user_id);
       const dias = [...new Set(prefs.map((p) => diaLocal(agora, p.fuso_iana)))];
-      const [insc, avisos, tiragens] = await Promise.all([
+      const [insc, avisos, tiragens, pesagens] = await Promise.all([
         sb.from("push_inscricoes").select("id, user_id, endpoint, p256dh, auth, falhas").in("user_id", ids),
         sb.from("notificacoes").select("user_id, tipo, dia, push_em").in("user_id", ids).in("dia", dias),
         // Últimas 48 h: cobre o "dia de hoje" de qualquer fuso e a regra das 18 horas.
         sb.from("ritual_tiragens").select("user_id, dia, criado_em").in("user_id", ids).gte("criado_em", new Date(agora.getTime() - 48 * 3600 * 1000).toISOString()),
+        sb.from("pesagens").select("user_id, dia, criado_em").in("user_id", ids).gte("criado_em", new Date(agora.getTime() - 48 * 3600 * 1000).toISOString()),
       ]);
-      for (const r of [insc, avisos, tiragens]) if (r.error) throw r.error;
+      for (const r of [insc, avisos, tiragens, pesagens]) if (r.error) throw r.error;
 
-      return prefs.map((p) => montarCandidato(agora, p, (insc.data ?? []) as LinhaInscricao[], (avisos.data ?? []) as LinhaAviso[], (tiragens.data ?? []) as LinhaTiragem[]));
+      return prefs.map((p) => montarCandidato(agora, p, (insc.data ?? []) as LinhaInscricao[], (avisos.data ?? []) as LinhaAviso[], (tiragens.data ?? []) as LinhaTiragem[], (pesagens.data ?? []) as LinhaPesagem[]));
     },
 
     async gravarAviso(userId, a) {

@@ -20,12 +20,13 @@ export type EntradaDecisao = {
   agora: Date;
   prefs: Prefs;
   temTiragemHoje: boolean;
+  temPesagemHoje: boolean;
   temPush: boolean;
-  jaAvisadoHoje: { ritual: boolean; ceu: boolean; pushHoje: boolean };
+  jaAvisadoHoje: { ritual: boolean; ceu: boolean; balanca: boolean; pushHoje: boolean };
   eventoCeuHoje: EventoCeu | null;
 };
 
-export type Aviso = { tipo: "ritual" | "ceu"; titulo: string; corpo: string; href: string; push: boolean; dia: string };
+export type Aviso = { tipo: "ritual" | "ceu" | "balanca"; titulo: string; corpo: string; href: string; push: boolean; dia: string };
 
 const minutos = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number) as [number, number];
@@ -47,7 +48,7 @@ export function horaPermitida(hhmm: string, inicio: string, fim: string): boolea
 
 /**
  * Quais avisos esta pessoa recebe agora. Regras: opt-in, janela de 15 min a partir da hora escolhida, nunca no silêncio,
- * nada se já tirou a carta, um aviso de cada tipo por dia local e no máximo um push por dia (o céu tem prioridade;
+ * nada se a carta e a pesagem do dia estão feitas (o ritual lembra da carta; a balança, da pesagem), um aviso de cada tipo por dia local e no máximo um push por dia (o céu tem prioridade;
  * o outro vira só aviso na caixa). Os textos são genéricos: nunca nome de carta nem dado do mapa.
  */
 export function decidirAvisos(e: EntradaDecisao): Aviso[] {
@@ -63,7 +64,12 @@ export function decidirAvisos(e: EntradaDecisao): Aviso[] {
     avisos.push({ tipo: "ceu", titulo: "Escola de Anúbis", corpo: e.eventoCeuHoje.texto, href: "/ritual", dia });
   }
   if (e.prefs.lembreteAtivo && !e.temTiragemHoje && !e.jaAvisadoHoje.ritual) {
-    avisos.push({ tipo: "ritual", titulo: "Escola de Anúbis", corpo: "Seu ritual de hoje está pronto.", href: "/ritual", dia });
+    const corpo = e.temPesagemHoje ? "Seu ritual de hoje está pronto." : "Seu ritual e sua pesagem de hoje estão prontos.";
+    avisos.push({ tipo: "ritual", titulo: "Escola de Anúbis", corpo, href: "/ritual", dia });
+  }
+  // A balança só ganha aviso próprio quando a carta já foi tirada; se as duas faltam, o aviso do ritual já cobre as duas.
+  if (e.prefs.lembreteAtivo && e.temTiragemHoje && !e.temPesagemHoje && !e.jaAvisadoHoje.balanca) {
+    avisos.push({ tipo: "balanca", titulo: "Escola de Anúbis", corpo: "A balança espera o seu coração.", href: "/balanca", dia });
   }
 
   let pushLivre = e.temPush && !e.jaAvisadoHoje.pushHoje;

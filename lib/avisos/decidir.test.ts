@@ -28,8 +28,9 @@ const base: EntradaDecisao = {
   agora: new Date("2026-11-19T12:00:00Z"), // 09:00 em São Paulo
   prefs: { lembreteAtivo: true, lembreteHora: "09:00", silencioInicio: "22:00", silencioFim: "08:00", ceuAtivo: true, fusoIana: "America/Sao_Paulo" },
   temTiragemHoje: false,
+  temPesagemHoje: true,
   temPush: true,
-  jaAvisadoHoje: { ritual: false, ceu: false, pushHoje: false },
+  jaAvisadoHoje: { ritual: false, ceu: false, balanca: false, pushHoje: false },
   eventoCeuHoje: null,
 };
 
@@ -66,7 +67,7 @@ describe("decidirAvisos", () => {
   });
 
   it("já avisado hoje → nada (cron rodando de novo)", () => {
-    expect(decidirAvisos({ ...base, jaAvisadoHoje: { ritual: true, ceu: false, pushHoje: true } })).toEqual([]);
+    expect(decidirAvisos({ ...base, jaAvisadoHoje: { ritual: true, ceu: false, balanca: false, pushHoje: true } })).toEqual([]);
   });
 
   it("sem inscrição de push → só caixa", () => {
@@ -74,7 +75,7 @@ describe("decidirAvisos", () => {
   });
 
   it("push já enviado hoje → caixa sem push", () => {
-    expect(decidirAvisos({ ...base, jaAvisadoHoje: { ritual: false, ceu: false, pushHoje: true } })[0]!.push).toBe(false);
+    expect(decidirAvisos({ ...base, jaAvisadoHoje: { ritual: false, ceu: false, balanca: false, pushHoje: true } })[0]!.push).toBe(false);
   });
 
   it("céu e ritual juntos: o push vai para o céu", () => {
@@ -86,6 +87,38 @@ describe("decidirAvisos", () => {
   it("evento do céu sem ceuAtivo não sai", () => {
     const r = decidirAvisos({ ...base, prefs: { ...base.prefs, ceuAtivo: false }, eventoCeuHoje: { tipo: "lua-nova", texto: "Lua nova hoje." } });
     expect(r.map((a) => a.tipo)).toEqual(["ritual"]);
+  });
+
+  it("sem carta e sem pesagem: um ritual com o texto combinado", () => {
+    expect(decidirAvisos({ ...base, temPesagemHoje: false })).toEqual([
+      { tipo: "ritual", titulo: "Escola de Anúbis", corpo: "Seu ritual e sua pesagem de hoje estão prontos.", href: "/ritual", push: true, dia: "2026-11-19" },
+    ]);
+  });
+
+  it("carta tirada e sem pesagem: aviso da balança", () => {
+    expect(decidirAvisos({ ...base, temTiragemHoje: true, temPesagemHoje: false })).toEqual([
+      { tipo: "balanca", titulo: "Escola de Anúbis", corpo: "A balança espera o seu coração.", href: "/balanca", push: true, dia: "2026-11-19" },
+    ]);
+  });
+
+  it("sem carta e com pesagem: o texto antigo do ritual", () => {
+    expect(decidirAvisos({ ...base, temPesagemHoje: true })[0]!.corpo).toBe("Seu ritual de hoje está pronto.");
+  });
+
+  it("as duas feitas: nada", () => {
+    expect(decidirAvisos({ ...base, temTiragemHoje: true, temPesagemHoje: true })).toEqual([]);
+  });
+
+  it("a balança respeita lembreteAtivo, o silêncio e o aviso já dado", () => {
+    const e = { ...base, temTiragemHoje: true, temPesagemHoje: false };
+    expect(decidirAvisos({ ...e, prefs: { ...e.prefs, lembreteAtivo: false } })).toEqual([]);
+    expect(decidirAvisos({ ...e, jaAvisadoHoje: { ...e.jaAvisadoHoje, balanca: true } })).toEqual([]);
+    expect(decidirAvisos({ ...e, prefs: { ...e.prefs, lembreteHora: "07:30" }, agora: new Date("2026-11-19T10:30:00Z") })).toEqual([]);
+  });
+
+  it("céu e balança juntos: um só push, para o céu", () => {
+    const r = decidirAvisos({ ...base, temTiragemHoje: true, temPesagemHoje: false, eventoCeuHoje: { tipo: "lua-nova", texto: "Lua nova hoje." } });
+    expect(r.map((a) => [a.tipo, a.push])).toEqual([["ceu", true], ["balanca", false]]);
   });
 
   it("o texto nunca traz nome de carta nem dado do mapa", () => {

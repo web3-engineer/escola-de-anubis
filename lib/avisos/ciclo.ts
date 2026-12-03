@@ -6,7 +6,8 @@ export type Candidato = {
   userId: string;
   prefs: Prefs;
   temTiragemHoje: boolean;
-  jaAvisadoHoje: { ritual: boolean; ceu: boolean; pushHoje: boolean };
+  temPesagemHoje: boolean;
+  jaAvisadoHoje: { ritual: boolean; ceu: boolean; balanca: boolean; pushHoje: boolean };
   inscricoes: InscricaoPush[];
 };
 
@@ -35,6 +36,7 @@ export async function executarCiclo(agora: Date, deps: DepsCiclo): Promise<{ avi
         agora,
         prefs: c.prefs,
         temTiragemHoje: c.temTiragemHoje,
+        temPesagemHoje: c.temPesagemHoje,
         temPush: c.inscricoes.length > 0,
         jaAvisadoHoje: c.jaAvisadoHoje,
         eventoCeuHoje: null,
@@ -61,6 +63,7 @@ export async function executarCiclo(agora: Date, deps: DepsCiclo): Promise<{ avi
 export type LinhaPrefs = { user_id: string; fuso_iana: string; lembrete_ativo: boolean; lembrete_hora: string; silencio_inicio: string; silencio_fim: string; ceu_ativo: boolean };
 export type LinhaInscricao = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; falhas: number };
 export type LinhaAviso = { user_id: string; tipo: string; dia: string; push_em: string | null };
+export type LinhaPesagem = { user_id: string; dia: string; criado_em: string };
 export type LinhaTiragem = { user_id: string; dia: string; criado_em: string };
 
 /** Pessoas suspensas não recebem lembrete. */
@@ -73,7 +76,7 @@ export function excluirSuspensos(prefs: LinhaPrefs[], suspensos: string[]): Linh
 const INTERVALO_MS = 18 * 3600 * 1000;
 
 /** Junta as linhas do banco de UMA pessoa. "Hoje" é o dia local dela (fuso do aparelho), não o UTC. */
-export function montarCandidato(agora: Date, p: LinhaPrefs, inscricoes: LinhaInscricao[], avisos: LinhaAviso[], tiragens: LinhaTiragem[]): Candidato {
+export function montarCandidato(agora: Date, p: LinhaPrefs, inscricoes: LinhaInscricao[], avisos: LinhaAviso[], tiragens: LinhaTiragem[], pesagens: LinhaPesagem[]): Candidato {
   const hoje = diaLocal(agora, p.fuso_iana);
   const meus = avisos.filter((a) => a.user_id === p.user_id && a.dia === hoje);
   return {
@@ -88,9 +91,12 @@ export function montarCandidato(agora: Date, p: LinhaPrefs, inscricoes: LinhaIns
     },
     // "Sem ritual disponível": já tirou hoje OU ainda está dentro das 18 horas (a tiragem de 23:00 não pode ser lembrada às 09:00).
     temTiragemHoje: tiragens.some((t) => t.user_id === p.user_id && (t.dia === hoje || agora.getTime() - new Date(t.criado_em).getTime() < INTERVALO_MS)),
+    // `dia` da pesagem já é a data local de quem pesou.
+    temPesagemHoje: pesagens.some((x) => x.user_id === p.user_id && x.dia === hoje),
     jaAvisadoHoje: {
       ritual: meus.some((a) => a.tipo === "ritual"),
       ceu: meus.some((a) => a.tipo === "ceu"),
+      balanca: meus.some((a) => a.tipo === "balanca"),
       pushHoje: meus.some((a) => a.push_em !== null),
     },
     inscricoes: inscricoes.filter((i) => i.user_id === p.user_id).map(({ id, endpoint, p256dh, auth, falhas }) => ({ id, endpoint, p256dh, auth, falhas })),

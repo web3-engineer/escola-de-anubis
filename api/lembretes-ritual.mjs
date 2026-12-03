@@ -38,7 +38,11 @@ function decidirAvisos(e) {
     avisos.push({ tipo: "ceu", titulo: "Escola de An\xFAbis", corpo: e.eventoCeuHoje.texto, href: "/ritual", dia });
   }
   if (e.prefs.lembreteAtivo && !e.temTiragemHoje && !e.jaAvisadoHoje.ritual) {
-    avisos.push({ tipo: "ritual", titulo: "Escola de An\xFAbis", corpo: "Seu ritual de hoje est\xE1 pronto.", href: "/ritual", dia });
+    const corpo = e.temPesagemHoje ? "Seu ritual de hoje est\xE1 pronto." : "Seu ritual e sua pesagem de hoje est\xE3o prontos.";
+    avisos.push({ tipo: "ritual", titulo: "Escola de An\xFAbis", corpo, href: "/ritual", dia });
+  }
+  if (e.prefs.lembreteAtivo && e.temTiragemHoje && !e.temPesagemHoje && !e.jaAvisadoHoje.balanca) {
+    avisos.push({ tipo: "balanca", titulo: "Escola de An\xFAbis", corpo: "A balan\xE7a espera o seu cora\xE7\xE3o.", href: "/balanca", dia });
   }
   let pushLivre = e.temPush && !e.jaAvisadoHoje.pushHoje;
   return avisos.map((a) => {
@@ -110,6 +114,7 @@ async function executarCiclo(agora, deps) {
         agora,
         prefs: c.prefs,
         temTiragemHoje: c.temTiragemHoje,
+        temPesagemHoje: c.temPesagemHoje,
         temPush: c.inscricoes.length > 0,
         jaAvisadoHoje: c.jaAvisadoHoje,
         eventoCeuHoje: null
@@ -136,7 +141,7 @@ function excluirSuspensos(prefs, suspensos) {
   return prefs.filter((p) => !fora.has(p.user_id));
 }
 var INTERVALO_MS = 18 * 3600 * 1e3;
-function montarCandidato(agora, p, inscricoes, avisos, tiragens) {
+function montarCandidato(agora, p, inscricoes, avisos, tiragens, pesagens) {
   const hoje = diaLocal(agora, p.fuso_iana);
   const meus = avisos.filter((a) => a.user_id === p.user_id && a.dia === hoje);
   return {
@@ -151,9 +156,12 @@ function montarCandidato(agora, p, inscricoes, avisos, tiragens) {
     },
     // "Sem ritual disponível": já tirou hoje OU ainda está dentro das 18 horas (a tiragem de 23:00 não pode ser lembrada às 09:00).
     temTiragemHoje: tiragens.some((t) => t.user_id === p.user_id && (t.dia === hoje || agora.getTime() - new Date(t.criado_em).getTime() < INTERVALO_MS)),
+    // `dia` da pesagem já é a data local de quem pesou.
+    temPesagemHoje: pesagens.some((x) => x.user_id === p.user_id && x.dia === hoje),
     jaAvisadoHoje: {
       ritual: meus.some((a) => a.tipo === "ritual"),
       ceu: meus.some((a) => a.tipo === "ceu"),
+      balanca: meus.some((a) => a.tipo === "balanca"),
       pushHoje: meus.some((a) => a.push_em !== null)
     },
     inscricoes: inscricoes.filter((i) => i.user_id === p.user_id).map(({ id, endpoint, p256dh, auth, falhas }) => ({ id, endpoint, p256dh, auth, falhas }))
@@ -184,14 +192,15 @@ function criarDepsSupabase() {
       if (prefs.length === 0) return [];
       const ids = prefs.map((p) => p.user_id);
       const dias = [...new Set(prefs.map((p) => diaLocal(agora, p.fuso_iana)))];
-      const [insc, avisos, tiragens] = await Promise.all([
+      const [insc, avisos, tiragens, pesagens] = await Promise.all([
         sb.from("push_inscricoes").select("id, user_id, endpoint, p256dh, auth, falhas").in("user_id", ids),
         sb.from("notificacoes").select("user_id, tipo, dia, push_em").in("user_id", ids).in("dia", dias),
         // Últimas 48 h: cobre o "dia de hoje" de qualquer fuso e a regra das 18 horas.
-        sb.from("ritual_tiragens").select("user_id, dia, criado_em").in("user_id", ids).gte("criado_em", new Date(agora.getTime() - 48 * 3600 * 1e3).toISOString())
+        sb.from("ritual_tiragens").select("user_id, dia, criado_em").in("user_id", ids).gte("criado_em", new Date(agora.getTime() - 48 * 3600 * 1e3).toISOString()),
+        sb.from("pesagens").select("user_id, dia, criado_em").in("user_id", ids).gte("criado_em", new Date(agora.getTime() - 48 * 3600 * 1e3).toISOString())
       ]);
-      for (const r of [insc, avisos, tiragens]) if (r.error) throw r.error;
-      return prefs.map((p) => montarCandidato(agora, p, insc.data ?? [], avisos.data ?? [], tiragens.data ?? []));
+      for (const r of [insc, avisos, tiragens, pesagens]) if (r.error) throw r.error;
+      return prefs.map((p) => montarCandidato(agora, p, insc.data ?? [], avisos.data ?? [], tiragens.data ?? [], pesagens.data ?? []));
     },
     async gravarAviso(userId, a) {
       const { error } = await sb.from("notificacoes").insert({ user_id: userId, tipo: a.tipo, titulo: a.titulo, corpo: a.corpo, href: a.href, dia: a.dia });
