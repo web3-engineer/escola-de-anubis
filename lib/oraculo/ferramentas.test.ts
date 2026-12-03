@@ -81,6 +81,7 @@ describe("escrita", () => {
     const r = await criarFerramentas(ctx(sb)).executar("guardar_no_caderno", { texto: "Pesar o coração." });
     expect(r.erro).toBe(false);
     expect(r.acao).toEqual({ nome: "guardar_no_caderno", rotulo: "Guardado no seu caderno", href: "/selo/caderno" });
+    expect(JSON.parse(r.conteudo).id).toBe(chamadas[0].valor.id);
     expect(chamadas).toHaveLength(1);
     expect(chamadas[0]).toMatchObject({ tabela: "caderno_paginas", op: "insert", valor: { user_id: "u1", texto: "Pesar o coração.", contexto: null } });
     expect(chamadas[0].valor.id).toMatch(/^[0-9a-f-]{36}$/);
@@ -97,6 +98,22 @@ describe("escrita", () => {
     const { sb, chamadas } = falso({ ritual_tiragens: [{ id: "t1", dia: "2020-01-01", fuso_iana: FUSO, nota: null }] });
     const r = await criarFerramentas(ctx(sb)).executar("anotar_carta_do_dia", { texto: "oi" });
     expect(r).toMatchObject({ erro: true, conteudo: "Ainda não há carta tirada hoje." });
+    expect(chamadas).toEqual([]);
+  });
+
+  it("'hoje' vale no fuso da carta, não no do aparelho", async () => {
+    // O dia da carta é hoje em São Paulo, mas não no fuso em que ela foi tirada (um dos dois extremos sempre difere).
+    const dia = diaLocal(new Date(), FUSO);
+    const outro = ["Pacific/Kiritimati", "Pacific/Pago_Pago"].find((f) => diaLocal(new Date(), f) !== dia)!;
+    const { sb, chamadas } = falso({ ritual_tiragens: [{ id: "t1", dia, fuso_iana: outro, nota: null }] });
+    const r = await criarFerramentas(ctx(sb, { fuso: FUSO })).executar("anotar_carta_do_dia", { texto: "oi" });
+    expect(r).toMatchObject({ erro: true, conteudo: "Ainda não há carta tirada hoje." });
+    expect(chamadas).toEqual([]);
+  });
+
+  it("texto da nota tem no máximo 1.000 caracteres", async () => {
+    const { sb, chamadas } = falso({ ritual_tiragens: [{ id: "t1", dia: hoje(), fuso_iana: FUSO, nota: null }] });
+    expect((await criarFerramentas(ctx(sb)).executar("anotar_carta_do_dia", { texto: "a".repeat(1001) })).erro).toBe(true);
     expect(chamadas).toEqual([]);
   });
 
@@ -140,6 +157,8 @@ describe("leitura", () => {
     expect(Array.isArray(j.pesagens)).toBe(true);
     expect(Array.isArray(j.porDeclaracao)).toBe(true);
     expect(JSON.stringify(j.pesagens[0])).toContain("palavras_do_membro");
+    expect(j.pesagens[0].declaracoes).toEqual([{ n: 1, peso: "pesa" }, { n: 2, peso: "leve" }, { n: 3, peso: "pesa" }]);
+    expect(j.pesagens[0].leitura).toBe(false);
     expect(j.pesagens[0].dia).toBe("2026-11-30");
     expect(j.pesagens.length).toBeLessThan(30);
   });
@@ -171,6 +190,7 @@ describe("leitura", () => {
     const j = JSON.parse(r.conteudo);
     expect(j.paginas).toHaveLength(2);
     expect(j.paginas[0].palavras_do_membro.length).toBeLessThanOrEqual(600);
+    expect(j.paginas[0]).toMatchObject({ id: "a", data: "2026-12-02", contexto: null });
     expect(r.conteudo.length).toBeLessThanOrEqual(4000);
   });
 
