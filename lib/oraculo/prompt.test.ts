@@ -84,6 +84,13 @@ describe("a persona de Anúbis", () => {
     expect(sistemaFixo()).toContain("inteligência artificial");
   });
 
+  it("não fala pelos mortos, não prevê e não lê o que não foi dito", () => {
+    const s = sistemaFixo();
+    expect(s).toContain("o que eu sou (um deus, uma pessoa, uma inteligência artificial)");
+    expect(s).toContain("Não trago recados dos mortos, não vejo o futuro e não leio o que a pessoa não me disse");
+    expect(s).toMatch(/luto, acolho e fico com ela/);
+  });
+
   it("aponta a Balança e as outras páginas com links internos", () => {
     const s = sistemaFixo();
     for (const href of ["/balanca", "/caminho", "/selo/caderno", "/ritual"]) expect(s).toContain(href);
