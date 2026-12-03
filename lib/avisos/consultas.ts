@@ -1,5 +1,6 @@
 import "server-only";
 import { DateTime } from "luxon";
+import { videosNaoLidos } from "@/lib/estudos/consultas";
 import type { criarClienteServidor } from "@/lib/supabase/servidor";
 
 type Sb = Awaited<ReturnType<typeof criarClienteServidor>>;
@@ -8,8 +9,8 @@ export type AvisoLinha = { id: string; tipo: string; titulo: string; corpo: stri
 
 /** Quantos avisos a pessoa ainda não leu (o contador do sino). */
 export async function contarNaoLidas(sb: Sb): Promise<number> {
-  const { count } = await sb.from("notificacoes").select("id", { count: "exact", head: true }).is("lida_em", null);
-  return count ?? 0;
+  const [{ count }, videos] = await Promise.all([sb.from("notificacoes").select("id", { count: "exact", head: true }).is("lida_em", null), videosNaoLidos(sb)]);
+  return (count ?? 0) + videos.length;
 }
 
 /** Avisos da caixa, do mais novo para o mais antigo. */

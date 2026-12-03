@@ -36,7 +36,8 @@ export async function exigirMembro() {
 }
 
 export async function exigirAdmin() {
-  const s = await exigirMembro();
-  if (s.perfil.papel !== "admin") redirect("/templo");
+  const s = await obterSessao();
+  if (!s) redirect("/rito/entrar");
+  if (s.perfil.papel !== "admin" || s.perfil.suspenso) redirect("/");
   return s;
 }

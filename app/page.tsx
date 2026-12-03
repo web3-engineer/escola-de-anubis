@@ -5,6 +5,6 @@ import { obterSessao } from "@/lib/sessao";
 
 export default async function Inicio() {
   const s = await obterSessao();
-  if (s) redirect(destinoPorEtapa(s.perfil.rito_etapa));
+  if (s) redirect(s.perfil.papel === "admin" && !s.perfil.suspenso && s.perfil.rito_etapa !== "completo" ? "/admin" : destinoPorEtapa(s.perfil.rito_etapa));
   return <Portal />;
 }

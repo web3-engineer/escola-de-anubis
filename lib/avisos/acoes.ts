@@ -110,8 +110,11 @@ export async function marcarLida(id: string): Promise<{ ok: boolean }> {
 export async function marcarTodasLidas(): Promise<{ ok: boolean }> {
   const s = await exigirMembro();
   const { error } = await s.supabase.from("notificacoes").update({ lida_em: new Date().toISOString() }).eq("user_id", s.user.id).is("lida_em", null);
+  const { videosCanal } = await import("@/lib/estudos/consultas");
+  const videos = await videosCanal();
+  const marcados = videos.length ? await s.supabase.from("youtube_videos_lidos").upsert(videos.map((v) => ({ user_id: s.user.id, video_id: v.id })), { onConflict: "user_id,video_id", ignoreDuplicates: true }) : { error: null };
   atualizarAvisos();
-  return { ok: !error };
+  return { ok: !error && !marcados.error };
 }
 
 /** Abre um aviso: marca como lido e leva ao destino (só caminho interno da Escola). Campos do formulário: id e href. */

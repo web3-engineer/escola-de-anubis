@@ -131,6 +131,7 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
 export async function depoisDeEntrar(): Promise<string> {
   const s = await obterSessao();
   if (!s) return "/rito/entrar";
+  if (s.perfil.papel === "admin" && !s.perfil.suspenso && s.perfil.rito_etapa !== "completo") return "/admin";
   return aposLogin(s.supabase, s.user);
 }
 

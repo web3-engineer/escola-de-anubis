@@ -8,7 +8,7 @@ export const metadata = { title: "Entrar" };
 
 export default async function Entrar({ searchParams }: { searchParams: Promise<{ criada?: string }> }) {
   const s = await obterSessao();
-  if (s) redirect(destinoPorEtapa(s.perfil.rito_etapa));
+  if (s) redirect(s.perfil.papel === "admin" && !s.perfil.suspenso && s.perfil.rito_etapa !== "completo" ? "/admin" : destinoPorEtapa(s.perfil.rito_etapa));
   const { criada } = await searchParams;
   return (
     <>

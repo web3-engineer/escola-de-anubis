@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AtualizarVideos } from "@/components/estudos/AtualizarVideos";
 import { Sino } from "@/components/avisos/Sino";
 import { InicializarAvisos } from "@/components/avisos/InicializarAvisos";
 import { CadernoProvider } from "@/components/caderno/CadernoProvider";
@@ -26,6 +27,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   return (
     <CadernoProvider dono={s.user.id}>
       <InicializarAvisos />
+      <AtualizarVideos />
       <div className="relative z-10 min-h-dvh md:pl-[calc(14rem+env(safe-area-inset-left))]">
         {/* No celular o lápis, o sino e o perfil ficam no topo (fora da barra inferior, que desfoca o fundo e prende elementos fixos). */}
         <div className="fixed top-[calc(0.5rem+env(safe-area-inset-top))] right-[calc(0.75rem+env(safe-area-inset-right))] z-30 flex gap-2 md:hidden">

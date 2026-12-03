@@ -1,3 +1,5 @@
+import { abrirVideo } from "@/lib/estudos/acoes";
+import { videosNaoLidos } from "@/lib/estudos/consultas";
 import { MarcarTodas } from "@/components/avisos/MarcarTodas";
 import { abrirAviso } from "@/lib/avisos/acoes";
 import { formatarAviso, fusoDoMembro, listarAvisos } from "@/lib/avisos/consultas";
@@ -7,9 +9,9 @@ export const metadata = { title: "Avisos" };
 
 export default async function Avisos() {
   const s = await exigirMembro();
-  const [avisos, fuso] = await Promise.all([listarAvisos(s.supabase), fusoDoMembro(s.supabase)]);
+  const [avisos, fuso, videos] = await Promise.all([listarAvisos(s.supabase), fusoDoMembro(s.supabase), videosNaoLidos(s.supabase)]);
   const agora = new Date();
-  const naoLidas = avisos.filter((a) => a.lida_em === null).length;
+  const naoLidas = avisos.filter((a) => a.lida_em === null).length + videos.length;
   return (
     <div className="space-y-8">
       <header>
@@ -17,12 +19,13 @@ export default async function Avisos() {
         <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">Os lembretes da Escola ficam aqui, mesmo se o seu aparelho não recebe notificações.</p>
       </header>
 
-      {avisos.length === 0 ? (
+      {avisos.length === 0 && videos.length === 0 ? (
         <p className="font-leitura text-lg text-cinza italic">Nenhum aviso por enquanto. Para ser lembrado do ritual, ligue o lembrete depois de tirar a sua carta.</p>
       ) : (
         <>
           <MarcarTodas desabilitado={naoLidas === 0} />
           <ul className="space-y-3">
+            {videos.map((v) => <li key={v.id}><form action={abrirVideo}><input type="hidden" name="id" value={v.id} /><button type="submit" className="vidro block w-full border-ouro/60 bg-carvao/80 px-4 py-3 text-left hover:border-ouro"><span className="font-titulo text-ouro">Novo vídeo da Escola</span><span className="mt-1 block font-leitura text-lg text-pergaminho/95">{v.titulo}</span><span className="sr-only">Não lido</span></button></form></li>)}
             {avisos.map((a) => {
               const f = formatarAviso(a, agora, fuso);
               const lida = a.lida_em !== null;
