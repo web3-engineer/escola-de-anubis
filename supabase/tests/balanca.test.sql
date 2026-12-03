@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(53);
 
 -- A (grava), B (dono dos dados que A não vê), D (rito incompleto), E (suspenso), F (apaga a de ontem), G (fim do ciclo)
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -100,11 +100,34 @@ select throws_ok($$ select public.pesagem_guardar_leitura((select id from t1), '
   'P0001', 'balanca_leitura_invalida', 'leitura vazia é recusada');
 select throws_ok($$ select public.pesagem_guardar_leitura((select id from t1), repeat('a', 4001)) $$,
   'P0001', 'balanca_leitura_invalida', 'leitura acima de 4000 caracteres é recusada');
+-- Reserva
+select throws_ok($$ select public.pesagem_reservar_leitura('40000000-0000-0000-0000-000000000001') $$,
+  'P0001', 'balanca_pesagem_nao_encontrada', 'reserva em pesagem de outro dia é recusada');
+select throws_ok($$ select public.pesagem_reservar_leitura('40000000-0000-0000-0000-000000000002') $$,
+  'P0001', 'balanca_pesagem_nao_encontrada', 'reserva em pesagem de outro membro é recusada');
+select is(public.pesagem_reservar_leitura((select id from t1)), 3::smallint, 'a primeira reserva devolve 3 leituras restantes');
+select throws_ok($$ select public.pesagem_reservar_leitura((select id from t1)) $$,
+  'P0001', 'balanca_leitura_em_andamento', 'segunda reserva enquanto a primeira está em andamento é recusada');
 select is(public.pesagem_guardar_leitura((select id from t1), 'primeira'), 1::smallint, 'primeira leitura do dia devolve 1');
+select is((select leitura_em_andamento_ate from public.pesagens where id = (select id from t1)), null, 'guardar a leitura libera a reserva');
+-- tentativas: leva a pesagem a 5 tentativas (como dono do banco), reserva a 6ª e recusa a 7ª
+reset role;
+update public.pesagens set tentativas_no_dia = 5, leitura_em_andamento_ate = null where id = (select id from t1);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select is(public.pesagem_reservar_leitura((select id from t1)), 2::smallint, 'a 6ª tentativa do dia é aceita');
+reset role;
+update public.pesagens set leitura_em_andamento_ate = null where id = (select id from t1);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select throws_ok($$ select public.pesagem_reservar_leitura((select id from t1)) $$,
+  'P0001', 'balanca_limite_tentativas', 'a 7ª tentativa do dia é recusada');
 select is(public.pesagem_guardar_leitura((select id from t1), 'segunda'), 2::smallint, 'segunda leitura devolve 2');
 select is(public.pesagem_guardar_leitura((select id from t1), 'terceira'), 3::smallint, 'terceira leitura devolve 3');
 select throws_ok($$ select public.pesagem_guardar_leitura((select id from t1), 'quarta') $$,
   'P0001', 'balanca_limite_leituras', 'a quarta leitura no mesmo dia é recusada');
+select throws_ok($$ select public.pesagem_reservar_leitura((select id from t1)) $$,
+  'P0001', 'balanca_limite_leituras', 'reservar com 3 leituras no dia é recusado');
 select is((select leitura from public.pesagens where id = (select id from t1)), 'terceira', 'a leitura guardada é a última');
 select is((select leituras_no_dia from public.pesagens where id = (select id from t1)), 3::smallint, 'leituras_no_dia conta 3');
 select throws_ok($$ select public.pesagem_guardar_leitura('40000000-0000-0000-0000-000000000001', 'x') $$,

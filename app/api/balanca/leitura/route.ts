@@ -30,10 +30,14 @@ export async function POST(req: NextRequest) {
     declaracoes: listarDeclaracoes(),
     carregar: async () => {
       const [{ data: hoje }, anteriores] = await Promise.all([
-        s.supabase.from("pesagens").select("id, dia, ciclo_pos, respostas, leitura, leituras_no_dia").eq("id", pesagemId).maybeSingle<Pesagem>(),
+        s.supabase.from("pesagens").select("id, dia, fuso_iana, ciclo_pos, respostas, leitura, leituras_no_dia").eq("id", pesagemId).maybeSingle<Pesagem & { fuso_iana: string }>(),
         listarPesagens(s.supabase, 30),
       ]);
       return { hoje: hoje ?? null, anteriores: anteriores.slice(0, 6) };
+    },
+    reservar: async (id) => {
+      const { error } = await s.supabase.rpc("pesagem_reservar_leitura", { p_id: id });
+      return { erro: error?.message ?? null };
     },
     guardar: async (id, texto) => {
       const { data, error } = await s.supabase.rpc("pesagem_guardar_leitura", { p_id: id, p_texto: texto });

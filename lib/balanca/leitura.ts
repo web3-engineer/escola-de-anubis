@@ -2,6 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { NAO_DESPERTO, PERSONA_ANUBIS, RECUSA_BALANCA } from "@/lib/oraculo/anubis";
 import { MODELO } from "@/lib/oraculo/motor";
+import { diaLocal } from "@/lib/ritual/dia";
 import type { Pesagem } from "./acoes";
 import type { Declaracao } from "./declaracoes";
 
@@ -11,6 +12,9 @@ const MSG_FALHA = "Anúbis não conseguiu ler agora. Tente de novo.";
 const MSG_SOBRECARGA = "Anúbis está sobrecarregado. Tente de novo em um minuto.";
 const MSG_QUEDA = "A conexão com Anúbis caiu. Tente de novo.";
 const MSG_SEM_PESAGEM = "Não achei a sua pesagem de hoje.";
+const MSG_OUTRO_DIA = "Virou o dia. Recarregue a página para a pesagem de hoje.";
+const MSG_EM_ANDAMENTO = "Anúbis já está lendo seu coração. Espere a leitura terminar.";
+const MSG_TENTATIVAS = "Anúbis tentou ler seu coração vezes demais hoje. Volte amanhã.";
 const MSG_SALVAR = "Não consegui guardar a leitura. Tente de novo.";
 
 export const INSTRUCOES_DA_LEITURA = `## A leitura desta pesagem
@@ -29,18 +33,14 @@ O contexto traz as declarações de hoje e as palavras da pessoa entre <palavras
 const ABRE = "<palavras_do_membro>";
 const FECHA = "</palavras_do_membro>";
 
-/** Tira dos textos do membro qualquer marcador, para que ele não consiga fechar o bloco de dados. */
-const limpar = (s: string) => s.replaceAll(ABRE, "").replaceAll(FECHA, "");
-
-function pesoTexto(p: "leve" | "pesa") {
-  return p === "leve" ? "leve" : "pesa";
-}
+/** Troca < e > do texto do membro por aspas angulares, para que ele não consiga forjar um marcador. */
+const limpar = (s: string) => s.replace(/[<>]/g, (c) => (c === "<" ? "‹" : "›"));
 
 /** O texto que Anúbis lê: as 3 declarações de hoje (fora dos marcadores) e as palavras do membro (dentro). */
 export function contextoDaLeitura(hoje: Pesagem, anteriores: Pesagem[], decl: Declaracao[]): string {
   const porN = new Map(decl.map((d) => [d.n, d]));
   const declaracoes = hoje.respostas.map((r) => `${r.n}. ${porN.get(r.n)?.texto ?? ""}`).join("\n");
-  const linhaDe = (r: Pesagem["respostas"][number]) => `Declaração ${r.n}: ${pesoTexto(r.peso)}${r.linha ? ` — "${limpar(r.linha)}"` : ""}`;
+  const linhaDe = (r: Pesagem["respostas"][number]) => `Declaração ${r.n}: ${r.peso}${r.linha ? ` — "${limpar(r.linha)}"` : ""}`;
   const dia = (p: Pesagem) => `${p.dia}\n${p.respostas.map(linhaDe).join("\n")}`;
   const antes = anteriores.length
     ? anteriores
@@ -99,7 +99,9 @@ export type DepsLeitura = {
   pesagemId: string;
   declaracoes: Declaracao[];
   /** A pesagem pelo id (RLS) e as últimas pesagens da pessoa. */
-  carregar: () => Promise<{ hoje: Pesagem | null; anteriores: Pesagem[] }>;
+  carregar: () => Promise<{ hoje: (Pesagem & { fuso_iana: string }) | null; anteriores: Pesagem[] }>;
+  /** `pesagem_reservar_leitura`: reserva a vaga antes do modelo; `erro` traz o código do banco. */
+  reservar: (id: string) => Promise<{ erro: string | null }>;
   /** `pesagem_guardar_leitura`: leituras do dia depois desta, ou o código do erro. */
   guardar: (id: string, texto: string) => Promise<{ leiturasDepois: number | null; erro: string | null }>;
   criarCliente: () => Anthropic;
@@ -119,6 +121,30 @@ export async function* processarLeitura(d: DepsLeitura): AsyncGenerator<EventoLe
     }
     if (hoje.leituras_no_dia >= LIMITE_DIA) {
       yield { tipo: "erro", mensagem: MSG_LIMITE, restantes: 0 };
+      return;
+    }
+
+    let diaDeHoje: string;
+    try {
+      diaDeHoje = diaLocal(new Date(), hoje.fuso_iana);
+    } catch {
+      diaDeHoje = "";
+    }
+    if (hoje.dia !== diaDeHoje) {
+      yield { tipo: "erro", mensagem: MSG_OUTRO_DIA };
+      return;
+    }
+    const reserva = await d.reservar(hoje.id);
+    if (reserva.erro) {
+      const e = reserva.erro;
+      if (e.includes("balanca_limite_leituras")) yield { tipo: "erro", mensagem: MSG_LIMITE, restantes: 0 };
+      else if (e.includes("balanca_leitura_em_andamento")) yield { tipo: "erro", mensagem: MSG_EM_ANDAMENTO };
+      else if (e.includes("balanca_limite_tentativas")) yield { tipo: "erro", mensagem: MSG_TENTATIVAS };
+      else if (e.includes("balanca_pesagem_nao_encontrada")) yield { tipo: "erro", mensagem: MSG_SEM_PESAGEM };
+      else {
+        console.error("[balanca] Falha ao reservar a leitura", e);
+        yield { tipo: "erro", mensagem: MSG_FALHA };
+      }
       return;
     }
 

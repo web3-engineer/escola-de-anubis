@@ -10,6 +10,9 @@ create table public.pesagens (
   respostas jsonb not null,
   leitura text check (char_length(leitura) <= 4000),
   leituras_no_dia smallint not null default 0 check (leituras_no_dia between 0 and 3),
+  -- Reserva da leitura (uma por vez, no máximo 6 tentativas por dia, cada uma com validade de 2 minutos).
+  leitura_em_andamento_ate timestamptz,
+  tentativas_no_dia smallint not null default 0 check (tentativas_no_dia between 0 and 6),
   criado_em timestamptz not null default now(),
   atualizado_em timestamptz not null default now(),
   unique (user_id, dia)
@@ -147,6 +150,48 @@ end $$;
 revoke execute on function public.pesagem_gravar(date, text, jsonb) from public, anon;
 grant execute on function public.pesagem_gravar(date, text, jsonb) to authenticated;
 
+-- ───────────────────────── reservar a leitura ─────────────────────────
+-- Antes de chamar o modelo: só a pesagem do dia local da própria pessoa, 3 leituras por dia, uma leitura de cada vez
+-- e no máximo 6 tentativas por dia (falhas e recusas gastam tentativa, não leitura). Devolve as leituras que restam.
+create or replace function public.pesagem_reservar_leitura(p_id uuid)
+returns smallint
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  linha public.pesagens;
+begin
+  if uid is null then
+    raise exception 'balanca_sem_sessao' using errcode = '28000';
+  end if;
+  if not public.eh_membro() then
+    raise exception 'balanca_nao_autorizado' using errcode = '42501';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext('balanca:' || uid::text));
+
+  select p.* into linha from public.pesagens p
+    where p.id = p_id and p.user_id = uid and p.dia = (now() at time zone p.fuso_iana)::date;
+  if not found then
+    raise exception 'balanca_pesagem_nao_encontrada';
+  end if;
+  if linha.leituras_no_dia >= 3 then
+    raise exception 'balanca_limite_leituras';
+  end if;
+  if linha.leitura_em_andamento_ate is not null and linha.leitura_em_andamento_ate > now() then
+    raise exception 'balanca_leitura_em_andamento';
+  end if;
+  if linha.tentativas_no_dia >= 6 then
+    raise exception 'balanca_limite_tentativas';
+  end if;
+
+  update public.pesagens p
+    set tentativas_no_dia = p.tentativas_no_dia + 1, leitura_em_andamento_ate = now() + interval '2 minutes'
+    where p.id = linha.id;
+  return (3 - linha.leituras_no_dia)::smallint;
+end $$;
+revoke execute on function public.pesagem_reservar_leitura(uuid) from public, anon;
+grant execute on function public.pesagem_reservar_leitura(uuid) to authenticated;
+
 -- ───────────────────────── guardar a leitura ─────────────────────────
 -- Até 3 leituras por pesagem; só a pesagem do dia local da própria pessoa. Devolve quantas leituras o dia tem agora.
 create or replace function public.pesagem_guardar_leitura(p_id uuid, p_texto text)
@@ -179,7 +224,7 @@ begin
   end if;
 
   update public.pesagens p
-    set leitura = p_texto, leituras_no_dia = p.leituras_no_dia + 1, atualizado_em = now()
+    set leitura = p_texto, leituras_no_dia = p.leituras_no_dia + 1, leitura_em_andamento_ate = null, atualizado_em = now()
     where p.id = linha.id
     returning p.leituras_no_dia into total;
   return total;
