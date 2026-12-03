@@ -15,6 +15,7 @@ export type DadosExportacao = {
   caderno: Linha[];
   provas: Linha[];
   travessias: Linha[];
+  pesagens: Linha[];
 };
 
 const doDono = (uid: string, campo: string) => (l: Linha | null | undefined) => !!l && l[campo] === uid;
@@ -47,5 +48,6 @@ export function montarExportacao(d: DadosExportacao, uid: string, agora = new Da
     },
     caderno: d.caderno.filter(doDono(uid, "user_id")),
     caminho: { provas: d.provas.filter(doDono(uid, "user_id")), travessias: d.travessias.filter(doDono(uid, "user_id")) },
+    pesagens: d.pesagens.filter(doDono(uid, "user_id")),
   };
 }

@@ -8,7 +8,7 @@ export async function GET() {
   if (!s) return NextResponse.json({ erro: "Entre na Escola." }, { status: 401 });
   const uid = s.user.id;
   const sb = s.supabase;
-  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias] = await Promise.all([
+  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias, pesagens] = await Promise.all([
     sb.from("profiles").select("*").eq("id", uid).maybeSingle(),
     sb.from("birth_data").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("charts").select("*").eq("user_id", uid).maybeSingle(),
@@ -25,6 +25,7 @@ export async function GET() {
     sb.from("caderno_paginas").select("*").eq("user_id", uid).order("criado_em"),
     sb.from("caminho_provas").select("*").eq("user_id", uid).order("feito_em"),
     sb.from("caminho_travessias").select("*").eq("user_id", uid).order("capitulo"),
+    sb.from("pesagens").select("*").eq("user_id", uid).order("dia"),
   ]);
   const corpo = montarExportacao(
     {
@@ -43,6 +44,7 @@ export async function GET() {
       caderno: caderno.data ?? [],
       provas: provas.data ?? [],
       travessias: travessias.data ?? [],
+      pesagens: pesagens.data ?? [],
     },
     uid,
   );
