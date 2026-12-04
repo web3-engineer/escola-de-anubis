@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { emailInterno } from "@/lib/rito/credencial";
 import { fraseValida, gerarFrase, hashFrase, normalizarFrase } from "@/lib/rito/frase";
 
 type Resultado = { data: unknown; error: { message: string; code?: string; status?: number } | null };
@@ -33,7 +34,8 @@ const admin = {
 const servidor = { auth: { signInWithPassword: vi.fn(), signOut: vi.fn() } };
 const sessao = vi.fn();
 
-vi.mock("@/lib/supabase/admin", () => ({ criarClienteAdmin: () => admin }));
+const criarAdmin = vi.fn(() => admin);
+vi.mock("@/lib/supabase/admin", () => ({ criarClienteAdmin: () => criarAdmin() }));
 const criarServidor = vi.fn(async () => servidor);
 vi.mock("@/lib/supabase/servidor", () => ({ criarClienteServidor: () => criarServidor() }));
 vi.mock("@/lib/sessao", () => ({ obterSessao: () => sessao() }));
@@ -63,7 +65,8 @@ beforeEach(() => {
   criarServidor.mockClear();
   servidor.auth.signInWithPassword.mockReset().mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
   servidor.auth.signOut.mockReset().mockResolvedValue({ error: null });
-  sessao.mockReset().mockResolvedValue({ supabase: servidor, user: { id: "u1" }, perfil: { codinome: "ankh", papel: "membro", suspenso: false } });
+  sessao.mockReset().mockResolvedValue({ supabase: servidor, user: { id: "u1" }, perfil: { codinome: "ankh", papel: "membro", suspenso: false, rito_etapa: "nascimento" } });
+  criarAdmin.mockClear();
 });
 
 describe("recuperarComFrase", () => {
@@ -80,6 +83,9 @@ describe("recuperarComFrase", () => {
     };
   });
   const pedido = (frase: string) => form({ frase, senha: "nova-senha-123", repetir: "nova-senha-123" });
+  beforeEach(() => {
+    admin.auth.signInWithPassword.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+  });
 
   it("frase certa (colada com maiúsculas e quebra de linha): troca a frase, troca a senha, entra e devolve codinome e frase nova", async () => {
     const colada = `  ${antiga.toUpperCase().split(" ").join("  \n")} `;
@@ -100,6 +106,34 @@ describe("recuperarComFrase", () => {
     expect(criarServidor).not.toHaveBeenCalled();
     expect(servidor.auth.signInWithPassword).not.toHaveBeenCalled();
     expect(servidor.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("depois de trocar a senha, encerra todas as sessões num cliente admin próprio (entra com a senha nova e sai global)", async () => {
+    await recuperarComFrase({}, pedido(antiga));
+    expect(admin.auth.signInWithPassword).toHaveBeenCalledWith({ email: emailInterno("ankh"), password: "nova-senha-123" });
+    expect(admin.auth.signOut).toHaveBeenCalledWith({ scope: "global" });
+    const ordem = (f: { mock: { invocationCallOrder: number[] } }) => f.mock.invocationCallOrder[0];
+    expect(ordem(admin.auth.admin.updateUserById)).toBeLessThan(ordem(admin.auth.signInWithPassword));
+    expect(ordem(admin.auth.signInWithPassword)).toBeLessThan(ordem(admin.auth.signOut));
+    // Um cliente novo só para isso: o token do membro não contamina o service role das outras consultas.
+    const antesDoEncerrar = criarAdmin.mock.invocationCallOrder.filter((n) => n < ordem(admin.auth.signInWithPassword));
+    expect(antesDoEncerrar.at(-1)).toBeGreaterThan(ordem(admin.auth.admin.updateUserById));
+  });
+
+  it("encerrar as sessões falha (entrar dá erro ou lança): a recuperação segue e registra só o código", async () => {
+    const erroLog = vi.spyOn(console, "error").mockImplementation(() => {});
+    admin.auth.signInWithPassword.mockResolvedValue({ data: { user: null }, error: { message: "x", code: "over_request_rate_limit", status: 429 } });
+    const r1 = await recuperarComFrase({}, pedido(antiga));
+    expect(r1).toEqual({ codinome: "ankh", frase: expect.any(String) });
+    expect(admin.auth.signOut).not.toHaveBeenCalled();
+    expect(erroLog).toHaveBeenCalledWith("[recuperacao] encerrar sessões", "over_request_rate_limit");
+
+    admin.auth.signInWithPassword.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+    admin.auth.signOut.mockRejectedValue(Object.assign(new Error("rede"), { code: "fetch_failed" }));
+    const r2 = await recuperarComFrase({}, pedido(antiga));
+    expect(r2).toEqual({ codinome: "ankh", frase: expect.any(String) });
+    expect(erroLog).toHaveBeenLastCalledWith("[recuperacao] encerrar sessões", "fetch_failed");
+    erroLog.mockRestore();
   });
 
   it("frase errada: mensagem padrão e nada muda", async () => {
@@ -155,6 +189,8 @@ describe("recuperarComFrase", () => {
     expect(r.erro).toBe("Não consegui trocar a senha agora. Tente de novo.");
     const [, volta] = doTipo("recuperacao_frases", "update");
     expect(volta.passos[0][1]).toMatchObject({ frase_hash: hashAntigo });
+    expect(admin.auth.signInWithPassword).not.toHaveBeenCalled();
+    expect(admin.auth.signOut).not.toHaveBeenCalled();
   });
 });
 
@@ -258,6 +294,18 @@ describe("gerarFraseInicial", () => {
   it("sem sessão: manda entrar", async () => {
     sessao.mockResolvedValue(null);
     await expect(gerarFraseInicial()).rejects.toThrow("redirect:/rito/entrar");
+  });
+
+  it("rito completo: não gera (frase nova só em Minha conta, com a senha) e manda para a conta", async () => {
+    sessao.mockResolvedValue({ supabase: servidor, user: { id: "u1" }, perfil: { codinome: "ankh", papel: "membro", suspenso: false, rito_etapa: "completo" } });
+    expect(await gerarFraseInicial()).toEqual({ irParaConta: true });
+    expect(consultas).toHaveLength(0);
+  });
+
+  it("sem codinome: não gera", async () => {
+    sessao.mockResolvedValue({ supabase: servidor, user: { id: "u1" }, perfil: { codinome: null, papel: "membro", suspenso: false, rito_etapa: "nascimento" } });
+    expect(await gerarFraseInicial()).toEqual({ irParaConta: true });
+    expect(consultas).toHaveLength(0);
   });
 });
 

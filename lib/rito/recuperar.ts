@@ -25,7 +25,26 @@ async function registrarTentativa(tipo: "frase" | "pedido"): Promise<boolean | n
 }
 
 /**
- * "Tenho a frase": confere a frase, troca a senha, gera frase nova (a usada deixa de valer), entra e encerra as outras sessões.
+ * Encerra todas as sessões do membro (inclusive as de quem tenha roubado a anterior), sem cookies: um cliente admin novo
+ * entra com a senha nova e sai com scope "global". O navegador entra depois, numa sessão nova. Falha aqui não desfaz a troca.
+ */
+async function encerrarSessoes(codinome: string, senha: string): Promise<void> {
+  try {
+    const temporario = criarClienteAdmin();
+    const { error } = await temporario.auth.signInWithPassword({ email: emailInterno(codinome), password: senha });
+    if (error) {
+      console.error("[recuperacao] encerrar sessões", error.code);
+      return;
+    }
+    const { error: erroSair } = await temporario.auth.signOut({ scope: "global" });
+    if (erroSair) console.error("[recuperacao] encerrar sessões", erroSair.code);
+  } catch (e) {
+    console.error("[recuperacao] encerrar sessões", (e as { code?: string } | null)?.code);
+  }
+}
+
+/**
+ * "Tenho a frase": confere a frase, troca a senha, gera frase nova (a usada deixa de valer) e encerra todas as sessões.
  * A frase é trocada antes da senha, por um update condicionado ao hash antigo: de duas abas com a mesma frase, só uma passa.
  */
 export async function recuperarComFrase(_: EstadoRecuperar, form: FormData): Promise<EstadoRecuperar> {
@@ -69,6 +88,7 @@ export async function recuperarComFrase(_: EstadoRecuperar, form: FormData): Pro
     return { erro: "Não consegui trocar a senha agora. Tente de novo." };
   }
 
+  await encerrarSessoes(codinome, senha);
   // Sem cookies aqui: entrar no servidor re-renderizaria a página e a frase nova se perderia. O navegador entra depois.
   return { codinome, frase: nova };
 }
@@ -127,10 +147,17 @@ export async function pedirAjuda(_: EstadoRecuperar, form: FormData): Promise<Es
   return { ok: true };
 }
 
-/** Primeira frase (etapa /rito/frase): gera só se ainda não houver; recarregar a página não troca a frase anotada. */
-export async function gerarFraseInicial(): Promise<{ frase?: string; jaTem?: boolean }> {
+export type EstadoFraseInicial = { frase?: string; jaTem?: boolean; irParaConta?: boolean };
+
+/**
+ * Primeira frase (etapa /rito/frase), só no clique de "Mostrar minha frase": gera só se ainda não houver, e só para quem
+ * ainda está no rito e tem codinome. Quem já completou o rito troca a frase em Minha conta, confirmando a senha: uma sessão
+ * roubada não cunha frase nova sem ela.
+ */
+export async function gerarFraseInicial(): Promise<EstadoFraseInicial> {
   const s = await obterSessao();
   if (!s) redirect("/rito/entrar");
+  if (s.perfil.rito_etapa === "completo" || !s.perfil.codinome) return { irParaConta: true };
 
   const admin = criarClienteAdmin();
   const { data: existente } = await admin.from("recuperacao_frases").select("user_id").eq("user_id", s.user.id).maybeSingle();

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MostrarFrase } from "@/components/rito/MostrarFrase";
 import { Botao } from "@/components/ui/Botao";
 import { Entrada, Erro, Rotulo } from "@/components/ui/Campo";
+import { ERRO_CONEXAO } from "@/lib/rito/mensagens";
 import { trocarMinhaFrase } from "@/lib/rito/recuperar";
 
 /** Minha conta: gera (ou troca) a frase de recuperação, confirmando a senha atual. */
@@ -19,7 +20,12 @@ export function FraseRecuperacao({ geradaEm }: { geradaEm?: string }) {
     if (!senha) return setErro("Digite a senha atual.");
     setErro(undefined);
     setEnviando(true);
-    const r = await trocarMinhaFrase(senha);
+    let r: Awaited<ReturnType<typeof trocarMinhaFrase>>;
+    try {
+      r = await trocarMinhaFrase(senha);
+    } catch {
+      r = { erro: ERRO_CONEXAO };
+    }
     setEnviando(false);
     setSenha("");
     if (r.erro || !r.frase) return setErro(r.erro ?? "Não consegui gerar a frase agora. Tente de novo.");
@@ -27,7 +33,7 @@ export function FraseRecuperacao({ geradaEm }: { geradaEm?: string }) {
     setGerada(new Date().toISOString());
   }
 
-  const quando = gerada ? new Date(gerada).toLocaleDateString("pt-BR") : undefined;
+  const quando = gerada ? new Date(gerada).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : undefined;
   return (
     <div className="space-y-5">
       <p className="text-cinza">{quando ? `Frase gerada em ${quando}.` : "Você ainda não tem uma frase de recuperação."}</p>

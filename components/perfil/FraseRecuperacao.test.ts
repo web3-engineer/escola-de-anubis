@@ -40,6 +40,11 @@ it("diz quando a frase foi gerada, ou que ainda não existe", () => {
   expect(el.textContent).toContain("Frase gerada em");
 });
 
+it("a data sai no fuso de São Paulo, não em UTC (servidor e navegador concordam)", () => {
+  montar("2026-12-04T01:30:00Z");
+  expect(el.textContent).toContain("Frase gerada em 03/12/2026.");
+});
+
 it("não chama a ação sem senha", async () => {
   montar();
   await enviar();
@@ -63,4 +68,14 @@ it("mostra o erro da ação", async () => {
   digitar("x");
   await enviar();
   expect(el.querySelector("[role=alert]")?.textContent).toBe("A senha atual não confere.");
+});
+
+it("ação lança (rede caiu): mostra o erro de conexão e o botão volta", async () => {
+  trocarMinhaFrase.mockRejectedValue(new Error("Failed to fetch"));
+  montar();
+  digitar("segredo123");
+  await enviar();
+  expect(el.querySelector("[role=alert]")?.textContent).toBe("Não consegui falar com a Escola agora. Tente de novo.");
+  expect((el.querySelector("button[type=submit]") as HTMLButtonElement).disabled).toBe(false);
+  expect(campo().value).toBe("");
 });

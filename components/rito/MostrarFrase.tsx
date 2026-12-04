@@ -9,6 +9,7 @@ export function MostrarFrase({ frase, seguir }: { frase: string; seguir?: { href
   const router = useRouter();
   const [anotei, setAnotei] = useState(false);
   const [copiada, setCopiada] = useState(false);
+  const [indo, setIndo] = useState(false);
   const palavras = frase.split(/\s+/).filter(Boolean);
 
   async function copiar() {
@@ -21,8 +22,13 @@ export function MostrarFrase({ frase, seguir }: { frase: string; seguir?: { href
   }
 
   async function ir() {
-    if (!seguir) return;
-    const href = typeof seguir.href === "function" ? await seguir.href() : seguir.href;
+    if (!seguir || indo) return;
+    setIndo(true);
+    // Se não der para descobrir o destino (rede caiu), a entrada manual resolve: codinome e senha já são conhecidos.
+    let href = "/rito/entrar";
+    try {
+      href = typeof seguir.href === "function" ? await seguir.href() : seguir.href;
+    } catch {}
     router.replace(href);
     router.refresh();
   }
@@ -48,7 +54,7 @@ export function MostrarFrase({ frase, seguir }: { frase: string; seguir?: { href
       </label>
       {seguir && (
         <div className="text-center">
-          <Botao type="button" disabled={!anotei} onClick={ir}>
+          <Botao type="button" disabled={!anotei || indo} onClick={ir}>
             {seguir.rotulo ?? "Seguir"}
           </Botao>
         </div>

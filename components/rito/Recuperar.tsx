@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MostrarFrase } from "@/components/rito/MostrarFrase";
 import { depoisDeEntrar } from "@/app/rito/acoes";
 import { emailInterno } from "@/lib/rito/credencial";
+import { ERRO_CONEXAO } from "@/lib/rito/mensagens";
 import { pedirAjuda, recuperarComFrase } from "@/lib/rito/recuperar";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 import { Botao } from "@/components/ui/Botao";
@@ -68,20 +69,24 @@ function ComFrase({ aoRecuperar }: { aoRecuperar: (r: Resultado) => void }) {
     let senha: string | undefined = String(form.get("senha") ?? "");
     setErro(undefined);
     setEnviando(true);
-    const r = await recuperarComFrase({}, form);
+    let r: Awaited<ReturnType<typeof recuperarComFrase>>;
+    try {
+      r = await recuperarComFrase({}, form);
+    } catch {
+      setEnviando(false);
+      setErro(ERRO_CONEXAO);
+      return;
+    }
     if (!r.frase || !r.codinome) {
       setEnviando(false);
       setErro(r.erro ?? "Não consegui conferir agora. Tente de novo em instantes.");
       return;
     }
+    // As outras sessões o servidor já encerrou (scope "global"); esta é uma sessão nova.
     let entrou = false;
     try {
-      const { auth } = criarClienteNavegador();
-      const { error } = await auth.signInWithPassword({ email: emailInterno(r.codinome), password: senha });
-      if (!error) {
-        entrou = true;
-        await auth.signOut({ scope: "others" });
-      }
+      const { error } = await criarClienteNavegador().auth.signInWithPassword({ email: emailInterno(r.codinome), password: senha });
+      entrou = !error;
     } catch {
       // A frase nova precisa aparecer mesmo assim; a pessoa entra à mão em seguida.
     }
@@ -94,7 +99,7 @@ function ComFrase({ aoRecuperar }: { aoRecuperar: (r: Resultado) => void }) {
       <div>
         <Rotulo htmlFor="frase">Sua frase de seis palavras</Rotulo>
         <AreaTexto id="frase" name="frase" required autoComplete="off" autoCapitalize="none" spellCheck={false} />
-        <Ajuda>Pode colar como anotou: maiúsculas, acentos e espaços a mais não atrapalham.</Ajuda>
+        <Ajuda>Pode colar como anotou: maiúsculas, acentos, números, pontuação e espaços a mais não atrapalham.</Ajuda>
       </div>
       <div>
         <Rotulo htmlFor="senha">Senha nova</Rotulo>
@@ -121,9 +126,15 @@ function SemFrase({ aoEnviar }: { aoEnviar: () => void }) {
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = new FormData(e.currentTarget);
     setErro(undefined);
     setEnviando(true);
-    const r = await pedirAjuda({}, new FormData(e.currentTarget));
+    let r: Awaited<ReturnType<typeof pedirAjuda>>;
+    try {
+      r = await pedirAjuda({}, form);
+    } catch {
+      r = { erro: ERRO_CONEXAO };
+    }
     setEnviando(false);
     if (r.ok) aoEnviar();
     else setErro(r.erro ?? "Não consegui entregar o pedido agora. Tente de novo.");

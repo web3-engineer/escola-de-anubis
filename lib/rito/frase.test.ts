@@ -37,6 +37,13 @@ describe("normalizarFrase", () => {
     const longa = wordlist.find((p) => p.length > 4)!;
     expect(normalizarFrase(longa.slice(0, 4))).toBe(longa);
   });
+  it("números e pontuação de quem numerou a frase viram espaço", () => {
+    expect(normalizarFrase("1. Abacate, 2) abaixo; 3-abalar\n4.abater 5) abelha... 6) abismo!")).toBe("abacate abaixo abalar abater abelha abismo");
+    expect(fraseValida(normalizarFrase("1. Abacate, 2) abaixo; 3-abalar\n4.abater 5) abelha... 6) abismo!"))).toBe(true);
+  });
+  it("caracteres invisíveis (espaço de largura zero, BOM) somem sem partir a palavra", () => {
+    expect(normalizarFrase("\uFEFFaba\u200Bcate abaixo\u200B")).toBe("abacate abaixo");
+  });
   it("não expande palavra que não bate com nenhum prefixo", () => {
     expect(normalizarFrase("zzzzzz")).toBe("zzzzzz");
   });

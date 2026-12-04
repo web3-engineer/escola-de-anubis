@@ -84,14 +84,14 @@ it("na aba 'Não tenho a frase' mostra os campos do pedido, com contato obrigat�
   expect(campo("frase")).not.toBeNull();
 });
 
-it("sucesso: entra no navegador com a senha digitada, mostra codinome, 6 palavras e Seguir; some as abas", async () => {
+it("sucesso: entra no navegador com a senha digitada (as outras sessões o servidor já encerrou), mostra codinome, 6 palavras e Seguir; some as abas", async () => {
   recuperarComFrase.mockResolvedValue({ codinome: "ankh", frase: NOVA });
   montar();
   preencherFrase();
   await enviar();
 
   expect(entrar).toHaveBeenCalledWith({ email: emailInterno("ankh"), password: "nova-senha-123" });
-  expect(sair).toHaveBeenCalledWith({ scope: "others" });
+  expect(sair).not.toHaveBeenCalled();
   expect(el.textContent).toContain("ankh");
   expect(el.querySelectorAll("li")).toHaveLength(6);
   expect(el.textContent).toContain("farol");
@@ -128,6 +128,21 @@ it("erro da ação aparece e o formulário continua", async () => {
   expect(entrar).not.toHaveBeenCalled();
 });
 
+it("ação lança (rede caiu): mostra o erro de conexão e o botão volta", async () => {
+  recuperarComFrase.mockRejectedValue(new Error("Failed to fetch"));
+  montar();
+  preencherFrase();
+  await enviar();
+  expect(el.querySelector("[role=alert]")?.textContent).toBe("Não consegui falar com a Escola agora. Tente de novo.");
+  expect(botao(/reabrir a porta/i)?.disabled).toBe(false);
+  expect(entrar).not.toHaveBeenCalled();
+});
+
+it("frase com números e pontuação: a dica avisa que não atrapalham", () => {
+  montar();
+  expect(el.textContent).toContain("números, pontuação");
+});
+
 it("pedido entregue: mostra a confirmação e some as abas", async () => {
   pedirAjuda.mockResolvedValue({ ok: true });
   montar();
@@ -145,4 +160,14 @@ it("erro do pedido aparece", async () => {
   preencher("contato", "@ankh");
   await enviar();
   expect(el.querySelector("[role=alert]")?.textContent).toContain("Muitos pedidos");
+});
+
+it("pedido lança (rede caiu): mostra o erro de conexão e o botão volta", async () => {
+  pedirAjuda.mockRejectedValue(new Error("Failed to fetch"));
+  montar();
+  act(() => aba(/não tenho a frase/i).click());
+  preencher("contato", "@ankh");
+  await enviar();
+  expect(el.querySelector("[role=alert]")?.textContent).toBe("Não consegui falar com a Escola agora. Tente de novo.");
+  expect(botao(/pedir ajuda/i)?.disabled).toBe(false);
 });

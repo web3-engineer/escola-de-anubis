@@ -12,11 +12,16 @@ export function gerarFrase(): string {
   return [...sorteio].map((n) => wordlist[n & 0x7ff]).join(" ");
 }
 
-/** Minúsculas, sem acento, espaços colapsados; palavra incompleta (4 letras ou mais) vira a única da lista que começa assim. */
+/**
+ * Minúsculas, sem acento, espaços colapsados; palavra incompleta (4 letras ou mais) vira a única da lista que começa assim.
+ * Caracteres invisíveis (\p{Cf}, como o espaço de largura zero) somem; números e pontuação ("1. abacate, 2) abaixo") viram espaço.
+ */
 export function normalizarFrase(bruta: string): string {
   return bruta
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
+    .replace(/\p{Cf}/gu, "")
+    .replace(/[^\p{L}\s]+/gu, " ")
     .toLowerCase()
     .split(/\s+/)
     .filter(Boolean)

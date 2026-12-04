@@ -14,7 +14,7 @@ import { MostrarFrase } from "./MostrarFrase";
 const FRASE = "abrir barco chuva dente esfera farol";
 let el: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
-function montar(props: { seguir?: { href: string; rotulo?: string } } = {}) {
+function montar(props: { seguir?: { href: string | (() => Promise<string>); rotulo?: string } } = {}) {
   el = document.createElement("div");
   document.body.appendChild(el);
   root = createRoot(el);
@@ -54,4 +54,26 @@ it("sem seguir, mostra a caixa e o Copiar mas não o botão Seguir", () => {
   expect(caixa()).not.toBeNull();
   expect(botao(/copiar/i)).toBeDefined();
   expect(botao(/seguir/i)).toBeUndefined();
+});
+
+it("destino que falha ao ser descoberto: vai para /rito/entrar", async () => {
+  montar({ seguir: { href: () => Promise.reject(new Error("Failed to fetch")) } });
+  act(() => caixa().click());
+  await act(async () => botao(/seguir/i)!.click());
+  expect(replace).toHaveBeenCalledWith("/rito/entrar");
+  expect(refresh).toHaveBeenCalled();
+});
+
+it("Seguir não dispara duas vezes enquanto descobre o destino", async () => {
+  let soltar!: (h: string) => void;
+  const href = vi.fn(() => new Promise<string>((r) => (soltar = r)));
+  montar({ seguir: { href } });
+  act(() => caixa().click());
+  await act(async () => botao(/seguir/i)!.click());
+  expect(botao(/seguir/i)?.disabled).toBe(true);
+  await act(async () => botao(/seguir/i)!.click());
+  expect(href).toHaveBeenCalledTimes(1);
+  await act(async () => soltar("/templo"));
+  expect(replace).toHaveBeenCalledTimes(1);
+  expect(replace).toHaveBeenCalledWith("/templo");
 });
