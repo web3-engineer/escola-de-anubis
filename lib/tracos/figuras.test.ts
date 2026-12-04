@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { figura, type NomeFigura } from "./figuras";
+import { figura, seloDasRespostas, type NomeFigura } from "./figuras";
 
 const NOMES: NomeFigura[] = ["octograma", "metatron", "flor"];
 
@@ -42,5 +42,43 @@ describe("figuras", () => {
           expect(n).toBeLessThanOrEqual(400);
         }
       }
+  });
+});
+
+describe("seloDasRespostas", () => {
+  const nada = Array.from({ length: 7 }, () => undefined);
+  const acesos = (r: (number | undefined)[]) => seloDasRespostas(r).acesos.filter(Boolean).length;
+
+  it("nada respondido, nada aceso; sempre os mesmos traços candidatos", () => {
+    const s = seloDasRespostas(nada);
+    expect(acesos(nada)).toBe(0);
+    expect(s.tracos).toHaveLength(7 + 7 * 4 * 2 + 7);
+    expect(s.acesos).toHaveLength(s.tracos.length);
+    expect(seloDasRespostas([2, 0, 1, 3, 0, 1, 2]).tracos).toEqual(s.tracos);
+  });
+
+  it("uma resposta acende o arco da ponta e os dois traços da opção", () => {
+    expect(acesos([2, ...nada.slice(1)])).toBe(3);
+  });
+
+  it("respostas diferentes desenham selos diferentes", () => {
+    const a = seloDasRespostas([0, 0, 0, 0, 0, 0, 0]).acesos;
+    const b = seloDasRespostas([3, 1, 2, 0, 3, 1, 2]).acesos;
+    expect(a).not.toEqual(b);
+  });
+
+  it("com as sete respondidas, acende o círculo interno", () => {
+    expect(acesos([0, 1, 2, 3, 0, 1, undefined])).toBe(6 * 3);
+    expect(acesos([0, 1, 2, 3, 0, 1, 2])).toBe(7 * 3 + 7);
+  });
+
+  it("números arredondados e dentro do quadro", () => {
+    for (const d of seloDasRespostas(nada).tracos) {
+      expect(d).not.toMatch(/\d\.\d{3}/);
+      for (const n of d.match(/-?\d+(\.\d+)?/g)!.map(Number)) {
+        expect(n).toBeGreaterThanOrEqual(0);
+        expect(n).toBeLessThanOrEqual(400);
+      }
+    }
   });
 });

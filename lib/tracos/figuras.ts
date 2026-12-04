@@ -93,3 +93,45 @@ const GERADORES: Record<NomeFigura, (simples: boolean) => string[]> = { octogram
 export function figura(nome: NomeFigura, simples = false): Figura {
   return { tracos: GERADORES[nome](simples), tamanho: TAMANHO };
 }
+
+/** Selo das sete perguntas: o que se desenha e o que está aceso, conforme as respostas dadas até agora. */
+export type Selo = { tracos: string[]; acesos: boolean[]; tamanho: number };
+
+export const PONTAS_SELO = 7;
+const OPCOES_SELO = 4;
+
+/**
+ * Heptagrama das sete perguntas: cada resposta acende o arco da sua ponta e dois traços que saem dela, escolhidos pela
+ * opção (0: lados do heptágono, 1: estrela {7/2}, 2: estrela {7/3}, 3: raio ao centro e um pequeno círculo na ponta).
+ * Com as sete respondidas, acende também o círculo interno. Cada conjunto de respostas desenha um selo diferente.
+ */
+export function seloDasRespostas(respostas: readonly (number | undefined)[]): Selo {
+  const R = 170;
+  const v = (k: number) => ponto(C, C, R, -90 + (((k % PONTAS_SELO) + PONTAS_SELO) % PONTAS_SELO) * (360 / PONTAS_SELO));
+  const tracos: string[] = [];
+  const acesos: boolean[] = [];
+  const por = (d: string, aceso: boolean) => {
+    tracos.push(d);
+    acesos.push(aceso);
+  };
+
+  for (let k = 0; k < PONTAS_SELO; k++) {
+    const r = respostas[k];
+    const respondida = r !== undefined;
+    por(arco(C, C, R, -90 + k * (360 / PONTAS_SELO), -90 + (k + 1) * (360 / PONTAS_SELO)), respondida);
+    for (let o = 0; o < OPCOES_SELO; o++) {
+      const escolhida = respondida && r === o;
+      if (o < 3) {
+        por(linha(v(k), v(k + o + 1)), escolhida);
+        por(linha(v(k), v(k - o - 1)), escolhida);
+      } else {
+        por(linha(v(k), [C, C]), escolhida);
+        const [x, y] = v(k);
+        por(circulo(x, y, 14), escolhida);
+      }
+    }
+  }
+  const completo = respostas.length >= PONTAS_SELO && respostas.slice(0, PONTAS_SELO).every((r) => r !== undefined);
+  for (const d of circuloEmArcos(C, C, 70, PONTAS_SELO)) por(d, completo);
+  return { tracos, acesos, tamanho: TAMANHO };
+}
