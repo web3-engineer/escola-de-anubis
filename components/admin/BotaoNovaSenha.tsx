@@ -10,7 +10,7 @@ export function BotaoNovaSenha({ userId, codinome }: { userId: string; codinome:
   const [gerando, setGerando] = useState(false);
 
   async function gerar() {
-    if (!confirm(`Gerar uma senha nova para ${codinome}? A senha atual deixa de valer.`)) return;
+    if (!confirm(`Gerar uma senha nova para ${codinome}? A senha atual deixa de valer. Só gere se tiver certeza de que fala com a própria pessoa.`)) return;
     setGerando(true);
     const r = await novaSenha(userId);
     setGerando(false);

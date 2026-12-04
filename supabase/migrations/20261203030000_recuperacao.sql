@@ -80,11 +80,11 @@ alter table public.notificacoes drop constraint notificacoes_tipo_check;
 alter table public.notificacoes add constraint notificacoes_tipo_check
   check (tipo in ('ritual','ceu','forum','loja','comunicado','balanca','conta','recuperacao'));
 
--- Aviso único para quem já está na Escola: gerar a frase de recuperação.
+-- Aviso único para quem já está na Escola: gerar a frase de recuperação (só contas com codinome têm frase).
 insert into public.notificacoes (user_id, tipo, titulo, corpo, href, dia)
 select id, 'conta', 'Guarde uma frase de recuperação',
   'Ela devolve o seu acesso se você esquecer a senha. Gere e anote em lugar seguro.',
   '/conta#frase', current_date
 from public.profiles
-where rito_etapa = 'completo' and not suspenso
+where rito_etapa = 'completo' and not suspenso and codinome is not null
 on conflict do nothing;

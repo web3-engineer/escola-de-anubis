@@ -36,7 +36,7 @@ export default async function Membros() {
       <h1 className="mb-6 font-titulo text-[2rem] tracking-[0.04em] text-ouro">Membros</h1>
       <NavAdmin atual="/admin/membros" />
       <p className="mb-6 font-leitura text-lg text-pergaminho/95">
-        Não há recuperação por e-mail. Quem esquecer a senha recupera pela frase de 6 palavras (ou pela digital, quando ativa). Quem não tem a frase deixa um pedido, que aparece abaixo: gere uma “Nova senha” provisória e passe pelo contato que a pessoa deixou; ela troca em “Minha conta”.
+        Não há recuperação por e-mail. Quem esquecer a senha recupera pela frase de 6 palavras (ou pela digital, quando ativa). Quem não tem a frase deixa um pedido, que aparece abaixo. O contato do pedido não foi verificado: qualquer um pode digitar o codinome de outra pessoa. Antes de gerar uma “Nova senha”, confirme que é mesmo a pessoa (alguém que você conhece por aquele contato, ou detalhes que só ela saberia). Na dúvida, não gere. Confirmado, passe a senha provisória por esse contato; ela troca em “Minha conta”.
       </p>
       <PedidosAcesso pedidos={pedidos} membros={membros} />
       <ul className="divide-y divide-bronze/20 border-y border-bronze/20">
