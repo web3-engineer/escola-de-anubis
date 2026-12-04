@@ -140,3 +140,18 @@ Marcadas como decisão minha (Claude), não do dono; ele pode corrigir.
    (pergunta à pessoa); a lista mostra "codinome não encontrado" quando não bate. Nenhuma busca extra.
 8. **Lista BIP-39**: vendorizada do repositório oficial `bitcoin/bips` (`bip-0039/portuguese.txt`), com o cabeçalho
    citando a fonte e a licença; um teste confere 2.048 palavras únicas e únicas nas 4 primeiras letras.
+
+## Mudanças durante a implementação (revisões)
+
+- **Entrada depois da frase acontece no navegador.** `recuperarComFrase` só troca a frase e a senha e encerra todas as
+  sessões da conta no servidor (cliente admin temporário, `signOut({ scope: "global" })`), sem gravar cookies; o
+  navegador entra com a senha nova em seguida. Motivo: uma Server Action que grava cookies faz o Next redesenhar
+  `/rito/recuperar`, cujo redirecionamento de quem está logado escondia a frase nova.
+- **A frase do rito só é gerada no clique** ("Mostrar minha frase"), nunca ao abrir a página, e só para quem ainda não
+  completou o rito. Membros completos vão para `/conta#frase`, onde a senha atual é exigida.
+- **`/rito/recuperar` é rota pública** (`lib/rotasPublicas.ts`).
+- **A frase aceita números e pontuação** (como fica anotada: "1. abacate, 2) …") e ignora caracteres invisíveis.
+- **No painel**, o admin é orientado a confirmar quem é a pessoa antes de gerar a senha provisória.
+- **`profiles.frase_em` não existe**: `/conta` lê `recuperacao_frases.criada_em` pelo cliente admin.
+- **Lista de palavras** vem de `@scure/bip39` (lista portuguesa oficial).
+- **Origens locais da digital**: porta 3100 (`.claude/launch.json`).
