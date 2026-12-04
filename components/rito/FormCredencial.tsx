@@ -19,7 +19,7 @@ export function FormCredencial() {
         <div>
           <Rotulo htmlFor="senha">Senha</Rotulo>
           <Entrada id="senha" name="senha" type="password" required minLength={8} maxLength={72} autoComplete="new-password" />
-          <Ajuda>Pelo menos 8 caracteres. Não há e-mail para recuperar: se esquecer, peça uma nova a quem cuida da Escola.</Ajuda>
+          <Ajuda>Pelo menos 8 caracteres. Não há e-mail para recuperar: no próximo passo você recebe uma frase de recuperação (6 palavras) que traz a conta de volta se esquecer a senha.</Ajuda>
         </div>
         <div>
           <Rotulo htmlFor="repetir">Repita a senha</Rotulo>

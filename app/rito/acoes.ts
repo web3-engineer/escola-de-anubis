@@ -124,7 +124,7 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
 
   const { data: sessao, error: erroEntrar } = await supabase.auth.signInWithPassword({ email: emailInterno(codinome), password: senha });
   if (erroEntrar || !sessao.user) redirect("/rito/entrar?criada=1");
-  redirect(await aposLogin(supabase, sessao.user));
+  redirect("/rito/frase");
 }
 
 /** Depois que o navegador confere codinome e senha: diz para onde a pessoa vai. */
