@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { figura, seloDasRespostas, type NomeFigura } from "./figuras";
+import { ceuDoMapa, figura, seloDasRespostas, type NomeFigura } from "./figuras";
 
 const NOMES: NomeFigura[] = ["octograma", "metatron", "flor"];
 
@@ -74,6 +74,42 @@ describe("seloDasRespostas", () => {
 
   it("números arredondados e dentro do quadro", () => {
     for (const d of seloDasRespostas(nada).tracos) {
+      expect(d).not.toMatch(/\d\.\d{3}/);
+      for (const n of d.match(/-?\d+(\.\d+)?/g)!.map(Number)) {
+        expect(n).toBeGreaterThanOrEqual(0);
+        expect(n).toBeLessThanOrEqual(400);
+      }
+    }
+  });
+});
+
+describe("ceuDoMapa", () => {
+  const base = { sol: 15, lua: 200, asc: 95, nodo: 310, raio: 5 };
+  const porFase = (c: Parameters<typeof ceuDoMapa>[0]) =>
+    ceuDoMapa(c).fases.reduce<Record<number, number>>((acc, f) => ({ ...acc, [f]: (acc[f] ?? 0) + 1 }), {});
+
+  it("roda de 36 traços, dois por ponto e, no fim, polígono de 4 lados e estrela do raio", () => {
+    expect(porFase(base)).toEqual({ 0: 36, 1: 2, 2: 2, 3: 2, 4: 2, 5: 4 + 5 });
+  });
+
+  it("sem Ascendente: nada na fase 3 e polígono de 3 lados", () => {
+    expect(porFase({ ...base, asc: null })).toEqual({ 0: 36, 1: 2, 2: 2, 4: 2, 5: 3 + 5 });
+  });
+
+  it.each([
+    [1, 1],
+    [2, 2],
+    [3, 3],
+    [4, 4],
+    [5, 5],
+    [6, 6],
+    [7, 7],
+  ])("raio %i desenha %i traços na estrela", (raio, traços) => {
+    expect(porFase({ ...base, raio })[5]).toBe(4 + traços);
+  });
+
+  it("números arredondados e dentro do quadro", () => {
+    for (const d of ceuDoMapa(base).tracos) {
       expect(d).not.toMatch(/\d\.\d{3}/);
       for (const n of d.match(/-?\d+(\.\d+)?/g)!.map(Number)) {
         expect(n).toBeGreaterThanOrEqual(0);

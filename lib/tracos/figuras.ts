@@ -135,3 +135,54 @@ export function seloDasRespostas(respostas: readonly (number | undefined)[]): Se
   for (const d of circuloEmArcos(C, C, 70, PONTAS_SELO)) por(d, completo);
   return { tracos, acesos, tamanho: TAMANHO };
 }
+
+/** O céu da revelação do Selo: os traços e a fase em que cada um acende (0 roda, 1–4 pontos, 5 polígono e estrela). */
+export type Ceu = { tracos: string[]; fases: number[]; tamanho: number };
+export const FASES_CEU = 5;
+
+/**
+ * Roda do zodíaco com o mapa da pessoa: Áries (0°) à esquerda, signos no sentido anti-horário. Cada ponto (Sol, Lua,
+ * Ascendente, Nodo Norte) é um raio do centro até o seu grau e um pequeno círculo; no fim, os pontos se ligam num
+ * polígono e surge uma estrela com tantas pontas quanto o raio dominante (1: círculo; 2: diâmetro e círculo).
+ */
+export function ceuDoMapa(c: { sol: number; lua: number; asc: number | null; nodo: number; raio: number }): Ceu {
+  const tracos: string[] = [];
+  const fases: number[] = [];
+  const por = (d: string, fase: number) => {
+    tracos.push(d);
+    fases.push(fase);
+  };
+  const noCeu = (lon: number, r: number): [number, number] => [C - r * Math.cos(rad(lon)), C + r * Math.sin(rad(lon))];
+  const R_FORA = 176;
+  const R_DENTRO = 150;
+
+  // Fase 0: a roda (dois anéis em 12 arcos e as 12 divisões entre eles).
+  for (const d of circuloEmArcos(C, C, R_FORA, 12)) por(d, 0);
+  for (const d of circuloEmArcos(C, C, R_DENTRO, 12)) por(d, 0);
+  for (let k = 0; k < 12; k++) por(linha(noCeu(k * 30, R_DENTRO), noCeu(k * 30, R_FORA)), 0);
+
+  // Fases 1–4: os pontos, na ordem em que aparecem na revelação.
+  const pontos: [number, number][] = [];
+  [c.sol, c.lua, c.asc, c.nodo].forEach((lon, i) => {
+    if (lon === null) return;
+    const p = noCeu(lon, R_DENTRO);
+    pontos.push([lon, i]);
+    por(linha(noCeu(lon, 18), p), i + 1);
+    por(circulo(p[0], p[1], 7), i + 1);
+  });
+
+  // Fase 5: o polígono do mapa (pontos em ordem de longitude) e a estrela do raio dominante.
+  const ordem = [...pontos].sort((a, b) => a[0] - b[0]).map(([lon]) => noCeu(lon, R_DENTRO));
+  ordem.forEach((p, i) => por(linha(p, ordem[(i + 1) % ordem.length]!), FASES_CEU));
+  const n = Math.max(1, Math.min(7, Math.round(c.raio)));
+  const rEstrela = 88;
+  if (n <= 2) {
+    por(circulo(C, C, rEstrela), FASES_CEU);
+    if (n === 2) por(linha([C, C - rEstrela], [C, C + rEstrela]), FASES_CEU);
+  } else {
+    const passo = n < 5 ? 1 : Math.floor((n - 1) / 2);
+    const v = (i: number) => ponto(C, C, rEstrela, -90 + (i * 360) / n);
+    for (let i = 0; i < n; i++) por(linha(v(i), v((i + passo) % n)), FASES_CEU);
+  }
+  return { tracos, fases, tamanho: TAMANHO };
+}

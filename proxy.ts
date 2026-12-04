@@ -4,7 +4,7 @@ import { rotaPublica } from "@/lib/rotasPublicas";
 
 /** Renova a sessão do Supabase e manda quem não está logado de volta ao Portal. */
 export async function proxy(request: NextRequest) {
-  if (process.env.NODE_ENV === "development" && ["/dev/taro", "/dev/estudos", "/dev/perguntas"].includes(request.nextUrl.pathname)) return NextResponse.next();
+  if (process.env.NODE_ENV === "development" && ["/dev/taro", "/dev/estudos", "/dev/perguntas", "/dev/selo"].includes(request.nextUrl.pathname)) return NextResponse.next();
   if (request.nextUrl.pathname === "/api/versao") return NextResponse.next();
   let resposta = NextResponse.next({ request });
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
