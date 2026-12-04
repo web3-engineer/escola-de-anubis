@@ -331,3 +331,53 @@ html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) 
 @keyframes oraculo-progresso { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
 @keyframes oraculo-imprimir { from { opacity: 0; transform: translateY(-1.5rem) scaleY(.12); clip-path: inset(0 0 90%); } to { opacity: 1; transform: translateY(0) scaleY(1); clip-path: inset(-.5rem -.5rem -2rem); } }
 @media (prefers-reduced-motion: reduce) { .oraculo-progresso span, .oraculo-revelacao .oraculo-pergaminho { animation: none; } .oraculo-progresso span { width: 100%; } }
+
+/* ───────── Traços místicos do rito (components/rito/Tracos.tsx) ───────── */
+.tracos {
+  opacity: 0.6;
+  transition: opacity 1.2s ease;
+}
+.tracos.tracos-fechada {
+  opacity: 0.85;
+}
+/* Traço apagado some (com pathLength 0 a ponta redonda ainda desenharia um ponto). */
+.tracos path {
+  transition: opacity 0.45s ease;
+}
+.tracos path[data-aceso="0"] {
+  opacity: 0;
+}
+/* A cor corre devagar numa faixa estreita: dourado → rosa → violeta → dourado. */
+.tracos-vivos {
+  animation: tracos-cor 18s ease-in-out infinite;
+}
+@keyframes tracos-cor {
+  0%, 100% { filter: hue-rotate(0deg) saturate(1); }
+  35% { filter: hue-rotate(-55deg) saturate(1.25); }
+  65% { filter: hue-rotate(-105deg) saturate(1.15); }
+}
+.tracos-vivos.tracos-fechada .tracos-giro {
+  animation: tracos-giro 140s linear infinite, tracos-brilho 1.6s ease-out 1;
+}
+.tracos-vivos.tracos-fechada .tracos-giro-inverso {
+  animation: tracos-giro 200s linear infinite reverse;
+}
+.tracos-vivos .tracos-pulso {
+  animation: tracos-brilho 0.7s ease-out 1;
+}
+@keyframes tracos-giro {
+  to { transform: rotate(360deg); }
+}
+@keyframes tracos-brilho {
+  0% { filter: drop-shadow(0 0 0 transparent); }
+  30% { filter: drop-shadow(0 0 6px var(--color-ouro)); }
+  100% { filter: drop-shadow(0 0 0 transparent); }
+}
+/* No celular o formulário ocupa a tela e o vidro desfoca o que está atrás: a figura passa à frente, como holograma. */
+@media (max-width: 639px) {
+  .tracos { z-index: 20 !important; mix-blend-mode: screen; opacity: 0.32; }
+  .tracos.tracos-fechada { opacity: 0.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tracos-vivos, .tracos-giro, .tracos-giro-inverso, .tracos-pulso { animation: none !important; }
+}

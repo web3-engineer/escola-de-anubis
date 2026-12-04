@@ -6,6 +6,7 @@ import { Botao } from "@/components/ui/Botao";
 import { Ajuda, Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { Painel } from "@/components/ui/Painel";
 import type { Cidade } from "@/lib/geo/buscarCidade";
+import { Tracos } from "@/components/rito/Tracos";
 
 type CidadeEscolhida = { rotulo: string; lat: number; lon: number; fuso: string };
 export type Inicial = { nome: string; data?: string; hora?: string | null; cidade?: CidadeEscolhida };
@@ -63,75 +64,77 @@ export function FormNascimento({ inicial }: { inicial: Inicial }) {
   }
 
   return (
-    <Painel>
-      <form action={agir} className="space-y-7">
-        <div>
-          <Rotulo htmlFor="nome">Como quer ser chamado na Escola</Rotulo>
-          <Entrada id="nome" name="nome" required maxLength={60} defaultValue={estado.valores?.nome ?? inicial.nome} autoComplete="nickname" />
-        </div>
-
-        <div className="grid gap-7 sm:grid-cols-2">
+    <Tracos figura="flor">
+      <Painel>
+        <form action={agir} className="space-y-7">
           <div>
-            <Rotulo htmlFor="data">Data de nascimento</Rotulo>
-            <Entrada id="data" name="data" type="date" required min="1900-01-01" defaultValue={estado.valores?.data ?? inicial.data} />
+            <Rotulo htmlFor="nome">Como quer ser chamado na Escola</Rotulo>
+            <Entrada id="nome" name="nome" required maxLength={60} defaultValue={estado.valores?.nome ?? inicial.nome} autoComplete="nickname" />
           </div>
-          <div>
-            <Rotulo htmlFor="hora">Hora</Rotulo>
-            <Entrada id="hora" name="hora" type="time" required={!semHora} disabled={semHora} defaultValue={estado.valores?.hora ?? inicial.hora ?? undefined} />
-            <label className="mt-2 flex items-center gap-2 text-[0.95rem] text-pergaminho/95">
-              <input type="checkbox" name="semHora" checked={semHora} onChange={(e) => setSemHora(e.target.checked)} className="accent-[var(--color-brasa)]" />
-              Não sei a hora
-            </label>
-          </div>
-        </div>
-        {semHora && (
-          <Ajuda>Sem a hora, o Selo sai sem Ascendente, sem casas e sem Raio da Alma. Você pode completar depois no seu perfil.</Ajuda>
-        )}
 
-        <div className="relative">
-          <Rotulo htmlFor="cidade-busca">Cidade onde nasceu</Rotulo>
-          <Entrada
-            id="cidade-busca"
-            className="scroll-mt-[calc(1rem+env(safe-area-inset-top))]"
-            role="combobox"
-            aria-expanded={visiveis.length > 0}
-            aria-controls={lista}
-            aria-autocomplete="list"
-            autoComplete="off"
-            value={busca}
-            onChange={(e) => {
-              setBusca(e.target.value);
-              setCidade(null);
-            }}
-            placeholder="Comece a digitar…"
-          />
-          {buscar && buscando && <Ajuda>Procurando…</Ajuda>}
-          {erroBusca && <Ajuda>{erroBusca}</Ajuda>}
-          {visiveis.length > 0 && (
-            <ul id={lista} role="listbox" className="absolute z-20 mt-1 max-h-[min(16rem,35dvh)] w-full overflow-auto overscroll-contain border border-bronze/50 bg-noite">
-              {visiveis.map((c) => (
-                <li key={`${c.lat},${c.lon}`} role="option" aria-selected={false}>
-                  <button type="button" onClick={() => escolher(c)} className="w-full px-3 py-2.5 text-left hover:bg-sangue/40 focus:bg-sangue/40">
-                    <span className="text-pergaminho">{c.nome}</span>
-                    <span className="text-cinza">{[c.regiao, c.pais].filter(Boolean).map((x) => `, ${x}`).join("")}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <div className="grid gap-7 sm:grid-cols-2">
+            <div>
+              <Rotulo htmlFor="data">Data de nascimento</Rotulo>
+              <Entrada id="data" name="data" type="date" required min="1900-01-01" defaultValue={estado.valores?.data ?? inicial.data} />
+            </div>
+            <div>
+              <Rotulo htmlFor="hora">Hora</Rotulo>
+              <Entrada id="hora" name="hora" type="time" required={!semHora} disabled={semHora} defaultValue={estado.valores?.hora ?? inicial.hora ?? undefined} />
+              <label className="mt-2 flex items-center gap-2 text-[0.95rem] text-pergaminho/95">
+                <input type="checkbox" name="semHora" checked={semHora} onChange={(e) => setSemHora(e.target.checked)} className="accent-[var(--color-brasa)]" />
+                Não sei a hora
+              </label>
+            </div>
+          </div>
+          {semHora && (
+            <Ajuda>Sem a hora, o Selo sai sem Ascendente, sem casas e sem Raio da Alma. Você pode completar depois no seu perfil.</Ajuda>
           )}
-          <input type="hidden" name="cidade" value={cidade?.rotulo ?? ""} />
-          <input type="hidden" name="lat" value={cidade?.lat ?? ""} />
-          <input type="hidden" name="lon" value={cidade?.lon ?? ""} />
-          <input type="hidden" name="fuso" value={cidade?.fuso ?? ""} />
-        </div>
 
-        <Erro>{estado.erro}</Erro>
-        <div className="text-center">
-          <Botao type="submit" disabled={enviando || !cidade}>
-            {enviando ? "Desenhando o céu…" : "Continuar"}
-          </Botao>
-        </div>
-      </form>
-    </Painel>
+          <div className="relative">
+            <Rotulo htmlFor="cidade-busca">Cidade onde nasceu</Rotulo>
+            <Entrada
+              id="cidade-busca"
+              className="scroll-mt-[calc(1rem+env(safe-area-inset-top))]"
+              role="combobox"
+              aria-expanded={visiveis.length > 0}
+              aria-controls={lista}
+              aria-autocomplete="list"
+              autoComplete="off"
+              value={busca}
+              onChange={(e) => {
+                setBusca(e.target.value);
+                setCidade(null);
+              }}
+              placeholder="Comece a digitar…"
+            />
+            {buscar && buscando && <Ajuda>Procurando…</Ajuda>}
+            {erroBusca && <Ajuda>{erroBusca}</Ajuda>}
+            {visiveis.length > 0 && (
+              <ul id={lista} role="listbox" className="absolute z-20 mt-1 max-h-[min(16rem,35dvh)] w-full overflow-auto overscroll-contain border border-bronze/50 bg-noite">
+                {visiveis.map((c) => (
+                  <li key={`${c.lat},${c.lon}`} role="option" aria-selected={false}>
+                    <button type="button" onClick={() => escolher(c)} className="w-full px-3 py-2.5 text-left hover:bg-sangue/40 focus:bg-sangue/40">
+                      <span className="text-pergaminho">{c.nome}</span>
+                      <span className="text-cinza">{[c.regiao, c.pais].filter(Boolean).map((x) => `, ${x}`).join("")}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <input type="hidden" name="cidade" value={cidade?.rotulo ?? ""} />
+            <input type="hidden" name="lat" value={cidade?.lat ?? ""} />
+            <input type="hidden" name="lon" value={cidade?.lon ?? ""} />
+            <input type="hidden" name="fuso" value={cidade?.fuso ?? ""} />
+          </div>
+
+          <Erro>{estado.erro}</Erro>
+          <div className="text-center">
+            <Botao type="submit" disabled={enviando || !cidade}>
+              {enviando ? "Desenhando o céu…" : "Continuar"}
+            </Botao>
+          </div>
+        </form>
+      </Painel>
+    </Tracos>
   );
 }

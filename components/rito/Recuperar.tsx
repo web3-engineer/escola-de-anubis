@@ -10,6 +10,7 @@ import { criarClienteNavegador } from "@/lib/supabase/navegador";
 import { Botao } from "@/components/ui/Botao";
 import { Ajuda, AreaTexto, Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { Painel } from "@/components/ui/Painel";
+import { Tracos } from "@/components/rito/Tracos";
 
 type Aba = "frase" | "pedido";
 
@@ -23,23 +24,25 @@ export function Recuperar() {
     `flex-1 border-b px-2 py-2 font-titulo text-[0.85rem] tracking-[0.08em] transition-colors ${aba === a ? "border-ouro text-ouro" : "border-bronze/40 text-pergaminho/80 hover:text-ouro"}`;
   const concluido = resultado !== undefined || pedidoOk;
   return (
-    <Painel>
-      {!concluido && (
-        <div role="tablist" className="mb-7 flex gap-2">
-          <button type="button" role="tab" aria-selected={aba === "frase"} className={estiloAba("frase")} onClick={() => setAba("frase")}>
-            Tenho a frase
-          </button>
-          <button type="button" role="tab" aria-selected={aba === "pedido"} className={estiloAba("pedido")} onClick={() => setAba("pedido")}>
-            Não tenho a frase
-          </button>
-        </div>
-      )}
-      {pedidoOk ? (
-        <p className="text-center font-leitura text-lg text-pergaminho/95">Pedido entregue. Um guardião vai falar com você pelo contato que deixou.</p>
-      ) : resultado ? (
-        <Concluida r={resultado} />
-      ) : aba === "frase" ? <ComFrase aoRecuperar={setResultado} /> : <SemFrase aoEnviar={() => setPedidoOk(true)} />}
-    </Painel>
+    <Tracos figura="flor" simples>
+      <Painel>
+        {!concluido && (
+          <div role="tablist" className="mb-7 flex gap-2">
+            <button type="button" role="tab" aria-selected={aba === "frase"} className={estiloAba("frase")} onClick={() => setAba("frase")}>
+              Tenho a frase
+            </button>
+            <button type="button" role="tab" aria-selected={aba === "pedido"} className={estiloAba("pedido")} onClick={() => setAba("pedido")}>
+              Não tenho a frase
+            </button>
+          </div>
+        )}
+        {pedidoOk ? (
+          <p className="text-center font-leitura text-lg text-pergaminho/95">Pedido entregue. Um guardião vai falar com você pelo contato que deixou.</p>
+        ) : resultado ? (
+          <Concluida r={resultado} />
+        ) : aba === "frase" ? <ComFrase aoRecuperar={setResultado} /> : <SemFrase aoEnviar={() => setPedidoOk(true)} />}
+      </Painel>
+    </Tracos>
   );
 }
 

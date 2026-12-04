@@ -5,7 +5,7 @@ import { Fumaca } from "@/components/fundo/Fumaca";
 
 export default function LayoutRito({ children }: { children: ReactNode }) {
   return (
-    <main className="relative z-10 flex min-h-dvh flex-col items-center px-6 pt-14 pb-16">
+    <main className="relative z-10 flex min-h-dvh flex-col items-center overflow-x-clip px-6 pt-14 pb-16">
       <Fumaca intensidade={0.6} />
       <div className="relative mb-10 h-16 w-16 text-ouro">
         <Circulo marcas={false} className="absolute inset-0" />
