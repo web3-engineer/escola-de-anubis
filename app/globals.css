@@ -337,7 +337,7 @@ html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) 
   opacity: 0.6;
   transition: opacity 1.2s ease;
 }
-.tracos.tracos-fechada {
+.tracos[data-fechada="1"] {
   opacity: 0.85;
 }
 /* Traço apagado some (com pathLength 0 a ponta redonda ainda desenharia um ponto). */
@@ -347,8 +347,8 @@ html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) 
 .tracos path[data-aceso="0"] {
   opacity: 0;
 }
-/* A cor corre devagar numa faixa estreita: dourado → rosa → violeta → dourado. */
-.tracos-vivos {
+/* A cor corre devagar numa faixa estreita (dourado → rosa → violeta → dourado), só enquanto há traços acesos. */
+.tracos[data-ativa="1"] {
   animation: tracos-cor 18s ease-in-out infinite;
 }
 @keyframes tracos-cor {
@@ -356,28 +356,31 @@ html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) 
   35% { filter: hue-rotate(-55deg) saturate(1.25); }
   65% { filter: hue-rotate(-105deg) saturate(1.15); }
 }
-.tracos-vivos.tracos-fechada .tracos-giro {
-  animation: tracos-giro 140s linear infinite, tracos-brilho 1.6s ease-out 1;
+/* Fechada: gira muito devagar, a cópia do moiré no sentido contrário. */
+.tracos[data-fechada="1"] .tracos-giro {
+  animation: tracos-giro 140s linear infinite;
 }
-.tracos-vivos.tracos-fechada .tracos-giro-inverso {
+.tracos[data-fechada="1"] .tracos-giro-inverso {
   animation: tracos-giro 200s linear infinite reverse;
-}
-.tracos-vivos .tracos-pulso {
-  animation: tracos-brilho 0.7s ease-out 1;
 }
 @keyframes tracos-giro {
   to { transform: rotate(360deg); }
 }
+/* Brilho curto (ao fechar e a cada letra além dos traços): menos de um segundo, só no grupo do desenho. */
+.tracos[data-fechada="1"] > g,
+.tracos .tracos-pulso {
+  animation: tracos-brilho 0.9s ease-out 1;
+}
 @keyframes tracos-brilho {
-  0% { filter: drop-shadow(0 0 0 transparent); }
-  30% { filter: drop-shadow(0 0 6px var(--color-ouro)); }
-  100% { filter: drop-shadow(0 0 0 transparent); }
+  0%, 100% { filter: brightness(1); }
+  30% { filter: brightness(1.9); }
 }
 /* No celular o formulário ocupa a tela e o vidro desfoca o que está atrás: a figura passa à frente, como holograma. */
 @media (max-width: 639px) {
-  .tracos { z-index: 20 !important; mix-blend-mode: screen; opacity: 0.32; }
-  .tracos.tracos-fechada { opacity: 0.5; }
+  .tracos { z-index: 20 !important; opacity: 0.26; }
+  .tracos[data-fechada="1"] { opacity: 0.42; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tracos-vivos, .tracos-giro, .tracos-giro-inverso, .tracos-pulso { animation: none !important; }
+  .tracos, .tracos .tracos-giro, .tracos .tracos-giro-inverso, .tracos > g, .tracos .tracos-pulso { animation: none !important; }
 }
+
