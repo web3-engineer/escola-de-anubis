@@ -77,3 +77,13 @@
 - [ ] Extrair `FiguraTracos` sem mudar o comportamento de `Tracos` (testes de `Tracos` continuam passando).
 - [ ] `FormPerguntas`: figura, transição entre perguntas, fio dourado no botão; teste: responder acende a ponta e `data-fechada` com as 7.
 - [ ] tsc, eslint, vitest; verificar no navegador; commit `feat(rito): selo geométrico nas sete perguntas`.
+
+### Task 5: Revelação do Selo
+
+**Files:** Modify `lib/tracos/figuras.ts` (+test), `components/rito/Revelacao.tsx`; Create `components/rito/Revelacao.test.ts`
+
+**Interfaces — Produces:** `ceuDoMapa(c: { sol: number; lua: number; asc: number | null; nodo: number; raio: number }): { tracos: string[]; fases: number[]; tamanho: number }` — fase 0 roda (36 traços), 1–4 pontos (2 traços cada; sem Ascendente, nenhum na fase 3), 5 polígono + estrela do raio. Longitude 0° (Áries) à esquerda, sentido anti-horário.
+
+- [ ] Testes: contagens por fase; sem Ascendente; estrela com n pontas para n = 1..7; números arredondados e no quadro.
+- [ ] `Revelacao`: fases no ritmo dos atrasos atuais das linhas (0,5 s + i × 0,45 s); fase 5 fecha; menos movimento = completa.
+- [ ] Teste do componente com timers falsos; tsc, eslint, vitest; navegador; commit `feat(rito): o céu da pessoa desenhado na revelação do Selo`.

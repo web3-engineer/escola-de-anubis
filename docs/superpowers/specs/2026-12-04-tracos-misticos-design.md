@@ -52,3 +52,13 @@ Quantidade exata de traços de cada figura, tempos e curvas das animações, opa
 - Troca de pergunta: dissolve com desfoque leve; escolher uma opção percorre a borda do botão com um fio dourado.
 - Menos movimento: só a figura se completa. Respostas, cálculo do capítulo e envio não mudam.
 - O desenho da figura vira um componente comum (`FiguraTracos`) usado pelos traços das letras e pelas perguntas.
+
+## Extensão: a revelação do Selo (aprovada pelo dono)
+
+- Figura: o céu da própria pessoa. Roda do zodíaco (círculo em 12 casas com marcas) se desenha junto com o título.
+- Cada linha que aparece (Sol, Lua, Ascendente, Nodo Norte) acende o seu ponto na roda: raio do centro até o grau exato
+  e um pequeno círculo na ponta. Sem hora de nascimento, sem Ascendente.
+- Com o capítulo, os pontos se ligam num polígono (a assinatura do mapa) e surge uma estrela com tantas pontas quanto o
+  raio dominante (1: círculo; 2: diâmetro e círculo).
+- Depois brilha, gira devagar e muda de cor como nas outras etapas. Menos movimento: figura já completa, sem giro.
+- Dados e texto da revelação não mudam.
