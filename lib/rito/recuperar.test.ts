@@ -1,0 +1,260 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fraseValida, gerarFrase, hashFrase, normalizarFrase } from "@/lib/rito/frase";
+
+type Resultado = { data: unknown; error: { message: string; code?: string; status?: number } | null };
+type Passo = [metodo: string, ...args: unknown[]];
+type Consulta = { tabela: string; passos: Passo[] };
+
+/** Cada `from(tabela)` vira uma consulta encadeável que anota os passos; no `await`, `responder` decide o resultado. */
+const consultas: Consulta[] = [];
+let responder: (c: Consulta) => Resultado = () => ({ data: null, error: null });
+function from(tabela: string) {
+  const c: Consulta = { tabela, passos: [] };
+  consultas.push(c);
+  const q: Record<string, unknown> = {
+    then: (ok: (r: Resultado) => unknown, falha: (e: unknown) => unknown) => Promise.resolve(responder(c)).then(ok, falha),
+  };
+  for (const m of ["select", "insert", "update", "upsert", "eq", "maybeSingle", "single"]) {
+    q[m] = (...args: unknown[]) => {
+      c.passos.push([m, ...args]);
+      return q;
+    };
+  }
+  return q;
+}
+const doTipo = (tabela: string, metodo: string) => consultas.filter((c) => c.tabela === tabela && c.passos[0]?.[0] === metodo);
+const temPasso = (c: Consulta, ...passo: unknown[]) => c.passos.some((p) => JSON.stringify(p) === JSON.stringify(passo));
+
+const admin = {
+  from,
+  rpc: vi.fn(),
+  auth: { signInWithPassword: vi.fn(), signOut: vi.fn(), admin: { updateUserById: vi.fn() } },
+};
+const servidor = { auth: { signInWithPassword: vi.fn(), signOut: vi.fn() } };
+const sessao = vi.fn();
+
+vi.mock("@/lib/supabase/admin", () => ({ criarClienteAdmin: () => admin }));
+vi.mock("@/lib/supabase/servidor", () => ({ criarClienteServidor: async () => servidor }));
+vi.mock("@/lib/sessao", () => ({ obterSessao: () => sessao() }));
+vi.mock("@/lib/rito/aposLogin", () => ({ aposLogin: vi.fn(async () => "/templo") }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }) }));
+vi.mock("next/navigation", () => ({
+  redirect: (para: string) => {
+    throw new Error(`redirect:${para}`);
+  },
+}));
+
+import { gerarFraseInicial, pedirAjuda, recuperarComFrase, trocarMinhaFrase } from "./recuperar";
+
+const ERRO_FRASE = "Essa frase não abre nenhuma conta.";
+const form = (campos: Record<string, string>) => {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(campos)) f.set(k, v);
+  return f;
+};
+
+beforeEach(() => {
+  consultas.length = 0;
+  responder = () => ({ data: null, error: null });
+  admin.rpc.mockReset().mockResolvedValue({ data: true, error: null });
+  admin.auth.signInWithPassword.mockReset();
+  admin.auth.signOut.mockReset().mockResolvedValue({ error: null });
+  admin.auth.admin.updateUserById.mockReset().mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+  servidor.auth.signInWithPassword.mockReset().mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+  servidor.auth.signOut.mockReset().mockResolvedValue({ error: null });
+  sessao.mockReset().mockResolvedValue({ supabase: servidor, user: { id: "u1" }, perfil: { codinome: "ankh", papel: "membro", suspenso: false } });
+});
+
+describe("recuperarComFrase", () => {
+  const antiga = gerarFrase();
+  let hashAntigo: string;
+  beforeEach(async () => {
+    hashAntigo = await hashFrase(antiga);
+    responder = (c) => {
+      if (c.tabela === "recuperacao_frases" && c.passos[0][0] === "select")
+        return { data: temPasso(c, "eq", "frase_hash", hashAntigo) ? { user_id: "u1" } : null, error: null };
+      if (c.tabela === "recuperacao_frases" && c.passos[0][0] === "update") return { data: [{ user_id: "u1" }], error: null };
+      if (c.tabela === "profiles") return { data: { codinome: "ankh" }, error: null };
+      return { data: null, error: null };
+    };
+  });
+  const pedido = (frase: string) => form({ frase, senha: "nova-senha-123", repetir: "nova-senha-123" });
+
+  it("frase certa (colada com maiúsculas e quebra de linha): troca a frase, troca a senha, entra e devolve codinome e frase nova", async () => {
+    const colada = `  ${antiga.toUpperCase().split(" ").join("  \n")} `;
+    const r = await recuperarComFrase({}, pedido(colada));
+
+    expect(r).toEqual({ codinome: "ankh", frase: expect.any(String), destino: "/templo" });
+    expect(fraseValida(r.frase!)).toBe(true);
+    expect(r.frase).not.toBe(antiga);
+
+    const [troca] = doTipo("recuperacao_frases", "update");
+    expect(troca.passos[0][1]).toMatchObject({ frase_hash: await hashFrase(normalizarFrase(r.frase!)) });
+    expect(temPasso(troca, "eq", "user_id", "u1")).toBe(true);
+    expect(temPasso(troca, "eq", "frase_hash", hashAntigo)).toBe(true);
+
+    expect(admin.rpc).toHaveBeenCalledWith("recuperacao_registrar", { p_chave: expect.stringMatching(/^[0-9a-f]{64}$/), p_tipo: "frase" });
+    expect(admin.auth.admin.updateUserById).toHaveBeenCalledWith("u1", { password: "nova-senha-123" });
+    expect(servidor.auth.signInWithPassword).toHaveBeenCalledWith({ email: "ankh@membros.anubis.invalid", password: "nova-senha-123" });
+    expect(servidor.auth.signOut).toHaveBeenCalledWith({ scope: "others" });
+  });
+
+  it("frase errada: mensagem padrão e nada muda", async () => {
+    const r = await recuperarComFrase({}, pedido(gerarFrase()));
+    expect(r).toEqual({ erro: ERRO_FRASE });
+    expect(doTipo("recuperacao_frases", "update")).toHaveLength(0);
+    expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
+    expect(servidor.auth.signInWithPassword).not.toHaveBeenCalled();
+  });
+
+  it("frase inválida (lixo): mensagem padrão, mas conta como tentativa", async () => {
+    const r = await recuperarComFrase({}, pedido("isso não é uma frase"));
+    expect(r).toEqual({ erro: ERRO_FRASE });
+    expect(admin.rpc).toHaveBeenCalledTimes(1);
+    expect(consultas).toHaveLength(0);
+  });
+
+  it("limite atingido: mensagem de espera sem consultar a frase", async () => {
+    admin.rpc.mockResolvedValue({ data: false, error: null });
+    const r = await recuperarComFrase({}, pedido(antiga));
+    expect(r).toEqual({ erro: "Muitas tentativas. Espere uma hora e tente de novo." });
+    expect(consultas).toHaveLength(0);
+    expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
+  });
+
+  it("senhas que não conferem: erro antes de gastar tentativa", async () => {
+    const r = await recuperarComFrase({}, form({ frase: antiga, senha: "nova-senha-123", repetir: "outra-senha-123" }));
+    expect(r).toEqual({ erro: "As duas senhas não conferem." });
+    expect(admin.rpc).not.toHaveBeenCalled();
+  });
+
+  it("corrida: outra aba já trocou a frase (update sem linha) → mensagem padrão sem trocar a senha", async () => {
+    const base = responder;
+    responder = (c) => (c.tabela === "recuperacao_frases" && c.passos[0][0] === "update" ? { data: [], error: null } : base(c));
+    const r = await recuperarComFrase({}, pedido(antiga));
+    expect(r).toEqual({ erro: ERRO_FRASE });
+    expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
+    expect(servidor.auth.signInWithPassword).not.toHaveBeenCalled();
+  });
+
+  it("conta sem codinome (antiga, Google): mensagem padrão e nada muda", async () => {
+    const base = responder;
+    responder = (c) => (c.tabela === "profiles" ? { data: { codinome: null }, error: null } : base(c));
+    const r = await recuperarComFrase({}, pedido(antiga));
+    expect(r).toEqual({ erro: ERRO_FRASE });
+    expect(doTipo("recuperacao_frases", "update")).toHaveLength(0);
+    expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled();
+  });
+
+  it("falha ao trocar a senha: devolve a frase antiga ao banco", async () => {
+    admin.auth.admin.updateUserById.mockResolvedValue({ data: { user: null }, error: { message: "boom" } });
+    const r = await recuperarComFrase({}, pedido(antiga));
+    expect(r.erro).toBe("Não consegui trocar a senha agora. Tente de novo.");
+    const [, volta] = doTipo("recuperacao_frases", "update");
+    expect(volta.passos[0][1]).toMatchObject({ frase_hash: hashAntigo });
+  });
+});
+
+describe("pedirAjuda", () => {
+  beforeEach(() => {
+    responder = (c) => (c.tabela === "profiles" ? { data: [{ id: "a1" }, { id: "a2" }], error: null } : { data: null, error: null });
+  });
+
+  it("sem contato: erro, sem gravar nem gastar tentativa", async () => {
+    const r = await pedirAjuda({}, form({ codinome: "ankh", contato: "   ", mensagem: "" }));
+    expect(r.erro).toBe("Deixe um contato para o guardião falar com você.");
+    expect(admin.rpc).not.toHaveBeenCalled();
+    expect(consultas).toHaveLength(0);
+  });
+
+  it("com contato: insere o pedido e avisa os admins não suspensos", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-04T01:30:00Z")); // ainda 03/12 em São Paulo
+    const r = await pedirAjuda({}, form({ codinome: "  Ankh ", contato: " Telegram @ankh ", mensagem: "" }));
+    vi.useRealTimers();
+
+    expect(r).toEqual({ ok: true });
+    expect(admin.rpc).toHaveBeenCalledWith("recuperacao_registrar", { p_chave: expect.any(String), p_tipo: "pedido" });
+    const [insere] = doTipo("recuperacao_pedidos", "insert");
+    expect(insere.passos[0][1]).toEqual({ codinome: "ankh", contato: "Telegram @ankh", mensagem: null });
+
+    const [busca] = doTipo("profiles", "select");
+    expect(temPasso(busca, "eq", "papel", "admin")).toBe(true);
+    expect(temPasso(busca, "eq", "suspenso", false)).toBe(true);
+
+    const [aviso] = doTipo("notificacoes", "upsert");
+    const [, linhas, opcoes] = aviso.passos[0] as [string, Record<string, unknown>[], unknown];
+    expect(linhas.map((l) => l.user_id)).toEqual(["a1", "a2"]);
+    expect(linhas[0]).toMatchObject({ tipo: "recuperacao", titulo: "Pedido de acesso", href: "/admin/membros#pedidos", dia: "2026-12-03" });
+    expect(opcoes).toEqual({ onConflict: "user_id,tipo,dia", ignoreDuplicates: true });
+  });
+
+  it("falha no aviso não derruba o pedido", async () => {
+    const base = responder;
+    responder = (c) => (c.tabela === "notificacoes" ? { data: null, error: { message: "duplicate key" } } : base(c));
+    expect(await pedirAjuda({}, form({ contato: "WhatsApp 11 99999-0000" }))).toEqual({ ok: true });
+  });
+
+  it("limite atingido: não grava", async () => {
+    admin.rpc.mockResolvedValue({ data: false, error: null });
+    const r = await pedirAjuda({}, form({ contato: "Telegram @ankh" }));
+    expect(r.erro).toMatch(/^Muitos pedidos/);
+    expect(consultas).toHaveLength(0);
+  });
+});
+
+describe("gerarFraseInicial", () => {
+  it("já tem frase: jaTem, sem gravar", async () => {
+    responder = () => ({ data: { user_id: "u1" }, error: null });
+    expect(await gerarFraseInicial()).toEqual({ jaTem: true });
+    expect(doTipo("recuperacao_frases", "insert")).toHaveLength(0);
+  });
+
+  it("não tem: gera, grava só o hash e devolve a frase", async () => {
+    const r = await gerarFraseInicial();
+    expect(fraseValida(r.frase!)).toBe(true);
+    const [insere] = doTipo("recuperacao_frases", "insert");
+    expect(insere.passos[0][1]).toEqual({ user_id: "u1", frase_hash: await hashFrase(r.frase!) });
+  });
+
+  it("insert em conflito (outra aba gerou antes): jaTem", async () => {
+    responder = (c) => (c.passos[0][0] === "insert" ? { data: null, error: { message: "dup", code: "23505" } } : { data: null, error: null });
+    expect(await gerarFraseInicial()).toEqual({ jaTem: true });
+  });
+
+  it("sem sessão: manda entrar", async () => {
+    sessao.mockResolvedValue(null);
+    await expect(gerarFraseInicial()).rejects.toThrow("redirect:/rito/entrar");
+  });
+});
+
+describe("trocarMinhaFrase", () => {
+  it("senha errada: erro e nenhum upsert", async () => {
+    admin.auth.signInWithPassword.mockResolvedValue({ data: { user: null }, error: { message: "Invalid login credentials", status: 400 } });
+    expect(await trocarMinhaFrase("errada-123")).toEqual({ erro: "A senha atual não confere." });
+    expect(admin.auth.signInWithPassword).toHaveBeenCalledWith({ email: "ankh@membros.anubis.invalid", password: "errada-123" });
+    expect(doTipo("recuperacao_frases", "upsert")).toHaveLength(0);
+  });
+
+  it("limite do Auth (429): pede para esperar", async () => {
+    admin.auth.signInWithPassword.mockResolvedValue({ data: { user: null }, error: { message: "rate", status: 429 } });
+    expect((await trocarMinhaFrase("qualquer-1")).erro).toMatch(/^Muitas tentativas/);
+    expect(doTipo("recuperacao_frases", "upsert")).toHaveLength(0);
+  });
+
+  it("senha certa: grava o hash novo e devolve a frase", async () => {
+    admin.auth.signInWithPassword.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+    const r = await trocarMinhaFrase("certa-1234");
+    expect(fraseValida(r.frase!)).toBe(true);
+    const [grava] = doTipo("recuperacao_frases", "upsert");
+    expect(grava.passos[0][1]).toMatchObject({ user_id: "u1", frase_hash: await hashFrase(r.frase!) });
+    expect(grava.passos[0][2]).toEqual({ onConflict: "user_id" });
+    expect(admin.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("sem codinome: erro, sem conferir senha", async () => {
+    sessao.mockResolvedValue({ supabase: servidor, user: { id: "u1" }, perfil: { codinome: null } });
+    expect((await trocarMinhaFrase("certa-1234")).erro).toBeTruthy();
+    expect(admin.auth.signInWithPassword).not.toHaveBeenCalled();
+  });
+});
