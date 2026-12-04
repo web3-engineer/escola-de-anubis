@@ -1,50 +1,96 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { MostrarFrase } from "@/components/rito/MostrarFrase";
-import { pedirAjuda, recuperarComFrase, type EstadoRecuperar } from "@/lib/rito/recuperar";
+import { depoisDeEntrar } from "@/app/rito/acoes";
+import { emailInterno } from "@/lib/rito/credencial";
+import { pedirAjuda, recuperarComFrase } from "@/lib/rito/recuperar";
+import { criarClienteNavegador } from "@/lib/supabase/navegador";
 import { Botao } from "@/components/ui/Botao";
 import { Ajuda, AreaTexto, Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { Painel } from "@/components/ui/Painel";
 
 type Aba = "frase" | "pedido";
 
+type Resultado = { codinome: string; frase: string; entrou: boolean };
+
 export function Recuperar() {
   const [aba, setAba] = useState<Aba>("frase");
+  const [resultado, setResultado] = useState<Resultado>();
+  const [pedidoOk, setPedidoOk] = useState(false);
   const estiloAba = (a: Aba) =>
     `flex-1 border-b px-2 py-2 font-titulo text-[0.85rem] tracking-[0.08em] transition-colors ${aba === a ? "border-ouro text-ouro" : "border-bronze/40 text-pergaminho/80 hover:text-ouro"}`;
+  const concluido = resultado !== undefined || pedidoOk;
   return (
     <Painel>
-      <div role="tablist" className="mb-7 flex gap-2">
-        <button type="button" role="tab" aria-selected={aba === "frase"} className={estiloAba("frase")} onClick={() => setAba("frase")}>
-          Tenho a frase
-        </button>
-        <button type="button" role="tab" aria-selected={aba === "pedido"} className={estiloAba("pedido")} onClick={() => setAba("pedido")}>
-          Não tenho a frase
-        </button>
-      </div>
-      {aba === "frase" ? <ComFrase /> : <SemFrase />}
+      {!concluido && (
+        <div role="tablist" className="mb-7 flex gap-2">
+          <button type="button" role="tab" aria-selected={aba === "frase"} className={estiloAba("frase")} onClick={() => setAba("frase")}>
+            Tenho a frase
+          </button>
+          <button type="button" role="tab" aria-selected={aba === "pedido"} className={estiloAba("pedido")} onClick={() => setAba("pedido")}>
+            Não tenho a frase
+          </button>
+        </div>
+      )}
+      {pedidoOk ? (
+        <p className="text-center font-leitura text-lg text-pergaminho/95">Pedido entregue. Um guardião vai falar com você pelo contato que deixou.</p>
+      ) : resultado ? (
+        <Concluida r={resultado} />
+      ) : aba === "frase" ? <ComFrase aoRecuperar={setResultado} /> : <SemFrase aoEnviar={() => setPedidoOk(true)} />}
     </Painel>
   );
 }
 
-function ComFrase() {
-  const [estado, agir, enviando] = useActionState<EstadoRecuperar, FormData>(recuperarComFrase, {});
-  if (estado.frase && estado.destino) {
-    return (
-      <div className="space-y-6">
-        <p className="text-center font-leitura text-xl text-pergaminho/95">
-          Seu codinome é <strong className="text-ouro">{estado.codinome}</strong>.
-        </p>
-        <p className="text-center font-leitura text-lg text-pergaminho/95 italic">
-          A frase antiga deixou de valer. Esta é a nova: anote-a agora, ela só aparece desta vez.
-        </p>
-        <MostrarFrase frase={estado.frase} seguir={{ href: estado.destino }} />
-      </div>
-    );
-  }
+function Concluida({ r }: { r: Resultado }) {
   return (
-    <form action={agir} className="space-y-7">
+    <div className="space-y-6">
+      <p className="text-center font-leitura text-xl text-pergaminho/95">
+        Seu codinome é <strong className="text-ouro">{r.codinome}</strong>.
+      </p>
+      <p className="text-center font-leitura text-lg text-pergaminho/95 italic">
+        A frase antiga deixou de valer. Esta é a nova: anote-a agora, ela só aparece desta vez.
+      </p>
+      {!r.entrou && <p className="text-center text-[0.95rem] text-pergaminho/95">Entre com o codinome e a nova senha.</p>}
+      <MostrarFrase frase={r.frase} seguir={{ href: r.entrou ? depoisDeEntrar : "/rito/entrar" }} />
+    </div>
+  );
+}
+
+function ComFrase({ aoRecuperar }: { aoRecuperar: (r: Resultado) => void }) {
+  const [erro, setErro] = useState<string>();
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    // A senha fica só aqui, até entrar no navegador: o servidor não abre sessão (re-renderizaria a página e a frase nova se perderia).
+    let senha: string | undefined = String(form.get("senha") ?? "");
+    setErro(undefined);
+    setEnviando(true);
+    const r = await recuperarComFrase({}, form);
+    if (!r.frase || !r.codinome) {
+      setEnviando(false);
+      setErro(r.erro ?? "Não consegui conferir agora. Tente de novo em instantes.");
+      return;
+    }
+    let entrou = false;
+    try {
+      const { auth } = criarClienteNavegador();
+      const { error } = await auth.signInWithPassword({ email: emailInterno(r.codinome), password: senha });
+      if (!error) {
+        entrou = true;
+        await auth.signOut({ scope: "others" });
+      }
+    } catch {
+      // A frase nova precisa aparecer mesmo assim; a pessoa entra à mão em seguida.
+    }
+    senha = undefined;
+    aoRecuperar({ codinome: r.codinome, frase: r.frase, entrou });
+  }
+
+  return (
+    <form onSubmit={enviar} className="space-y-7">
       <div>
         <Rotulo htmlFor="frase">Sua frase de seis palavras</Rotulo>
         <AreaTexto id="frase" name="frase" required autoComplete="off" autoCapitalize="none" spellCheck={false} />
@@ -59,7 +105,7 @@ function ComFrase() {
         <Rotulo htmlFor="repetir">Repita a senha nova</Rotulo>
         <Entrada id="repetir" name="repetir" type="password" required minLength={8} maxLength={72} autoComplete="new-password" />
       </div>
-      <Erro>{estado.erro}</Erro>
+      <Erro>{erro}</Erro>
       <div className="text-center">
         <Botao type="submit" disabled={enviando}>
           {enviando ? "Conferindo…" : "Reabrir a porta"}
@@ -69,13 +115,22 @@ function ComFrase() {
   );
 }
 
-function SemFrase() {
-  const [estado, agir, enviando] = useActionState<EstadoRecuperar, FormData>(pedirAjuda, {});
-  if (estado.ok) {
-    return <p className="text-center font-leitura text-lg text-pergaminho/95">Pedido entregue. Um guardião vai falar com você pelo contato que deixou.</p>;
+function SemFrase({ aoEnviar }: { aoEnviar: () => void }) {
+  const [erro, setErro] = useState<string>();
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setErro(undefined);
+    setEnviando(true);
+    const r = await pedirAjuda({}, new FormData(e.currentTarget));
+    setEnviando(false);
+    if (r.ok) aoEnviar();
+    else setErro(r.erro ?? "Não consegui entregar o pedido agora. Tente de novo.");
   }
+
   return (
-    <form action={agir} className="space-y-7">
+    <form onSubmit={enviar} className="space-y-7">
       <p className="font-leitura text-lg text-pergaminho/95 italic">Sem a frase, só um guardião da Escola pode ajudar. Diga como ele pode te encontrar.</p>
       <div>
         <Rotulo htmlFor="codinome">Seu codinome, se lembrar</Rotulo>
@@ -90,7 +145,7 @@ function SemFrase() {
         <Rotulo htmlFor="mensagem">Algo que ajude a te reconhecer</Rotulo>
         <AreaTexto id="mensagem" name="mensagem" required={false} maxLength={500} />
       </div>
-      <Erro>{estado.erro}</Erro>
+      <Erro>{erro}</Erro>
       <div className="text-center">
         <Botao type="submit" disabled={enviando}>
           {enviando ? "Enviando…" : "Pedir ajuda"}

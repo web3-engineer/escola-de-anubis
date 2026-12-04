@@ -4,15 +4,13 @@ import { DateTime } from "luxon";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { aposLogin } from "@/lib/rito/aposLogin";
 import { conferirSenha, emailInterno, normalizarCodinome } from "@/lib/rito/credencial";
 import { fraseValida, gerarFrase, hashFrase, normalizarFrase } from "@/lib/rito/frase";
 import { chaveDoPedido } from "@/lib/rito/ip";
 import { obterSessao } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
-import { criarClienteServidor } from "@/lib/supabase/servidor";
 
-export type EstadoRecuperar = { erro?: string; codinome?: string; frase?: string; destino?: string; ok?: boolean };
+export type EstadoRecuperar = { erro?: string; codinome?: string; frase?: string; ok?: boolean };
 
 /** Sempre a mesma resposta: não revela se a frase existe, se já foi usada ou se a conta é antiga. */
 const ERRO_FRASE = "Essa frase não abre nenhuma conta.";
@@ -71,12 +69,8 @@ export async function recuperarComFrase(_: EstadoRecuperar, form: FormData): Pro
     return { erro: "Não consegui trocar a senha agora. Tente de novo." };
   }
 
-  // Daqui em diante a senha e a frase já mudaram: a frase nova precisa chegar à pessoa mesmo se a entrada falhar.
-  const supabase = await criarClienteServidor();
-  const { data: sessao, error: erroEntrar } = await supabase.auth.signInWithPassword({ email: emailInterno(codinome), password: senha });
-  if (erroEntrar || !sessao.user) return { codinome, frase: nova, destino: "/rito/entrar" };
-  await supabase.auth.signOut({ scope: "others" });
-  return { codinome, frase: nova, destino: await aposLogin(supabase, sessao.user) };
+  // Sem cookies aqui: entrar no servidor re-renderizaria a página e a frase nova se perderia. O navegador entra depois.
+  return { codinome, frase: nova };
 }
 
 const esquemaPedido = z.object({

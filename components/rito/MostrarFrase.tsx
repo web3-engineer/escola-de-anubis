@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Botao } from "@/components/ui/Botao";
 
 /** A frase de recuperação, mostrada uma vez: seis palavras numeradas, cópia e a confirmação de que foi anotada. */
-export function MostrarFrase({ frase, seguir }: { frase: string; seguir?: { href: string; rotulo?: string } }) {
+export function MostrarFrase({ frase, seguir }: { frase: string; seguir?: { href: string | (() => Promise<string>); rotulo?: string } }) {
   const router = useRouter();
   const [anotei, setAnotei] = useState(false);
   const [copiada, setCopiada] = useState(false);
@@ -20,9 +20,10 @@ export function MostrarFrase({ frase, seguir }: { frase: string; seguir?: { href
     }
   }
 
-  function ir() {
+  async function ir() {
     if (!seguir) return;
-    router.replace(seguir.href);
+    const href = typeof seguir.href === "function" ? await seguir.href() : seguir.href;
+    router.replace(href);
     router.refresh();
   }
 

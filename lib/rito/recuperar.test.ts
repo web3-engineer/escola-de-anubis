@@ -34,9 +34,9 @@ const servidor = { auth: { signInWithPassword: vi.fn(), signOut: vi.fn() } };
 const sessao = vi.fn();
 
 vi.mock("@/lib/supabase/admin", () => ({ criarClienteAdmin: () => admin }));
-vi.mock("@/lib/supabase/servidor", () => ({ criarClienteServidor: async () => servidor }));
+const criarServidor = vi.fn(async () => servidor);
+vi.mock("@/lib/supabase/servidor", () => ({ criarClienteServidor: () => criarServidor() }));
 vi.mock("@/lib/sessao", () => ({ obterSessao: () => sessao() }));
-vi.mock("@/lib/rito/aposLogin", () => ({ aposLogin: vi.fn(async () => "/templo") }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }) }));
 vi.mock("next/navigation", () => ({
   redirect: (para: string) => {
@@ -60,6 +60,7 @@ beforeEach(() => {
   admin.auth.signInWithPassword.mockReset();
   admin.auth.signOut.mockReset().mockResolvedValue({ error: null });
   admin.auth.admin.updateUserById.mockReset().mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+  criarServidor.mockClear();
   servidor.auth.signInWithPassword.mockReset().mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
   servidor.auth.signOut.mockReset().mockResolvedValue({ error: null });
   sessao.mockReset().mockResolvedValue({ supabase: servidor, user: { id: "u1" }, perfil: { codinome: "ankh", papel: "membro", suspenso: false } });
@@ -84,7 +85,7 @@ describe("recuperarComFrase", () => {
     const colada = `  ${antiga.toUpperCase().split(" ").join("  \n")} `;
     const r = await recuperarComFrase({}, pedido(colada));
 
-    expect(r).toEqual({ codinome: "ankh", frase: expect.any(String), destino: "/templo" });
+    expect(r).toEqual({ codinome: "ankh", frase: expect.any(String) });
     expect(fraseValida(r.frase!)).toBe(true);
     expect(r.frase).not.toBe(antiga);
 
@@ -95,8 +96,10 @@ describe("recuperarComFrase", () => {
 
     expect(admin.rpc).toHaveBeenCalledWith("recuperacao_registrar", { p_chave: expect.stringMatching(/^[0-9a-f]{64}$/), p_tipo: "frase" });
     expect(admin.auth.admin.updateUserById).toHaveBeenCalledWith("u1", { password: "nova-senha-123" });
-    expect(servidor.auth.signInWithPassword).toHaveBeenCalledWith({ email: "ankh@membros.anubis.invalid", password: "nova-senha-123" });
-    expect(servidor.auth.signOut).toHaveBeenCalledWith({ scope: "others" });
+    // Sem cookies no servidor (re-renderizaria a página e perderia a frase): quem entra é o navegador.
+    expect(criarServidor).not.toHaveBeenCalled();
+    expect(servidor.auth.signInWithPassword).not.toHaveBeenCalled();
+    expect(servidor.auth.signOut).not.toHaveBeenCalled();
   });
 
   it("frase errada: mensagem padrão e nada muda", async () => {
