@@ -1,7 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-
-const PUBLICAS = ["/", "/rito", "/rito/convite", "/rito/credencial", "/rito/entrar", "/offline", "/sw-desligar"];
+import { rotaPublica } from "@/lib/rotasPublicas";
 
 /** Renova a sessão do Supabase e manda quem não está logado de volta ao Portal. */
 export async function proxy(request: NextRequest) {
@@ -22,8 +21,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const logado = Boolean(data?.claims?.sub);
   const caminho = request.nextUrl.pathname;
-  // /api/cron/* é chamado pelo agendador, sem sessão: cada rota confere o próprio CRON_SECRET.
-  const publica = PUBLICAS.includes(caminho) || caminho.startsWith("/api/cron/");
+  const publica = rotaPublica(caminho);
 
   if (!logado && !publica) {
     const url = request.nextUrl.clone();
