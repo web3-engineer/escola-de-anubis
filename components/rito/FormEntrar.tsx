@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { depoisDeEntrar } from "@/app/rito/acoes";
+import { BotaoDigital } from "@/components/rito/BotaoDigital";
 import { Botao } from "@/components/ui/Botao";
 import { Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { Painel } from "@/components/ui/Painel";
@@ -35,10 +36,11 @@ export function FormEntrar({ aviso }: { aviso?: string }) {
   return (
     <Painel>
       {aviso && <p className="mb-6 font-leitura text-lg text-pergaminho/95">{aviso}</p>}
+      <BotaoDigital />
       <form onSubmit={entrar} className="space-y-7">
         <div>
           <Rotulo htmlFor="codinome">Codinome</Rotulo>
-          <Entrada id="codinome" name="codinome" required autoComplete="username" autoCapitalize="none" spellCheck={false} />
+          <Entrada id="codinome" name="codinome" required autoComplete="username webauthn" autoCapitalize="none" spellCheck={false} />
         </div>
         <div>
           <Rotulo htmlFor="senha">Senha</Rotulo>

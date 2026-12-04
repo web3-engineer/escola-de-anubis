@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Etapa } from "@/components/rito/Etapa";
+import { OfertaDigital } from "@/components/rito/OfertaDigital";
 import { MostrarFrase } from "@/components/rito/MostrarFrase";
 import { Seguir } from "@/components/rito/Seguir";
 import { Painel } from "@/components/ui/Painel";
@@ -24,7 +25,10 @@ export default async function Frase() {
       </Etapa>
       <Painel>
         {frase ? (
-          <MostrarFrase frase={frase} seguir={{ href: destino }} />
+          <div className="space-y-8">
+            <MostrarFrase frase={frase} seguir={{ href: destino }} />
+            <OfertaDigital />
+          </div>
         ) : (
           <div className="space-y-6 text-center">
             <p className="font-leitura text-lg text-pergaminho/95">
