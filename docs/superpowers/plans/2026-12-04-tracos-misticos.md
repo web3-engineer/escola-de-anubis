@@ -64,3 +64,16 @@
 - [ ] Implementar e envolver os 5 formulários; tsc, eslint, vitest.
 - [ ] Verificar no navegador local (desktop e celular 375px): convite, credencial, nascimento, entrar, recuperar; reduced motion.
 - [ ] Commit `feat(rito): traços místicos ao escrever`.
+
+### Task 4: Perguntas do rito
+
+**Files:** Modify `lib/tracos/figuras.ts` (+test), `components/rito/Tracos.tsx` (extrair `FiguraTracos`), `components/rito/FormPerguntas.tsx`; Create `components/rito/FiguraTracos.tsx`, `components/rito/FormPerguntas.test.ts`
+
+**Interfaces — Produces:**
+- `seloDasRespostas(respostas: (number | undefined)[]): { tracos: string[]; acesos: boolean[]; tamanho: number }` — 7 arcos + 7×4×2 cordas candidatas + 7 arcos internos; acende arco k e as 2 cordas da opção de k; internos só com as 7 respondidas.
+- `<FiguraTracos tracos acesos fechada atraso? pulsar?>` — o SVG atual de `Tracos`, com `acesos: boolean[]`.
+
+- [ ] Testes do selo: nada respondido → nada aceso; resposta k=0 opção 2 acende 3 traços; respostas diferentes → conjuntos diferentes; 7 respostas → internos acesos.
+- [ ] Extrair `FiguraTracos` sem mudar o comportamento de `Tracos` (testes de `Tracos` continuam passando).
+- [ ] `FormPerguntas`: figura, transição entre perguntas, fio dourado no botão; teste: responder acende a ponta e `data-fechada` com as 7.
+- [ ] tsc, eslint, vitest; verificar no navegador; commit `feat(rito): selo geométrico nas sete perguntas`.

@@ -41,3 +41,14 @@ Reação à escrita escolhida pelo dono: **cada letra é um traço** (contra "ma
 ## Fica para o construtor
 
 Quantidade exata de traços de cada figura, tempos e curvas das animações, opacidades, tamanhos por tela.
+
+## Extensão: as sete perguntas (aprovada pelo dono)
+
+- Figura: heptagrama (7 pontas, uma por pergunta) no círculo, no mesmo idioma das outras etapas.
+- Cada resposta acende o arco da sua ponta e duas cordas simétricas que saem dela; a opção escolhida (0–3) decide a
+  corda: lado do heptágono, estrela {7/2}, estrela {7/3} ou raio ao centro. O resultado é um selo próprio de cada pessoa.
+  Voltar e trocar a resposta redesenha a ponta.
+- Sete respostas: acende o círculo interno, a figura brilha e gira devagar (antes de "Revelar meu Selo").
+- Troca de pergunta: dissolve com desfoque leve; escolher uma opção percorre a borda do botão com um fio dourado.
+- Menos movimento: só a figura se completa. Respostas, cálculo do capítulo e envio não mudam.
+- O desenho da figura vira um componente comum (`FiguraTracos`) usado pelos traços das letras e pelas perguntas.
