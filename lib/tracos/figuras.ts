@@ -1,0 +1,94 @@
+/**
+ * Figuras de geometria sagrada como listas ordenadas de traços (atributo `d` de path SVG, viewBox 0 0 400 400).
+ * A ordem é a ordem em que se desenham: cada letra digitada no rito acende o próximo traço.
+ * Números arredondados a 2 casas, para o HTML do servidor e o do navegador coincidirem.
+ */
+
+export type NomeFigura = "octograma" | "metatron" | "flor";
+export type Figura = { tracos: string[]; tamanho: number };
+
+const TAMANHO = 400;
+const C = TAMANHO / 2;
+const r2 = (n: number) => {
+  const v = Math.round(n * 100) / 100;
+  return Object.is(v, -0) ? 0 : v;
+};
+const rad = (graus: number) => (graus * Math.PI) / 180;
+const ponto = (cx: number, cy: number, r: number, graus: number): [number, number] => [cx + r * Math.cos(rad(graus)), cy + r * Math.sin(rad(graus))];
+
+const linha = ([x1, y1]: [number, number], [x2, y2]: [number, number]) => `M${r2(x1)} ${r2(y1)}L${r2(x2)} ${r2(y2)}`;
+
+/** Arco no sentido horário de `de` a `ate` graus (até 180°). */
+function arco(cx: number, cy: number, r: number, de: number, ate: number) {
+  const [x1, y1] = ponto(cx, cy, r, de);
+  const [x2, y2] = ponto(cx, cy, r, ate);
+  return `M${r2(x1)} ${r2(y1)}A${r2(r)} ${r2(r)} 0 0 1 ${r2(x2)} ${r2(y2)}`;
+}
+
+/** Um círculo inteiro num só traço (dois semicírculos). */
+function circulo(cx: number, cy: number, r: number) {
+  return `M${r2(cx + r)} ${r2(cy)}A${r2(r)} ${r2(r)} 0 1 1 ${r2(cx - r)} ${r2(cy)}A${r2(r)} ${r2(r)} 0 1 1 ${r2(cx + r)} ${r2(cy)}`;
+}
+
+/** Um círculo em `partes` arcos iguais, começando no topo. */
+const circuloEmArcos = (cx: number, cy: number, r: number, partes: number) =>
+  Array.from({ length: partes }, (_, i) => arco(cx, cy, r, -90 + (i * 360) / partes, -90 + ((i + 1) * 360) / partes));
+
+/** Estrela de 8 pontas no círculo: anel, estrela {8/3}, os dois quadrados {8/2}, anel interno e raios. */
+function octograma(simples: boolean): string[] {
+  const R = 170;
+  const v = (i: number) => ponto(C, C, R, -90 + i * 45);
+  const anel = circuloEmArcos(C, C, R, 8);
+  const estrela = Array.from({ length: 8 }, (_, i) => linha(v(i), v((i + 3) % 8)));
+  if (simples) return [...anel, ...estrela];
+  const quadrados = Array.from({ length: 8 }, (_, i) => linha(v(i), v((i + 2) % 8)));
+  const rInterno = (R * Math.cos(rad(67.5))) / Math.cos(rad(22.5));
+  const interno = circuloEmArcos(C, C, rInterno, 8);
+  const raios = Array.from({ length: 8 }, (_, i) => linha(ponto(C, C, rInterno, -90 + i * 45), v(i)));
+  return [...anel, ...estrela, ...quadrados, ...interno, ...raios];
+}
+
+/** Cubo de Metatron: 13 círculos do Fruto da Vida e as 78 linhas entre os centros (as curtas primeiro). */
+function metatron(simples: boolean): string[] {
+  const r = 36;
+  const centros: [number, number][] = [
+    [C, C],
+    ...Array.from({ length: 6 }, (_, i) => ponto(C, C, 2 * r, -90 + i * 60)),
+    ...Array.from({ length: 6 }, (_, i) => ponto(C, C, 4 * r, -90 + i * 60)),
+  ];
+  const circulos = centros.map(([x, y]) => circulo(x, y, r));
+  if (simples) {
+    const raios = centros.slice(1).map((p) => linha(centros[0]!, p));
+    const hexagonos = [1, 7].flatMap((ini) => Array.from({ length: 6 }, (_, i) => linha(centros[ini + i]!, centros[ini + ((i + 1) % 6)]!)));
+    return [...circulos, ...raios, ...hexagonos];
+  }
+  const pares: { d: string; comp: number }[] = [];
+  for (let a = 0; a < centros.length; a++)
+    for (let b = a + 1; b < centros.length; b++) {
+      const [x1, y1] = centros[a]!;
+      const [x2, y2] = centros[b]!;
+      pares.push({ d: linha(centros[a]!, centros[b]!), comp: Math.round(Math.hypot(x2 - x1, y2 - y1)) });
+    }
+  pares.sort((p, q) => p.comp - q.comp);
+  return [...circulos, ...pares.map((p) => p.d)];
+}
+
+/** Flor da Vida: 19 círculos em arcos de 60° (de dentro para fora) e o círculo que a envolve. */
+function flor(simples: boolean): string[] {
+  const r = 56;
+  const semente: [number, number][] = [[C, C], ...Array.from({ length: 6 }, (_, i) => ponto(C, C, r, -90 + i * 60))];
+  const anel2: [number, number][] = [
+    ...Array.from({ length: 6 }, (_, i) => ponto(C, C, 2 * r, -90 + i * 60)),
+    ...Array.from({ length: 6 }, (_, i) => ponto(C, C, Math.sqrt(3) * r, -60 + i * 60)),
+  ];
+  const centros = simples ? semente : [...semente, ...anel2];
+  const petalas = centros.flatMap(([x, y]) => circuloEmArcos(x, y, r, 6));
+  const moldura = simples ? circuloEmArcos(C, C, 2 * r, 6) : circuloEmArcos(C, C, 3 * r, 12);
+  return [...petalas, ...moldura];
+}
+
+const GERADORES: Record<NomeFigura, (simples: boolean) => string[]> = { octograma, metatron, flor };
+
+export function figura(nome: NomeFigura, simples = false): Figura {
+  return { tracos: GERADORES[nome](simples), tamanho: TAMANHO };
+}
