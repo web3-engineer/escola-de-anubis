@@ -182,17 +182,47 @@ describe("pedirAjuda", () => {
     expect(temPasso(busca, "eq", "papel", "admin")).toBe(true);
     expect(temPasso(busca, "eq", "suspenso", false)).toBe(true);
 
-    const [aviso] = doTipo("notificacoes", "upsert");
-    const [, linhas, opcoes] = aviso.passos[0] as [string, Record<string, unknown>[], unknown];
-    expect(linhas.map((l) => l.user_id)).toEqual(["a1", "a2"]);
-    expect(linhas[0]).toMatchObject({ tipo: "recuperacao", titulo: "Pedido de acesso", href: "/admin/membros#pedidos", dia: "2026-12-03" });
-    expect(opcoes).toEqual({ onConflict: "user_id,tipo,dia", ignoreDuplicates: true });
+    // Insert simples, um por admin: o índice único de notificacoes é parcial e não serve de alvo para ON CONFLICT.
+    expect(doTipo("notificacoes", "upsert")).toHaveLength(0);
+    const avisos = doTipo("notificacoes", "insert");
+    expect(avisos.map((c) => c.passos)).toEqual(
+      ["a1", "a2"].map((id) => [
+        [
+          "insert",
+          {
+            user_id: id,
+            tipo: "recuperacao",
+            titulo: "Pedido de acesso",
+            corpo: expect.any(String),
+            href: "/admin/membros#pedidos",
+            dia: "2026-12-03",
+          },
+        ],
+      ]),
+    );
   });
 
-  it("falha no aviso não derruba o pedido", async () => {
+  it("admin já avisado hoje (23505) não impede o aviso do próximo nem derruba o pedido", async () => {
     const base = responder;
-    responder = (c) => (c.tabela === "notificacoes" ? { data: null, error: { message: "duplicate key" } } : base(c));
+    responder = (c) =>
+      c.tabela === "notificacoes" && (c.passos[0][1] as { user_id?: string }).user_id === "a1"
+        ? { data: null, error: { message: "duplicate key", code: "23505" } }
+        : base(c);
+    const erroLog = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await pedirAjuda({}, form({ contato: "WhatsApp 11 99999-0000" }))).toEqual({ ok: true });
+    expect(doTipo("notificacoes", "insert").map((c) => (c.passos[0][1] as { user_id: string }).user_id)).toEqual(["a1", "a2"]);
+    expect(erroLog).not.toHaveBeenCalled();
+    erroLog.mockRestore();
+  });
+
+  it("outro erro no aviso: registra só o código e não derruba o pedido", async () => {
+    const base = responder;
+    responder = (c) => (c.tabela === "notificacoes" ? { data: null, error: { message: "boom", code: "42P10" } } : base(c));
+    const erroLog = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await pedirAjuda({}, form({ contato: "WhatsApp 11 99999-0000" }))).toEqual({ ok: true });
+    expect(doTipo("notificacoes", "insert")).toHaveLength(2);
+    expect(erroLog).toHaveBeenCalledWith("[recuperacao] aviso aos admins", "42P10");
+    erroLog.mockRestore();
   });
 
   it("limite atingido: não grava", async () => {

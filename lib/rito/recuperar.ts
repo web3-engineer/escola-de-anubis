@@ -111,21 +111,21 @@ export async function pedirAjuda(_: EstadoRecuperar, form: FormData): Promise<Es
   if (error) return { erro: "Não consegui entregar o pedido agora. Tente de novo." };
 
   // Um aviso por admin por dia; o resto aparece só na lista. Falha aqui não derruba o pedido.
+  // Insert simples, um por admin: o índice único (user_id, tipo, dia) é parcial (`where tipo <> 'comunicado'`) e não
+  // serve de alvo para ON CONFLICT via PostgREST; 23505 = esse admin já foi avisado hoje, e não impede o próximo.
   try {
     const { data: admins } = await admin.from("profiles").select("id").eq("papel", "admin").eq("suspenso", false);
-    if (admins?.length) {
-      const dia = DateTime.now().setZone("America/Sao_Paulo").toISODate()!;
-      await admin.from("notificacoes").upsert(
-        admins.map((a: { id: string }) => ({
-          user_id: a.id,
-          tipo: "recuperacao",
-          titulo: "Pedido de acesso",
-          corpo: "Alguém pediu ajuda para voltar à Escola. Veja os pedidos em Membros.",
-          href: "/admin/membros#pedidos",
-          dia,
-        })),
-        { onConflict: "user_id,tipo,dia", ignoreDuplicates: true },
-      );
+    const dia = DateTime.now().setZone("America/Sao_Paulo").toISODate()!;
+    for (const { id } of (admins ?? []) as { id: string }[]) {
+      const { error: erroAviso } = await admin.from("notificacoes").insert({
+        user_id: id,
+        tipo: "recuperacao",
+        titulo: "Pedido de acesso",
+        corpo: "Alguém pediu ajuda para voltar à Escola. Veja os pedidos em Membros.",
+        href: "/admin/membros#pedidos",
+        dia,
+      });
+      if (erroAviso && erroAviso.code !== "23505") console.error("[recuperacao] aviso aos admins", erroAviso.code);
     }
   } catch {
     // O pedido já está gravado; o admin o vê na lista mesmo sem aviso.
