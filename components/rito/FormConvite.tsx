@@ -7,7 +7,7 @@ import { Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { Painel } from "@/components/ui/Painel";
 import { Tracos } from "@/components/rito/Tracos";
 
-export function FormConvite({ portaAberta = false }: { portaAberta?: boolean }) {
+export function FormConvite({ portaAberta = false, codigoInicial = "" }: { portaAberta?: boolean; codigoInicial?: string }) {
   const [estado, agir, enviando] = useActionState<EstadoForm, FormData>(validarConvite, {});
   return (
     <Tracos figura="octograma">
@@ -15,7 +15,7 @@ export function FormConvite({ portaAberta = false }: { portaAberta?: boolean }) 
         <form action={agir} className="space-y-7">
           <div>
             <Rotulo htmlFor="codigo">Código do convite{portaAberta && " (opcional por enquanto)"}</Rotulo>
-            <Entrada id="codigo" name="codigo" required={!portaAberta} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ANUBIS-…" defaultValue={estado.valores?.codigo} className="font-titulo tracking-[0.12em] uppercase" />
+            <Entrada id="codigo" name="codigo" required={!portaAberta} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ANUBIS-…" defaultValue={estado.valores?.codigo ?? codigoInicial} className="font-titulo tracking-[0.12em] uppercase" />
             {portaAberta && <p className="mt-2 font-leitura text-base text-pergaminho/95 italic">A porta está aberta para os primeiros da casa: sem convite, deixe em branco.</p>}
           </div>
           <div className="space-y-3 font-leitura text-lg text-pergaminho/95">
