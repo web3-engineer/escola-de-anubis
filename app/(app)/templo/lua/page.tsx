@@ -5,7 +5,7 @@ import { IconeFase } from "@/components/templo/IconeFase";
 import { TopoPagina } from "@/components/ui/TopoPagina";
 import { luaDoDia, NOME_FASE } from "@/lib/astro/luaDoDia";
 import { NOME_SIGNO } from "@/lib/astro/nomes";
-import { momentoPorExtenso, PALAVRAS_FASE, proximasFases, TEXTO_FASE } from "@/lib/templo/dia";
+import { faseDoCiclo, momentoPorExtenso, PALAVRAS_FASE, proximasFases, TEXTO_FASE } from "@/lib/templo/dia";
 import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Fase da Lua" };
@@ -14,21 +14,22 @@ export default async function FaseDaLua() {
   await exigirMembro();
   const agora = new Date();
   const lua = luaDoDia(agora);
-  const texto = TEXTO_FASE[lua.fase];
+  const fase = faseDoCiclo(agora);
+  const texto = TEXTO_FASE[fase];
   const fases = proximasFases(agora, 30);
 
   return (
     <div className="space-y-10">
-      <TopoPagina titulo="Fase da Lua" subtitulo={`${NOME_FASE[lua.fase]} em ${NOME_SIGNO[lua.signo]}`} />
+      <TopoPagina titulo="Fase da Lua" subtitulo={`${NOME_FASE[fase]} em ${NOME_SIGNO[lua.signo]}`} />
 
       <div className="flex flex-col items-center gap-3 text-center">
         <DesenhoLua angulo={MoonPhase(agora)} className="h-44 w-44" />
         <p className="flex items-center gap-2 font-titulo text-[1.1rem] tracking-[0.08em] text-ouro">
-          <IconeFase fase={lua.fase} tamanho={22} />
-          {NOME_FASE[lua.fase]}
+          <IconeFase fase={fase} tamanho={22} />
+          {NOME_FASE[fase]}
         </p>
         <p className="font-leitura text-lg text-cinza italic">
-          {Math.round(lua.iluminacao * 100)}% iluminada agora · {PALAVRAS_FASE[lua.fase]}
+          {Math.round(lua.iluminacao * 100)}% iluminada agora · {PALAVRAS_FASE[fase]}
         </p>
       </div>
 

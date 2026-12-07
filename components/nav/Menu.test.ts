@@ -35,7 +35,7 @@ afterEach(() => {
 function montar(props: { naoLidas?: number; alquimia?: boolean } = {}) {
   act(() => root.render(createElement(Cabecalho, { naoLidas: props.naoLidas ?? 0, alquimia: props.alquimia ?? false })));
 }
-const botaoMenu = () => el.querySelector<HTMLButtonElement>('button[aria-label="Abrir menu"]')!;
+const botaoMenu = () => el.querySelector<HTMLButtonElement>('header button[aria-haspopup="dialog"]')!;
 const dialogo = () => el.querySelector("dialog")!;
 const abrirMenu = () => act(() => botaoMenu().click());
 const rotulos = () => [...dialogo().querySelectorAll("li")].map((li) => li.textContent?.replace(/\d+/g, "").trim());
@@ -94,8 +94,16 @@ it("mostra o ponto de aviso e o contador quando há avisos não lidos", () => {
   expect(dialogo().querySelector('a[href="/avisos"]')!.textContent).toContain("3");
 });
 
+it("o leitor de tela ouve quantos avisos há no ☰", () => {
+  montar({ naoLidas: 3 });
+  expect(botaoMenu().getAttribute("aria-label")).toBe("Abrir menu, 3 avisos não lidos");
+  act(() => root.render(createElement(Cabecalho, { naoLidas: 1, alquimia: false })));
+  expect(botaoMenu().getAttribute("aria-label")).toBe("Abrir menu, 1 aviso não lido");
+});
+
 it("sem avisos não há ponto", () => {
   montar({ naoLidas: 0 });
+  expect(botaoMenu().getAttribute("aria-label")).toBe("Abrir menu");
   expect(botaoMenu().querySelector("[data-aviso]")).toBeNull();
 });
 

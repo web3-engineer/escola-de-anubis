@@ -16,7 +16,7 @@ export function Cabecalho({ naoLidas, alquimia }: { naoLidas: number; alquimia: 
           <button
             type="button"
             data-lapis
-            aria-label="Abrir menu"
+            aria-label={naoLidas > 0 ? `Abrir menu, ${naoLidas} ${naoLidas === 1 ? "aviso não lido" : "avisos não lidos"}` : "Abrir menu"}
             aria-haspopup="dialog"
             aria-expanded={aberto}
             onClick={() => setAberto(true)}

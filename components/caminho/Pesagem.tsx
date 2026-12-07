@@ -20,7 +20,7 @@ export function Pesagem({ de, perguntas, ultima }: { de: number; perguntas: read
   return (
     <form action={agir} className="space-y-8">
       <input type="hidden" name="de" value={de} />
-      <div className="sticky top-[calc(3.25rem+env(safe-area-inset-top))] z-10 -mx-5 border-b border-bronze/20 bg-noite/85 px-5 pt-1 pb-2 backdrop-blur md:top-0 md:mx-0 md:px-0 md:pt-2 md:pb-3">
+      <div className="sticky top-[calc(4.75rem+1px+env(safe-area-inset-top))] z-10 -mx-5 border-b border-bronze/20 bg-noite/85 px-5 pt-1 pb-2 backdrop-blur md:top-0 md:mx-0 md:px-0 md:pt-2 md:pb-3">
         {/* No celular a balança fica baixa: com o teclado aberto, sobra espaço para escrever. */}
         <Balanca graus={inclinacao(respondidas, perguntas.length)} className="mx-auto h-20 w-auto md:h-36" />
         <p aria-live="polite" className="sr-only text-center font-leitura text-lg text-pergaminho/95 italic md:not-sr-only">

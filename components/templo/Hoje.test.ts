@@ -2,7 +2,8 @@
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
-import { luaDoDia, NOME_FASE } from "@/lib/astro/luaDoDia";
+import { NOME_FASE } from "@/lib/astro/luaDoDia";
+import { faseDoCiclo } from "@/lib/templo/dia";
 import { Hoje } from "./Hoje";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -22,7 +23,7 @@ it("mostra o dia de São Paulo, o arcanjo, o planeta e a fase da Lua de agora", 
   expect(texto).toContain("Tzadkiel");
   expect(texto).toContain("Júpiter");
   expect(texto).toContain("expansão, sabedoria, generosidade");
-  expect(texto).toContain(NOME_FASE[luaDoDia(agora).fase]);
+  expect(texto).toContain(NOME_FASE[faseDoCiclo(agora)]);
   act(() => root.unmount());
   el.remove();
 });

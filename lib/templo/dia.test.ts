@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { luaDoDia } from "@/lib/astro/luaDoDia";
-import { dataEmSaoPaulo, dataPorExtenso, diaDaSemana, momentoPorExtenso, PALAVRAS_FASE, proximasFases, regenteDoDia, semana, TEXTO_FASE } from "./dia";
+import { dataEmSaoPaulo, dataPorExtenso, diaDaSemana, faseDoCiclo, momentoPorExtenso, PALAVRAS_FASE, proximasFases, regenteDoDia, semana, TEXTO_FASE } from "./dia";
 
 describe("regenteDoDia", () => {
   it("domingo é do Sol e de Miguel", () => {
@@ -37,8 +36,20 @@ describe("proximasFases", () => {
     expect(f.every((x) => x.quando >= desde && x.quando < new Date("2026-12-31T00:00:01Z"))).toBe(true);
   });
 
-  it("cada fase bate com a classificação de luaDoDia", () => {
-    for (const x of f) expect(luaDoDia(new Date(x.quando.getTime() + 3600_000)).fase).toBe(x.fase);
+  it("cada fase começa no instante listado: antes dele ainda é a fase anterior", () => {
+    const ordem = ["nova", "crescente", "cheia", "minguante"] as const;
+    for (const x of f) {
+      expect(faseDoCiclo(new Date(x.quando.getTime() + 3600_000))).toBe(x.fase);
+      expect(faseDoCiclo(new Date(x.quando.getTime() - 3600_000))).toBe(ordem[(ordem.indexOf(x.fase) + 3) % 4]);
+    }
+  });
+});
+
+describe("faseDoCiclo (como nos calendários brasileiros)", () => {
+  it("leva o nome do último quarto que passou, sem contradizer a próxima fase", () => {
+    // 6/12/2026: Lua com 5% de luz, minguando; a Lua nova só chega em 9/12.
+    expect(faseDoCiclo(new Date("2026-12-06T15:00:00Z"))).toBe("minguante");
+    expect(proximasFases(new Date("2026-12-06T15:00:00Z"), 30)[0]!.fase).toBe("nova");
   });
 });
 
@@ -48,7 +59,7 @@ describe("semana", () => {
     expect(s).toHaveLength(7);
     expect(s.map((d) => d.regente.planeta)).toEqual(["sol", "lua", "marte", "mercurio", "jupiter", "venus", "saturno"]);
     expect(s[0]!.data.toISOString()).toBe("2026-12-06T15:00:00.000Z");
-    expect(s[0]!.fase).toBe(luaDoDia(s[0]!.data).fase);
+    expect(s[0]!.fase).toBe(faseDoCiclo(s[0]!.data));
   });
 
   it("perto da meia-noite usa o dia de São Paulo", () => {

@@ -1,5 +1,5 @@
 import * as A from "astronomy-engine";
-import { type FaseLua, luaDoDia } from "@/lib/astro/luaDoDia";
+import type { FaseLua } from "@/lib/astro/luaDoDia";
 
 /** Os sete planetas clássicos, regentes dos dias da semana. */
 export type Planeta = "sol" | "lua" | "marte" | "mercurio" | "jupiter" | "venus" | "saturno";
@@ -66,7 +66,7 @@ export const PALAVRAS_FASE: Record<FaseLua, string> = {
 export const TEXTO_FASE: Record<FaseLua, { pede: string; praticas: string[] }> = {
   nova: {
     pede:
-      "A Lua some do céu e o ciclo recomeça no escuro. É tempo de silêncio e de semente: antes de agir, escute o que quer nascer em você e dê a isso um nome.",
+      "O ciclo recomeça: a Lua nasce do escuro e, noite após noite, deixa ver um fio de luz. É tempo de silêncio e de semente: antes de agir, escute o que quer nascer em você e dê a isso um nome.",
     praticas: [
       "Escreva no Caderno uma intenção curta para este ciclo.",
       "Faça uma meditação em silêncio, sem buscar resposta.",
@@ -84,7 +84,7 @@ export const TEXTO_FASE: Record<FaseLua, { pede: string; praticas: string[] }> =
   },
   cheia: {
     pede:
-      "A Lua mostra o rosto inteiro e o que estava oculto aparece. É hora de reconhecer o caminho feito, agradecer e olhar com honestidade para o que se revelou.",
+      "A Lua chega ao rosto inteiro e começa, devagar, a devolver a luz. O que estava oculto aparece: é hora de reconhecer o caminho feito, agradecer e olhar com honestidade para o que se revelou.",
     praticas: [
       "Faça uma leitura no Oráculo sobre o que este ciclo revelou.",
       "Escreva três coisas pelas quais você é grato neste ciclo.",
@@ -105,6 +105,15 @@ export const TEXTO_FASE: Record<FaseLua, { pede: string; praticas: string[] }> =
 /** Os quartos da Lua (0 = nova, 1 = crescente, 2 = cheia, 3 = minguante) na mesma classificação de luaDoDia. */
 const FASE_DO_QUARTO: readonly FaseLua[] = ["nova", "crescente", "cheia", "minguante"];
 
+/**
+ * A fase como nos calendários brasileiros: leva o nome do último quarto que já passou (a Lua nova vai do instante
+ * da Lua nova até o quarto crescente, e assim por diante). Assim a fase de agora nunca contradiz `proximasFases`.
+ * (O ritual usa `luaDoDia`, com janelas centradas em cada quarto; as páginas do Templo usam esta.)
+ */
+export function faseDoCiclo(d: Date): FaseLua {
+  return FASE_DO_QUARTO[Math.floor(A.MoonPhase(d) / 90) % 4]!;
+}
+
 /** Próximos instantes exatos de Lua nova, quarto crescente, cheia e quarto minguante, de `desde` até `dias` depois. */
 export function proximasFases(desde: Date, dias: number): { fase: FaseLua; quando: Date }[] {
   const fim = desde.getTime() + dias * 86_400_000;
@@ -122,6 +131,6 @@ export function semana(agora: Date): { data: Date; regente: Regente; fase: FaseL
   const { ano, mes, dia } = dataEmSaoPaulo(agora);
   return Array.from({ length: 7 }, (_, i) => {
     const data = new Date(Date.UTC(ano, mes - 1, dia + i, 15));
-    return { data, regente: regenteDoDia(data), fase: luaDoDia(data).fase };
+    return { data, regente: regenteDoDia(data), fase: faseDoCiclo(data) };
   });
 }

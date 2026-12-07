@@ -9,7 +9,7 @@ import { SuaPorta } from "@/components/templo/SuaPorta";
 import { BotaoLink } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
 import { TopoPagina } from "@/components/ui/TopoPagina";
-import { luaDoDia, NOME_FASE } from "@/lib/astro/luaDoDia";
+import { NOME_FASE } from "@/lib/astro/luaDoDia";
 import type { Mapa } from "@/lib/astro/tipos";
 import { ultimaPesagem } from "@/lib/balanca/consultas";
 import { lerTexto, listarObras, listarVerbetes } from "@/lib/biblioteca/carregar";
@@ -23,6 +23,7 @@ import { recomendarVerbete } from "@/lib/recomendar";
 import { ultimaTiragem } from "@/lib/ritual/consultas";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
 import { exigirMembro } from "@/lib/sessao";
+import { faseDoCiclo } from "@/lib/templo/dia";
 
 export const metadata = { title: "Templo" };
 
@@ -49,7 +50,7 @@ export default async function Templo() {
   ]);
   const completo = caminhoCompleto(atual, ts);
   const cartaDoRitual = tiragem ? lerCarta(tiragem.carta) : null;
-  const lua = luaDoDia(new Date());
+  const fase = faseDoCiclo(new Date());
   const cap = capitulo(atual);
   const leitura = chart ? recomendarVerbete(chart.dados, cap.n, listarVerbetes()) : null;
   const nomesObras = Object.fromEntries(listarObras().map((o) => [o.obra, { titulo: o.titulo, capitulos: lerTexto(o.obra)?.capitulos.length ?? 0 }]));
@@ -71,7 +72,7 @@ export default async function Templo() {
           Descubra sua identidade cósmica, os ciclos da sua alma e seus potenciais.
         </CartaoTemplo>
         <CartaoTemplo href="/templo/lua" arte="/arte/cartoes/lua.webp" titulo="Fase da Lua">
-          A lua agora: <span className="text-ouro">{NOME_FASE[lua.fase]}</span>
+          A lua agora: <span className="text-ouro">{NOME_FASE[fase]}</span>
           <span className="mt-0.5 block">Influências, rituais e práticas para o ciclo atual.</span>
         </CartaoTemplo>
         <CartaoTemplo href="/templo/calendario" arte="/arte/cartoes/calendario.webp" titulo="Calendário Esotérico">

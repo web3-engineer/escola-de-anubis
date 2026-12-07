@@ -1,5 +1,5 @@
-import { luaDoDia, NOME_FASE } from "@/lib/astro/luaDoDia";
-import { dataPorExtenso, PALAVRAS_FASE, regenteDoDia } from "@/lib/templo/dia";
+import { NOME_FASE } from "@/lib/astro/luaDoDia";
+import { dataPorExtenso, faseDoCiclo, PALAVRAS_FASE, regenteDoDia } from "@/lib/templo/dia";
 import { IconeFase } from "./IconeFase";
 
 /** Força o símbolo planetário como texto (no iPhone, ♂ e ♀ viram emoji sem isso). */
@@ -20,7 +20,7 @@ const ROTULO = "font-titulo text-[0.56rem] leading-snug tracking-[0.14em] text-c
 export function Hoje() {
   const agora = new Date();
   const regente = regenteDoDia(agora);
-  const { fase } = luaDoDia(agora);
+  const fase = faseDoCiclo(agora);
   return (
     <section aria-labelledby="hoje-titulo" className="vidro px-3 pt-4 pb-5 sm:px-5">
       <h2 id="hoje-titulo" className="px-2 font-titulo text-[0.78rem] tracking-[0.25em] text-pergaminho uppercase">
