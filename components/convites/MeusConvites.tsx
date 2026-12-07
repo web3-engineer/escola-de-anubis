@@ -58,6 +58,8 @@ function BotaoCancelar({ codigo }: { codigo: string }) {
 /** Saldo do ano, formulário para gerar convite e a lista dos convites do membro (sem quem usou). */
 export function MeusConvites({ restantes, ano, convites }: { restantes: number; ano: number; convites: ConviteDoMembro[] }) {
   const [estado, agir, gerando] = useActionState<EstadoConvite, FormData>(gerarConviteMembro, {});
+  // O destaque do convite recém-criado some se ele deixar de esperar uso (cancelado ou usado).
+  const novo = estado.codigo && !convites.some((c) => c.codigo === estado.codigo && c.estado !== "esperando") ? estado.codigo : null;
   return (
     <div className="space-y-8">
       <Painel>
@@ -77,11 +79,11 @@ export function MeusConvites({ restantes, ano, convites }: { restantes: number; 
           </form>
         )}
         {estado.erro && <div className="mt-4"><Erro>{estado.erro}</Erro></div>}
-        {estado.codigo && (
+        {novo && (
           <div className="mt-6 border border-ouro/50 bg-sangue/20 p-4" role="status">
             <p className="font-leitura text-base text-pergaminho">Convite criado. Mande este link para a pessoa:</p>
-            <p className="mt-2 font-titulo text-sm tracking-[0.06em] break-all text-ouro select-all">{linkDoConvite(location.origin, estado.codigo)}</p>
-            <div className="mt-3"><BotaoCopiar codigo={estado.codigo} /></div>
+            <p className="mt-2 font-titulo text-sm tracking-[0.06em] break-all text-ouro select-all">{linkDoConvite(location.origin, novo)}</p>
+            <div className="mt-3"><BotaoCopiar codigo={novo} /></div>
           </div>
         )}
       </Painel>

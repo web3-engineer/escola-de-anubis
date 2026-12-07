@@ -107,3 +107,13 @@ it("mostra o erro da ação", async () => {
   await act(async () => el.querySelector("form")!.requestSubmit());
   expect(el.textContent).toContain("Seus 12 convites de 2026 já foram usados.");
 });
+
+it("o destaque do novo convite some quando ele é cancelado", async () => {
+  gerar.mockResolvedValue({ codigo: "ANUBIS-NOVO00000001" });
+  montar(11, []);
+  await act(async () => el.querySelector("form")!.requestSubmit());
+  expect(el.textContent).toContain("Convite criado.");
+  montar(12, [{ codigo: "ANUBIS-NOVO00000001", nota: null, estado: "cancelado", expira_em: "2026-12-21T15:00:00Z", usado_em: null }]);
+  expect(el.textContent).not.toContain("Convite criado.");
+  expect(el.textContent).not.toContain("ANUBIS-NOVO00000001");
+});
