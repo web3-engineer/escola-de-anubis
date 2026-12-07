@@ -2,12 +2,17 @@ import Link from "next/link";
 import { Busca } from "@/components/biblioteca/Busca";
 import { Estante } from "@/components/biblioteca/Estante";
 import { FiltrosBiblioteca } from "@/components/biblioteca/FiltrosBiblioteca";
+import { FocarBusca } from "@/components/biblioteca/FocarBusca";
+import { MenuBiblioteca } from "@/components/biblioteca/MenuBiblioteca";
 import { SeloNatureza } from "@/components/biblioteca/SeloNatureza";
+import { TopoPagina } from "@/components/ui/TopoPagina";
 import { listarObras, listarVerbetes } from "@/lib/biblioteca/carregar";
 import { buscarBiblioteca, listarPorFiltros } from "@/lib/biblioteca/buscar";
 import { filtrosAtivos, lerFiltros } from "@/lib/biblioteca/filtros";
 import { ESTANTES } from "@/lib/biblioteca/estantes";
 import { TRADICOES } from "@/lib/biblioteca/tradicoes";
+import { modulos, videosCanal } from "@/lib/estudos/consultas";
+import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Biblioteca" };
 
@@ -24,15 +29,34 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
   const estantes = ESTANTES.filter((e) => obras.some((o) => o.estante === e.slug));
   const pedeTermo = !comTermo && filtros.tipo === "texto";
   const porTradicao = (t: string) => verbetes.filter((v) => v.tradicao === t).length;
+  // Só tradições com verbete publicado: nada de cartão vazio.
+  const tradicoes = TRADICOES.filter((t) => porTradicao(t.slug) > 0);
+  // A página de entrada (sem busca nem filtro) tem o topo do mockup e o índice; Cursos e Vídeos só se existirem.
+  const inicio = !comTermo && !filtrosAtivos(filtros);
+  const [cursos, videos] = inicio
+    ? await exigirMembro().then((s) => Promise.all([modulos(s.supabase).then((m) => m.some((x) => x.tipo === "curso")), videosCanal().then((v) => v.length > 0)]))
+    : [false, false];
 
   return (
     <div className="space-y-10">
-      <header>
+      {inicio ? (
+        <>
+          <TopoPagina
+            titulo="Biblioteca"
+            subtitulo="Estudos, livros e documentos da Tradição."
+            imagem={{ src: "/arte/paginas/biblioteca.webp", alt: "Biblioteca de pedra com estantes e um livro aberto sob o ankh", largura: 680, altura: 336 }}
+          />
+          <MenuBiblioteca cursos={cursos} videos={videos} />
+        </>
+      ) : (
         <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">Biblioteca</h1>
-        <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">Estudo sério: cada afirmação com autor, obra e página.</p>
-        <div className="mt-6"><Busca q={q} filtros={filtros} /></div>
+      )}
+      <div className="scroll-mt-28 md:scroll-mt-20">
+        <p className="mb-4 font-leitura text-lg text-pergaminho/95 italic">Estudo sério: cada afirmação com autor, obra e página.</p>
+        <Busca q={q} filtros={filtros} />
         <FiltrosBiblioteca q={q} filtros={filtros} estantes={estantes} />
-      </header>
+        {sp.buscar === "1" && <FocarBusca />}
+      </div>
 
       {resultados ? (
         <section aria-live="polite">
@@ -62,20 +86,21 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
         </section>
       ) : (
         <>
-          {!soEstante && <section>
-            <h2 className="mb-4 font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Tradições</h2>
+          {!soEstante && tradicoes.length > 0 && <section id="textos" className="scroll-mt-28 md:scroll-mt-20">
+            <h2 className="mb-1 font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Textos por tradição</h2>
+            <p className="mb-4 font-leitura text-lg text-pergaminho/95 italic">Verbetes da Escola, com as fontes de cada afirmação.</p>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {TRADICOES.map((t) => (
+              {tradicoes.map((t) => (
                 <li key={t.slug}>
                   <Link href={`/biblioteca/${t.slug}`} className="flex h-full flex-col justify-between vidro p-4 hover:border-ouro/60">
                     <span className="font-titulo text-[1rem] text-ouro">{t.nome}</span>
-                    <span className="mt-2 text-sm text-cinza">{porTradicao(t.slug) || "em breve"}{porTradicao(t.slug) ? ` verbete${porTradicao(t.slug) > 1 ? "s" : ""}` : ""}</span>
+                    <span className="mt-2 text-sm text-cinza">{porTradicao(t.slug)} verbete{porTradicao(t.slug) > 1 ? "s" : ""}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </section>}
-          <section>
+          <section id="livros" className="scroll-mt-28 md:scroll-mt-20">
             <h2 className="mb-1 font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Livros</h2>
             <p className="mb-5 font-leitura text-lg text-pergaminho/95 italic">Obras raras em domínio público, traduzidas pela Escola. Leia em pergaminho ou ouça.</p>
             <div className="space-y-12">

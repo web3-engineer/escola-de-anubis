@@ -19,7 +19,7 @@ export function VideosCanal({ videos, videoSelecionado }: { videos: Video[]; vid
 
   if (videos.length === 0) {
     return (
-      <section id="videos" className="vidro p-4">
+      <section id="videos" className="vidro scroll-mt-28 p-4 md:scroll-mt-20">
         <p className="font-leitura text-lg text-cinza">
           Os vídeos não estão disponíveis agora. <a href={CANAL_URL} target="_blank" rel="noreferrer" className="text-ouro underline-offset-4 hover:underline">Visitar o canal ↗</a>
         </p>
@@ -30,7 +30,7 @@ export function VideosCanal({ videos, videoSelecionado }: { videos: Video[]; vid
   const lista = todos ? videos : videos.slice(0, VISIVEIS);
   const recente = tituloLimpo(videos[0]!.titulo);
   return (
-    <details id="videos" open={aberta} onToggle={(e) => setAberta(e.currentTarget.open)} className="vidro group">
+    <details id="videos" open={aberta} onToggle={(e) => setAberta(e.currentTarget.open)} className="vidro group scroll-mt-28 md:scroll-mt-20">
       <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
         <span aria-hidden className="text-ouro transition-transform group-open:rotate-90">›</span>
         <span className="min-w-0 flex-1">
