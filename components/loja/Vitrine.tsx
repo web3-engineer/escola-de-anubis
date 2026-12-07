@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { chaveCategoria } from "@/lib/loja/categorias";
 import type { Produto } from "@/lib/loja/produto";
 
 function FotoProduto({ produto, grande = false, aoFalhar }: { produto: Produto; grande?: boolean; aoFalhar?: () => void }) {
@@ -13,7 +14,10 @@ function FotoProduto({ produto, grande = false, aoFalhar }: { produto: Produto; 
   );
 }
 
-export function Vitrine({ produtos, produtoInicial }: { produtos: Produto[]; produtoInicial?: string }) {
+/** `categoria`: quando vem de um cartão da Loja, mostra só os produtos dela (comparando sem caixa, acento ou plural). */
+export function Vitrine({ produtos, produtoInicial, categoria }: { produtos: Produto[]; produtoInicial?: string; categoria?: string }) {
+  const chave = categoria ? chaveCategoria(categoria) : "";
+  const visiveis = chave ? produtos.filter((p) => chaveCategoria(p.categoria) === chave) : produtos;
   const [selecionado, setSelecionado] = useState<Produto | null>(() => produtos.find((p) => p.id === produtoInicial) ?? null);
   const [fotoAtual, setFotoAtual] = useState(0);
   const [imagensIndisponiveis, setImagensIndisponiveis] = useState<Set<string>>(() => new Set());
@@ -25,7 +29,7 @@ export function Vitrine({ produtos, produtoInicial }: { produtos: Produto[]; pro
   return (
     <div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {produtos.filter((p) => !imagensIndisponiveis.has(p.id)).map((p) => <li key={p.id} className="loja-card vidro overflow-hidden">
+        {visiveis.filter((p) => !imagensIndisponiveis.has(p.id)).map((p) => <li key={p.id} className="loja-card vidro overflow-hidden">
           <div className="loja-imagem relative aspect-square overflow-hidden">
             <button type="button" onClick={() => { setSelecionado(p); setFotoAtual(0); dialogo.current?.showModal(); }} aria-label={`Ver detalhes de ${p.nome}`} className="block h-full w-full text-left">
               <FotoProduto produto={p} aoFalhar={() => setImagensIndisponiveis((anteriores) => new Set(anteriores).add(p.id))} />
@@ -39,7 +43,7 @@ export function Vitrine({ produtos, produtoInicial }: { produtos: Produto[]; pro
           </div>
         </li>)}
       </ul>
-      <dialog ref={dialogo} onClose={() => { setSelecionado(null); if (produtoInicial) window.history.replaceState(window.history.state, "", "/loja"); }} aria-labelledby="loja-detalhe-titulo" className="loja-dialogo vidro w-[min(92vw,48rem)] max-w-none p-0 text-pergaminho">
+      <dialog ref={dialogo} onClose={() => { setSelecionado(null); if (produtoInicial) window.history.replaceState(window.history.state, "", categoria ? `/loja?categoria=${encodeURIComponent(categoria)}` : "/loja"); }} aria-labelledby="loja-detalhe-titulo" className="loja-dialogo vidro w-[min(92vw,48rem)] max-w-none p-0 text-pergaminho">
         {selecionado && <div className="relative grid md:grid-cols-2">
           <button type="button" onClick={() => dialogo.current?.close()} aria-label="Fechar detalhes" className="absolute top-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-bronze/40 bg-noite/90 text-ouro">×</button>
           <div>

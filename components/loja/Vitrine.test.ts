@@ -18,3 +18,25 @@ it("abre o produto da notificação e mantém a compra na Shopee", () => {
   expect(link.target).toBe("_blank");
   act(() => root.unmount()); el.remove();
 });
+
+const produto = (id: string, categoria: string) => ({ id, nome: `Produto ${id}`, categoria, descricao: "", link: "https://s.shopee.com.br/x", botao: "Ver na Shopee", imagem: null, galeria: [] });
+
+it("filtra a vitrine pela categoria, com qualquer grafia", () => {
+  const el = document.createElement("div"); document.body.appendChild(el);
+  const root = createRoot(el);
+  const produtos = [produto("1", "Cristal"), produto("2", "Incensos"), produto("3", " cristais ")];
+  act(() => root.render(createElement(Vitrine, { produtos, categoria: "Cristais" })));
+  expect([...el.querySelectorAll("li h2")].map((h) => h.textContent)).toEqual(["Produto 1", "Produto 3"]);
+  act(() => root.unmount()); el.remove();
+});
+
+it("ao fechar o produto aberto por link, volta para a categoria em que estava", () => {
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  const el = document.createElement("div"); document.body.appendChild(el);
+  const root = createRoot(el);
+  const produtos = [produto("1", "Cristais")];
+  act(() => root.render(createElement(Vitrine, { produtos, produtoInicial: "1", categoria: "Cristais" })));
+  act(() => { el.querySelector("dialog")!.dispatchEvent(new Event("close")); });
+  expect(window.location.pathname + window.location.search).toBe("/loja?categoria=Cristais");
+  act(() => root.unmount()); el.remove();
+});

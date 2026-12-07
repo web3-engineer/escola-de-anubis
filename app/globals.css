@@ -295,12 +295,6 @@ html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) 
 }
 
 /* Loja: uma vitrine de vidro e ouro, com a foto real em primeiro plano. */
-.loja-hero { background: radial-gradient(circle at 85% 40%, color-mix(in srgb, var(--color-ouro) 18%, transparent), transparent 36%), var(--vidro); }
-.loja-selo { position: absolute; right: -2rem; top: 50%; display: grid; place-items: center; width: clamp(12rem, 33vw, 20rem); aspect-ratio: 1; transform: translateY(-50%); border: 1px solid color-mix(in srgb, var(--color-ouro) 30%, transparent); border-radius: 50%; color: var(--color-ouro); opacity: .5; }
-.loja-selo::before, .loja-selo::after { content: ""; position: absolute; border: 1px solid currentColor; border-radius: 50%; opacity: .5; }
-.loja-selo::before { inset: 10%; border-style: dashed; }
-.loja-selo::after { inset: 25%; }
-.loja-selo span { font-size: 4rem; }
 .loja-card { transition: transform .3s var(--ease-rito), border-color .3s; }
 .loja-card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--color-ouro) 50%, transparent); }
 .loja-imagem { background: linear-gradient(140deg, color-mix(in srgb, var(--color-ouro) 11%, var(--color-carvao)), var(--color-noite)); }
