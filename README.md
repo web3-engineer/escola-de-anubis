@@ -81,4 +81,4 @@ Tudo em Markdown versionado, editável sem mexer em código:
 - **Admin** (`/admin`): credencial criada por `scripts/criar-admin.mjs`; convites (uso único, com validade), membros (senha nova), candidaturas da Alquimia, fila de denúncias (ocultar, remover, suspender) e custo do Oráculo.
 - **Desligar o service worker** em emergência: crie `app/sw-desligar/route.ts` respondendo 200 e publique. Em até 10 minutos de uso, cada aparelho limpa os caches e desregistra o SW. Depois de alguns dias, apague o arquivo.
 - **Limite do Oráculo:** linha `oraculo_limite_diario` na tabela `config` (padrão 20). A cota é reservada no banco antes de chamar o Claude; apagar mensagens não devolve vaga.
-- **Ícones do PWA:** `node scripts/icones.mjs`.
+- **Logo, ícones do PWA e ilustrações:** `node scripts/gerar-arte.mjs` (recorta de `docs/design/mockups/`).
