@@ -25,18 +25,26 @@ function rotuloEstado(c: ConviteDoMembro): string {
   return c.expira_em ? `Esperando uso até ${data(c.expira_em)}` : "Esperando uso";
 }
 
-function BotaoCopiar({ codigo }: { codigo: string }) {
-  const [copiado, setCopiado] = useState(false);
+function BotaoCopiar({ link }: { link: string }) {
+  const [estado, setEstado] = useState<"pronto" | "copiado" | "manual">("pronto");
+  if (estado === "manual") {
+    return <span className="basis-full font-titulo text-sm tracking-[0.06em] break-all text-ouro select-all">{link}</span>;
+  }
   return (
     <button
       type="button"
       onClick={async () => {
-        await navigator.clipboard.writeText(linkDoConvite(location.origin, codigo));
-        setCopiado(true);
+        try {
+          await navigator.clipboard.writeText(link);
+          setEstado("copiado");
+        } catch {
+          // Navegador sem permissão para copiar: mostra o link para a pessoa copiar à mão.
+          setEstado("manual");
+        }
       }}
       className="text-sm text-ouro underline-offset-4 hover:underline"
     >
-      {copiado ? "Link copiado" : "Copiar link"}
+      {estado === "copiado" ? "Link copiado" : "Copiar link"}
     </button>
   );
 }
@@ -56,7 +64,20 @@ function BotaoCancelar({ codigo }: { codigo: string }) {
 }
 
 /** Saldo do ano, formulário para gerar convite e a lista dos convites do membro (sem quem usou). */
-export function MeusConvites({ restantes, ano, convites }: { restantes: number; ano: number; convites: ConviteDoMembro[] }) {
+export function MeusConvites({
+  restantes,
+  ano,
+  convites,
+  origem,
+  suspenso = false,
+}: {
+  restantes: number;
+  ano: number;
+  convites: ConviteDoMembro[];
+  /** Endereço do site, vindo do servidor: o link não depende de `location` (a página também renderiza no servidor). */
+  origem: string;
+  suspenso?: boolean;
+}) {
   const [estado, agir, gerando] = useActionState<EstadoConvite, FormData>(gerarConviteMembro, {});
   // O destaque do convite recém-criado some se ele deixar de esperar uso (cancelado ou usado).
   const novo = estado.codigo && !convites.some((c) => c.codigo === estado.codigo && c.estado !== "esperando") ? estado.codigo : null;
@@ -64,12 +85,16 @@ export function MeusConvites({ restantes, ano, convites }: { restantes: number; 
     <div className="space-y-8">
       <Painel>
         <p className="font-leitura text-lg text-pergaminho">
-          {restantes > 0
-            ? `${restantes === 1 ? "Resta" : "Restam"} ${restantes} de 12 convites em ${ano}.`
-            : `Seus convites de ${ano} acabaram. Eles voltam em 1º de janeiro.`}
+          {suspenso
+            ? "Sua conta está suspensa. Enquanto isso, você não pode convidar e os seus convites não valem."
+            : restantes > 0
+              ? `${restantes === 1 ? "Resta" : "Restam"} ${restantes} de 12 convites em ${ano}.`
+              : `Seus 12 convites de ${ano} estão em uso. Um convite que expirar ou for cancelado sem uso volta para você, e os 12 renovam em 1º de janeiro.`}
         </p>
-        <p className="mt-1 font-leitura text-base text-cinza italic">Cada convite vale 14 dias. O que expirar ou for cancelado sem uso volta para você.</p>
-        {restantes > 0 && (
+        {!suspenso && restantes > 0 && (
+          <p className="mt-1 font-leitura text-base text-cinza italic">Cada convite vale 14 dias. O que expirar ou for cancelado sem uso volta para você.</p>
+        )}
+        {!suspenso && restantes > 0 && (
           <form action={agir} className="mt-6 grid items-end gap-4 sm:grid-cols-[1fr_auto]">
             <div>
               <Rotulo htmlFor="nota">Para quem (só você vê)</Rotulo>
@@ -79,11 +104,11 @@ export function MeusConvites({ restantes, ano, convites }: { restantes: number; 
           </form>
         )}
         {estado.erro && <div className="mt-4"><Erro>{estado.erro}</Erro></div>}
-        {novo && (
+        {novo && !suspenso && (
           <div className="mt-6 border border-ouro/50 bg-sangue/20 p-4" role="status">
             <p className="font-leitura text-base text-pergaminho">Convite criado. Mande este link para a pessoa:</p>
-            <p className="mt-2 font-titulo text-sm tracking-[0.06em] break-all text-ouro select-all">{linkDoConvite(location.origin, novo)}</p>
-            <div className="mt-3"><BotaoCopiar codigo={novo} /></div>
+            <p className="mt-2 font-titulo text-sm tracking-[0.06em] break-all text-ouro select-all">{linkDoConvite(origem, novo)}</p>
+            <div className="mt-3"><BotaoCopiar link={linkDoConvite(origem, novo)} /></div>
           </div>
         )}
       </Painel>
@@ -97,9 +122,9 @@ export function MeusConvites({ restantes, ano, convites }: { restantes: number; 
                   <p className="font-leitura text-base text-pergaminho">{c.nota ?? "Sem nota"}</p>
                   <p className="text-sm text-cinza">{rotuloEstado(c)}</p>
                 </div>
-                {c.estado === "esperando" && (
-                  <span className="flex items-center gap-4">
-                    <BotaoCopiar codigo={c.codigo} />
+                {c.estado === "esperando" && !suspenso && (
+                  <span className="flex flex-wrap items-center gap-4">
+                    <BotaoCopiar link={linkDoConvite(origem, c.codigo)} />
                     <BotaoCancelar codigo={c.codigo} />
                   </span>
                 )}

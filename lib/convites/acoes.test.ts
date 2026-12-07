@@ -31,9 +31,9 @@ describe("gerarConviteMembro", () => {
 
   it("sem saldo: diz o ano de São Paulo e quando volta", async () => {
     rpc.mockResolvedValue({ data: null, error: { message: "convite_sem_saldo" } });
-    expect(await gerarConviteMembro({}, form(""))).toEqual({ erro: "Seus 12 convites de 2026 já foram usados. Eles voltam em 1º de janeiro." });
+    expect(await gerarConviteMembro({}, form(""))).toEqual({ erro: "Seus 12 convites de 2026 estão em uso. Um convite que expirar ou for cancelado sem uso volta para você, e os 12 renovam em 1º de janeiro." });
     vi.setSystemTime(new Date("2027-01-01T02:00:00Z"));
-    expect(await gerarConviteMembro({}, form(""))).toEqual({ erro: "Seus 12 convites de 2026 já foram usados. Eles voltam em 1º de janeiro." });
+    expect(await gerarConviteMembro({}, form(""))).toEqual({ erro: "Seus 12 convites de 2026 estão em uso. Um convite que expirar ou for cancelado sem uso volta para você, e os 12 renovam em 1º de janeiro." });
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 
@@ -41,6 +41,11 @@ describe("gerarConviteMembro", () => {
     rpc.mockResolvedValue({ data: null, error: { message: "boom" } });
     expect(await gerarConviteMembro({}, form(""))).toEqual({ erro: "Não consegui gerar o convite agora. Tente de novo em instantes." });
   });
+});
+
+it("conta sem permissão de convidar: mensagem própria", async () => {
+  rpc.mockResolvedValue({ data: null, error: { message: "convite_nao_autorizado" } });
+  expect(await gerarConviteMembro({}, form(""))).toEqual({ erro: "Sua conta não pode convidar agora." });
 });
 
 describe("cancelarConviteMembro", () => {

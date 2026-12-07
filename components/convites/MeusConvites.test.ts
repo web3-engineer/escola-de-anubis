@@ -39,8 +39,9 @@ const convites: ConviteDoMembro[] = [
   { codigo: "ANUBIS-CANCEL000001", nota: null, estado: "cancelado", expira_em: "2026-12-20T15:00:00Z", usado_em: null },
 ];
 
-const montar = (restantes: number, lista = convites) =>
-  act(() => root.render(createElement(MeusConvites, { restantes, ano: 2026, convites: lista })));
+const ORIGEM = "https://escola.test";
+const montar = (restantes: number, lista = convites, suspenso = false) =>
+  act(() => root.render(createElement(MeusConvites, { restantes, ano: 2026, convites: lista, origem: ORIGEM, suspenso })));
 const itens = () => [...el.querySelectorAll("li")];
 const botoes = (li: Element) => [...li.querySelectorAll("button")].map((b) => b.textContent);
 
@@ -55,7 +56,7 @@ it("mostra o saldo do ano", () => {
 it("sem saldo: some o formulário e diz quando volta", () => {
   montar(0);
   expect(el.querySelector("form")).toBeNull();
-  expect(el.textContent).toContain("Seus convites de 2026 acabaram. Eles voltam em 1º de janeiro.");
+  expect(el.textContent).toContain("Seus 12 convites de 2026 estão em uso. Um convite que expirar ou for cancelado sem uso volta para você, e os 12 renovam em 1º de janeiro.");
 });
 
 it("mostra o estado de cada convite com a data de São Paulo e a nota", () => {
@@ -79,7 +80,7 @@ it("copiar link escreve o link do convite e confirma", async () => {
   montar(11);
   const copiar = itens()[0]!.querySelector("button")!;
   await act(async () => copiar.click());
-  expect(escrever).toHaveBeenCalledWith(`${location.origin}/rito/convite?codigo=ANUBIS-ESPERA000001`);
+  expect(escrever).toHaveBeenCalledWith(`${ORIGEM}/rito/convite?codigo=ANUBIS-ESPERA000001`);
   expect(copiar.textContent).toBe("Link copiado");
 });
 
@@ -95,10 +96,10 @@ it("depois de gerar, mostra o novo link em destaque para copiar", async () => {
   montar(11, []);
   const form = el.querySelector("form")!;
   await act(async () => form.requestSubmit());
-  expect(el.textContent).toContain(`${location.origin}/rito/convite?codigo=ANUBIS-NOVO00000001`);
+  expect(el.textContent).toContain(`${ORIGEM}/rito/convite?codigo=ANUBIS-NOVO00000001`);
   const copiar = [...el.querySelectorAll("button")].find((b) => b.textContent === "Copiar link")!;
   await act(async () => copiar.click());
-  expect(escrever).toHaveBeenCalledWith(`${location.origin}/rito/convite?codigo=ANUBIS-NOVO00000001`);
+  expect(escrever).toHaveBeenCalledWith(`${ORIGEM}/rito/convite?codigo=ANUBIS-NOVO00000001`);
 });
 
 it("mostra o erro da ação", async () => {
@@ -116,4 +117,19 @@ it("o destaque do novo convite some quando ele é cancelado", async () => {
   montar(12, [{ codigo: "ANUBIS-NOVO00000001", nota: null, estado: "cancelado", expira_em: "2026-12-21T15:00:00Z", usado_em: null }]);
   expect(el.textContent).not.toContain("Convite criado.");
   expect(el.textContent).not.toContain("ANUBIS-NOVO00000001");
+});
+
+it("membro suspenso: aviso claro, sem formulário e sem copiar ou cancelar", () => {
+  montar(11, convites, true);
+  expect(el.querySelector("form")).toBeNull();
+  expect(el.textContent).toContain("Sua conta está suspensa. Enquanto isso, você não pode convidar e os seus convites não valem.");
+  expect(el.querySelectorAll("button")).toHaveLength(0);
+});
+
+it("se o celular não deixa copiar, mostra o link para a pessoa copiar à mão", async () => {
+  escrever.mockRejectedValueOnce(new Error("negado"));
+  montar(11);
+  const copiar = itens()[0]!.querySelector("button")!;
+  await act(async () => copiar.click());
+  expect(itens()[0]!.textContent).toContain(`${ORIGEM}/rito/convite?codigo=ANUBIS-ESPERA000001`);
 });

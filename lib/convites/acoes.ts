@@ -8,6 +8,9 @@ export type EstadoConvite = { erro?: string; codigo?: string };
 
 const CODIGO = /^ANUBIS-[A-Z0-9]{12}$/;
 
+const semSaldo = (ano: number) =>
+  `Seus 12 convites de ${ano} estão em uso. Um convite que expirar ou for cancelado sem uso volta para você, e os 12 renovam em 1º de janeiro.`;
+
 /** Gera um convite do membro; o limite de 12 por ano é conferido no banco. */
 export async function gerarConviteMembro(_: EstadoConvite, form: FormData): Promise<EstadoConvite> {
   const s = await exigirMembro();
@@ -15,8 +18,9 @@ export async function gerarConviteMembro(_: EstadoConvite, form: FormData): Prom
   const { data, error } = await s.supabase.rpc("convite_criar", { nota });
   if (error || typeof data !== "string") {
     if (error?.message?.includes("convite_sem_saldo")) {
-      return { erro: `Seus 12 convites de ${dataEmSaoPaulo(new Date()).ano} já foram usados. Eles voltam em 1º de janeiro.` };
+      return { erro: semSaldo(dataEmSaoPaulo(new Date()).ano) };
     }
+    if (error?.message?.includes("convite_nao_autorizado")) return { erro: "Sua conta não pode convidar agora." };
     return { erro: "Não consegui gerar o convite agora. Tente de novo em instantes." };
   }
   revalidatePath("/convites");
