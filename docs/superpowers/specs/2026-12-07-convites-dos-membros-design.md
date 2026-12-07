@@ -19,7 +19,7 @@ O dono quer espalhar a Escola sem abrir a porta: ela continua só por convite, m
 
 ## Abordagem
 
-Só uma faz sentido: o limite mora no banco. Uma função `security definer` cria o convite do membro numa só transação, travando o perfil (`for update`) para dois pedidos ao mesmo tempo não passarem de 12. Checar só na tela deixaria passar cliques duplos e chamadas diretas ao servidor. Membros não ganham permissão de escrever na tabela `invites`: leem os próprios convites por uma regra de RLS nova, criam e cancelam só pelas funções.
+Só uma faz sentido: o limite mora no banco. Uma função `security definer` cria o convite do membro numa só transação, travando o perfil (`for update`) para dois pedidos ao mesmo tempo não passarem de 12. Checar só na tela deixaria passar cliques duplos e chamadas diretas ao servidor. Membros não ganham acesso direto à tabela `invites`: listam, criam e cancelam os próprios convites só por funções. A listagem é uma função e não uma regra de RLS porque uma regra entregaria a coluna `usado_por`, e o membro não deve saber quem usou o convite.
 
 A porta aberta (`PORTA_ABERTA=1`) e o resto do rito ficam como estão.
 
