@@ -7,7 +7,7 @@ import { useCaderno } from "@/components/caderno/CadernoProvider";
 import { Logo } from "@/components/marca/Logo";
 import { Porta } from "@/components/ornamentos/Porta";
 import { useTema } from "@/components/tema/AlternarTema";
-import { IconeAlquimia, IconeBalanca, IconeLapis, IconeLua, IconePerfil, IconeSelo, IconeSino, IconeSol } from "./icones";
+import { IconeAlquimia, IconeBalanca, IconeConvite, IconeLapis, IconeLua, IconePerfil, IconeSelo, IconeSino, IconeSol } from "./icones";
 
 const ESTILO_ITEM = "flex w-full items-center gap-4 px-6 py-3.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] transition-colors";
 
@@ -91,6 +91,7 @@ export function Menu({ aberto, aoFechar, naoLidas, alquimia }: { aberto: boolean
               <span>Caderno</span>
             </button>
           </li>
+          {item("/convites", "Meus convites", <IconeConvite />)}
           {item(
             "/avisos",
             "Avisos",

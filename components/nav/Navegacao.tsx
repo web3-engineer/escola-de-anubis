@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { Sino } from "@/components/avisos/Sino";
 import { Logo } from "@/components/marca/Logo";
 import { Porta } from "@/components/ornamentos/Porta";
-import { IconeBalanca, IconeForum, IconeLivro, IconeOraculo, IconeSacola, IconeSelo, IconeTemplo } from "./icones";
+import { IconeBalanca, IconeConvite, IconeForum, IconeLivro, IconeOraculo, IconeSacola, IconeSelo, IconeTemplo } from "./icones";
 
 /**
  * `tambem`: outros caminhos que também deixam o item ativo (o Oráculo cobre o ritual diário).
@@ -68,6 +68,14 @@ export function Navegacao({ naoLidas = 0 }: { naoLidas?: number }) {
         >
           <IconeBalanca tamanho={22} />
           <span className="titulo-chamas font-titulo">A Balança</span>
+        </Link>
+        <Link
+          href="/convites"
+          aria-current={ativo("/convites") ? "page" : undefined}
+          className={`mt-1 flex items-center gap-3 px-3 py-2 text-[0.95rem] transition-colors ${ativo("/convites") ? "bg-sangue/30 text-ouro" : "text-cinza hover:text-pergaminho"}`}
+        >
+          <IconeConvite tamanho={22} />
+          <span className="titulo-chamas font-titulo">Meus convites</span>
         </Link>
       </div>
       <div className="hidden md:mt-2 md:block">

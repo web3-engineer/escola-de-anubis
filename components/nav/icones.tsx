@@ -93,6 +93,15 @@ export const IconeSino = ({ tamanho }: P) => (
   </Traco>
 );
 
+/** Envelope selado: convites. */
+export const IconeConvite = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M3.5 6.5h17v11h-17z" />
+    <path d="M3.5 6.5 12 13l8.5-6.5" />
+    <circle cx="12" cy="14.6" r="1.4" />
+  </Traco>
+);
+
 /** Retorta do alquimista. */
 export const IconeAlquimia = ({ tamanho }: P) => (
   <Traco tamanho={tamanho}>
