@@ -143,6 +143,8 @@ body::before {
   mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 78%, transparent);
   mask-composite: intersect;
 }
+/* A pintura dos cartões fica sobre um painel de noite, nos dois temas: no claro vira uma moldura escura, não uma mancha. */
+.arte-painel { background: #0c0d0f; }
 .arte-cartao {
   -webkit-mask-image: radial-gradient(ellipse 70% 72% at center, #000 52%, transparent 100%);
   mask-image: radial-gradient(ellipse 70% 72% at center, #000 52%, transparent 100%);

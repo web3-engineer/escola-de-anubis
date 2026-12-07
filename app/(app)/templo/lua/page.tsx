@@ -1,5 +1,6 @@
+import { MoonPhase } from "astronomy-engine";
 import Link from "next/link";
-import { Lua } from "@/components/ornamentos/Lua";
+import { DesenhoLua } from "@/components/templo/DesenhoLua";
 import { IconeFase } from "@/components/templo/IconeFase";
 import { TopoPagina } from "@/components/ui/TopoPagina";
 import { luaDoDia, NOME_FASE } from "@/lib/astro/luaDoDia";
@@ -21,7 +22,7 @@ export default async function FaseDaLua() {
       <TopoPagina titulo="Fase da Lua" subtitulo={`${NOME_FASE[lua.fase]} em ${NOME_SIGNO[lua.signo]}`} />
 
       <div className="flex flex-col items-center gap-3 text-center">
-        <Lua className="h-44 w-44" />
+        <DesenhoLua angulo={MoonPhase(agora)} className="h-44 w-44" />
         <p className="flex items-center gap-2 font-titulo text-[1.1rem] tracking-[0.08em] text-ouro">
           <IconeFase fase={lua.fase} tamanho={22} />
           {NOME_FASE[lua.fase]}

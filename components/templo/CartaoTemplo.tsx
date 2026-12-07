@@ -7,8 +7,10 @@ import { IconeSeta } from "@/components/nav/icones";
 export function CartaoTemplo({ href, arte, titulo, children }: { href: string; arte: string; titulo: string; children: ReactNode }) {
   return (
     <Link href={href} className="vidro group flex min-h-[7.5rem] items-stretch overflow-hidden transition-colors hover:border-ouro/50!">
-      <span className="relative w-[38%] shrink-0">
-        <Image src={arte} alt="" fill sizes="(min-width: 768px) 16rem, 38vw" className="arte-cartao object-cover" />
+      <span className="arte-painel flex w-[38%] shrink-0 items-center">
+        <span className="relative block aspect-[3/2] w-full">
+          <Image src={arte} alt="" fill sizes="(min-width: 768px) 16rem, 38vw" className="arte-cartao object-cover" />
+        </span>
       </span>
       <span aria-hidden className="my-4 w-px shrink-0 bg-bronze/40" />
       <span className="flex min-w-0 flex-1 items-center gap-2 py-4 pr-3 pl-4">

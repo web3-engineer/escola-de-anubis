@@ -43,6 +43,12 @@ describe("categoriasDaVitrine", () => {
     expect(categoriasDaVitrine([p("Velas"), p("vela")])[0]!.subtitulo).toBe("2 produtos");
   });
 
+  it("apelido usa a arte da categoria conhecida, mas mantém o nome escrito", () => {
+    const [oraculos, aromas] = categoriasDaVitrine([p("Oráculos"), p("aroma"), p("Aromas")]);
+    expect(oraculos).toMatchObject({ nome: "Oráculos", arte: "/arte/cartoes/baralhos.webp", subtitulo: "Tarôs e oráculos autorais", total: 1 });
+    expect(aromas).toMatchObject({ nome: "aroma", arte: "/arte/cartoes/elixires.webp", total: 2 });
+  });
+
   it("ignora produto sem categoria", () => {
     expect(categoriasDaVitrine([p("  "), p("Livros")]).map((c) => c.nome)).toEqual(["Livros"]);
   });

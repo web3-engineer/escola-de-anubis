@@ -33,7 +33,7 @@ export function Hoje() {
           <dd className="font-leitura text-[1.15rem] text-ouro italic">{regente.arcanjo}</dd>
         </div>
         <div className="flex flex-col items-center gap-1.5 px-1.5">
-          <span aria-hidden className="flex h-8 items-center font-leitura text-[1.9rem] leading-none text-ouro">{comoTexto(regente.simbolo)}</span>
+          <span aria-hidden className="flex h-8 items-center font-leitura text-[2.5rem] leading-none text-ouro">{comoTexto(regente.simbolo)}</span>
           <dt className={ROTULO}>Influência planetária</dt>
           <dd className="font-leitura text-[1.15rem] text-pergaminho italic">{regente.nome}</dd>
           <dd className="font-leitura text-[0.92rem] leading-snug text-cinza italic">({regente.palavras})</dd>

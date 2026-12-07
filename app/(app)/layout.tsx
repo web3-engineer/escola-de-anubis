@@ -30,7 +30,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
         </div>
         <Navegacao naoLidas={naoLidas} />
         {/* Celular: o topo começa abaixo do cabeçalho fixo. Desktop: abaixo dos botões do canto, com folga à direita até a tela ser larga o bastante para eles não cobrirem o texto. */}
-        <main className="mx-auto w-full max-w-3xl px-5 pt-[calc(5.75rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-10 md:pt-16 md:pr-20 md:pb-16 min-[1120px]:pr-10"><TransicaoPagina>{children}</TransicaoPagina></main>
+        <main className="mx-auto w-full max-w-3xl px-5 pt-[calc(6.25rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-10 md:pt-16 md:pr-20 md:pb-16 min-[1120px]:pr-10"><TransicaoPagina>{children}</TransicaoPagina></main>
       </div>
     </CadernoProvider>
   );

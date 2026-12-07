@@ -21,23 +21,25 @@ export function chaveCategoria(nome: string): string {
     .join(" ");
 }
 
-type Conhecida = { chave: string; nome: string; subtitulo: string; arte: string };
+/** `apelidos`: outras categorias que usam a mesma arte e subtítulo, mas mantêm o nome com que foram escritas. */
+type Conhecida = { chave: string; nome: string; subtitulo: string; arte: string; apelidos: string[] };
 
-const conhecida = (nome: string, subtitulo: string, arquivo: string): Conhecida => ({
+const conhecida = (nome: string, subtitulo: string, arquivo: string, apelidos: string[] = []): Conhecida => ({
   chave: chaveCategoria(nome),
   nome,
   subtitulo,
   arte: `/arte/cartoes/${arquivo}.webp`,
+  apelidos: apelidos.map(chaveCategoria),
 });
 
 /** As categorias desenhadas no mockup da Loja, com arte e subtítulo próprios. */
 export const CATEGORIAS_CONHECIDAS: Conhecida[] = [
   conhecida("Livros", "Obras e edições da Escola", "livros"),
-  conhecida("Baralhos", "Tarôs e oráculos autorais", "baralhos"),
+  conhecida("Baralhos", "Tarôs e oráculos autorais", "baralhos", ["Oráculos", "Tarôs"]),
   conhecida("Amuletos", "Consagração e proteção", "amuletos"),
   conhecida("Cristais", "Pedras de poder e cura", "cristais"),
   conhecida("Incensos", "Ervas, resinas e defumações", "incensos"),
-  conhecida("Elixires", "Óleos, essências e fórmulas", "elixires"),
+  conhecida("Elixires", "Óleos, essências e fórmulas", "elixires", ["Óleos", "Essências", "Aromas"]),
 ];
 
 export type CategoriaVitrine = { nome: string; chave: string; subtitulo: string; arte: string | null; total: number };
@@ -53,8 +55,9 @@ export function categoriasDaVitrine(produtos: Produto[]): CategoriaVitrine[] {
       existente.total += 1;
       continue;
     }
-    const c = CATEGORIAS_CONHECIDAS.find((k) => k.chave === chave);
-    porChave.set(chave, { nome: c?.nome ?? p.categoria.trim(), chave, subtitulo: c?.subtitulo ?? "", arte: c?.arte ?? null, total: 1 });
+    const exata = CATEGORIAS_CONHECIDAS.find((k) => k.chave === chave);
+    const c = exata ?? CATEGORIAS_CONHECIDAS.find((k) => k.apelidos.includes(chave));
+    porChave.set(chave, { nome: exata?.nome ?? p.categoria.trim(), chave, subtitulo: c?.subtitulo ?? "", arte: c?.arte ?? null, total: 1 });
   }
   return [...porChave.values()].map((c) => (c.arte ? c : { ...c, subtitulo: `${c.total} ${c.total === 1 ? "produto" : "produtos"}` }));
 }

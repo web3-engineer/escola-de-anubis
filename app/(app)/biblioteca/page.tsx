@@ -31,8 +31,10 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
   const porTradicao = (t: string) => verbetes.filter((v) => v.tradicao === t).length;
   // Só tradições com verbete publicado: nada de cartão vazio.
   const tradicoes = TRADICOES.filter((t) => porTradicao(t.slug) > 0);
+  // Vindo da lupa do cabeçalho: abre direto no campo de busca, sem o topo grande.
+  const paraBuscar = sp.buscar === "1";
   // A página de entrada (sem busca nem filtro) tem o topo do mockup e o índice; Cursos e Vídeos só se existirem.
-  const inicio = !comTermo && !filtrosAtivos(filtros);
+  const inicio = !comTermo && !filtrosAtivos(filtros) && !paraBuscar;
   const [cursos, videos] = inicio
     ? await exigirMembro().then((s) => Promise.all([modulos(s.supabase).then((m) => m.some((x) => x.tipo === "curso")), videosCanal().then((v) => v.length > 0)]))
     : [false, false];
@@ -55,7 +57,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
         <p className="mb-4 font-leitura text-lg text-pergaminho/95 italic">Estudo sério: cada afirmação com autor, obra e página.</p>
         <Busca q={q} filtros={filtros} />
         <FiltrosBiblioteca q={q} filtros={filtros} estantes={estantes} />
-        {sp.buscar === "1" && <FocarBusca />}
+        {paraBuscar && <FocarBusca />}
       </div>
 
       {resultados ? (
