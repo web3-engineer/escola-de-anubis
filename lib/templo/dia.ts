@@ -47,6 +47,15 @@ export function dataPorExtenso(agora: Date): string {
   return `${dia} de ${MESES[mes - 1]}`;
 }
 
+const fmtMomento = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+const fmtSemana = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, weekday: "long" });
+
+/** "sábado, 5 de dezembro às 23:30", na hora de São Paulo. */
+export const momentoPorExtenso = (d: Date) => fmtMomento.format(d);
+
+/** "segunda-feira", no dia de São Paulo. */
+export const diaDaSemana = (d: Date) => fmtSemana.format(d);
+
 export const PALAVRAS_FASE: Record<FaseLua, string> = {
   nova: "início, intenção, recolhimento",
   crescente: "expansão, projetos, movimento",

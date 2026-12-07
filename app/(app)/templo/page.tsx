@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { FundoTemplo } from "@/components/fundo/FundoTemplo";
 import { CartaoBalanca } from "@/components/balanca/CartaoBalanca";
 import { CartaoRitual } from "@/components/mesa/CartaoRitual";
-import { Lua } from "@/components/ornamentos/Lua";
+import { CartaoTemplo } from "@/components/templo/CartaoTemplo";
+import { Hoje } from "@/components/templo/Hoje";
 import { PergaminhoDoDia } from "@/components/templo/PergaminhoDoDia";
 import { RetomarEstudos } from "@/components/templo/RetomarEstudos";
 import { SuaPorta } from "@/components/templo/SuaPorta";
 import { BotaoLink } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
-import { NOME_SIGNO } from "@/lib/astro/nomes";
+import { TopoPagina } from "@/components/ui/TopoPagina";
 import { luaDoDia, NOME_FASE } from "@/lib/astro/luaDoDia";
 import type { Mapa } from "@/lib/astro/tipos";
 import { ultimaPesagem } from "@/lib/balanca/consultas";
@@ -57,11 +57,29 @@ export default async function Templo() {
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
 
   return (
-    <div className="relative isolate space-y-8">
-      <FundoTemplo />
-      <header className="relative min-h-[min(85vw,24rem)] md:min-h-[26rem]">
-        <h1 className="font-titulo text-[1.9rem] leading-tight tracking-[0.03em] wrap-anywhere text-ouro md:max-w-[16ch]">{saudacao(s.perfil.nome_exibicao)}</h1>
-      </header>
+    <div className="space-y-8">
+      <TopoPagina
+        titulo="Templo"
+        subtitulo="Céu, Tempo e Consciência."
+        imagem={{ src: "/arte/paginas/templo.webp", alt: "Salão do templo com Anúbis, a esfera armilar e o fogo sagrado", largura: 740, altura: 250 }}
+      />
+
+      <h2 className="text-center font-titulo text-[1.5rem] leading-tight tracking-[0.03em] wrap-anywhere text-ouro">{saudacao(s.perfil.nome_exibicao)}</h2>
+
+      <div className="space-y-3">
+        <CartaoTemplo href="/selo" arte="/arte/cartoes/mapa.webp" titulo="Meu Mapa Astral">
+          Descubra sua identidade cósmica, os ciclos da sua alma e seus potenciais.
+        </CartaoTemplo>
+        <CartaoTemplo href="/templo/lua" arte="/arte/cartoes/lua.webp" titulo="Fase da Lua">
+          A lua agora: <span className="text-ouro">{NOME_FASE[lua.fase]}</span>
+          <span className="mt-0.5 block">Influências, rituais e práticas para o ciclo atual.</span>
+        </CartaoTemplo>
+        <CartaoTemplo href="/templo/calendario" arte="/arte/cartoes/calendario.webp" titulo="Calendário Esotérico">
+          Arcanjos, influências planetárias e orientações diárias.
+        </CartaoTemplo>
+      </div>
+
+      <Hoje />
 
       <SuaPorta
         portas={montarCaminho(atual, ts)}
@@ -84,16 +102,6 @@ export default async function Templo() {
       <PergaminhoDoDia />
 
       <RetomarEstudos obras={nomesObras} verbetes={nomesVerbetes} />
-
-      <Painel className="flex items-center gap-5">
-        <Lua className="h-20 w-20 shrink-0" />
-        <div>
-          <p className="font-titulo text-lg tracking-[0.05em] text-ouro">
-            {NOME_FASE[lua.fase]} em {NOME_SIGNO[lua.signo]}
-          </p>
-          <p className="text-sm text-cinza">{Math.round(lua.iluminacao * 100)}% iluminada hoje</p>
-        </div>
-      </Painel>
 
       {leitura && (
         <Painel as="article">

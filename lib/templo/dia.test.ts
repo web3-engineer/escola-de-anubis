@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { luaDoDia } from "@/lib/astro/luaDoDia";
-import { dataEmSaoPaulo, dataPorExtenso, PALAVRAS_FASE, proximasFases, regenteDoDia, semana, TEXTO_FASE } from "./dia";
+import { dataEmSaoPaulo, dataPorExtenso, diaDaSemana, momentoPorExtenso, PALAVRAS_FASE, proximasFases, regenteDoDia, semana, TEXTO_FASE } from "./dia";
 
 describe("regenteDoDia", () => {
   it("domingo é do Sol e de Miguel", () => {
@@ -65,5 +65,15 @@ describe("textos das fases", () => {
       expect(TEXTO_FASE[fase].pede.length).toBeGreaterThan(40);
       expect(TEXTO_FASE[fase].praticas).toHaveLength(3);
     }
+  });
+});
+
+describe("formatos de data", () => {
+  it("momentoPorExtenso dá dia da semana, data e hora de São Paulo", () => {
+    expect(momentoPorExtenso(new Date("2026-12-06T02:30:00Z"))).toBe("sábado, 5 de dezembro às 23:30");
+  });
+  it("diaDaSemana dá o nome do dia em São Paulo", () => {
+    expect(diaDaSemana(new Date("2026-12-06T02:30:00Z"))).toBe("sábado");
+    expect(diaDaSemana(new Date("2026-12-07T15:00:00Z"))).toBe("segunda-feira");
   });
 });

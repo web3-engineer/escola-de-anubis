@@ -136,24 +136,16 @@ body::before {
 .hover\:text-brasa:hover { color: var(--color-ouro); }
 ::placeholder { color: var(--color-cinza); opacity: 1; }
 
-/* ── Templo: fundo cósmico atrás da Pesagem do Coração ── */
-.templo-nebulosa {
-  background:
-    radial-gradient(38% 34% at 72% 30%, rgb(130 70 220 / .30), transparent 70%),
-    radial-gradient(46% 40% at 40% 55%, rgb(126 26 23 / .34), transparent 72%),
-    radial-gradient(30% 26% at 88% 62%, rgb(201 164 92 / .14), transparent 70%),
-    radial-gradient(60% 50% at 20% 20%, rgb(70 40 140 / .16), transparent 75%);
-  filter: blur(14px);
-  animation: templo-deriva 36s ease-in-out infinite alternate;
+/* ── Topo das páginas e arte dos cartões: a pintura se dissolve no fundo, sem "caixa" ── */
+.arte-topo {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 78%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 78%, transparent);
+  mask-composite: intersect;
 }
-@keyframes templo-deriva {
-  from { transform: translate3d(-2%, 1%, 0) scale(1); }
-  to { transform: translate3d(2%, -2%, 0) scale(1.06); }
-}
-@keyframes templo-cintila { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
-.templo-estrela { animation: templo-cintila 4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .templo-nebulosa, .templo-estrela { animation: none; }
+.arte-cartao {
+  -webkit-mask-image: radial-gradient(ellipse 70% 72% at center, #000 52%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 72% at center, #000 52%, transparent 100%);
 }
 
 /* ── Biblioteca: livros em pé numa estante ── */
@@ -251,9 +243,6 @@ html[data-tema="claro"] body::before { opacity: .025; }
 .vidro { border-radius: 20px; }
 .alternar-tema { color: var(--color-ouro); transition: transform .25s, background .25s; }
 .alternar-tema:hover { transform: scale(1.08); }
-html[data-tema="claro"] .templo-nebulosa { opacity: .12; }
-html[data-tema="claro"] .fundo-templo-arte { opacity: .32; mix-blend-mode: multiply; filter: grayscale(1) invert(1) sepia(.35); }
-html[data-tema="claro"] .fundo-templo-escurecer { display: none; }
 @media (prefers-reduced-motion: reduce) { .alternar-tema { transition: none; } }
 /* Área do membro: no celular o tema vai para o menu ☰; no computador o botão fica ao lado da busca e do lápis. */
 @media (max-width: 767.98px) { body:has(.area-membro) .alternar-tema { display: none; } }
