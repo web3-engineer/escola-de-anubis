@@ -1,6 +1,7 @@
 import { BotaoNovaSenha } from "@/components/admin/BotaoNovaSenha";
 import { NavAdmin } from "@/components/admin/NavAdmin";
 import { PedidosAcesso, type Pedido } from "@/components/admin/PedidosAcesso";
+import { convidadoPor, type ConviteComCriador } from "@/lib/admin/convidados";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { exigirAdmin } from "@/lib/sessao";
 
@@ -22,6 +23,10 @@ export default async function Membros() {
     .order("criado_em", { ascending: false })
     .limit(300);
   const membros = (data ?? []) as Membro[];
+  const { data: convitesData } = membros.length
+    ? await s.supabase.from("invites").select("usado_por, criador:profiles!invites_criado_por_fkey(codinome)").in("usado_por", membros.map((m) => m.id))
+    : { data: [] };
+  const convidante = convidadoPor((convitesData ?? []) as unknown as ConviteComCriador[]);
 
   // Pedidos não resolvidos com mais de 30 dias saem do banco (sem grant de delete: cliente admin).
   await apagarPedidosAntigos();
@@ -48,6 +53,7 @@ export default async function Membros() {
               {m.papel === "admin" ? "admin · " : ""}
               {m.suspenso ? "suspenso · " : ""}
               {m.rito_etapa === "completo" ? `desde ${m.criado_em.slice(0, 10)}` : `no rito (${m.rito_etapa})`}
+              {convidante.has(m.id) ? ` · convidado por ${convidante.get(m.id)}` : ""}
             </span>
             {m.codinome && (
               <span className="ml-auto">
