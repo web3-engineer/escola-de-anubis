@@ -255,6 +255,15 @@ html[data-tema="claro"] .templo-nebulosa { opacity: .12; }
 html[data-tema="claro"] .fundo-templo-arte { opacity: .32; mix-blend-mode: multiply; filter: grayscale(1) invert(1) sepia(.35); }
 html[data-tema="claro"] .fundo-templo-escurecer { display: none; }
 @media (prefers-reduced-motion: reduce) { .alternar-tema { transition: none; } }
+/* Área do membro: no celular o tema vai para o menu ☰; no computador o botão fica ao lado da busca e do lápis. */
+@media (max-width: 767.98px) { body:has(.area-membro) .alternar-tema { display: none; } }
+@media (min-width: 768px) { body:has(.area-membro) .alternar-tema { right: calc(7.5rem + env(safe-area-inset-right)); } }
+
+/* Gaveta do menu ☰: entra pela esquerda sobre um fundo escurecido. */
+.menu-gaveta::backdrop { background: rgb(0 0 0 / .55); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.menu-gaveta[open] { animation: gaveta-entra .28s cubic-bezier(.2, .7, .2, 1); }
+@keyframes gaveta-entra { from { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .menu-gaveta[open] { animation: none; } }
 
 /* O olho é o foco do Oráculo; os anéis e a luz permanecem discretos em repouso. */
 .oraculo-portal { padding-top: .5rem; }

@@ -1,0 +1,128 @@
+import type { ReactNode } from "react";
+
+/** Ícones de traço fino da navegação (24×24, cor do texto). Sempre decorativos: o nome vem do link ou do botão. */
+function Traco({ children, tamanho = 24 }: { children: ReactNode; tamanho?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={tamanho} height={tamanho} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {children}
+    </svg>
+  );
+}
+
+type P = { tamanho?: number };
+
+export const IconeTemplo = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M3 9.2 12 4l9 5.2H3Z" />
+    <path d="M4.5 9.2v.9h15v-.9" />
+    <path d="M6 10.1v7.6M9.3 10.1v7.6M14.7 10.1v7.6M18 10.1v7.6" />
+    <path d="M4.5 17.7h15M3.5 20h17" />
+  </Traco>
+);
+
+export const IconeOraculo = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M2.5 12s3.6-5.8 9.5-5.8 9.5 5.8 9.5 5.8-3.6 5.8-9.5 5.8S2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="2.8" />
+    <path d="M6.5 6.8 5.3 5.2M12 5.6V3.6M17.5 6.8l1.2-1.6" />
+  </Traco>
+);
+
+export const IconeLivro = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M3 6.2c3-1.3 6-1.2 9 .7 3-1.9 6-2 9-.7v12.3c-3-1.3-6-1.2-9 .7-3-1.9-6-2-9-.7V6.2Z" />
+    <path d="M12 6.9v12.3" />
+  </Traco>
+);
+
+export const IconeForum = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <circle cx="8.6" cy="8" r="2.9" />
+    <circle cx="16" cy="9" r="2.5" />
+    <path d="M3.4 19.5c.4-3.6 2.4-5.6 5.2-5.6s4.8 2 5.2 5.6" />
+    <path d="M13.6 14.6c.7-.5 1.5-.8 2.4-.8 2.4 0 4.1 1.8 4.5 5" />
+  </Traco>
+);
+
+export const IconeSacola = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M5.2 8.2h13.6l1 12.3H4.2l1-12.3Z" />
+    <path d="M9 10V6.6a3 3 0 0 1 6 0V10" />
+  </Traco>
+);
+
+export const IconeMenu = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17" />
+  </Traco>
+);
+
+export const IconeBusca = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="m15.4 15.4 5.1 5.1" />
+  </Traco>
+);
+
+export const IconeSelo = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="5.5" />
+    <path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.6 5.6l2.5 2.5M15.9 15.9l2.5 2.5M18.4 5.6l-2.5 2.5M8.1 15.9l-2.5 2.5" />
+  </Traco>
+);
+
+export const IconeBalanca = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M12 4v15M7 20h10M4 8h16" />
+    <path d="M5 8 2.5 14h5L5 8ZM19 8l-2.5 6h5L19 8Z" />
+  </Traco>
+);
+
+export const IconeLapis = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20Z" />
+    <path d="M14 6.6l3.4 3.4" />
+  </Traco>
+);
+
+export const IconeSino = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" />
+    <path d="M10 20a2 2 0 0 0 4 0" />
+  </Traco>
+);
+
+/** Retorta do alquimista. */
+export const IconeAlquimia = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M10 3.5h4M10.6 3.5v5.2L5.4 17.6A2 2 0 0 0 7.1 20.5h9.8a2 2 0 0 0 1.7-2.9l-5.2-8.9V3.5" />
+    <path d="M7.6 14.5h8.8" />
+  </Traco>
+);
+
+export const IconePerfil = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <circle cx="12" cy="8.5" r="3.6" />
+    <path d="M4.8 20c.6-4 3.4-6.3 7.2-6.3s6.6 2.3 7.2 6.3" />
+  </Traco>
+);
+
+export const IconeSol = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42" />
+  </Traco>
+);
+
+export const IconeLua = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />
+  </Traco>
+);
+
+export const IconeSeta = ({ tamanho = 20 }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M4 12h15.5M14.5 7l5 5-5 5" />
+  </Traco>
+);

@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Logo } from "@/components/marca/Logo";
+import { IconeBusca, IconeMenu } from "./icones";
+import { Menu } from "./Menu";
+
+/** Cabeçalho do celular: ☰ | logo e nome | 🔍. No computador quem faz esse papel é a barra lateral. */
+export function Cabecalho({ naoLidas, alquimia }: { naoLidas: number; alquimia: boolean }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <>
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-bronze/20 bg-noite/92 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
+        <div className="grid h-[4.25rem] grid-cols-[3rem_1fr_3rem] items-center pr-[calc(0.5rem+env(safe-area-inset-right))] pl-[calc(0.5rem+env(safe-area-inset-left))]">
+          <button
+            type="button"
+            data-lapis
+            aria-label="Abrir menu"
+            aria-haspopup="dialog"
+            aria-expanded={aberto}
+            onClick={() => setAberto(true)}
+            className="relative flex h-11 w-11 items-center justify-center text-ouro"
+          >
+            <IconeMenu tamanho={26} />
+            {naoLidas > 0 && <span data-aviso aria-hidden className="absolute top-2 right-1.5 h-2 w-2 rounded-full bg-brasa ring-2 ring-noite" />}
+          </button>
+          <Link href="/templo" aria-label="Escola de Anúbis, ir ao Templo" className="flex min-w-0 flex-col items-center gap-1">
+            <Logo pequena prioridade className="h-8 w-auto" />
+            <span className="font-titulo text-[0.58rem] whitespace-nowrap tracking-[0.3em] text-pergaminho min-[360px]:text-[0.62rem]">ESCOLA DE ANÚBIS</span>
+          </Link>
+          <Link href="/biblioteca?buscar=1" aria-label="Buscar na Biblioteca" className="flex h-11 w-11 items-center justify-center justify-self-end text-ouro">
+            <IconeBusca tamanho={24} />
+          </Link>
+        </div>
+      </header>
+      <Menu aberto={aberto} aoFechar={() => setAberto(false)} naoLidas={naoLidas} alquimia={alquimia} />
+    </>
+  );
+}
