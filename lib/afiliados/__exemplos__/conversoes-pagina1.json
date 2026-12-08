@@ -1,0 +1,51 @@
+{
+  "data": {
+    "conversionReport": {
+      "nodes": [
+        {
+          "purchaseTime": 1764979200,
+          "clickTime": 1764975600,
+          "conversionId": 8812345678901,
+          "totalCommission": "10.00",
+          "netCommission": "9.00",
+          "utmContent": "ABCDEFGH-JKLMNPQR---",
+          "orders": [
+            {
+              "orderId": "251206ABCDEF12",
+              "orderStatus": "COMPLETED",
+              "items": [
+                { "itemId": 22334455667, "itemName": "Incenso Nirvana", "itemTotalCommission": "5.00", "refundAmount": "0", "fraudStatus": "UNVERIFIED" },
+                { "itemId": 22334455668, "itemName": "Vela de Mel", "itemTotalCommission": "3.00", "refundAmount": "0", "fraudStatus": "FRAUD" }
+              ]
+            },
+            {
+              "orderId": "251206ABCDEF13",
+              "orderStatus": "PENDING",
+              "items": [
+                { "itemId": 22334455669, "itemName": "Cristal", "itemTotalCommission": "2.00", "refundAmount": "1.50", "fraudStatus": "UNVERIFIED" }
+              ]
+            }
+          ]
+        },
+        {
+          "purchaseTime": 1764982800,
+          "clickTime": 1764979200,
+          "conversionId": 8812345678902,
+          "totalCommission": "4.00",
+          "netCommission": "3.60",
+          "utmContent": "",
+          "orders": [
+            {
+              "orderId": "251206ABCDEF14",
+              "orderStatus": "PENDING",
+              "items": [
+                { "itemId": 22334455670, "itemName": "Tarô", "itemTotalCommission": "4.00", "refundAmount": "0", "fraudStatus": "UNVERIFIED" }
+              ]
+            }
+          ]
+        }
+      ],
+      "pageInfo": { "limit": 500, "hasNextPage": true, "scrollId": "scroll-pagina-2" }
+    }
+  }
+}
