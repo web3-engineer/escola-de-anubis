@@ -7,12 +7,13 @@ import { TransicaoPagina } from "@/components/transicao/TransicaoPagina";
 import { Cabecalho } from "@/components/nav/Cabecalho";
 import { IconeBusca } from "@/components/nav/icones";
 import { Navegacao } from "@/components/nav/Navegacao";
+import { abaAfiliadosVisivel } from "@/lib/afiliados/estado";
 import { contarNaoLidas } from "@/lib/avisos/consultas";
 import { exigirMembro } from "@/lib/sessao";
 
 export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   const s = await exigirMembro();
-  const naoLidas = await contarNaoLidas(s.supabase);
+  const [naoLidas, afiliados] = await Promise.all([contarNaoLidas(s.supabase), abaAfiliadosVisivel(s.supabase, s.perfil.papel)]);
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
   return (
     <CadernoProvider dono={s.user.id}>
@@ -28,7 +29,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
           </Link>
           <Lapis className="h-10 w-10 justify-center rounded-full border border-bronze/40 bg-noite/80" />
         </div>
-        <Navegacao naoLidas={naoLidas} />
+        <Navegacao naoLidas={naoLidas} afiliados={afiliados} />
         {/* Celular: o topo começa abaixo do cabeçalho fixo. Desktop: abaixo dos botões do canto, com folga à direita até a tela ser larga o bastante para eles não cobrirem o texto. */}
         <main className="mx-auto w-full max-w-3xl px-5 pt-[calc(6.25rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-10 md:pt-16 md:pr-20 md:pb-16 min-[1120px]:pr-10"><TransicaoPagina>{children}</TransicaoPagina></main>
       </div>
