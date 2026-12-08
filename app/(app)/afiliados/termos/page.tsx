@@ -1,3 +1,4 @@
+import { AceitarTermos } from "@/components/afiliados/AceitarTermos";
 import { VoltarAfiliados } from "@/components/afiliados/Voltar";
 import { TopoPagina } from "@/components/ui/TopoPagina";
 import { exigirPrograma } from "@/lib/afiliados/estado";
@@ -6,7 +7,8 @@ import { VERSAO_TERMOS, secoesDosTermos } from "@/lib/afiliados/termos";
 export const metadata = { title: "Termos do Programa de Afiliados" };
 
 export default async function Termos() {
-  const { estado } = await exigirPrograma();
+  const { estado, afiliado } = await exigirPrograma();
+  const pedeAceite = Boolean(afiliado?.ativo) && afiliado!.termosVersao < VERSAO_TERMOS;
   const secoes = secoesDosTermos({ porcentagem: estado.porcentagem, minimoCentavos: estado.minimoCentavos });
   return (
     <div className="space-y-8">
@@ -22,6 +24,7 @@ export default async function Termos() {
           </section>
         ))}
       </article>
+      {pedeAceite && <AceitarTermos />}
     </div>
   );
 }
