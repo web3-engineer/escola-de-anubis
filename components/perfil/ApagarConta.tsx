@@ -7,7 +7,7 @@ import { apagarConta, type EstadoApagar } from "@/lib/perfil/acoes";
 import { Botao } from "@/components/ui/Botao";
 import { Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 
-export function ApagarConta() {
+export function ApagarConta({ afiliado = false }: { afiliado?: boolean }) {
   const [estado, agir, enviando] = useActionState<EstadoApagar, FormData>(apagarConta, {});
   return (
     <form action={agir} onSubmit={() => {
@@ -17,6 +17,11 @@ export function ApagarConta() {
       <p className="font-leitura text-lg text-pergaminho/95">
         Apaga para sempre seu perfil, nascimento, Selo, conversas com o Oráculo, relatos, comentários e fotos. Não dá para desfazer.
       </p>
+      {afiliado && (
+        <p className="font-leitura text-lg text-pergaminho/95">
+          Você participa do Programa de Afiliados. Ao apagar a conta, seu nome completo, CPF, chave Pix e o histórico de vendas ficam guardados por 5 anos depois do último pagamento, por obrigação fiscal. O saldo liberado será pago na chave Pix cadastrada, mesmo abaixo do mínimo.
+        </p>
+      )}
       <Rotulo htmlFor="confirmacao">Para confirmar, digite APAGAR</Rotulo>
       <Entrada id="confirmacao" name="confirmacao" autoComplete="off" />
       <Erro>{estado.erro}</Erro>

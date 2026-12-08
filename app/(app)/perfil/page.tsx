@@ -23,7 +23,8 @@ export default async function Perfil() {
   const [{ data: prefs }, { count: inscricoes }, { count: afiliado }] = await Promise.all([
     s.supabase.from("notificacao_preferencias").select("lembrete_ativo, lembrete_hora, ceu_ativo, loja_ativo").maybeSingle<{ lembrete_ativo: boolean; lembrete_hora: string; ceu_ativo: boolean; loja_ativo: boolean }>(),
     s.supabase.from("push_inscricoes").select("id", { count: "exact", head: true }),
-    s.supabase.from("afiliados").select("id", { count: "exact", head: true }),
+    // Filtra pelo dono: a política também deixa o admin ler os cadastros de todos.
+    s.supabase.from("afiliados").select("id", { count: "exact", head: true }).eq("user_id", s.user.id),
   ]);
   return (
     <div className="space-y-8">
@@ -84,7 +85,7 @@ export default async function Perfil() {
 
       <Painel className="border-brasa/40">
         <h2 className="mb-2 font-titulo text-[1.1rem] text-brasa">Apagar conta</h2>
-        <ApagarConta />
+        <ApagarConta afiliado={(afiliado ?? 0) > 0} />
       </Painel>
     </div>
   );

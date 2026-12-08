@@ -16,6 +16,7 @@ export type DadosExportacao = {
   provas: Linha[];
   travessias: Linha[];
   pesagens: Linha[];
+  afiliado: { cadastro: Linha | null; links: Linha[]; vendas: Linha[]; ajustes: Linha[]; pagamentos: Linha[] };
 };
 
 const doDono = (uid: string, campo: string) => (l: Linha | null | undefined) => !!l && l[campo] === uid;
@@ -28,6 +29,19 @@ const servicoDe = (endpoint: unknown): string | null => {
     return null;
   }
 };
+
+/** Programa de Afiliados: o cadastro só se for da pessoa, e só as linhas daquele cadastro. */
+function afiliadosDe(a: DadosExportacao["afiliado"], uid: string) {
+  const cadastro = doDono(uid, "user_id")(a.cadastro) ? a.cadastro : null;
+  const doCadastro = (l: Linha) => cadastro !== null && l.afiliado_id === cadastro.id;
+  return {
+    cadastro,
+    links: a.links.filter(doCadastro),
+    vendas: a.vendas.filter(doCadastro),
+    ajustes: a.ajustes.filter(doCadastro),
+    pagamentos: a.pagamentos.filter(doCadastro),
+  };
+}
 
 /** Exportação LGPD: tudo o que é da pessoa, filtrado de novo aqui (além do RLS) para nunca levar dado alheio. */
 export function montarExportacao(d: DadosExportacao, uid: string, agora = new Date()) {
@@ -49,5 +63,6 @@ export function montarExportacao(d: DadosExportacao, uid: string, agora = new Da
     caderno: d.caderno.filter(doDono(uid, "user_id")),
     caminho: { provas: d.provas.filter(doDono(uid, "user_id")), travessias: d.travessias.filter(doDono(uid, "user_id")) },
     pesagens: d.pesagens.filter(doDono(uid, "user_id")),
+    afiliados: afiliadosDe(d.afiliado, uid),
   };
 }
