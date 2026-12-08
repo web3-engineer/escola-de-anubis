@@ -18,6 +18,13 @@
           "type": "schedule/v1beta"
         }
       ]
+    },
+    "api/afiliados-vendas.mjs": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
     }
   },
   "schedules": {
@@ -28,6 +35,10 @@
     "lembretes-ritual": {
       "schedule": "*/15 * * * *",
       "function": "api/lembretes-ritual"
+    },
+    "vendas-afiliados": {
+      "schedule": "0 7 * * *",
+      "function": "api/afiliados-vendas"
     }
   }
 }
