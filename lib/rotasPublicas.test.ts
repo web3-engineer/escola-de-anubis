@@ -16,3 +16,9 @@ it("caminho exato: etapas logadas e outras rotas exigem sessão", () => {
     expect(rotaPublica(c)).toBe(false);
   }
 });
+
+it("o link público dos afiliados abre sem sessão; a aba do programa não", () => {
+  expect(rotaPublica("/a/ABCDEFGH/JKLMNPQR")).toBe(true);
+  expect(rotaPublica("/afiliados")).toBe(false);
+  expect(rotaPublica("/a")).toBe(false);
+});
