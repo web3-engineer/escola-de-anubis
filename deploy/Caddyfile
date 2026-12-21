@@ -1,0 +1,13 @@
+# Bloco da Escola para somar ao Caddyfile do servidor. O HTTPS é automático quando o domínio aponta para cá.
+escoladeanubis.com.br {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy escola-de-anubis:3000 {
+		# O Oráculo responde aos poucos: entregar cada pedaço na hora.
+		flush_interval -1
+	}
+}
+
+www.escoladeanubis.com.br {
+	redir https://escoladeanubis.com.br{uri} permanent
+}

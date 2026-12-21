@@ -1,0 +1,23 @@
+import { iniciarAgendador, rodarTarefas, type Tarefa } from "../lib/avisos/agendador.ts";
+import { sugestoesLoja } from "./avisos-loja.ts";
+import { lembretesRitual } from "./lembretes-ritual.ts";
+
+/** Processo do agendador (serviço `agendador` do docker-compose). Com `--uma-vez`, roda tudo agora e sai. */
+const tarefas: Tarefa[] = [
+  { nome: "lembretes-ritual", executar: lembretesRitual },
+  { nome: "sugestoes-loja", executar: sugestoesLoja },
+];
+
+if (process.argv.includes("--uma-vez")) {
+  void rodarTarefas(tarefas, new Date()).then((falhas) => { process.exitCode = falhas.length ? 1 : 0; });
+} else {
+  const parar = iniciarAgendador({
+    tarefas,
+    cadaMin: 15,
+    limiteMs: 10 * 60_000,
+    aoTravar: () => { console.error("Rodada travada há 10 minutos; reiniciando o agendador."); process.exit(1); },
+  });
+  // Deixa a rodada em andamento terminar: sem relógio marcado, o processo sai sozinho.
+  for (const sinal of ["SIGTERM", "SIGINT"] as const) process.once(sinal, parar);
+  console.info("Agendador ligado: a cada 15 minutos.");
+}

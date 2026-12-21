@@ -1,4 +1,3 @@
-import { handleSchedule } from "@vercel/schedules";
 import { createClient } from "@supabase/supabase-js";
 import { DateTime } from "luxon";
 import { recomendarProduto } from "../lib/avisos/loja.ts";
@@ -8,12 +7,12 @@ type Preferencia = { user_id: string; fuso_iana: string; silencio_inicio: string
 type Aviso = { user_id: string; tipo: string; criada_em: string; push_em: string | null };
 type Inscricao = InscricaoPush & { user_id: string };
 
-export const POST = handleSchedule(async () => {
+/** Sugestões da loja, chamadas pelo agendador a cada 15 minutos. */
+export async function sugestoesLoja(agora: Date) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !chave) throw new Error("Banco de avisos não configurado");
   const sb = createClient(url, chave, { auth: { persistSession: false } });
-  const agora = new Date();
   const { data: catalogo, error: erroCatalogo } = await sb.from("loja_produtos").select("id, legado_id, nome, imagens").eq("publicado", true);
   if (erroCatalogo) throw erroCatalogo;
   const publicados = ((catalogo ?? []) as { id: string; legado_id: string | null; nome: string; imagens: string[] }[])
@@ -71,4 +70,4 @@ export const POST = handleSchedule(async () => {
     if (prefs.length < 200) break;
   }
   console.info("Ciclo de sugestões concluído", { enviados });
-});
+}

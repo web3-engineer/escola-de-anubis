@@ -12,8 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Funções agendadas geradas pelo esbuild a partir de jobs/*.ts (npm run build:avisos).
-    "api/*.mjs",
+    // Agendador gerado pelo esbuild a partir de jobs/agendador.ts (npm run build:agendador).
+    "dist/**",
   ]),
 ]);
 

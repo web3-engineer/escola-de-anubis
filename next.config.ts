@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Biblioteca, leituras do Selo e fichas são lidas do disco em tempo de execução: garante que vão junto nas funções da Vercel.
+  // Gera .next/standalone: só o necessário para rodar no servidor (ver Dockerfile).
+  output: "standalone",
+  // Biblioteca, leituras do Selo e fichas são lidas do disco em tempo de execução: garante que vão junto no pacote do servidor.
   outputFileTracingIncludes: { "/**": ["./content/**/*"] },
   turbopack: {
     rules: {

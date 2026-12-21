@@ -4,12 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run build:avisos && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:avisos": "esbuild jobs/avisos-loja.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:server-only=./jobs/sem-server-only.ts --outfile=api/avisos-loja.mjs && esbuild jobs/lembretes-ritual.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:server-only=./jobs/sem-server-only.ts --outfile=api/lembretes-ritual.mjs"
+    "build:agendador": "esbuild jobs/agendador.ts --bundle --platform=node --format=cjs --target=node22 --alias:server-only=./jobs/sem-server-only.ts --outfile=dist/agendador.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.10.0",
@@ -17,7 +17,6 @@
     "@scure/bip39": "^2.4.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
-    "@vercel/schedules": "^0.0.3",
     "astronomy-engine": "^2.1.19",
     "fast-xml-parser": "^5.12.1",
     "google-auth-library": "^11.3.4",
@@ -54,11 +53,6 @@
   },
   "engines": {
     "node": ">=22 <25"
-  },
-  "overrides": {
-    "@vercel/cli-config": {
-      "zod": "^4.6.7"
-    }
   },
   "type": "module"
 }
