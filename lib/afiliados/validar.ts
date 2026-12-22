@@ -9,7 +9,7 @@ const texto = (form: FormData, k: string) => String(form.get(k) ?? "");
 
 /** O que a pessoa digitou, para voltar ao formulário quando algo dá errado. */
 export function camposDe(form: FormData): Record<string, string> {
-  return Object.fromEntries(["nome", "cpf", "pix_tipo", "pix_chave"].map((k) => [k, texto(form, k).slice(0, 200)]));
+  return Object.fromEntries(["nome", "cpf", "pix_tipo", "pix_chave", "termos", "dados"].map((k) => [k, texto(form, k).slice(0, 200)]));
 }
 
 export function validarDadosFiscais(form: FormData): { ok: true; dados: DadosFiscais } | { ok: false; erro: string } {

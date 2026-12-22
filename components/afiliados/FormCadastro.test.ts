@@ -48,9 +48,12 @@ describe("FormCadastro", () => {
   });
 
   it("mostra o erro e devolve o que foi digitado", () => {
-    const d = montar({ estadoInicial: { erro: "Confira o CPF: os números não batem.", campos: { nome: "Ana Souza", cpf: "123", pix_tipo: "email", pix_chave: "a@b.co" } } });
+    const d = montar({ estadoInicial: { erro: "Confira o CPF: os números não batem.", campos: { nome: "Ana Souza", cpf: "123", pix_tipo: "email", pix_chave: "a@b.co", termos: "on", dados: "" } } });
     expect(d.querySelector('[role="alert"]')?.textContent).toBe("Confira o CPF: os números não batem.");
     expect((d.querySelector('[name="cpf"]') as HTMLInputElement).value).toBe("123");
     expect((d.querySelector('[name="pix_chave"]') as HTMLInputElement).value).toBe("a@b.co");
+    // O aceite já dado continua marcado; o que a pessoa não deu nunca aparece marcado.
+    expect((d.querySelector('[name="termos"]') as HTMLInputElement).checked).toBe(true);
+    expect((d.querySelector('[name="dados"]') as HTMLInputElement).checked).toBe(false);
   });
 });

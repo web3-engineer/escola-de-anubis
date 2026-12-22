@@ -41,7 +41,7 @@ beforeEach(() => {
 describe("testarConexao", () => {
   it("sem credenciais avisa", async () => {
     cred = null;
-    expect(await testarConexao()).toEqual({ erro: "As credenciais da Shopee não estão na Vercel." });
+    expect(await testarConexao()).toEqual({ erro: "As credenciais da Shopee não estão no servidor." });
   });
   it("sem produto publicado avisa", async () => {
     sessao(null);

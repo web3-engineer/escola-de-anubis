@@ -15,7 +15,7 @@ export default async function Afiliados() {
   let acao;
   if (!afiliado) {
     acao = estado.aberto ? (
-      <BotaoLink href="/afiliados/cadastro" className="w-full py-4! text-[1rem]! tracking-[0.22em]! uppercase">
+      <BotaoLink href="/afiliados/cadastro" className="w-full py-4! text-center text-[clamp(0.85rem,4vw,1rem)]! tracking-[0.18em]! uppercase">
         Tornar-se afiliado
       </BotaoLink>
     ) : (

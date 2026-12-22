@@ -42,7 +42,7 @@ export async function salvarConfigAfiliados(_: EstadoForm, form: FormData): Prom
 export async function testarConexao(): Promise<{ ok: string } | { erro: string }> {
   const s = await exigirAdmin();
   const cred = credenciaisShopee();
-  if (!cred) return { erro: "As credenciais da Shopee não estão na Vercel." };
+  if (!cred) return { erro: "As credenciais da Shopee não estão no servidor." };
   const { data: produto, error } = await s.supabase
     .from("loja_produtos")
     .select("link")
@@ -75,7 +75,7 @@ export async function testarConexao(): Promise<{ ok: string } | { erro: string }
 /** Abre ou fecha o programa para novos cadastros e links. */
 export async function alternarPrograma(abrir: boolean): Promise<{ erro?: string }> {
   const s = await exigirAdmin();
-  if (abrir && !credenciaisShopee()) return { erro: "As credenciais da Shopee não estão na Vercel." };
+  if (abrir && !credenciaisShopee()) return { erro: "As credenciais da Shopee não estão no servidor." };
   const { error } = await s.supabase.rpc("afiliados_abrir", { p_abrir: abrir === true });
   if (error) {
     if (error.message.includes("afiliados_sem_conexao")) return { erro: "Teste a conexão antes de abrir o programa." };

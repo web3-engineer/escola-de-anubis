@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { Logo } from "@/components/marca/Logo";
 import { registrarClique } from "@/lib/afiliados/cliques";
 import { carregarLinkPublico } from "@/lib/afiliados/publico";
+import { portaAberta } from "@/lib/rito/porta";
 
 const SEM_INDICE = { index: false, follow: false } as const;
 
@@ -65,8 +66,8 @@ export default async function LinkDoAfiliado({ params }: PageProps<"/a/[codigo]/
           <p className="mt-2 font-leitura text-[1.05rem] text-pergaminho/80">O link que você recebeu levava a um produto que saiu da Loja da Escola.</p>
         </div>
       )}
-      <p className="mt-8 text-[0.85rem] text-cinza">Escola fechada, por convite.</p>
-      <p className="mt-2 max-w-xs text-[0.78rem] leading-relaxed text-cinza/80">A compra é feita na Shopee. Preços, disponibilidade e entrega são informados no anúncio.</p>
+      {!portaAberta() && <p className="mt-8 text-[0.85rem] text-cinza">Escola fechada, por convite.</p>}
+      <p className="mt-2 max-w-xs pt-2 text-[0.78rem] leading-relaxed text-cinza/80">A compra é feita na Shopee. Preços, disponibilidade e entrega são informados no anúncio.</p>
     </main>
   );
 }

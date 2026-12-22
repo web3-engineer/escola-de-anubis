@@ -71,7 +71,7 @@ export function BotoesLink({ produtoId, nome }: { produtoId: string; nome: strin
           </button>
         )}
       </div>
-      {estado === "manual" && url && <p className="font-titulo text-sm tracking-[0.04em] break-all text-ouro select-all">{url}</p>}
+      {estado === "manual" && url && <p className="text-sm break-all text-ouro select-all">{url}</p>}
       {erro && <p role="alert" className="border-l-2 border-brasa pl-3 text-[0.9rem] text-[#e9a297]">{erro}</p>}
     </div>
   );

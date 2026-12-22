@@ -35,14 +35,14 @@ export default async function AdminAfiliados() {
   const buscas = (buscasR.data ?? []) as Busca[];
   const resumo = (resumoR.data ?? []) as Resumo[];
   const impedimento = !credenciais
-    ? "Para abrir, coloque SHOPEE_APP_ID e SHOPEE_SECRET na Vercel e publique de novo."
+    ? "Para abrir, coloque SHOPEE_APP_ID e SHOPEE_SECRET no servidor e publique de novo."
     : !conexaoEm
       ? "Para abrir, teste a conexão com a Shopee primeiro."
       : null;
   const situacaoPrograma = estado.aberto
     ? credenciais
       ? "Aberto: membros podem entrar e gerar links."
-      : "Marcado como aberto, mas fechado para os membros porque faltam as credenciais da Shopee na Vercel."
+      : "Marcado como aberto, mas fechado para os membros porque faltam as credenciais da Shopee no servidor."
     : "Fechado: ninguém novo entra e os links não são gerados. Quem já é afiliado vê os resultados.";
 
   return (
@@ -68,7 +68,7 @@ export default async function AdminAfiliados() {
         <h2 id="af-integracao" className="font-titulo text-xl">Integração com a Shopee</h2>
         <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
           <dt className="text-cinza">Credenciais</dt>
-          <dd className="text-pergaminho">{credenciais ? "Presentes na Vercel" : "Ausentes: coloque SHOPEE_APP_ID e SHOPEE_SECRET na Vercel"}</dd>
+          <dd className="text-pergaminho">{credenciais ? "Presentes no servidor" : "Ausentes: coloque SHOPEE_APP_ID e SHOPEE_SECRET no servidor"}</dd>
           <dt className="text-cinza">Última conexão testada</dt>
           <dd className="text-pergaminho">{conexaoEm ? quando(conexaoEm) : "Nunca"}</dd>
         </dl>

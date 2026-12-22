@@ -13,7 +13,7 @@ export function TopoAfiliados() {
           height={268}
           preload
           sizes="(min-width: 768px) 16rem, 38vw"
-          className="arte-topo -ml-5 h-auto w-[calc(100%+1.25rem)] max-w-none md:ml-0 md:w-full"
+          className="arte-topo arte-topo-lado -ml-5 h-auto w-[calc(100%+1.25rem)] max-w-none md:ml-0 md:w-full"
         />
         <div>
           <h1 className="font-titulo text-[clamp(1.25rem,6.2vw,2.3rem)] leading-tight tracking-[0.16em] text-balance text-pergaminho uppercase">
