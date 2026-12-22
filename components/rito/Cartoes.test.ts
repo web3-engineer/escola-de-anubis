@@ -33,7 +33,7 @@ describe("convite", () => {
   it("quem chega num link vê o limiar; depois, só 18 anos e princípios, e o código vai junto", async () => {
     t = abrirTela(h(RitoConvite, { portaAberta: false, codigoInicial: "ANUBIS-X" }));
     expect(t.el.textContent).toContain("Alguém da casa abriu a porta");
-    await t.tocar(/Iniciar o rito/);
+    await t.tocar(/Iniciar meus estudos/);
     expect(t.titulo()).toBe("Antes de atravessar");
     expect(t.el.querySelector("#codigo")).toBeNull();
     for (const c of t.el.querySelectorAll<HTMLInputElement>("input[type=checkbox]")) act(() => c.click());

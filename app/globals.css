@@ -107,6 +107,24 @@ body::before {
   .surgir { animation: none; opacity: 1; }
 }
 
+/* ── A entrada: do escuro surgem a arte, o nome letra a letra, as portas e o aviso ── */
+/* Sem o "pronto" (arte ou JavaScript demorando), tudo aparece sozinho depois de um prazo. */
+.palco :is(.palco-arte, .palco-letra, .palco-portas, .palco-aviso) { opacity: 0; animation: surgir 1.4s 4s ease-out forwards; }
+.palco-letra { display: inline-block; }
+.palco[data-pronto="true"] .palco-arte { animation: palco-arte 3.4s .2s ease-out forwards; }
+.palco[data-pronto="true"] .palco-letra { animation: palco-letra 1.3s calc(1.7s + var(--i) * 85ms) ease-out forwards; }
+.palco[data-pronto="true"] .palco-portas { animation: surgir 1.4s 3.3s ease-out forwards; }
+.palco[data-pronto="true"] .palco-aviso { animation: surgir 1.4s 3.8s ease-out forwards; }
+@keyframes palco-arte { from { opacity: 0; transform: scale(1.06); } 45% { opacity: .4; } to { opacity: 1; transform: none; } }
+@keyframes palco-letra { from { opacity: 0; filter: blur(7px); transform: translateY(6px); } to { opacity: 1; filter: none; transform: none; } }
+.tela-apaga { animation: surgir .65s ease-in both; }
+.tela-acende { animation: surgir 1.5s ease-in reverse both; }
+.entrada-saudacao { animation: entrada-saudacao 3.1s .3s ease-in-out both; }
+@keyframes entrada-saudacao { 0%, 100% { opacity: 0; } 30%, 72% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .palco :is(.palco-arte, .palco-letra, .palco-portas, .palco-aviso) { opacity: 1; animation: none !important; }
+}
+
 /* ── Árvore de nascimento: acende-se de baixo para cima e a leitura vem em momentos ── */
 .arvore-cena {
   transition: height 1.2s var(--ease-rito);

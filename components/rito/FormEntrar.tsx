@@ -1,21 +1,27 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { depoisDeEntrar } from "@/app/rito/acoes";
 import { BotaoDigital } from "@/components/rito/BotaoDigital";
+import { Entrando } from "@/components/rito/Chegada";
 import { Botao } from "@/components/ui/Botao";
 import { Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { Painel } from "@/components/ui/Painel";
 import { emailInterno, normalizarCodinome } from "@/lib/rito/credencial";
+import { SESSAO_NAO_ABRIU } from "@/lib/rito/mensagens";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 import { Tracos } from "@/components/rito/Tracos";
 
 /** A senha é conferida no navegador direto com o Supabase: o limite de tentativas vale por quem tenta. */
 export function FormEntrar({ aviso }: { aviso?: string }) {
-  const router = useRouter();
   const [erro, setErro] = useState<string>();
   const [enviando, setEnviando] = useState(false);
+  const [entrou, setEntrou] = useState(false);
+
+  const naoAbriu = () => {
+    setEntrou(false);
+    setEnviando(false);
+    setErro(SESSAO_NAO_ABRIU);
+  };
 
   async function entrar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,8 +36,7 @@ export function FormEntrar({ aviso }: { aviso?: string }) {
       setErro(error.status === 429 ? "Muitas tentativas. Espere alguns minutos e tente de novo." : "Nome ou senha não conferem.");
       return;
     }
-    router.replace(await depoisDeEntrar());
-    router.refresh();
+    setEntrou(true);
   }
 
   return (
@@ -55,6 +60,7 @@ export function FormEntrar({ aviso }: { aviso?: string }) {
             </Botao>
           </div>
         </form>
+        {entrou && <Entrando aoFalhar={naoAbriu} />}
       </Painel>
     </Tracos>
   );
