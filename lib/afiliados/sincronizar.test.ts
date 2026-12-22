@@ -90,4 +90,20 @@ describe("sincronizarVendas", () => {
     expect(r.erro).toBe("limite");
     expect(b.apagou()).toBe(1);
   });
+
+  it("comissão ilegível aparece no erro da busca, sem segurar as outras vendas", async () => {
+    const b = bancoFalso();
+    const ruim = conversao(2);
+    ruim.orders[0].items[0].itemTotalCommission = "";
+    const r = await sincronizarVendas({ banco: b.banco, shopee: shopeeFalsa([conversao(1), ruim]).cliente, agora });
+    expect(b.registros.flat().map((i) => i.conversao_id)).toEqual(["1"]);
+    expect(r).toEqual({ conversoes: 2, itens: 1, erro: "1 venda com comissão ilegível ficou de fora." });
+  });
+
+  it("erro do banco (objeto simples) aparece com a mensagem", async () => {
+    const b = bancoFalso();
+    b.banco.registrar = async () => { throw { message: "tabela travada", code: "55P03" }; };
+    const r = await sincronizarVendas({ banco: b.banco, shopee: shopeeFalsa([conversao(1)]).cliente, agora });
+    expect(r.erro).toBe("tabela travada");
+  });
 });

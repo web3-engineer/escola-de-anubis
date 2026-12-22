@@ -10,6 +10,13 @@ describe("ehRoboDePrevia", () => {
     expect(ehRoboDePrevia(null)).toBe(true);
     expect(ehRoboDePrevia("")).toBe(true);
   });
+  it("deixa passar o navegador de dentro do Telegram, LinkedIn e Pinterest", () => {
+    expect(ehRoboDePrevia("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 Telegram-Android/11.4.2")).toBe(false);
+    expect(ehRoboDePrevia("Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 [LinkedInApp]/9.30")).toBe(false);
+    expect(ehRoboDePrevia("Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 [Pinterest/iOS]")).toBe(false);
+    expect(ehRoboDePrevia("LinkedInBot/1.0")).toBe(true);
+    expect(ehRoboDePrevia("Pinterest/0.2 (+https://www.pinterest.com/bot.html)")).toBe(true);
+  });
   it("deixa passar navegadores, inclusive o do Instagram", () => {
     expect(ehRoboDePrevia("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Instagram 300.0")).toBe(false);
     expect(ehRoboDePrevia("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36")).toBe(false);

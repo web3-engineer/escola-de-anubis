@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import pagina1 from "./__exemplos__/conversoes-pagina1.json";
 import pagina2 from "./__exemplos__/conversoes-pagina2.json";
-import { estadoDoItem, itensDaConversao, lerUtm, paraCentavos } from "./conversao";
+import { estadoDoItem, itensDaConversao, itensDasConversoes, lerUtm, paraCentavos } from "./conversao";
 import type { ConversaoShopee } from "./shopee";
 
 const conv = (j: typeof pagina1, i: number): ConversaoShopee => {
@@ -83,5 +83,37 @@ describe("itensDaConversao", () => {
       motivo: "cancelado",
       comissao_escola_centavos: 1,
     });
+  });
+});
+
+describe("itensDasConversoes", () => {
+  type Item = ConversaoShopee["orders"][number]["items"][number];
+  const item = (extra: Partial<Item> = {}): Item => ({ itemId: "I1", itemName: "Vela", itemTotalCommission: "10.00", refundAmount: "0", fraudStatus: "UNVERIFIED", ...extra });
+  const conversa = (items: Item[], extra: Partial<ConversaoShopee> = {}): ConversaoShopee => ({
+    conversionId: "C1", purchaseTime: 1765000000, utmContent: "ABCDEFGH-JKLMNPQR", totalCommission: "14.00", netCommission: "14.00",
+    orders: [{ orderId: "P1", orderStatus: "COMPLETED", items }], ...extra,
+  });
+
+  it("duas variações do mesmo produto no pedido viram um lançamento com a soma", () => {
+    const { itens, ilegiveis } = itensDasConversoes([conversa([item(), item({ itemTotalCommission: "4.00" })])]);
+    expect(ilegiveis).toBe(0);
+    expect(itens).toHaveLength(1);
+    expect(itens[0]).toMatchObject({ item_id: "I1", estado: "liberada", comissao_escola_centavos: 1400 });
+  });
+  it("a variação barrada sai da soma, e tudo barrado vira cancelada", () => {
+    const parte = itensDasConversoes([conversa([item(), item({ itemTotalCommission: "4.00", fraudStatus: "FRAUD" })])]).itens;
+    expect(parte).toHaveLength(1);
+    expect(parte[0]).toMatchObject({ estado: "liberada", motivo: null, comissao_escola_centavos: 1000 });
+    const tudo = itensDasConversoes([conversa([item({ fraudStatus: "FRAUD" }), item({ itemTotalCommission: "4.00", fraudStatus: "FRAUD" })])]).itens;
+    expect(tudo[0]).toMatchObject({ estado: "cancelada", motivo: "fraude", comissao_escola_centavos: 1400 });
+  });
+  it("a mesma conversão repetida entre páginas conta uma vez; dividida entre páginas, soma", () => {
+    expect(itensDasConversoes([conversa([item()]), conversa([item()])]).itens).toMatchObject([{ comissao_escola_centavos: 1000 }]);
+    expect(itensDasConversoes([conversa([item()]), conversa([item({ itemTotalCommission: "4.00" })])]).itens).toMatchObject([{ comissao_escola_centavos: 1400 }]);
+  });
+  it("comissão ilegível não vira zero: o lançamento fica de fora e é contado", () => {
+    expect(itensDasConversoes([conversa([item({ itemTotalCommission: "" })])])).toEqual({ itens: [], ilegiveis: 1 });
+    expect(itensDasConversoes([conversa([item(), item({ itemTotalCommission: "1,5" })])])).toEqual({ itens: [], ilegiveis: 1 });
+    expect(itensDasConversoes([conversa([item()], { netCommission: "" })])).toEqual({ itens: [], ilegiveis: 1 });
   });
 });

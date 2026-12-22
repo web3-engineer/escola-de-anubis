@@ -7,7 +7,7 @@ export const metadata = { title: "Admin · Pagamentos de afiliados" };
 
 type Linha = {
   afiliado_id: string; codinome: string | null; nome_completo: string | null; cpf: string | null;
-  pix_tipo: string | null; pix_chave: string | null; valor_centavos: number; motivo: string;
+  pix_tipo: string | null; pix_chave: string | null; valor_centavos: number; motivo: string; pagamentos: number;
 };
 
 export default async function AdminPagamentosAfiliados() {
@@ -23,6 +23,7 @@ export default async function AdminPagamentosAfiliados() {
     pixChave: l.pix_chave,
     valor: Number(l.valor_centavos),
     motivo: l.motivo,
+    pagamentos: Number(l.pagamentos),
   }));
   return (
     <div className="space-y-6">

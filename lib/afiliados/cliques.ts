@@ -3,7 +3,8 @@ import { createHmac } from "node:crypto";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { dataEmSaoPaulo } from "@/lib/templo/dia";
 
-const ROBO = /bot|crawler|spider|preview|facebookexternalhit|facebot|whatsapp|telegram|slack|discord|linkedin|pinterest|skypeuri|embedly|iframely|vkshare|headless/i;
+// Telegram, LinkedIn e Pinterest só pelo "bot" do nome: o navegador de dentro desses apps também os cita, e é gente.
+const ROBO = /bot|crawler|spider|preview|facebookexternalhit|facebot|whatsapp|slack|discord|skypeuri|embedly|iframely|vkshare|headless/i;
 
 /** Robôs que montam a prévia do link nos apps de conversa não contam como clique. */
 export function ehRoboDePrevia(ua: string | null): boolean {

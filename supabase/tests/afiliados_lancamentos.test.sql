@@ -228,7 +228,7 @@ select pg_temp.venda('P1', 'V-P1', 100);
 update public.afiliados_vendas set pagamento_id = null where conversao_id = 'V-P1';
 insert into public.afiliados_vendas (afiliado_id, conversao_id, pedido_id, item_id, compra_em, estado, porcentagem,
                                      comissao_escola_centavos, comissao_centavos)
-values (pg_temp.id('P3'), 'V-P3', 'P-V-P3', 'I-V-P3', now() - interval '6 years', 'a_confirmar', 50, 200, 100);
+values (pg_temp.id('P3'), 'V-P3', 'P-V-P3', 'I-V-P3', now() - interval '10 days', 'a_confirmar', 50, 200, 100);
 set local role service_role;
 select is(public.afiliados_apagar_dados_vencidos(), 1, 'só um cadastro venceu');
 reset role;
@@ -236,7 +236,7 @@ select is((select coalesce(nome_completo, '') || coalesce(cpf, '') || coalesce(p
             where id = pg_temp.id('P1')), '', 'nome, CPF e Pix de P1 foram apagados');
 select is((select count(*)::int from public.afiliados_vendas where afiliado_id = pg_temp.id('P1')), 1, 'as vendas de P1 ficam');
 select is((select count(*)::int from public.afiliados where id in (pg_temp.id('P2'), pg_temp.id('P3')) and cpf is not null), 2,
-  'quem recebeu há 4 anos e quem tem venda a confirmar ficam');
+  'quem recebeu há 4 anos e quem tem venda recente a confirmar ficam');
 
 -- ───────── Programa fechado: compra não credita ─────────
 update public.afiliados_periodos set fim = now() where tipo = 'abertura' and fim is null;

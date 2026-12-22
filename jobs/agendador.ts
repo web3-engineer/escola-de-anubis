@@ -1,4 +1,5 @@
 import { iniciarAgendador, rodarTarefas, umaVezPorDia, type Tarefa } from "../lib/avisos/agendador.ts";
+import { linksAfiliados } from "./afiliados-links.ts";
 import { vendasAfiliados } from "./afiliados-vendas.ts";
 import { sugestoesLoja } from "./avisos-loja.ts";
 import { lembretesRitual } from "./lembretes-ritual.ts";
@@ -7,6 +8,7 @@ import { lembretesRitual } from "./lembretes-ritual.ts";
 const tarefas: Tarefa[] = [
   { nome: "lembretes-ritual", executar: lembretesRitual },
   { nome: "sugestoes-loja", executar: sugestoesLoja },
+  { nome: "links-afiliados", executar: linksAfiliados },
   { nome: "vendas-afiliados", executar: umaVezPorDia(7, vendasAfiliados) }, // 4h de Brasília; por último: é a mais demorada
 ];
 

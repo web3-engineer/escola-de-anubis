@@ -4,6 +4,7 @@ import { VoltarAfiliados } from "@/components/afiliados/Voltar";
 import { TopoPagina } from "@/components/ui/TopoPagina";
 import { exigirPrograma, podeGerarLinks } from "@/lib/afiliados/estado";
 import { VERSAO_TERMOS } from "@/lib/afiliados/termos";
+import { ehLinkShopee } from "@/lib/afiliados/urlProduto";
 import { COLUNAS_PRODUTO, type LinhaProduto } from "@/lib/loja/produto";
 
 export const metadata = { title: "Produtos físicos · Afiliados" };
@@ -12,7 +13,7 @@ export default async function ProdutosAfiliados() {
   const { s, estado, afiliado } = await exigirPrograma();
   const pode = podeGerarLinks(estado, afiliado, s.perfil.suspenso);
   const { data } = await s.supabase.from("loja_produtos").select(COLUNAS_PRODUTO).eq("publicado", true).order("ordem").order("criado_em");
-  const produtos = ((data ?? []) as LinhaProduto[]).filter((p) => p.imagens.length > 0);
+  const produtos = ((data ?? []) as LinhaProduto[]).filter((p) => p.imagens.length > 0 && ehLinkShopee(p.link));
 
   let motivo = null;
   if (!pode) {

@@ -92,15 +92,11 @@ select is((select ref from public.afiliado_link('00000000-0000-0000-0000-0000000
 select throws_ok($$ select * from public.afiliado_link('00000000-0000-0000-0000-0000000000c2'::uuid) $$,
   'P0001', 'afiliado_link_recusado', 'produto não publicado não tem link');
 
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
-select public.afiliado_link_salvar((select ref from link_a), 'https://s.shopee.com.br/deB');
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
-select is((select l.link_curto from public.afiliados_links l where l.ref = (select ref from link_a)), null,
-  'B não grava no link de A');
-select public.afiliado_link_salvar((select ref from link_a), 'https://s.shopee.com.br/deA');
-select public.afiliado_link_salvar((select ref from link_a), 'https://s.shopee.com.br/outro');
-select is((select l.link_curto from public.afiliados_links l where l.ref = (select ref from link_a)), 'https://s.shopee.com.br/deA',
-  'A grava uma vez e a segunda não troca');
+select throws_ok($$ select public.afiliado_link_salvar((select ref from link_a), 'https://s.shopee.com.br/deA', 'x') $$, '42501', null,
+  'nem o dono grava o próprio link curto');
+select throws_ok($$ update public.afiliados_links set link_curto = 'https://s.shopee.com.br/deA' $$, '42501', null,
+  'nem direto na tabela');
 
 -- ───────── Suspensão ─────────
 reset role;

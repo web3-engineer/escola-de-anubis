@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolverUrlProduto, urlCanonica } from "./urlProduto";
+import { ehLinkShopee, resolverUrlProduto, urlCanonica } from "./urlProduto";
 
 describe("urlCanonica", () => {
   it("reconhece os dois formatos de produto", () => {
@@ -33,6 +33,10 @@ describe("resolverUrlProduto", () => {
     const f = redirecionador(["https://s.shopee.com.br/abc", "https://shopee.com.br/Incenso-i.123.456?a=1"]);
     expect(await resolverUrlProduto("https://s.shopee.com.br/abc", f)).toBe("https://shopee.com.br/product/123/456");
   });
+  it("reconhece o destino real dos links da Loja (/opaanlp/)", async () => {
+    const f = redirecionador(["https://s.shopee.com.br/9AQRzfMDCm", "https://shopee.com.br/opaanlp/1122981052/23693612773?utm_medium=affiliates"]);
+    expect(await resolverUrlProduto("https://s.shopee.com.br/9AQRzfMDCm", f)).toBe("https://shopee.com.br/product/1122981052/23693612773");
+  });
   it("aguenta três saltos", async () => {
     const f = redirecionador([
       "https://s.shopee.com.br/abc",
@@ -57,5 +61,16 @@ describe("resolverUrlProduto", () => {
       throw new Error("rede");
     }) as unknown as typeof fetch;
     expect(await resolverUrlProduto("https://s.shopee.com.br/abc", f)).toBeNull();
+  });
+});
+
+describe("ehLinkShopee", () => {
+  it("só endereços https da Shopee do Brasil", () => {
+    expect(ehLinkShopee("https://s.shopee.com.br/abc")).toBe(true);
+    expect(ehLinkShopee("https://shopee.com.br/x-i.1.2")).toBe(true);
+    expect(ehLinkShopee("https://shopee.com.br.golpe.com/x")).toBe(false);
+    expect(ehLinkShopee("http://shopee.com.br/x")).toBe(false);
+    expect(ehLinkShopee("https://outra.com.br/livro")).toBe(false);
+    expect(ehLinkShopee("nada")).toBe(false);
   });
 });

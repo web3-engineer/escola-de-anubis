@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { itensDaConversao, type ItemLancamento } from "./conversao";
+import { itensDasConversoes, type ItemLancamento } from "./conversao";
+import { mensagemDe } from "./erro";
 import type { ClienteShopee, ConversaoShopee } from "./shopee";
 
 export type ResultadoBusca = { conversoes: number; itens: number; erro?: string };
@@ -59,11 +60,12 @@ export async function sincronizarVendas(d: { banco: BancoBusca; shopee: ClienteS
       try {
         // Todas as páginas antes de gravar: o scrollId da Shopee vence em 30 segundos.
         const conversoes: ConversaoShopee[] = await shopee.conversoes(new Date(agora.getTime() - JANELA_DIAS * 86400000), agora);
-        const itens = conversoes.flatMap(itensDaConversao);
+        const { itens, ilegiveis } = itensDasConversoes(conversoes);
         for (let i = 0; i < itens.length; i += LOTE) await banco.registrar(itens.slice(i, i + LOTE));
         resultado = { conversoes: conversoes.length, itens: itens.length };
+        if (ilegiveis) resultado.erro = ilegiveis === 1 ? "1 venda com comissão ilegível ficou de fora." : `${ilegiveis} vendas com comissão ilegível ficaram de fora.`;
       } catch (e) {
-        resultado = { conversoes: 0, itens: 0, erro: e instanceof Error ? e.message : String(e) };
+        resultado = { conversoes: 0, itens: 0, erro: mensagemDe(e) };
       }
     }
     await banco.terminar(id, resultado);

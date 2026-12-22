@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { exigirAdmin } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { mensagemDe } from "./erro";
 import { reaisParaCentavos } from "./formato";
 import { criarClienteShopee, credenciaisShopee, ErroShopee } from "./shopee";
 import { resolverUrlProduto } from "./urlProduto";
@@ -12,8 +13,6 @@ const FALHA = "Não foi possível concluir agora. Tente de novo em instantes.";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Teto do mínimo para pagar, igual ao do banco (R$ 100.000,00). */
 const MINIMO_MAXIMO = 10_000_000;
-
-const mensagemDe = (e: unknown) => (e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : String(e));
 
 function revalidar() {
   revalidatePath("/admin/afiliados");
@@ -45,18 +44,20 @@ export async function testarConexao(): Promise<{ ok: string } | { erro: string }
   if (!cred) return { erro: "As credenciais da Shopee não estão no servidor." };
   const { data: produto, error } = await s.supabase
     .from("loja_produtos")
-    .select("link")
+    .select("nome, link")
     .eq("publicado", true)
+    .like("link", "https://%shopee.com.br/%")
     .order("ordem")
     .limit(1)
-    .maybeSingle<{ link: string }>();
+    .maybeSingle<{ nome: string; link: string }>();
   if (error) {
     console.error("Falha ao ler produto para o teste:", error.message);
     return { erro: FALHA };
   }
-  if (!produto) return { erro: "Publique ao menos um produto na Loja para testar." };
+  if (!produto) return { erro: "Publique ao menos um produto da Shopee na Loja para testar." };
   try {
-    const origem = (await resolverUrlProduto(produto.link)) ?? produto.link;
+    const origem = await resolverUrlProduto(produto.link);
+    if (!origem) return { erro: `O link do produto “${produto.nome}” não abriu uma página de produto na Shopee. Confira o link dele na Loja e tente de novo.` };
     await criarClienteShopee(cred).gerarLinkCurto(origem, ["ESCOLATESTE"]);
   } catch (e) {
     if (e instanceof ErroShopee) return { erro: `A Shopee recusou: ${e.message}` };
@@ -86,16 +87,22 @@ export async function alternarPrograma(abrir: boolean): Promise<{ erro?: string 
   return {};
 }
 
-/** Registra um pagamento feito pelo banco. O valor precisa ser o saldo exato mostrado na lista. */
-export async function marcarComoPago(afiliadoId: string, valorCentavos: number): Promise<{ erro?: string }> {
+/**
+ * Registra um pagamento feito pelo banco. O valor precisa ser o saldo exato mostrado na lista; se o saldo mudou depois
+ * do Pix, `jaEnviado` registra o valor que saiu e deixa a diferença para o próximo saldo. `pagamentos` é a contagem da lista.
+ */
+export async function marcarComoPago(afiliadoId: string, valorCentavos: number, pagamentos: number, jaEnviado = false): Promise<{ erro?: string; mudou?: true }> {
   const s = await exigirAdmin();
-  if (typeof afiliadoId !== "string" || !UUID.test(afiliadoId) || !Number.isSafeInteger(valorCentavos) || valorCentavos <= 0) {
+  if (typeof afiliadoId !== "string" || !UUID.test(afiliadoId) || !Number.isSafeInteger(valorCentavos) || valorCentavos <= 0 || !Number.isSafeInteger(pagamentos) || pagamentos < 0) {
     return { erro: FALHA };
   }
-  const { error } = await s.supabase.rpc("afiliados_marcar_pago", { p_afiliado: afiliadoId, p_valor: valorCentavos });
+  const { error } = await s.supabase.rpc("afiliados_marcar_pago", { p_afiliado: afiliadoId, p_valor: valorCentavos, p_pagamentos: pagamentos, p_ja_enviado: jaEnviado === true });
   if (error) {
     if (error.message.includes("afiliados_valor_mudou")) {
-      return { erro: "O saldo mudou desde que a lista foi aberta. Recarregue a página e confira o valor." };
+      return { erro: "O saldo mudou desde que a lista foi aberta. Nada foi registrado.", mudou: true };
+    }
+    if (error.message.includes("afiliados_ja_registrado")) {
+      return { erro: "Já existe um pagamento registrado depois que esta lista foi aberta. Recarregue a página." };
     }
     console.error("Falha ao marcar pagamento:", error.message);
     return { erro: FALHA };

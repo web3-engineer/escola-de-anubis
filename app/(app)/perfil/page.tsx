@@ -85,7 +85,7 @@ export default async function Perfil() {
 
       <Painel className="border-brasa/40">
         <h2 className="mb-2 font-titulo text-[1.1rem] text-brasa">Apagar conta</h2>
-        <ApagarConta afiliado={(afiliado ?? 0) > 0} />
+        <ApagarConta afiliado={(afiliado ?? 0) > 0} suspenso={s.perfil.suspenso} />
       </Painel>
     </div>
   );

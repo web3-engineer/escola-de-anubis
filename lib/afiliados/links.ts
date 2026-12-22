@@ -3,9 +3,12 @@
 import { headers } from "next/headers";
 import { origemDe } from "@/lib/origem";
 import { exigirMembro } from "@/lib/sessao";
+import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { mensagemDe } from "./erro";
 import { lerEstadoPrograma, lerMeuAfiliado, podeGerarLinks } from "./estado";
+import { bancoLinks, gerarESalvarLink } from "./linkCurto";
 import { criarClienteShopee, credenciaisShopee } from "./shopee";
-import { resolverUrlProduto } from "./urlProduto";
+import { ehLinkShopee } from "./urlProduto";
 
 const FALHA = "Não foi possível gerar o link agora. Tente de novo em instantes.";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,14 +29,13 @@ export async function gerarLinkAfiliado(produtoId: string): Promise<{ url: strin
     if (!link.link_curto) {
       const { data: produto, error: erroProduto } = await s.supabase.from("loja_produtos").select("link").eq("id", produtoId).single<{ link: string }>();
       if (erroProduto || !produto) throw erroProduto ?? new Error("produto sumiu");
-      const origem = (await resolverUrlProduto(produto.link)) ?? produto.link;
-      const curto = await criarClienteShopee(cred).gerarLinkCurto(origem, [link.codigo, link.ref]);
-      const salvo = await s.supabase.rpc("afiliado_link_salvar", { p_ref: link.ref, p_link_curto: curto });
-      if (salvo.error) throw salvo.error;
+      if (!ehLinkShopee(produto.link)) return { erro: "Este produto não é vendido na Shopee e não tem link de afiliado." };
+      // O código e a ref vieram da sessão do membro; a gravação é do servidor, com o endereço que a Shopee devolveu.
+      await gerarESalvarLink({ banco: bancoLinks(criarClienteAdmin()), shopee: criarClienteShopee(cred) }, { ...link, produtoLink: produto.link });
     }
     return { url: `${origemDe(await headers())}/a/${link.codigo}/${link.ref}` };
   } catch (e) {
-    console.error("Falha ao gerar link de afiliado:", e instanceof Error ? e.message : String(e));
+    console.error("Falha ao gerar link de afiliado:", mensagemDe(e));
     return { erro: FALHA };
   }
 }
