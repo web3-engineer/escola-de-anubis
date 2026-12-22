@@ -2,6 +2,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(53);
 
+-- Começa sem dados do programa, mesmo num banco local já usado (o rollback do fim devolve tudo).
+truncate public.afiliados, public.afiliados_periodos cascade;
+delete from public.config where chave like 'afiliados\_%';
+
 -- A ativo, B saiu, C ativo, S suspenso, N ativo com saldo negativo, F admin
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@t.dev', '{}'),
