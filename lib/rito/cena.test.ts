@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { acender, DURACAO_ABERTURA, MARCO, PONTAS, quadroDaAbertura, repouso, roda } from "./cena";
+import { acender, DURACAO_ABERTURA, DURACAO_ENTRADA, MARCO, PONTAS, quadroDaAbertura, quadroDaEntrada, repouso, roda } from "./cena";
 import { GLIFOS } from "./glifos";
 
 it("a abertura começa vazia, enche a tela e termina igual à roda dos cartões, sem chuva", () => {
@@ -9,6 +9,11 @@ it("a abertura começa vazia, enche a tela e termina igual à roda dos cartões,
   expect(fim).toMatchObject({ chuva: 0, traco: 1, fim: true });
   expect(fim.alfa).toBeCloseTo(repouso(375, 812).alfa);
   expect(fim.escala).toBeCloseTo(repouso(375, 812).escala);
+});
+it("a entrada de quem já é da casa é mais curta, mostra a roda inteira e termina no escuro", () => {
+  expect(DURACAO_ENTRADA).toBeLessThan(DURACAO_ABERTURA);
+  expect(quadroDaEntrada(2.4, 375, 812)).toMatchObject({ traco: 1, alfa: 1, fim: false });
+  expect(quadroDaEntrada(DURACAO_ENTRADA, 375, 812)).toMatchObject({ chuva: 0, alfa: 0, fim: true });
 });
 it("as pontas acesas nunca passam de sete nem recuam ao longo do rito", () => {
   acender(99);

@@ -44,6 +44,13 @@ export function quadroDaAbertura(s: number, w: number, h: number) {
   };
 }
 
+/** A entrada de quem já é da casa: a mesma cena, mais curta, que termina no escuro de onde a página de dentro se acende. */
+export const DURACAO_ENTRADA = 3.6;
+export function quadroDaEntrada(s: number, w: number, h: number) {
+  const q = quadroDaAbertura((s * DURACAO_ABERTURA) / DURACAO_ENTRADA, w, h);
+  return { ...q, alfa: q.alfa * (1 - suave(limitar((s - DURACAO_ENTRADA + 0.9) / 0.8))) };
+}
+
 export type Cores = { ouro: string; claro: string; apagado: string };
 /** As cores do tema atual (claro ou escuro), lidas do CSS. */
 export function lerCores(): Cores {

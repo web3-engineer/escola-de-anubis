@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { ajustar, criarChuva, desenharRoda, lerCores, quadroDaAbertura, roda } from "@/lib/rito/cena";
+import { ajustar, criarChuva, desenharRoda, lerCores, quadroDaAbertura, quadroDaEntrada, roda } from "@/lib/rito/cena";
 
 /**
  * A abertura do rito em tela cheia: chuva de hieróglifos e a roda que se desenha. Chama `aoTerminar` uma vez, no fim ou em
  * "Pular" (ou Esc). Quem a usa não a monta para quem pede menos movimento.
+ * `entrada`: a versão curta, para quem já é da casa e acabou de entrar.
  */
-export function Abertura({ aoTerminar }: { aoTerminar: () => void }) {
+export function Abertura({ aoTerminar, entrada = false }: { aoTerminar: () => void; entrada?: boolean }) {
   const chuvaRef = useRef<HTMLCanvasElement>(null);
   const rodaRef = useRef<HTMLCanvasElement>(null);
   const pularRef = useRef<HTMLButtonElement>(null);
@@ -59,7 +60,7 @@ export function Abertura({ aoTerminar }: { aoTerminar: () => void }) {
         const dt = Math.min(0.25, (t - (anterior ?? t)) / 1000);
         anterior = t;
         s += dt;
-        const q = quadroDaAbertura(s, w, h);
+        const q = (entrada ? quadroDaEntrada : quadroDaAbertura)(s, w, h);
         roda.giro += dt * q.giro;
         chover(chuva, dt, q.chuva, cores);
         desenharRoda(desenho, w, h, cores, q);
@@ -75,13 +76,16 @@ export function Abertura({ aoTerminar }: { aoTerminar: () => void }) {
       window.removeEventListener("keydown", tecla);
       document.body.style.overflow = rolagem;
     };
-  }, []);
+  }, [entrada]);
 
   // No <body>, para cobrir tudo: rodapé, botão de tema, avisos.
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="O rito está se abrindo" className="rito-abertura fixed inset-0 z-[100] bg-noite">
+    <div role="dialog" aria-modal="true" aria-label={entrada ? "A Escola está se abrindo" : "O rito está se abrindo"} className="rito-abertura fixed inset-0 z-[100] bg-noite">
       <canvas ref={chuvaRef} aria-hidden className="absolute inset-0 h-full w-full" />
       <canvas ref={rodaRef} aria-hidden className="absolute inset-0 h-full w-full" />
+      {entrada && (
+        <p className="entrada-saudacao absolute inset-x-6 bottom-[16dvh] text-center font-titulo text-[1.35rem] tracking-[0.06em] text-ouro">Que bom ter você de volta</p>
+      )}
       <button
         ref={pularRef}
         type="button"

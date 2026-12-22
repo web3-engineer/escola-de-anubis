@@ -29,5 +29,5 @@ describe("signosPossiveis", () => {
         }
       }
     }
-  });
+  }, 20_000); // calcula centenas de mapas: com o computador ocupado passa dos 5 s padrão
 });

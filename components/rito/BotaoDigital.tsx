@@ -1,20 +1,26 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { depoisDeEntrar } from "@/app/rito/acoes";
+import { Entrando } from "@/components/rito/Chegada";
 import { Botao } from "@/components/ui/Botao";
 import { Erro } from "@/components/ui/Campo";
 import { foiCancelamento, useDigitalDisponivel } from "@/lib/rito/digital";
+import { SESSAO_NAO_ABRIU } from "@/lib/rito/mensagens";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 
 /** Entrar com a digital deste aparelho. Some onde não há suporte; cancelar o pedido do sistema não é erro. */
 export function BotaoDigital() {
-  const router = useRouter();
   const disponivel = useDigitalDisponivel();
   const [erro, setErro] = useState<string>();
   const [enviando, setEnviando] = useState(false);
+  const [entrou, setEntrou] = useState(false);
   if (!disponivel) return null;
+
+  const naoAbriu = () => {
+    setEntrou(false);
+    setEnviando(false);
+    setErro(SESSAO_NAO_ABRIU);
+  };
 
   async function entrar() {
     setErro(undefined);
@@ -26,8 +32,7 @@ export function BotaoDigital() {
         setEnviando(false);
         return;
       }
-      router.replace(await depoisDeEntrar());
-      router.refresh();
+      setEntrou(true);
     } catch (e) {
       if (!foiCancelamento(e)) setErro("Não consegui entrar com a digital. Use o nome e a senha.");
       setEnviando(false);
@@ -40,6 +45,7 @@ export function BotaoDigital() {
         {enviando ? "Aguardando…" : "Entrar com a digital"}
       </Botao>
       <Erro>{erro}</Erro>
+      {entrou && <Entrando aoFalhar={naoAbriu} />}
     </div>
   );
 }

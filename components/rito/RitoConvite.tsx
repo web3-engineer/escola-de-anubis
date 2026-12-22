@@ -7,6 +7,7 @@ import { Abertura } from "@/components/rito/Abertura";
 import { Cartao } from "@/components/rito/Cartao";
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
 import { paraForm, useEnvio } from "@/components/rito/useEnvio";
+import { Aviso18 } from "@/components/ui/Aviso18";
 import { Entrada, Rotulo } from "@/components/ui/Campo";
 import { MARCO } from "@/lib/rito/cena";
 import { cruzarLimiar, useLimiar } from "@/lib/rito/limiar";
@@ -27,12 +28,13 @@ export function RitoConvite(p: Props) {
         titulo="Escola de Anúbis"
         ajuda={p.codigoInicial ? "Alguém da casa abriu a porta para você. Atravesse quando estiver pronto." : "Atravesse quando estiver pronto."}
         acesas={0}
-        rotulo="Iniciar o rito"
+        rotulo="Iniciar meus estudos"
         aoSeguir={() => (calmo ? cruzarLimiar() : setAbrindo(true))}
       >
-        <p className="text-center">
+        <Aviso18 />
+        <p className="mt-5 text-center">
           <Link href="/rito/entrar" className="text-sm text-pergaminho/80 underline underline-offset-4 hover:text-ouro">
-            Já sou da Escola: entrar
+            Já sou aluno
           </Link>
         </p>
       </Cartao>
@@ -84,7 +86,7 @@ function Cartoes({ portaAberta, codigoInicial }: Props) {
       <div className="space-y-4 font-leitura text-lg text-pergaminho/95">
         <label className={caixa}>
           <input type="checkbox" checked={maior18} onChange={(e) => setMaior18(e.target.checked)} className="mt-1.5 size-4 shrink-0 accent-[var(--color-brasa)]" />
-          <span>Tenho 18 anos ou mais.</span>
+          <strong className="text-pergaminho">Tenho 18 anos ou mais.</strong>
         </label>
         <label className={caixa}>
           <input type="checkbox" checked={termos} onChange={(e) => setTermos(e.target.checked)} className="mt-1.5 size-4 shrink-0 accent-[var(--color-brasa)]" />

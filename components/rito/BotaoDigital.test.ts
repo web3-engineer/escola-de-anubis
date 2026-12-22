@@ -5,9 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const entrarComDigital = vi.fn();
 const replace = vi.fn();
-vi.mock("@/app/rito/acoes", () => ({ depoisDeEntrar: async () => "/templo" }));
+const destino = vi.fn();
+vi.mock("@/app/rito/acoes", () => ({ depoisDeEntrar: () => destino() }));
 vi.mock("@/lib/supabase/navegador", () => ({ criarClienteNavegador: () => ({ auth: { signInWithPasskey: entrarComDigital } }) }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, prefetch: vi.fn(), refresh: vi.fn() }) }));
 
 import { BotaoDigital } from "./BotaoDigital";
 
@@ -23,6 +24,9 @@ function montar() {
 }
 beforeEach(() => {
   vi.clearAllMocks();
+  destino.mockResolvedValue("/templo");
+  // Menos movimento: a animação não roda no jsdom, e a pessoa segue direto.
+  window.matchMedia = (() => ({ matches: true, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
   vi.stubEnv("NEXT_PUBLIC_PASSKEY", "1");
   vi.stubGlobal("PublicKeyCredential", class {});
 });
@@ -63,4 +67,22 @@ it("entra e segue para o destino", async () => {
   montar();
   await act(async () => botao()!.click());
   expect(replace).toHaveBeenCalledWith("/templo");
+});
+
+it("se a resposta do destino se perder, segue para a página inicial, que sabe para onde mandar", async () => {
+  entrarComDigital.mockResolvedValue({ data: { session: {} }, error: null });
+  destino.mockRejectedValue(new Error("rede"));
+  montar();
+  await act(async () => botao()!.click());
+  expect(replace).toHaveBeenCalledWith("/");
+});
+
+it("se o servidor não reconhecer a sessão, a tela volta com o motivo e dá para tentar de novo", async () => {
+  entrarComDigital.mockResolvedValue({ data: { session: {} }, error: null });
+  destino.mockResolvedValue("/rito/entrar");
+  montar();
+  await act(async () => botao()!.click());
+  expect(replace).not.toHaveBeenCalled();
+  expect(el.querySelector("[role=alert]")?.textContent).toBe("Não consegui abrir a sua sessão agora. Tente de novo.");
+  expect(botao()!.disabled).toBe(false);
 });

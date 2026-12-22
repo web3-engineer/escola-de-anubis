@@ -4,6 +4,7 @@ import { InicializarAvisos } from "@/components/avisos/InicializarAvisos";
 import { CadernoProvider } from "@/components/caderno/CadernoProvider";
 import { Lapis } from "@/components/caderno/Lapis";
 import { CuidarInstalacao } from "@/components/pwa/CuidarInstalacao";
+import { VeuDaChegada } from "@/components/rito/Chegada";
 import { TransicaoPagina } from "@/components/transicao/TransicaoPagina";
 import { Cabecalho } from "@/components/nav/Cabecalho";
 import { IconeBusca } from "@/components/nav/icones";
@@ -17,6 +18,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
   return (
     <CadernoProvider dono={s.user.id}>
+      <VeuDaChegada />
       <InicializarAvisos />
       <CuidarInstalacao dono={s.user.id} />
       <AtualizarVideos />

@@ -111,7 +111,7 @@ Para fechar: apague o valor de `PORTA_ABERTA` no `.env` e publique de novo; o co
 
 ## 4. Primeiro acesso
 
-1. Abra o site → "Já sou da Escola — entrar" → codinome e senha. Você pula o convite.
+1. Abra o site → "Já sou aluno" → codinome e senha. Você pula o convite.
 2. Faça o rito (nascimento + perguntas) para ganhar o seu Selo.
 3. `/admin` → Convites: gere os convites dos primeiros membros. Cada pessoa usa o convite uma vez e escolhe codinome e senha.
 4. Quem esquecer a senha: `/admin` → Membros → "Nova senha", e passe a provisória para a pessoa (ela troca em "Minha conta").
