@@ -35,6 +35,7 @@ export default async function Perfil() {
         <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">Nascimento</h2>
         <p className="mb-4 font-leitura text-lg text-pergaminho/95">Corrigir data, hora ou cidade recalcula o seu Selo.</p>
         <Link href="/rito/nascimento" className="text-ouro underline-offset-4 hover:underline">Editar nascimento</Link>
+        <Link href="/selo/arvore" className="mt-4 block text-sm text-cinza hover:text-pergaminho">Árvore de nascimento</Link>
       </Painel>
 
       <Painel>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ProvaItem } from "@/components/caminho/ProvaItem";
 import { Porta } from "@/components/ornamentos/Porta";
@@ -48,6 +49,7 @@ export default async function Caminho({ searchParams }: PageProps<"/caminho">) {
             <>
               <p className="mt-2 font-titulo text-[1.3rem] text-ouro">A porta {romano(abriu + 1)} se abriu: {capitulo(abriu + 1).nome}</p>
               <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">{capitulo(abriu + 1).tema}</p>
+              <Link href="/selo/arvore" className="mt-3 inline-block text-sm text-cinza underline-offset-4 hover:text-pergaminho hover:underline">Uma luz se acendeu na sua Árvore de nascimento</Link>
             </>
           ) : (
             <p className="mt-2 font-titulo text-[1.3rem] text-ouro">Você atravessou a última porta.</p>

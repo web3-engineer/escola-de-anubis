@@ -107,6 +107,44 @@ body::before {
   .surgir { animation: none; opacity: 1; }
 }
 
+/* ── Árvore de nascimento: acende-se de baixo para cima e a leitura vem em momentos ── */
+.arvore-cena {
+  transition: height 1.2s var(--ease-rito);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 92%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 92%, transparent);
+}
+/* As bordas de cima e de baixo se apagam na cena; as dos lados, em cada camada. */
+.arvore-cena > * {
+  opacity: 0;
+  transition: opacity .9s ease;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+}
+.arvore-cena[data-pronta="true"] > * { opacity: 1; }
+.arvore-luz { opacity: 0; }
+.arvore-traco { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.arvore-onda { opacity: 0; transform-box: fill-box; transform-origin: center; }
+[data-pronta="true"] .arvore-luz { animation: surgir .9s var(--espera, 0s) ease-out forwards; }
+[data-pronta="true"] .arvore-traco { animation: desenhar .9s var(--espera, 0s) var(--ease-rito) forwards; }
+[data-pronta="true"] .arvore-onda { animation: arvore-onda 1.3s var(--espera, 0s) ease-out; }
+.arvore-proxima { animation: arvore-palpitar 3.6s ease-in-out infinite; }
+.arvore-esfera:focus-visible { outline: none; }
+.arvore-esfera:focus-visible circle { stroke-width: 3; stroke-opacity: 1; }
+@keyframes arvore-onda { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+@keyframes arvore-palpitar { 0%, 100% { stroke-opacity: .2; } 50% { stroke-opacity: .75; } }
+/* Os parágrafos de um momento chegam um depois do outro. */
+.arvore-momento > * { opacity: 0; animation: surgir 1.1s ease-out forwards; }
+.arvore-momento > :nth-child(1) { animation-delay: .1s; }
+.arvore-momento > :nth-child(2) { animation-delay: .9s; }
+.arvore-momento > :nth-child(3) { animation-delay: 1.7s; }
+.arvore-momento > :nth-child(n + 4) { animation-delay: 2.4s; }
+@media (prefers-reduced-motion: reduce) {
+  .arvore-cena, .arvore-cena > * { transition: none; }
+  .arvore-luz, .arvore-momento > * { opacity: 1; animation: none !important; }
+  .arvore-traco { stroke-dashoffset: 0; animation: none !important; }
+  .arvore-onda, .arvore-proxima { animation: none !important; }
+}
+
 /* ── Leitor de livros: pergaminho ── */
 :root { --letra: 20px; }
 .pergaminho {
