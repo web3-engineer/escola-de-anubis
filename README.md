@@ -69,11 +69,11 @@ Tudo em Markdown versionado, editável sem mexer em código:
 1. **Revisar a Sala B da Alquimia.** As 3 fichas (`content/alquimia/b/*.md`) estão com `revisado: false` e a sala mostra "em preparação". Depois de ler riscos e aviso legal, troque para `revisado: true`.
 2. **Revisão editorial** das leituras do Selo, dos verbetes (algumas fontes foram citadas de memória: Scholem 1941, Jung 1944, Mead 1906, Recinos 1947) e das 7 perguntas do rito.
 3. **Chave da Anthropic** (`ANTHROPIC_API_KEY`) no servidor. O Oráculo usa `claude-opus-5-5` com busca web; o custo estimado aparece no painel do admin.
-4. **Produção:** passo a passo em [`docs/DEPLOY.md`](docs/DEPLOY.md) (Supabase cloud, Vercel, sua credencial de admin, teste de fumaça).
-5. **Domínio próprio** (começa em `*.vercel.app`).
+4. **Produção:** passo a passo em [`docs/DEPLOY.md`](docs/DEPLOY.md) (Supabase cloud, servidor com Docker, sua credencial de admin, teste de fumaça).
+5. **Domínio:** `escoladeanubis.com.br`, apontado para o servidor (seção 6 do [`docs/DEPLOY.md`](docs/DEPLOY.md)).
 6. **Revisar o Tarô de Anúbis.** As 22 cartas e o dicionário do céu (`content/tarot/`) são rascunho: leia o tom (espelho, tema e prática, nunca previsão) e troque para `revisado: true`.
 7. **Arte das 22 cartas.** Até lá a Mesa mostra um placeholder ornamental. Cada imagem final vai em `public/arte/tarot/<slug>.webp` (o slug é o nome do arquivo da carta sem o número, ex.: `a-torre`) e a carta ganha `arte: true`.
-8. **Lembretes (push):** gerar o par de chaves (`node scripts/gerar-vapid.mjs`), cadastrar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`. O agendador já vem ligado pela Vercel Schedules (`lembretes-ritual` no `vercel.json`): veja a seção 7 de [`docs/DEPLOY.md`](docs/DEPLOY.md).
+8. **Lembretes (push):** gerar o par de chaves (`node scripts/gerar-vapid.mjs`), cadastrar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`. O agendador sobe junto com o site (serviço `agendador` do `docker-compose.yml`): veja a seção 7 de [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Operação
 

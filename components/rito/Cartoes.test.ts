@@ -1,0 +1,178 @@
+// @vitest-environment jsdom
+import { act, createElement as h } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { abrirTela } from "@/test/tela";
+
+const acoes = { validarConvite: vi.fn(), criarCredencial: vi.fn(), salvarNascimento: vi.fn(), salvarRespostas: vi.fn() };
+vi.mock("@/app/rito/acoes", () => ({
+  validarConvite: (...a: unknown[]) => acoes.validarConvite(...a),
+  criarCredencial: (...a: unknown[]) => acoes.criarCredencial(...a),
+  salvarNascimento: (...a: unknown[]) => acoes.salvarNascimento(...a),
+  salvarRespostas: (...a: unknown[]) => acoes.salvarRespostas(...a),
+}));
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn(), replace: vi.fn() }), unstable_rethrow: () => {} }));
+
+import { PERGUNTAS_PADRAO } from "@/lib/desperto/perguntas";
+import { roda } from "@/lib/rito/cena";
+import { cruzarLimiar } from "@/lib/rito/limiar";
+import { RitoConvite } from "./RitoConvite";
+import { RitoCredencial } from "./RitoCredencial";
+import { RitoNascimento } from "./RitoNascimento";
+import { RitoPerguntas } from "./RitoPerguntas";
+
+let t: ReturnType<typeof abrirTela>;
+beforeEach(() => Object.values(acoes).forEach((f) => f.mockReset().mockResolvedValue({})));
+afterEach(() => {
+  t.fechar();
+  vi.useRealTimers();
+});
+
+describe("convite", () => {
+  it("quem chega num link vê o limiar; depois, só 18 anos e princípios, e o código vai junto", async () => {
+    t = abrirTela(h(RitoConvite, { portaAberta: false, codigoInicial: "ANUBIS-X" }));
+    expect(t.el.textContent).toContain("Alguém da casa abriu a porta");
+    await t.tocar(/Iniciar o rito/);
+    expect(t.titulo()).toBe("Antes de atravessar");
+    expect(t.el.querySelector("#codigo")).toBeNull();
+    for (const c of t.el.querySelectorAll<HTMLInputElement>("input[type=checkbox]")) act(() => c.click());
+    await t.tocar(/Atravessar/);
+    expect(Object.fromEntries(acoes.validarConvite.mock.calls[0]![1])).toEqual({ codigo: "ANUBIS-X", maior18: "on", termos: "on" });
+  });
+  it("porta fechada e sem link: pede o código antes, e não segue sem ele", async () => {
+    cruzarLimiar();
+    t = abrirTela(h(RitoConvite, { portaAberta: false, codigoInicial: "" }));
+    expect(t.titulo()).toBe("Quem abriu a porta para você?");
+    await t.tocar(/Continuar/);
+    expect(t.alerta()).toBe("Digite o código do convite.");
+    t.escrever("#codigo", "ANUBIS-Y");
+    await t.tocar(/Continuar/);
+    expect(t.titulo()).toBe("Antes de atravessar");
+  });
+  it("código recusado pelo servidor: volta ao cartão do código com o motivo", async () => {
+    cruzarLimiar();
+    acoes.validarConvite.mockResolvedValue({ erro: "Esse convite expirou.", campo: "codigo" });
+    t = abrirTela(h(RitoConvite, { portaAberta: false, codigoInicial: "ANUBIS-VELHO" }));
+    await t.tocar(/Atravessar/);
+    expect(t.titulo()).toBe("Quem abriu a porta para você?");
+    expect(t.alerta()).toBe("Esse convite expirou.");
+    expect(t.el.querySelector<HTMLInputElement>("#codigo")!.value).toBe("ANUBIS-VELHO");
+  });
+});
+
+describe("credencial", () => {
+  const ateSenha = async () => {
+    t = abrirTela(h(RitoCredencial));
+    t.escrever("#codinome", "Hermes.3am");
+    await t.tocar(/Continuar/);
+  };
+  it("um campo por vez, conferido na hora", async () => {
+    t = abrirTela(h(RitoCredencial));
+    t.escrever("#codinome", "a");
+    await t.tocar(/Continuar/);
+    expect(t.alerta()).toMatch(/pelo menos 3/);
+    expect(t.el.querySelector("#senha")).toBeNull();
+  });
+  it("codinome já usado: volta ao codinome e, ao trocar, a senha digitada continua lá", async () => {
+    acoes.criarCredencial.mockResolvedValue({ erro: "Esse codinome já tem dono. Escolha outro.", campo: "codinome" });
+    await ateSenha();
+    t.escrever("#senha", "segredo-123");
+    t.escrever("#repetir", "segredo-123");
+    await t.tocar(/Continuar/);
+    expect(t.titulo()).toBe("Escolha o seu codinome");
+    expect(t.alerta()).toMatch(/já tem dono/);
+    t.escrever("#codinome", "outro");
+    await t.tocar(/Continuar/);
+    expect(t.el.querySelector<HTMLInputElement>("#senha")!.value).toBe("segredo-123");
+  });
+  it("rede caiu: diz e deixa tentar de novo", async () => {
+    acoes.criarCredencial.mockRejectedValue(new Error("Failed to fetch"));
+    await ateSenha();
+    t.escrever("#senha", "segredo-123");
+    t.escrever("#repetir", "segredo-123");
+    await t.tocar(/Continuar/);
+    expect(t.alerta()).toMatch(/Não consegui falar com a Escola/);
+    expect(t.botao(/Continuar/)!.disabled).toBe(false);
+  });
+});
+
+describe("nascimento", () => {
+  const cidade = { rotulo: "Recife, Pernambuco, Brasil", lat: -8.05, lon: -34.9, fuso: "America/Recife" };
+  it("nome, dia, hora e cidade em cartões separados; sem a hora, avisa o servidor", async () => {
+    t = abrirTela(h(RitoNascimento, { inicial: { nome: "", cidade } }));
+    await t.tocar(/Continuar/);
+    expect(t.alerta()).toMatch(/como quer ser chamado/);
+    t.escrever("#nome", "Iara");
+    await t.tocar(/Continuar/);
+    await t.tocar(/Continuar/);
+    expect(t.alerta()).toMatch(/Escolha o dia/);
+    t.escrever("#data", "2999-01-01");
+    await t.tocar(/Continuar/);
+    expect(t.alerta()).toMatch(/Confira a data/);
+    t.escrever("#data", "1990-03-02");
+    await t.tocar(/Continuar/);
+    await t.tocar(/Não sei a hora/);
+    expect(t.titulo()).toBe("Sob o céu de qual cidade?");
+    await t.tocar(/Continuar/);
+    expect(Object.fromEntries(acoes.salvarNascimento.mock.calls[0]![1])).toEqual({ nome: "Iara", data: "1990-03-02", hora: "", semHora: "on", cidade: cidade.rotulo, lat: "-8.05", lon: "-34.9", fuso: "America/Recife" });
+  });
+  it("quem já tem hora guardada não a perde ao corrigir outro dado", async () => {
+    t = abrirTela(h(RitoNascimento, { refazer: true, inicial: { nome: "Iara", data: "1990-03-02", hora: "14:30", cidade } }));
+    for (let i = 0; i < 3; i++) await t.tocar(/Continuar/);
+    await t.tocar(/Redesenhar meu Selo/);
+    const f = acoes.salvarNascimento.mock.calls[0]![1] as FormData;
+    expect([f.get("hora"), f.get("semHora")]).toEqual(["14:30", null]);
+  });
+});
+
+describe("perguntas", () => {
+  const responder = async (texto: RegExp) => {
+    await t.tocar(texto);
+    act(() => vi.advanceTimersByTime(500));
+  };
+  const responderTodas = async () => {
+    await responder(/Descobrir o que eu vim/);
+    await responder(/Solve et coagula/);
+    await responder(/Verdadeira Vontade/);
+  };
+  it("tocar na resposta leva à próxima, acende a roda e, no fim, revela", async () => {
+    vi.useFakeTimers();
+    t = abrirTela(h(RitoPerguntas, { perguntas: PERGUNTAS_PADRAO }));
+    const antes = roda.acesas;
+    expect(t.titulo()).toBe(PERGUNTAS_PADRAO[0]!.texto);
+    await responderTodas();
+    expect(t.titulo()).toBe("O seu céu está pronto");
+    expect(roda.acesas).toBeGreaterThan(antes);
+    expect(acoes.salvarRespostas).not.toHaveBeenCalled();
+    await t.tocar(/Revelar meu Selo/);
+    expect(acoes.salvarRespostas).toHaveBeenCalledWith([3, 2, 2], expect.any(String));
+  });
+  it("tocar duas vezes na mesma pergunta não pula a seguinte", async () => {
+    vi.useFakeTimers();
+    t = abrirTela(h(RitoPerguntas, { perguntas: PERGUNTAS_PADRAO }));
+    await t.tocar(/Entender os sinais/);
+    await t.tocar(/Encarar algo/);
+    act(() => vi.advanceTimersByTime(2000));
+    expect(t.titulo()).toBe(PERGUNTAS_PADRAO[1]!.texto);
+  });
+  it("perguntas mudaram no admin: recomeça nas novas e diz por quê", async () => {
+    vi.useFakeTimers();
+    acoes.salvarRespostas.mockResolvedValue({ mudaram: true, erro: "As perguntas mudaram agora há pouco. Responda às novas." });
+    t = abrirTela(h(RitoPerguntas, { perguntas: PERGUNTAS_PADRAO }));
+    await responderTodas();
+    await t.tocar(/Revelar meu Selo/);
+    expect(refresh).toHaveBeenCalled();
+    t.remontar(h(RitoPerguntas, { perguntas: [...PERGUNTAS_PADRAO].reverse() }));
+    expect(t.titulo()).toBe(PERGUNTAS_PADRAO[2]!.texto);
+    expect(t.el.textContent).toContain("As perguntas mudaram");
+  });
+  it("prévia do admin: não grava, só fecha", async () => {
+    vi.useFakeTimers();
+    const fechar = vi.fn();
+    t = abrirTela(h(RitoPerguntas, { perguntas: PERGUNTAS_PADRAO, previa: fechar }));
+    await responderTodas();
+    await t.tocar(/Fechar a prévia/);
+    expect(fechar).toHaveBeenCalled();
+    expect(acoes.salvarRespostas).not.toHaveBeenCalled();
+  });
+});

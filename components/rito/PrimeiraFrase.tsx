@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MostrarFrase } from "@/components/rito/MostrarFrase";
@@ -8,15 +9,15 @@ import { Seguir } from "@/components/rito/Seguir";
 import { Botao } from "@/components/ui/Botao";
 import { Erro } from "@/components/ui/Campo";
 import { ERRO_CONEXAO } from "@/lib/rito/mensagens";
-import { gerarFraseInicial, type EstadoFraseInicial } from "@/lib/rito/recuperar";
+import { fraseAnotada, gerarFraseInicial, type EstadoFraseInicial } from "@/lib/rito/recuperar";
 
 /**
  * Etapa /rito/frase: a frase nasce no clique, nunca ao renderizar. Recarregar, pré-carregar ou o refetch depois do
- * redirect da credencial não gastam a frase sem que a pessoa a veja.
+ * redirect da credencial não gastam a frase sem que a pessoa a veja. `jaTem`: recarregou depois de gerar.
  */
-export function PrimeiraFrase({ destino }: { destino: string }) {
+export function PrimeiraFrase({ destino, jaTem = false }: { destino: string; jaTem?: boolean }) {
   const router = useRouter();
-  const [estado, setEstado] = useState<EstadoFraseInicial>();
+  const [estado, setEstado] = useState<EstadoFraseInicial | undefined>(jaTem ? { jaTem } : undefined);
   const [erro, setErro] = useState<string>();
   const [gerando, setGerando] = useState(false);
 
@@ -41,7 +42,12 @@ export function PrimeiraFrase({ destino }: { destino: string }) {
     return (
       <div className="space-y-8">
         <p className="text-center font-leitura text-lg text-pergaminho/95 italic">Anote em lugar seguro: estas palavras aparecem só desta vez.</p>
-        <MostrarFrase frase={estado.frase} seguir={{ href: destino }} />
+        <MostrarFrase frase={estado.frase} seguir={{
+            href: async () => {
+              await fraseAnotada().catch(() => {}); // o aviso é um extra: não segura o rito
+              return destino;
+            },
+          }} />
         <OfertaDigital />
       </div>
     );
@@ -51,7 +57,8 @@ export function PrimeiraFrase({ destino }: { destino: string }) {
     return (
       <div className="space-y-6 text-center">
         <p className="font-leitura text-lg text-pergaminho/95">
-          {estado.jaTem ? "Sua frase já foi gerada. Se não anotou, gere outra em Minha conta." : "Não consegui gerar sua frase agora; gere em Minha conta."}
+          {estado.jaTem ? "Sua frase já foi gerada, e ela só aparece uma vez. Se não anotou, " : "Não consegui gerar sua frase agora: "}
+          <Link href="/conta#frase" className="text-ouro underline underline-offset-4">{estado.jaTem ? "gere outra em Minha conta" : "gere em Minha conta"}</Link>.
         </p>
         <Seguir href={destino} />
       </div>

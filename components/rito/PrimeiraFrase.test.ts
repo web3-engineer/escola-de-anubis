@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const gerarFraseInicial = vi.fn();
 const replace = vi.fn();
 const refresh = vi.fn();
-vi.mock("@/lib/rito/recuperar", () => ({ gerarFraseInicial: (...a: unknown[]) => gerarFraseInicial(...a) }));
+vi.mock("@/lib/rito/recuperar", () => ({ gerarFraseInicial: (...a: unknown[]) => gerarFraseInicial(...a), fraseAnotada: async () => {} }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, refresh }) }));
 vi.mock("@/components/rito/OfertaDigital", () => ({ OfertaDigital: () => createElement("p", null, "oferta-digital") }));
 
@@ -47,7 +47,7 @@ it("no clique: mostra as 6 palavras, Seguir e a oferta da digital", async () => 
   expect(el.textContent).toContain("aparecem só desta vez");
   expect(el.textContent).toContain("oferta-digital");
   act(() => (el.querySelector("input[type=checkbox]") as HTMLInputElement).click());
-  act(() => botao(/seguir/i)!.click());
+  await act(async () => botao(/seguir/i)!.click());
   expect(replace).toHaveBeenCalledWith("/rito/nascimento");
 });
 
@@ -55,7 +55,7 @@ it("já tinha frase: aviso de Minha conta e Seguir, sem dizer que aparece só de
   gerarFraseInicial.mockResolvedValue({ jaTem: true });
   montar();
   await mostrar();
-  expect(el.textContent).toContain("Sua frase já foi gerada. Se não anotou, gere outra em Minha conta.");
+  expect(el.textContent).toContain("Sua frase já foi gerada, e ela só aparece uma vez. Se não anotou, gere outra em Minha conta.");
   expect(el.textContent).not.toContain("desta vez");
   expect(el.textContent).not.toContain("oferta-digital");
   act(() => botao(/seguir/i)!.click());
@@ -66,7 +66,7 @@ it("falha ao gravar ({}): aviso para gerar em Minha conta e Seguir", async () =>
   gerarFraseInicial.mockResolvedValue({});
   montar();
   await mostrar();
-  expect(el.textContent).toContain("Não consegui gerar sua frase agora; gere em Minha conta.");
+  expect(el.textContent).toContain("Não consegui gerar sua frase agora: gere em Minha conta.");
   expect(botao(/seguir/i)).toBeDefined();
 });
 

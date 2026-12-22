@@ -1,14 +1,14 @@
 # Deploy da Escola de Anúbis
 
-Produção = **Vercel** (o site) + **Supabase cloud** (banco, login, fotos, tempo real). Nenhum container.
-As funções da Vercel ficam em São Paulo (`gru1`, no `vercel.json`), ao lado do banco (`sa-east-1`).
+Produção = **servidor próprio com Docker** (o site e o agendador, atrás do Caddy) + **Supabase cloud** (banco, login, fotos, tempo real).
+Endereço: `https://escoladeanubis.com.br`.
 
 Marcado com **[você]**: precisa da sua conta, senha ou cartão. O resto o Claude pode rodar.
 
 ## 0. Antes de começar
 
 - **[você]** Chave da Anthropic: console.anthropic.com → API Keys. Cobra por uso; o limite diário por membro (padrão 20 perguntas) segura o custo.
-- **[você]** Decidir onde o código fica. Recomendado: repositório **privado** no GitHub, ligado à Vercel (cada `git push` publica).
+- O servidor precisa de Docker com Compose e de um Caddy rodando em Docker. O `git push` **não** publica: quem publica é o `deploy/publicar.sh`.
 
 ## 1. Supabase
 
@@ -40,32 +40,60 @@ Marcado com **[você]**: precisa da sua conta, senha ou cartão. O resto o Claud
    ```
    O `config push` só mexe no que está declarado. Não há e-mail, SMTP nem Google: a Escola entra por codinome + senha.
 
-## 2. Vercel
+## 2. Servidor
 
-1. Criar o projeto. Pelo GitHub (Import Project) ou pelo terminal, na pasta do app:
+Nos comandos, `<servidor>` é `usuario@ip` e `<chave>` é a sua chave SSH.
+
+### 2.1 Chaves **[você]**
+
+Todas ficam num arquivo só, `/opt/escola-de-anubis/.env`, no servidor. Nunca no git.
+
+| Variável | Valor |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | chave `anon` (pública) |
+| `SUPABASE_SERVICE_ROLE_KEY` | chave `service_role` (**secreta**; é ela que cria as credenciais) |
+| `ANTHROPIC_API_KEY` | a chave do passo 0 |
+| `GOOGLE_PROJECT_ID`, `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GOOGLE_LOCATION` | conta do Google que narra os textos (**secreta**). A `GOOGLE_PRIVATE_KEY` vai numa linha só, entre aspas, com `\n` no lugar das quebras |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | chave pública do push (lembretes do ritual) |
+| `VAPID_PRIVATE_KEY` | chave privada do push (**secreta**) |
+| `VAPID_SUBJECT` | `mailto:` com um contato seu |
+| `PORTA_ABERTA` | `1` deixa entrar sem convite; vazio exige convite |
+| `REDE_CADDY` | nome da rede Docker do Caddy (veja 2.2) |
+
+As `NEXT_PUBLIC_*` são gravadas no site na construção: depois de trocar uma, publique de novo.
+O par VAPID se gera uma vez (`node scripts/gerar-vapid.mjs`). **Não** gere outro depois, senão as inscrições de push deixam de valer.
+
+Criar o arquivo no servidor, colar as chaves e fechar a leitura para os outros usuários:
+```bash
+ssh -t -i <chave> <servidor> 'mkdir -p /opt/escola-de-anubis && touch /opt/escola-de-anubis/.env && chmod 600 /opt/escola-de-anubis/.env && nano /opt/escola-de-anubis/.env'
+```
+
+### 2.2 Caddy
+
+O Caddy do servidor é compartilhado: um erro na configuração derruba os outros sites. Sempre com cópia e validação.
+
+1. Descobrir a rede dele e pôr o nome em `REDE_CADDY`:
    ```bash
-   vercel link
+   docker inspect <container do caddy> --format '{{range $n, $_ := .NetworkSettings.Networks}}{{$n}} {{end}}'
    ```
-2. Variáveis de ambiente (Production), valores em Supabase → Project Settings → API:
-
-   | Variável | Valor |
-   |---|---|
-   | `NEXT_PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | chave `anon` (pública) |
-   | `SUPABASE_SERVICE_ROLE_KEY` | chave `service_role` (**secreta**; é ela que cria as credenciais) |
-   | `ANTHROPIC_API_KEY` | a chave do passo 0 |
-   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | chave pública do push (lembretes do ritual) |
-   | `VAPID_PRIVATE_KEY` | chave privada do push (**secreta**) |
-   | `VAPID_SUBJECT` | `mailto:` com um contato seu |
-   | `CRON_SECRET` | opcional: só para um agendador externo chamar `/api/cron/notificacoes` (veja a seção 7) |
-
-   O par VAPID se gera uma vez: `node scripts/gerar-vapid.mjs` (copie as duas chaves para a Vercel; **não** gere de novo depois, senão as inscrições de push existentes deixam de valer). O agendador dos lembretes está descrito na seção 7.
-
-3. Publicar:
+2. Copiar o Caddyfile atual para um backup com data.
+3. Somar o bloco de [`deploy/Caddyfile`](../deploy/Caddyfile) ao arquivo.
+4. Validar. Só com "Valid configuration", recarregar (não reiniciar: recarregar não derruba os sites):
    ```bash
-   vercel deploy --prod
+   docker exec <container do caddy> caddy validate --config /etc/caddy/Caddyfile
    ```
-- O plano Hobby da Vercel é para uso não comercial. Se a Escola cobrar mensalidade, use o Pro (US$ 20/mês).
+   ```bash
+   docker exec <container do caddy> caddy reload --config /etc/caddy/Caddyfile
+   ```
+
+### 2.3 Publicar
+
+Na raiz do projeto, com tudo salvo em commit:
+```bash
+SERVIDOR=<servidor> CHAVE=<chave> deploy/publicar.sh
+```
+O script envia o commit, constrói a imagem no servidor, troca a versão e espera o site responder. O site fica alguns segundos fora durante a troca.
 
 ## 3. Sua credencial de admin **[você]**
 
@@ -75,11 +103,11 @@ NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<se
 ```
 Rodar de novo com o mesmo codinome troca a senha.
 
-**Porta aberta (alternativa):** com `PORTA_ABERTA=1` na Vercel (e um deploy), o convite fica opcional: os primeiros entram sem código, escolhem codinome e senha, e depois você promove quem quiser a admin no banco:
+**Porta aberta (alternativa):** com `PORTA_ABERTA=1` no `.env` do servidor (e uma nova publicação), o convite fica opcional: os primeiros entram sem código, escolhem codinome e senha, e depois você promove quem quiser a admin no banco:
 ```sql
 update public.profiles set papel = 'admin' where codinome in ('fulano', 'ciclana');
 ```
-Para fechar: `vercel env rm PORTA_ABERTA production --yes` e publicar de novo; o convite volta a ser obrigatório.
+Para fechar: apague o valor de `PORTA_ABERTA` no `.env` e publique de novo; o convite volta a ser obrigatório.
 
 ## 4. Primeiro acesso
 
@@ -97,29 +125,39 @@ Para fechar: `vercel env rm PORTA_ABERTA production --yes` e publicar de novo; o
 - [ ] Fórum: relato com foto aparece em outra janela sem recarregar.
 - [ ] Celular: "Adicionar à tela inicial"; com o modo avião, o Selo abre.
 - [ ] Ritual: em `/ritual`, cortar o baralho, a carta vira e a leitura aparece; recarregar mostra a mesma carta; o diário e o códice listam a carta.
-- [ ] Lembretes: ligar o lembrete depois do ritual; `npx vercel@latest schedules executions list lembretes-ritual` mostra execuções `succeeded` a cada 15 minutos. No iPhone, o push só chega com a Escola instalada na tela inicial.
+- [ ] Lembretes: ligar o lembrete depois do ritual; o log do agendador (seção 7) mostra "Ciclo de lembretes do ritual concluído" a cada 15 minutos. No iPhone, o push só chega com a Escola instalada na tela inicial.
 
-## 6. Domínio próprio
+## 6. Domínio
 
-- **[você]** Comprar o domínio. Vercel → Project → Domains → adicionar, seguindo os registros DNS que ela pede.
-- Trocar o endereço no passo 1.4 e rodar o `config push` de novo.
+- **[você]** Na Hostinger, em DNS de `escoladeanubis.com.br`: registro **A** de `@` para o IP do servidor (apagando o de estacionamento) e **CNAME** de `www` para `escoladeanubis.com.br`.
+- O Caddy emite o certificado sozinho quando o domínio passa a apontar para o servidor.
+- Conferir `site_url` no passo 1.4 com o endereço novo. A digital (passkey) também depende do domínio: `rp_id` é `escoladeanubis.com.br`.
+- Quem instalou o app ou ligou os avisos no endereço antigo precisa fazer isso de novo no novo.
 
-## 7. Agendador dos lembretes do ritual
+## 7. Agendador
 
-Já vem ligado. O `vercel.json` declara a agenda `lembretes-ritual` (Vercel Schedules, a cada 15 minutos) apontando para a função privada `api/lembretes-ritual.mjs`, gerada de `jobs/lembretes-ritual.ts` pelo `npm run build`. Só o agendador da Vercel invoca essa função: não há rota pública nem `CRON_SECRET`. Funciona no plano Hobby (lá a Vercel espalha cada execução numa janela de até 15 minutos, então o lembrete pode chegar até ~15 minutos depois da hora escolhida).
+O serviço `agendador` do `docker-compose.yml` roda `jobs/agendador.ts` a cada 15 minutos (:00, :15, :30, :45): lembretes do ritual e sugestões da loja. Não há rota pública. Se uma rodada travar por 10 minutos, o processo sai e o Docker o levanta. O índice único de `notificacoes` impede aviso duplicado.
 
-Conferir e rodar na mão (CLI atual da Vercel):
+Ver os últimos registros e rodar na mão, no servidor:
 ```bash
-npx vercel@latest schedules executions list lembretes-ritual
+docker logs --tail 20 escola-de-anubis-agendador-1
 ```
 ```bash
-npx vercel@latest schedules invoke lembretes-ritual
+docker exec escola-de-anubis-agendador-1 node agendador.cjs --uma-vez
 ```
 
-A rota `GET /api/cron/notificacoes` continua existindo para quem preferir um agendador externo (`pg_cron` + `pg_net` no Supabase, por exemplo), com `Authorization: Bearer <CRON_SECRET>`. Sem `CRON_SECRET` cadastrado ela sempre responde 401. Não use as duas ao mesmo tempo sem necessidade: o índice único de `notificacoes` impede aviso duplicado, mas o trabalho dobra.
+A rota `GET /api/cron/notificacoes` continua existindo para um agendador externo, com `Authorization: Bearer <CRON_SECRET>`. Sem `CRON_SECRET` ela sempre responde 401.
+
+## 8. Desligar a Vercel **[você]**
+
+Só depois do teste de fumaça no endereço novo. Enquanto o projeto existir lá, a publicação antiga volta a rodar os lembretes quando a conta for desbloqueada, e cada `git push` tenta publicar. Vercel → projeto → Settings → Git → Disconnect e, quando não precisar mais voltar atrás, Delete Project.
 
 ## Voltar atrás
 
-- **Site:** Vercel → Deployments → no deploy anterior, "Promote to Production".
+- **Site:** o servidor guarda as três últimas versões. Nele:
+  ```bash
+  cd /opt/escola-de-anubis/versoes/<anterior> && APP_VERSAO=<anterior> docker compose up -d --wait
+  ```
+- **Caddy:** restaurar o backup do passo 2.2, validar e recarregar.
 - **Service worker com problema:** ver "Desligar o service worker" no README.
 - **Banco:** as migrações só somam. Backup diário vem no plano Pro; no Free, exporte com `npx supabase db dump -f backup.sql` antes de mudanças grandes.

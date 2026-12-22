@@ -1,9 +1,8 @@
 import { redirect } from "next/navigation";
-import { Etapa } from "@/components/rito/Etapa";
-import { FormNascimento, type Inicial } from "@/components/rito/FormNascimento";
+import { RitoNascimento, type Inicial } from "@/components/rito/RitoNascimento";
 import { obterSessao } from "@/lib/sessao";
 
-export const metadata = { title: "Nascimento" };
+export const metadata = { title: "O céu do seu nascimento" };
 
 export default async function Nascimento() {
   const s = await obterSessao();
@@ -17,16 +16,10 @@ export default async function Nascimento() {
     .maybeSingle<{ data: string; hora: string | null; cidade: string; lat: number; lon: number; fuso_iana: string }>();
 
   const inicial: Inicial = {
-    nome: s.perfil.nome_exibicao ?? "",
+    // "Centelha" é o nome provisório de toda conta nova: aqui a pessoa escolhe o seu.
+    nome: s.perfil.nome_exibicao === "Centelha" && s.perfil.rito_etapa !== "completo" ? "" : s.perfil.nome_exibicao,
     ...(b ? { data: b.data, hora: b.hora?.slice(0, 5) ?? null, cidade: { rotulo: b.cidade, lat: b.lat, lon: b.lon, fuso: b.fuso_iana } } : {}),
   };
 
-  return (
-    <>
-      <Etapa n={3} titulo="O céu do seu nascimento">
-        Data, hora e cidade. Com isso desenhamos o seu Selo. Só você vê esses dados.
-      </Etapa>
-      <FormNascimento inicial={inicial} />
-    </>
-  );
+  return <RitoNascimento inicial={inicial} refazer={s.perfil.rito_etapa === "completo"} />;
 }
