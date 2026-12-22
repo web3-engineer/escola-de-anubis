@@ -15,7 +15,7 @@ function from(tabela: string) {
   const q: Record<string, unknown> = {
     then: (ok: (r: Resultado) => unknown, falha: (e: unknown) => unknown) => Promise.resolve(responder(c)).then(ok, falha),
   };
-  for (const m of ["select", "insert", "update", "upsert", "eq", "maybeSingle", "single"]) {
+  for (const m of ["select", "insert", "update", "upsert", "eq", "is", "order", "limit", "maybeSingle", "single"]) {
     q[m] = (...args: unknown[]) => {
       c.passos.push([m, ...args]);
       return q;
@@ -46,7 +46,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { gerarFraseInicial, pedirAjuda, recuperarComFrase, trocarMinhaFrase } from "./recuperar";
+import { fraseAnotada, gerarFraseInicial, pedirAjuda, recuperarComFrase, trocarMinhaFrase } from "./recuperar";
 
 const ERRO_FRASE = "Essa frase não abre nenhuma conta.";
 const form = (campos: Record<string, string>) => {
@@ -299,7 +299,22 @@ describe("gerarFraseInicial", () => {
   it("rito completo: não gera (frase nova só em Minha conta, com a senha) e manda para a conta", async () => {
     sessao.mockResolvedValue({ supabase: servidor, user: { id: "u1" }, perfil: { codinome: "ankh", papel: "membro", suspenso: false, rito_etapa: "completo" } });
     expect(await gerarFraseInicial()).toEqual({ irParaConta: true });
-    expect(consultas).toHaveLength(0);
+    expect(doTipo("recuperacao_frases", "insert")).toHaveLength(0);
+  });
+
+  it("conta antiga que completou o rito agora (há aviso recente do servidor): gera, e o aviso só se cumpre em “Anotei”", async () => {
+    sessao.mockResolvedValue({ supabase: servidor, user: { id: "u1", created_at: "2026-01-01T00:00:00Z" }, perfil: { codinome: "ankh", papel: "membro", suspenso: false, rito_etapa: "completo" } });
+    responder = (c) => ({ data: c.tabela === "notificacoes" ? { criada_em: new Date(Date.now() - 60_000).toISOString() } : null, error: null });
+    expect(fraseValida((await gerarFraseInicial()).frase!)).toBe(true);
+    expect(doTipo("notificacoes", "update")).toHaveLength(0);
+    await fraseAnotada();
+    const [marca] = doTipo("notificacoes", "update");
+    expect(temPasso(marca, "eq", "user_id", "u1") && temPasso(marca, "eq", "href", "/conta#frase")).toBe(true);
+  });
+
+  it("rito completo há pouco, em conta nova e sem frase: gera (a frase vem depois da revelação)", async () => {
+    sessao.mockResolvedValue({ supabase: servidor, user: { id: "u1", created_at: new Date(Date.now() - 600_000).toISOString() }, perfil: { codinome: "ankh", papel: "membro", suspenso: false, rito_etapa: "completo" } });
+    expect(fraseValida((await gerarFraseInicial()).frase!)).toBe(true);
   });
 
   it("sem codinome: não gera", async () => {

@@ -1,0 +1,15 @@
+**
+!app
+!components
+!content
+!jobs
+!lib
+!public
+!next.config.ts
+!package.json
+!package-lock.json
+!proxy.ts
+!tsconfig.json
+**/*.test.ts
+**/.DS_Store
+**/.env*

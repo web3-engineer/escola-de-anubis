@@ -1,4 +1,4 @@
-/** Identifica o deployment que gerou a página ou respondeu à verificação. */
+/** Identifica a publicação que gerou a página ou respondeu à verificação (o commit, gravado na imagem pelo Dockerfile). */
 export function versaoDoServidor() {
-  return process.env.VERCEL_URL || process.env.VERCEL_GIT_COMMIT_SHA || "local";
+  return process.env.APP_VERSAO || "local";
 }

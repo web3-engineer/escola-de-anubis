@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { conferirSenha, emailInterno, normalizarCodinome } from "@/lib/rito/credencial";
 import { fraseValida, gerarFrase, hashFrase, normalizarFrase } from "@/lib/rito/frase";
+import { cumprirAvisoFrase, podeGerarAgora } from "@/lib/rito/fraseInicial.servidor";
 import { chaveDoPedido } from "@/lib/rito/ip";
 import { obterSessao } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
@@ -151,13 +152,12 @@ export type EstadoFraseInicial = { frase?: string; jaTem?: boolean; irParaConta?
 
 /**
  * Primeira frase (etapa /rito/frase), só no clique de "Mostrar minha frase": gera só se ainda não houver, e só para quem
- * ainda está no rito e tem codinome. Quem já completou o rito troca a frase em Minha conta, confirmando a senha: uma sessão
- * roubada não cunha frase nova sem ela.
+ * está no rito ou acabou de completá-lo (podeGerarAgora). Depois, a frase se troca em Minha conta, confirmando a senha.
  */
 export async function gerarFraseInicial(): Promise<EstadoFraseInicial> {
   const s = await obterSessao();
   if (!s) redirect("/rito/entrar");
-  if (s.perfil.rito_etapa === "completo" || !s.perfil.codinome) return { irParaConta: true };
+  if (!(await podeGerarAgora(s))) return { irParaConta: true };
 
   const admin = criarClienteAdmin();
   const { data: existente } = await admin.from("recuperacao_frases").select("user_id").eq("user_id", s.user.id).maybeSingle();
@@ -168,6 +168,12 @@ export async function gerarFraseInicial(): Promise<EstadoFraseInicial> {
   if (error?.code === "23505") return { jaTem: true };
   if (error) return {};
   return { frase };
+}
+
+/** "Anotei em lugar seguro": só então o aviso "Guarde uma frase" deixa de contar (gerar não é anotar). */
+export async function fraseAnotada(): Promise<void> {
+  const s = await obterSessao();
+  if (s) await cumprirAvisoFrase(s.user.id);
 }
 
 /** Minha conta: gera outra frase (a anterior deixa de valer), confirmando a senha atual. */
@@ -191,5 +197,6 @@ export async function trocarMinhaFrase(senhaAtual: string): Promise<{ frase?: st
     .from("recuperacao_frases")
     .upsert({ user_id: s.user.id, frase_hash: await hashFrase(frase), criada_em: new Date().toISOString() }, { onConflict: "user_id" });
   if (erroGravar) return { erro: "Não consegui gerar a frase agora. Tente de novo." };
+  await cumprirAvisoFrase(s.user.id);
   return { frase };
 }

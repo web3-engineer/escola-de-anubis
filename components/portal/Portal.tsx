@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Fumaca } from "@/components/fundo/Fumaca";
+import { IniciarRito } from "@/components/portal/IniciarRito";
+import { portaAberta } from "@/lib/rito/porta";
 
 /**
  * Largura da cena do julgamento (retrato 4:5). Ocupa a largura do celular, mas encolhe
@@ -40,19 +42,14 @@ export function Portal() {
       </h1>
 
       <div className="surgir relative mt-8 flex flex-col items-center gap-4" style={{ animationDelay: "1.6s" }}>
-        <Link
-          href="/rito"
-          className="group relative inline-flex items-center gap-3 border border-ouro/70 bg-sangue/30 px-9 py-3.5 font-titulo text-[0.95rem] tracking-[0.12em] text-ouro transition-colors duration-500 hover:bg-sangue/60"
-        >
-          Iniciar o rito
-        </Link>
+        <IniciarRito />
         <Link href="/rito/entrar" className="py-1 text-sm text-cinza underline-offset-4 hover:text-pergaminho hover:underline">
           Já sou da Escola — entrar
         </Link>
       </div>
 
       <p className="surgir relative mt-auto pt-10 text-center text-xs text-cinza" style={{ animationDelay: "2s" }}>
-        Escola fechada, por convite. Para maiores de 18 anos.
+        {portaAberta() ? "Para maiores de 18 anos." : "Escola fechada, por convite. Para maiores de 18 anos."}
       </p>
     </main>
   );

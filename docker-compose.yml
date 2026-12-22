@@ -1,0 +1,44 @@
+# Escola de Anúbis no servidor. As chaves ficam no .env ao lado deste arquivo (modelo: .env.example).
+# O banco continua no Supabase. Nenhuma porta é aberta: só o Caddy, pela rede dele, alcança o site.
+name: escola-de-anubis
+
+x-comum: &comum
+  image: escola-de-anubis:${APP_VERSAO:?rode com APP_VERSAO=<commit>}
+  env_file: .env
+  init: true
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  site:
+    <<: *comum
+    build:
+      context: .
+      args:
+        APP_VERSAO: ${APP_VERSAO}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${NEXT_PUBLIC_VAPID_PUBLIC_KEY:-}
+        NEXT_PUBLIC_PASSKEY: ${NEXT_PUBLIC_PASSKEY:-}
+    mem_limit: 1g
+    # O Next termina as respostas em andamento (o Oráculo pode demorar) antes de sair.
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/versao').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+    networks:
+      caddy: { aliases: [escola-de-anubis] }
+
+  agendador:
+    <<: *comum
+    command: ["node", "agendador.cjs"]
+    mem_limit: 256m
+    stop_grace_period: 60s
+
+networks:
+  caddy:
+    external: true
+    name: ${REDE_CADDY:?nome da rede Docker em que o Caddy está}

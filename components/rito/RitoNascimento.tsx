@@ -1,0 +1,95 @@
+"use client";
+
+import { useState } from "react";
+import { salvarNascimento } from "@/app/rito/acoes";
+import { CampoCidade, type CidadeEscolhida } from "@/components/rito/CampoCidade";
+import { Cartao } from "@/components/rito/Cartao";
+import { paraForm, useEnvio } from "@/components/rito/useEnvio";
+import { Entrada, Rotulo } from "@/components/ui/Campo";
+import { MARCO } from "@/lib/rito/cena";
+
+export type Inicial = { nome: string; data?: string; hora?: string | null; cidade?: CidadeEscolhida };
+const PASSOS = ["nome", "data", "hora", "cidade"] as const;
+type Passo = (typeof PASSOS)[number];
+
+/** Nome, dia, hora e cidade, um cartão de cada vez. `refazer`: já é membro e está corrigindo os dados. */
+export function RitoNascimento({ inicial, refazer = false }: { inicial: Inicial; refazer?: boolean }) {
+  const [passo, setPasso] = useState<Passo>("nome");
+  const [nome, setNome] = useState(inicial.nome);
+  const [data, setData] = useState(inicial.data ?? "");
+  const [hora, setHora] = useState(inicial.hora ?? "");
+  const [cidade, setCidade] = useState<CidadeEscolhida | null>(inicial.cidade ?? null);
+  const { erro, setErro, ocupado, enviar } = useEnvio((campo) => setPasso(PASSOS.find((p) => p === campo) ?? "cidade"));
+
+  const ir = (p: Passo) => {
+    setErro(undefined);
+    setPasso(p);
+  };
+  const comum = { chave: passo, acesas: MARCO[passo], erro, ocupado, aoVoltar: passo === "nome" ? undefined : () => ir(PASSOS[PASSOS.indexOf(passo) - 1]!) };
+
+  if (passo === "nome") {
+    return (
+      <Cartao {...comum} titulo="Como quer ser chamado na Escola?" ajuda="É o nome que a tribo vê." aoSeguir={() => (nome.trim() ? ir("data") : setErro("Diga como quer ser chamado na Escola."))}>
+        <Rotulo htmlFor="nome">Seu nome aqui dentro</Rotulo>
+        <Entrada id="nome" data-foco value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} autoComplete="nickname" placeholder="ex.: Centelha" />
+      </Cartao>
+    );
+  }
+
+  if (passo === "data") {
+    return (
+      <Cartao
+        {...comum}
+        titulo="Em que dia você chegou?"
+        ajuda="Só você vê o seu nascimento."
+        aoSeguir={() => {
+          const hoje = new Date().toISOString().slice(0, 10);
+          if (!data) return setErro("Escolha o dia do seu nascimento.");
+          if (data < "1900-01-01" || data > hoje) return setErro("Confira a data de nascimento.");
+          ir("hora");
+        }}
+      >
+        <Rotulo htmlFor="data">Data de nascimento</Rotulo>
+        <Entrada id="data" data-foco type="date" min="1900-01-01" value={data} onChange={(e) => setData(e.target.value)} />
+      </Cartao>
+    );
+  }
+
+  if (passo === "hora") {
+    return (
+      <Cartao
+        {...comum}
+        titulo="A que horas o céu te recebeu?"
+        ajuda="Ela costuma estar na certidão de nascimento. Com a hora, o Selo mostra também o seu Ascendente."
+        aoSeguir={() => (hora ? ir("cidade") : setErro("Informe a hora ou toque em “Não sei a hora”."))}
+      >
+        <Rotulo htmlFor="hora">Hora</Rotulo>
+        <Entrada id="hora" data-foco type="time" value={hora} onChange={(e) => setHora(e.target.value)} />
+        <button
+          type="button"
+          onClick={() => {
+            setHora("");
+            ir("cidade");
+          }}
+          className="mt-4 font-leitura text-lg text-pergaminho/90 underline underline-offset-4 hover:text-ouro"
+        >
+          Não sei a hora
+        </button>
+      </Cartao>
+    );
+  }
+
+  return (
+    <Cartao
+      {...comum}
+      titulo="Sob o céu de qual cidade?"
+      rotulo={ocupado ? "Desenhando o céu…" : refazer ? "Redesenhar meu Selo" : "Continuar"}
+      aoSeguir={() => {
+        if (!cidade) return setErro("Escolha a cidade na lista.");
+        enviar(() => salvarNascimento({}, paraForm({ nome, data, hora, semHora: !hora, cidade: cidade.rotulo, lat: String(cidade.lat), lon: String(cidade.lon), fuso: cidade.fuso })));
+      }}
+    >
+      <CampoCidade cidade={cidade} aoEscolher={setCidade} />
+    </Cartao>
+  );
+}

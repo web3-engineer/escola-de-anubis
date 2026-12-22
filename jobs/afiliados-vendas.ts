@@ -1,19 +1,14 @@
-import { handleSchedule } from "@vercel/schedules";
-import { createClient } from "@supabase/supabase-js";
 import { criarClienteShopee, credenciaisShopee } from "../lib/afiliados/shopee.ts";
 import { bancoSupabase, sincronizarVendas } from "../lib/afiliados/sincronizar.ts";
+import { criarClienteAdmin } from "../lib/supabase/admin.ts";
 
-export const POST = handleSchedule(async () => {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !chave) throw new Error("Banco não configurado");
-  const sb = createClient(url, chave, { auth: { persistSession: false } });
+/**
+ * Vendas dos afiliados, uma vez por dia (o agendador a embrulha em `umaVezPorDia`). Repetir é seguro: cada busca relê
+ * os últimos 90 dias e o banco reconhece a venda já gravada. Um erro da Shopee fica registrado na busca, para o admin ver.
+ */
+export async function vendasAfiliados(agora: Date) {
   const cred = credenciaisShopee();
-  const resultado = await sincronizarVendas({
-    banco: bancoSupabase(sb),
-    shopee: cred ? criarClienteShopee(cred) : null,
-    agora: new Date(),
-  });
+  const resultado = await sincronizarVendas({ banco: bancoSupabase(criarClienteAdmin()), shopee: cred ? criarClienteShopee(cred) : null, agora });
   if (resultado.erro) console.error("Busca de vendas dos afiliados com erro:", resultado.erro);
   else console.info("Busca de vendas dos afiliados concluída", resultado);
-});
+}

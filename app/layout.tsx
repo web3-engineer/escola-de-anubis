@@ -5,6 +5,7 @@ import { AlternarTema } from "@/components/tema/AlternarTema";
 import { AtualizarApp } from "@/components/pwa/AtualizarApp";
 import { versaoDoServidor } from "@/lib/pwa/versao";
 import { RegistrarSW } from "@/components/pwa/RegistrarSW";
+import { ROTEIRO_INSTALAR } from "@/lib/pwa/roteiroInstalar";
 import { ROTEIRO_LETRA } from "@/lib/biblioteca/preferencias";
 import "./globals.css";
 
@@ -40,6 +41,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${cinzel.variable} ${cormorant.variable} ${alegreya.variable} h-full antialiased`}
     >
       <head>
+        {/* Segura a oferta de instalar do navegador: ela aparece no fim do rito e no sino, nunca por cima da tela. */}
+        <script dangerouslySetInnerHTML={{ __html: ROTEIRO_INSTALAR }} />
         {/* Tamanho de letra do leitor de livros, aplicado antes da pintura no primeiro carregamento. */}
         <script dangerouslySetInnerHTML={{ __html: ROTEIRO_LETRA }} />
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("anubis:tema");document.documentElement.dataset.tema=t==="claro"||t==="escuro"?t:(matchMedia("(prefers-color-scheme: light)").matches?"claro":"escuro")}catch(e){document.documentElement.dataset.tema="escuro"}` }} />

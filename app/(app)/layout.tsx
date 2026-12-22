@@ -3,6 +3,7 @@ import { AtualizarVideos } from "@/components/estudos/AtualizarVideos";
 import { InicializarAvisos } from "@/components/avisos/InicializarAvisos";
 import { CadernoProvider } from "@/components/caderno/CadernoProvider";
 import { Lapis } from "@/components/caderno/Lapis";
+import { CuidarInstalacao } from "@/components/pwa/CuidarInstalacao";
 import { TransicaoPagina } from "@/components/transicao/TransicaoPagina";
 import { Cabecalho } from "@/components/nav/Cabecalho";
 import { IconeBusca } from "@/components/nav/icones";
@@ -18,6 +19,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   return (
     <CadernoProvider dono={s.user.id}>
       <InicializarAvisos />
+      <CuidarInstalacao dono={s.user.id} />
       <AtualizarVideos />
       <div className="area-membro relative z-10 min-h-dvh md:pl-[calc(14rem+env(safe-area-inset-left))]">
         {/* Celular: cabeçalho com ☰, logo e busca. O tema e o caderno ficam no menu ☰. */}
