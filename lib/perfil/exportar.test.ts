@@ -22,12 +22,19 @@ const dados = {
   provas: [{ user_id: EU, capitulo: 1, prova: "ritual" }, { user_id: "outro", capitulo: 1, prova: "ritual" }],
   travessias: [{ user_id: EU, capitulo: 1, respostas: ["a", "b", "c"] }, { user_id: "outro", capitulo: 1, respostas: ["x", "y", "z"] }],
   pesagens: [{ id: "w1", user_id: EU, dia: "2026-12-01" }, { id: "w2", user_id: "outro", dia: "2026-12-01" }],
+  afiliado: {
+    cadastro: { id: "af1", user_id: EU, nome_completo: "Iara Souza", cpf: "52998224725" },
+    links: [{ id: "l1", afiliado_id: "af1" }, { id: "l2", afiliado_id: "af2" }],
+    vendas: [{ id: "v1", afiliado_id: "af1" }, { id: "v2", afiliado_id: "af2" }],
+    ajustes: [{ id: "j1", afiliado_id: "af1" }, { id: "j2", afiliado_id: "af2" }],
+    pagamentos: [{ id: "g1", afiliado_id: "af1" }, { id: "g2", afiliado_id: "af2" }],
+  },
 };
 
 describe("montarExportacao", () => {
   it("traz as chaves esperadas, com os dados da pessoa", () => {
     const e = montarExportacao(dados, EU, new Date("2026-11-17T12:00:00Z"));
-    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "alquimia", "ritual", "caderno", "caminho", "pesagens"]);
+    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "alquimia", "ritual", "caderno", "caminho", "pesagens", "afiliados"]);
     expect(e.caderno.map((p) => p.id)).toEqual(["k1"]);
     expect(e.caminho.provas).toHaveLength(1);
     expect(e.caminho.travessias).toHaveLength(1);
@@ -67,5 +74,17 @@ describe("montarExportacao", () => {
   it("endpoint ilegível não derruba a exportação", () => {
     const e = montarExportacao({ ...dados, inscricoes: [{ id: "i3", user_id: EU, endpoint: "não é url", criado_em: "2026-11-19T12:00:00Z" }] }, EU);
     expect(e.ritual.inscricoes).toEqual([{ id: "i3", criado_em: "2026-11-19T12:00:00Z", servico: null }]);
+  });
+  it("traz o cadastro de afiliado e só as linhas dele", () => {
+    const e = montarExportacao(dados, EU);
+    expect(e.afiliados.cadastro).toMatchObject({ id: "af1", cpf: "52998224725" });
+    expect(e.afiliados.links.map((l) => l.id)).toEqual(["l1"]);
+    expect(e.afiliados.vendas.map((l) => l.id)).toEqual(["v1"]);
+    expect(e.afiliados.ajustes.map((l) => l.id)).toEqual(["j1"]);
+    expect(e.afiliados.pagamentos.map((l) => l.id)).toEqual(["g1"]);
+  });
+  it("cadastro de afiliado de outra pessoa é descartado com as listas", () => {
+    const e = montarExportacao({ ...dados, afiliado: { ...dados.afiliado, cadastro: { id: "af1", user_id: "outro" } } }, EU);
+    expect(e.afiliados).toEqual({ cadastro: null, links: [], vendas: [], ajustes: [], pagamentos: [] });
   });
 });

@@ -58,6 +58,7 @@ Todas ficam num arquivo só, `/opt/escola-de-anubis/.env`, no servidor. Nunca no
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | chave pública do push (lembretes do ritual) |
 | `VAPID_PRIVATE_KEY` | chave privada do push (**secreta**) |
 | `VAPID_SUBJECT` | `mailto:` com um contato seu |
+| `SHOPEE_APP_ID`, `SHOPEE_SECRET` | Open API do portal de afiliados da Shopee (**secreta**). Sem as duas, o Programa de Afiliados não abre. Preencha com `deploy/chaves-shopee.sh` |
 | `PORTA_ABERTA` | `1` deixa entrar sem convite; vazio exige convite |
 | `REDE_CADDY` | nome da rede Docker do Caddy (veja 2.2) |
 
@@ -136,7 +137,7 @@ Para fechar: apague o valor de `PORTA_ABERTA` no `.env` e publique de novo; o co
 
 ## 7. Agendador
 
-O serviço `agendador` do `docker-compose.yml` roda `jobs/agendador.ts` a cada 15 minutos (:00, :15, :30, :45): lembretes do ritual e sugestões da loja. Não há rota pública. Se uma rodada travar por 10 minutos, o processo sai e o Docker o levanta. O índice único de `notificacoes` impede aviso duplicado.
+O serviço `agendador` do `docker-compose.yml` roda `jobs/agendador.ts` a cada 15 minutos (:00, :15, :30, :45): lembretes do ritual, sugestões da loja e, uma vez por dia (4h de Brasília e sempre que o serviço sobe), as vendas dos afiliados. Não há rota pública. Se uma rodada travar por 10 minutos, o processo sai e o Docker o levanta. O índice único de `notificacoes` impede aviso duplicado.
 
 Ver os últimos registros e rodar na mão, no servidor:
 ```bash

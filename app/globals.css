@@ -199,6 +199,8 @@ body::before {
   mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 78%, transparent);
   mask-composite: intersect;
 }
+/* Ao lado do título, no tema claro, a pintura pequena vira um quadro: dissolvida, seria uma mancha escura. */
+html[data-tema="claro"] .arte-topo-lado { -webkit-mask-image: none; mask-image: none; margin-left: 0; width: 100%; border-radius: 1rem; }
 /* A pintura dos cartões fica sobre um painel de noite, nos dois temas: no claro vira uma moldura escura, não uma mancha. */
 .arte-painel { background: #0c0d0f; }
 .arte-cartao {
@@ -297,6 +299,8 @@ html[data-tema="claro"] {
 }
 html[data-tema="claro"] body { background: radial-gradient(90% 65% at 80% 0%, #fffdf7, transparent 65%), radial-gradient(80% 70% at 0% 45%, #dae3e4, transparent 70%), var(--color-noite); }
 html[data-tema="claro"] body::before { opacity: .025; }
+/* Textos de erro: o rosa claro do modo escuro some no fundo branco. */
+html[data-tema="claro"] :is(.text-\[\#e9a297\], .text-red-300) { color: #9a2f20; }
 .vidro, .alternar-tema { background: var(--vidro); border: 1px solid var(--vidro-borda); box-shadow: var(--vidro-sombra); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
 .vidro { border-radius: 20px; }
 .alternar-tema { color: var(--color-ouro); transition: transform .25s, background .25s; }

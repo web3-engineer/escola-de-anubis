@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { iniciarAgendador, proximaRodada, rodarTarefas } from "./agendador";
+import { iniciarAgendador, proximaRodada, rodarTarefas, umaVezPorDia } from "./agendador";
 
 const MIN = 60_000;
 
@@ -29,6 +29,37 @@ describe("rodarTarefas", () => {
   it("registra a mensagem de erros do banco, que não são Error", async () => {
     await rodarTarefas([{ nome: "banco", executar: async () => { throw { message: "tabela sumiu" }; } }], new Date());
     expect(vi.mocked(console.error).mock.calls.flat().join(" ")).toContain("tabela sumiu");
+  });
+});
+
+describe("umaVezPorDia", () => {
+  const em = (h: string) => new Date(`2026-12-${h}:00Z`);
+
+  it("roda na primeira rodada a partir da hora marcada e só de novo no dia seguinte", async () => {
+    const executar = vi.fn(async () => {});
+    const t = umaVezPorDia(7, executar);
+    for (const h of ["22T06:45", "22T07:00", "22T07:15", "22T23:45", "23T00:00", "23T06:45"]) await t(em(h));
+    // 06:45 de 22 é a vez de 21 (o processo acabou de subir e não sabe se ela rodou); 07:00 é a de 22.
+    expect(executar.mock.calls).toEqual([[em("22T06:45")], [em("22T07:00")]]);
+    await t(em("23T07:00"));
+    expect(executar).toHaveBeenCalledTimes(3);
+  });
+
+  it("servidor fora do ar na hora marcada: roda quando volta", async () => {
+    const executar = vi.fn(async () => {});
+    const t = umaVezPorDia(7, executar);
+    await t(em("22T07:00"));
+    await t(em("23T15:30"));
+    expect(executar).toHaveBeenCalledTimes(2);
+  });
+
+  it("se falhar, a falha aparece e tenta de novo na próxima rodada", async () => {
+    const executar = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error("banco fora")).mockResolvedValue();
+    const t = umaVezPorDia(7, executar);
+    await expect(t(em("22T07:00"))).rejects.toThrow("banco fora");
+    await t(em("22T07:15"));
+    await t(em("22T07:30"));
+    expect(executar).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -142,3 +142,11 @@ export const IconeSeta = ({ tamanho = 20 }: P) => (
     <path d="M4 12h15.5M14.5 7l5 5-5 5" />
   </Traco>
 );
+
+/** Elo de corrente: o link do afiliado. */
+export const IconeAfiliados = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3.3-3.3a3.6 3.6 0 0 0-5.1-5.1l-1.4 1.4" />
+    <path d="M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3.3 3.3a3.6 3.6 0 0 0 5.1 5.1l1.4-1.4" />
+  </Traco>
+);

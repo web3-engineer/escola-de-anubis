@@ -18,6 +18,7 @@ export default async function Conta() {
   const { data: frase } = s.perfil.codinome
     ? await criarClienteAdmin().from("recuperacao_frases").select("criada_em").eq("user_id", s.user.id).maybeSingle()
     : { data: null };
+  const { count: afiliado } = await s.supabase.from("afiliados").select("id", { count: "exact", head: true }).eq("user_id", s.user.id);
   return (
     <main className="relative z-10 mx-auto max-w-xl space-y-8 px-6 py-14">
       <h1 className="font-titulo text-[1.9rem] tracking-[0.04em] text-ouro">Minha conta</h1>
@@ -45,7 +46,7 @@ export default async function Conta() {
       )}
       <Painel className="border-brasa/40">
         <h2 className="mb-2 font-titulo text-[1.1rem] text-brasa">Apagar conta</h2>
-        <ApagarConta />
+        <ApagarConta afiliado={(afiliado ?? 0) > 0} suspenso={s.perfil.suspenso} />
       </Painel>
     </main>
   );

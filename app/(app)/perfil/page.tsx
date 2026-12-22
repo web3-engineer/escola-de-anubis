@@ -20,9 +20,11 @@ const OPCOES: [string, string][] = [
 export default async function Perfil() {
   const s = await exigirMembro();
   const vis = s.perfil.visibilidade ?? {};
-  const [{ data: prefs }, { count: inscricoes }] = await Promise.all([
+  const [{ data: prefs }, { count: inscricoes }, { count: afiliado }] = await Promise.all([
     s.supabase.from("notificacao_preferencias").select("lembrete_ativo, lembrete_hora, ceu_ativo, loja_ativo").maybeSingle<{ lembrete_ativo: boolean; lembrete_hora: string; ceu_ativo: boolean; loja_ativo: boolean }>(),
     s.supabase.from("push_inscricoes").select("id", { count: "exact", head: true }),
+    // Filtra pelo dono: a política também deixa o admin ler os cadastros de todos.
+    s.supabase.from("afiliados").select("id", { count: "exact", head: true }).eq("user_id", s.user.id),
   ]);
   return (
     <div className="space-y-8">
@@ -62,6 +64,14 @@ export default async function Perfil() {
         <AvisosLoja ativo={prefs?.loja_ativo ?? true} temInscricao={(inscricoes ?? 0) > 0} />
       </Painel>
 
+      {(afiliado ?? 0) > 0 && (
+        <Painel>
+          <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">Afiliado</h2>
+          <p className="mb-4 font-leitura text-lg text-pergaminho/95">Corrigir dados de pagamento ou sair do programa.</p>
+          <Link href="/perfil/afiliado" className="text-ouro underline-offset-4 hover:underline">Abrir dados de afiliado</Link>
+        </Painel>
+      )}
+
       <Painel>
         <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">Meus dados</h2>
         <p className="mb-4 font-leitura text-lg text-pergaminho/95">Baixe tudo o que a Escola guarda sobre você, em JSON.</p>
@@ -77,7 +87,7 @@ export default async function Perfil() {
       <div id="apagar-conta" className="scroll-mt-24">
         <Painel className="border-brasa/40">
           <h2 className="mb-2 font-titulo text-[1.1rem] text-brasa">Apagar conta</h2>
-          <ApagarConta />
+          <ApagarConta afiliado={(afiliado ?? 0) > 0} suspenso={s.perfil.suspenso} />
         </Painel>
       </div>
     </div>

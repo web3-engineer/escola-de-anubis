@@ -41,3 +41,16 @@ it("com a palavra certa, apaga a conta e limpa o aparelho", async () => {
   expect(apagarConta).toHaveBeenCalledTimes(1);
   expect(localStorage.getItem("anubis:caderno:x")).toBeNull();
 });
+
+const AVISO =
+  "Você participa do Programa de Afiliados. Ao apagar a conta, seu nome completo, CPF, chave Pix e o histórico de vendas ficam guardados por 5 anos depois do último pagamento, por obrigação fiscal. O saldo liberado será pago na chave Pix cadastrada, mesmo abaixo do mínimo.";
+
+it("afiliado vê o aviso de guarda fiscal antes da confirmação", () => {
+  act(() => root.render(createElement(ApagarConta, { afiliado: true })));
+  expect(el.textContent).toContain(AVISO);
+  expect(el.innerHTML.indexOf("Programa de Afiliados")).toBeLessThan(el.innerHTML.indexOf('id="confirmacao"'));
+});
+
+it("quem não é afiliado não vê o aviso", () => {
+  expect(el.textContent).not.toContain("Programa de Afiliados");
+});

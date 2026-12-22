@@ -2,7 +2,7 @@
 //
 // Uso:
 //   node scripts/gerar-vapid.mjs
-// Copie as duas linhas para o .env.local (local) ou para as variáveis da Vercel (produção).
+// Copie as duas linhas para o .env.local (local) ou para o .env do servidor (produção).
 // A chave privada é segredo: nunca no repositório e nunca com NEXT_PUBLIC_.
 import { generateVAPIDKeys } from "web-push";
 

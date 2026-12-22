@@ -60,6 +60,9 @@ if [ "$(printf '%s\n' "$vapid" | grep -c .)" -ne 2 ]; then
 fi
 echo "✓ Notificações"
 
+# As da Shopee têm script próprio (chaves-shopee.sh): se já estão no servidor, ficam.
+shopee=$(remoto "grep -E '^SHOPEE_(APP_ID|SECRET)=.' '$PASTA/.env' 2>/dev/null") || true
+
 echo
 echo "Faltam 3 chaves. Vou abrir a página do Supabase no navegador."
 open "https://supabase.com/dashboard/project/$REF/settings/api-keys/legacy" 2>/dev/null || true
@@ -85,6 +88,7 @@ case $porta in [sS]*) porta=1 ;; *) porta= ;; esac
   printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$servico"
   printf 'ANTHROPIC_API_KEY=%s\n' "$anthropic"
   printf '%s\n%s\n' "$google" "$vapid"
+  [ -z "$shopee" ] || printf '%s\n' "$shopee"
   printf 'VAPID_SUBJECT=%s\nPORTA_ABERTA=%s\nREDE_CADDY=%s\n' "$SITE" "$porta" "$rede"
 } | remoto "umask 077; mkdir -p '$PASTA' && cd '$PASTA' && cat > .env.novo && { [ ! -f .env ] || cp -p .env .env.anterior; } && mv .env.novo .env"
 
