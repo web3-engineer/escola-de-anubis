@@ -74,6 +74,7 @@ function Cartoes({ portaAberta, codigoInicial }: Props) {
       chave="principios"
       titulo="Antes de atravessar"
       acesas={MARCO.principios}
+      desenho={["principios", (Number(maior18) + Number(termos)) / 2]}
       erro={erro}
       ocupado={ocupado}
       rotulo={ocupado ? "Conferindo…" : "Atravessar"}

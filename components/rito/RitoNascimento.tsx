@@ -7,29 +7,37 @@ import { Cartao } from "@/components/rito/Cartao";
 import { paraForm, useEnvio } from "@/components/rito/useEnvio";
 import { Entrada, Rotulo } from "@/components/ui/Campo";
 import { MARCO } from "@/lib/rito/cena";
+import { letras, type Camada } from "@/lib/rito/mandala";
 
 export type Inicial = { nome: string; data?: string; hora?: string | null; cidade?: CidadeEscolhida };
 const PASSOS = ["nome", "data", "hora", "cidade"] as const;
 type Passo = (typeof PASSOS)[number];
 
-/** Nome, dia, hora e cidade, um cartão de cada vez. `refazer`: já é membro e está corrigindo os dados. */
+/**
+ * Dia, hora e cidade, um cartão de cada vez. O nome já veio da credencial: só aparece aqui para quem ainda está sem ele
+ * (começou o rito antes de os dois virarem um) ou para o membro que refaz os dados (`refazer`) e quer trocá-lo.
+ */
 export function RitoNascimento({ inicial, refazer = false }: { inicial: Inicial; refazer?: boolean }) {
-  const [passo, setPasso] = useState<Passo>("nome");
+  const [passos] = useState<readonly Passo[]>(() => (refazer || !inicial.nome ? PASSOS : PASSOS.filter((p) => p !== "nome")));
+  const [passo, setPasso] = useState<Passo>(passos[0]!);
   const [nome, setNome] = useState(inicial.nome);
   const [data, setData] = useState(inicial.data ?? "");
   const [hora, setHora] = useState(inicial.hora ?? "");
   const [cidade, setCidade] = useState<CidadeEscolhida | null>(inicial.cidade ?? null);
+  const [busca, setBusca] = useState("");
   const { erro, setErro, ocupado, enviar } = useEnvio((campo) => setPasso(PASSOS.find((p) => p === campo) ?? "cidade"));
 
   const ir = (p: Passo) => {
     setErro(undefined);
     setPasso(p);
   };
-  const comum = { chave: passo, acesas: MARCO[passo], erro, ocupado, aoVoltar: passo === "nome" ? undefined : () => ir(PASSOS[PASSOS.indexOf(passo) - 1]!) };
+  const anterior = passos[passos.indexOf(passo) - 1];
+  const fracao = { nome: letras(nome, 10), data: data ? 1 : 0, hora: hora ? 1 : 0, cidade: cidade ? 1 : letras(busca, 10) * 0.6 }[passo];
+  const comum = { chave: passo, acesas: MARCO[passo], desenho: [passo, fracao] as [Camada, number], erro, ocupado, aoVoltar: anterior && (() => ir(anterior)) };
 
   if (passo === "nome") {
     return (
-      <Cartao {...comum} titulo="Como quer ser chamado na Escola?" ajuda="É o nome que a tribo vê." aoSeguir={() => (nome.trim() ? ir("data") : setErro("Diga como quer ser chamado na Escola."))}>
+      <Cartao {...comum} titulo="Como quer ser chamado na Escola?" ajuda={refazer ? "É o nome que a tribo vê. Para entrar, continua valendo o primeiro que você escolheu." : "É o nome que a tribo vê."} aoSeguir={() => (nome.trim() ? ir("data") : setErro("Diga como quer ser chamado na Escola."))}>
         <Rotulo htmlFor="nome">Seu nome aqui dentro</Rotulo>
         <Entrada id="nome" data-foco value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} autoComplete="nickname" placeholder="ex.: Centelha" />
       </Cartao>
@@ -89,7 +97,7 @@ export function RitoNascimento({ inicial, refazer = false }: { inicial: Inicial;
         enviar(() => salvarNascimento({}, paraForm({ nome, data, hora, semHora: !hora, cidade: cidade.rotulo, lat: String(cidade.lat), lon: String(cidade.lon), fuso: cidade.fuso })));
       }}
     >
-      <CampoCidade cidade={cidade} aoEscolher={setCidade} />
+      <CampoCidade cidade={cidade} aoEscolher={setCidade} aoDigitar={setBusca} />
     </Cartao>
   );
 }

@@ -10,7 +10,7 @@ export function ComoInstalar({ estado }: { estado: EstadoInstalar }) {
           <li>Escolha “Adicionar à Tela de Início”.</li>
           <li>Toque em “Adicionar”.</li>
         </ol>
-        <p className="mt-4 text-[0.95rem] text-cinza">Na primeira vez que abrir o app, entre com o seu codinome e a sua senha.</p>
+        <p className="mt-4 text-[0.95rem] text-cinza">Na primeira vez que abrir o app, entre com o seu nome e a sua senha.</p>
       </>
     );
   }

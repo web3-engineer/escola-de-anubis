@@ -27,7 +27,7 @@ export function FormEntrar({ aviso }: { aviso?: string }) {
     const { error } = await criarClienteNavegador().auth.signInWithPassword({ email: emailInterno(codinome), password: senha });
     if (error) {
       setEnviando(false);
-      setErro(error.status === 429 ? "Muitas tentativas. Espere alguns minutos e tente de novo." : "Codinome ou senha não conferem.");
+      setErro(error.status === 429 ? "Muitas tentativas. Espere alguns minutos e tente de novo." : "Nome ou senha não conferem.");
       return;
     }
     router.replace(await depoisDeEntrar());
@@ -41,7 +41,7 @@ export function FormEntrar({ aviso }: { aviso?: string }) {
         <BotaoDigital />
         <form onSubmit={entrar} className="space-y-7">
           <div>
-            <Rotulo htmlFor="codinome">Codinome</Rotulo>
+            <Rotulo htmlFor="codinome">Nome ou codinome</Rotulo>
             <Entrada id="codinome" name="codinome" required autoComplete="username webauthn" autoCapitalize="none" spellCheck={false} />
           </div>
           <div>

@@ -6,6 +6,21 @@ describe("codinome", () => {
     expect(normalizarCodinome("  Hermes.3AM ")).toBe("hermes.3am");
   });
 
+  it("um nome comum vira o codinome: sem acento, espaço vira ponto, o resto cai fora", () => {
+    for (const [nome, cod] of [["Iara Luz", "iara.luz"], ["  Anúbis   do Sul ", "anubis.do.sul"], ["Mãe d'Água", "mae.dagua"], ["☥ Ísis", "isis"]] as const) {
+      expect(normalizarCodinome(nome)).toBe(cod);
+      expect(conferirCodinome(normalizarCodinome(nome))).toBeNull();
+    }
+  });
+
+  it("codinome de quem já é da casa não muda", () => {
+    for (const c of ["abc", "hermes.3am", "thoth_7", "sol-negro", "a..b", "fim."]) expect(normalizarCodinome(c)).toBe(c);
+  });
+
+  it("nome que não deixa três letras é recusado", () => {
+    for (const n of ["Jô", "太陽", "☥☥☥", ""]) expect(conferirCodinome(normalizarCodinome(n))).toMatch(/pelo menos 3/);
+  });
+
   it("aceita letras, números, ponto, traço e sublinhado, de 3 a 24", () => {
     for (const c of ["abc", "hermes.3am", "thoth_7", "sol-negro", "a".repeat(24)]) expect(conferirCodinome(c)).toBeNull();
   });

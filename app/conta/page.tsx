@@ -21,7 +21,7 @@ export default async function Conta() {
   return (
     <main className="relative z-10 mx-auto max-w-xl space-y-8 px-6 py-14">
       <h1 className="font-titulo text-[1.9rem] tracking-[0.04em] text-ouro">Minha conta</h1>
-      {s.perfil.codinome && <p className="text-cinza">Codinome: <span className="text-pergaminho">{s.perfil.codinome}</span></p>}
+      {s.perfil.codinome && <p className="text-cinza">Você entra com: <span className="text-pergaminho">{s.perfil.codinome}</span></p>}
       <BotaoSair />
       {s.perfil.codinome && (
         <Painel>

@@ -28,7 +28,7 @@ export default async function Perfil() {
     <div className="space-y-8">
       <header>
         <h1 className="font-titulo text-[2rem] tracking-[0.04em] wrap-anywhere text-ouro">{s.perfil.nome_exibicao}</h1>
-        {s.perfil.codinome && <p className="text-sm text-cinza">Codinome {s.perfil.codinome} · <Link href="/conta" className="underline-offset-4 hover:underline">trocar senha</Link></p>}
+        {s.perfil.codinome && <p className="text-sm text-cinza">Entra com {s.perfil.codinome} · <Link href="/conta" className="underline-offset-4 hover:underline">trocar senha</Link></p>}
       </header>
 
       <Painel>

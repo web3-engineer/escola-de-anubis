@@ -22,14 +22,14 @@ export function BotaoDigital() {
     try {
       const { error } = await criarClienteNavegador().auth.signInWithPasskey();
       if (error) {
-        if (!foiCancelamento(error)) setErro("Não consegui entrar com a digital. Use o codinome e a senha.");
+        if (!foiCancelamento(error)) setErro("Não consegui entrar com a digital. Use o nome e a senha.");
         setEnviando(false);
         return;
       }
       router.replace(await depoisDeEntrar());
       router.refresh();
     } catch (e) {
-      if (!foiCancelamento(e)) setErro("Não consegui entrar com a digital. Use o codinome e a senha.");
+      if (!foiCancelamento(e)) setErro("Não consegui entrar com a digital. Use o nome e a senha.");
       setEnviando(false);
     }
   }

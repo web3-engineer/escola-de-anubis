@@ -10,7 +10,7 @@ import type { Mapa } from "@/lib/astro/tipos";
 import { assinaturaDasPerguntas } from "@/lib/desperto/perguntas";
 import { lerPerguntas } from "@/lib/desperto/perguntas.servidor";
 import { pontuarCapitulo } from "@/lib/desperto/pontuar";
-import { conferirCodinome, conferirSenha, emailInterno, normalizarCodinome } from "@/lib/rito/credencial";
+import { conferirCodinome, conferirSenha, emailInterno, NOME_MAX, normalizarCodinome } from "@/lib/rito/credencial";
 import { aposLogin } from "@/lib/rito/aposLogin";
 import { AVISO_FRASE } from "@/lib/rito/fraseInicial.servidor";
 import { destinoPorEtapa } from "@/lib/rito/destino";
@@ -73,7 +73,8 @@ async function abrirSemConvite(id: string) {
 }
 
 /**
- * Segunda etapa do rito: com o convite já conferido (cookie), a pessoa escolhe codinome e senha.
+ * Segunda etapa do rito: com o convite já conferido (cookie), a pessoa escolhe nome e senha. O nome é um só: é
+ * o que a tribo vê (`nome_exibicao`) e, normalizado, o codinome com que ela entra.
  * O servidor cria a conta confirmada (sem e-mail de verdade), consome o convite e abre a sessão.
  */
 export async function criarCredencial(_: EstadoForm, form: FormData): Promise<EstadoForm> {
@@ -81,10 +82,11 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
   const convite = loja.get(COOKIE_CONVITE)?.value;
   if (!convite) redirect("/rito/convite");
 
-  const codinome = normalizarCodinome(String(form.get("codinome") ?? ""));
+  const nome = String(form.get("nome") ?? "").trim().replace(/\s+/g, " ").slice(0, NOME_MAX);
+  const codinome = normalizarCodinome(nome);
   const senha = String(form.get("senha") ?? "");
   const erroCodinome = conferirCodinome(codinome);
-  if (erroCodinome) return falha(erroCodinome, "codinome");
+  if (erroCodinome) return falha(erroCodinome, "nome");
   const erroSenha = conferirSenha(senha, String(form.get("repetir") ?? ""));
   if (erroSenha) return falha(erroSenha, "senha");
 
@@ -106,7 +108,7 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
   if (error || !criado.user) {
     const jaExiste = error?.code === "email_exists" || error?.status === 422;
     return jaExiste
-      ? falha("Esse codinome já tem dono. Escolha outro.", "codinome")
+      ? falha("Esse nome já tem dono na Escola. Escolha outro ou acrescente algo a ele.", "nome")
       : falha("Não consegui criar a sua credencial agora. Tente de novo.", "senha");
   }
 
@@ -118,6 +120,10 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
     return falha("Esse convite acabou de ser usado. Peça um novo a quem te convidou.");
   }
   loja.delete(COOKIE_CONVITE);
+
+  // A conta nasce como "Centelha". Se este passo falhar, o cartão do nome aparece no nascimento e a pessoa o escreve lá.
+  const { error: erroNome } = await admin.from("profiles").update({ nome_exibicao: nome }).eq("id", criado.user.id);
+  if (erroNome) console.error("[rito] nome", erroNome.code);
 
   const { data: sessao, error: erroEntrar } = await supabase.auth.signInWithPassword({ email: emailInterno(codinome), password: senha });
   if (erroEntrar || !sessao.user) redirect("/rito/entrar?criada=1");

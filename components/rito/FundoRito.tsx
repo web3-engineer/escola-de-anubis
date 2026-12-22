@@ -3,13 +3,17 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
-import { ajustar, brilhar, desenharRoda, GIRO_REPOUSO, lerCores, repouso, roda } from "@/lib/rito/cena";
+import { ajustar, brilhar, desenharRoda, GIRO_REPOUSO, lerCores, RAIO, repouso, roda } from "@/lib/rito/cena";
+import { avancar, desenharMandala, preencher } from "@/lib/rito/mandala";
 
 /** Onde a roda não aparece: quem já é da casa entra ou recupera o acesso (essas telas têm os seus próprios traços). */
 const SEM_RODA = ["/rito/entrar", "/rito/recuperar"];
+/** Depois da revelação tudo já foi respondido: a mandala está inteira, mesmo para quem recarregou a página. */
+const INTEIRA = ["/rito/frase", "/rito/instalar"];
 
 /**
  * A roda que acompanha o rito, atrás dos cartões: gira devagar, acende uma ponta por passo e brilha a cada letra.
+ * Em volta dela a mandala se desenha conforme a pessoa preenche os campos (ver lib/rito/mandala.ts).
  * Na revelação ela se apaga: quem gira ali é o céu da própria pessoa.
  */
 export function FundoRito() {
@@ -18,6 +22,10 @@ export function FundoRito() {
   const apagada = caminho === "/rito/selo";
   const calmo = useMenosMovimento();
   const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (INTEIRA.includes(caminho)) preencher();
+  }, [caminho]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -44,8 +52,13 @@ export function FundoRito() {
       if (!calmo) roda.giro += dt * (GIRO_REPOUSO + roda.brilho * 0.25);
       roda.brilho = Math.max(0, roda.brilho - dt * 0.9);
       // Parada (menos movimento), só redesenha quando algo muda: não gasta bateria à toa.
+      const mexeu = avancar(dt, calmo);
       const cena = [roda.giro, roda.acesas, roda.brilho, w, h, cores.ouro].join();
-      if (cena !== desenhado) desenharRoda(c, w, h, cores, { traco: 1, ...repouso(w, h) });
+      if (mexeu || cena !== desenhado) {
+        const pose = repouso(w, h);
+        desenharRoda(c, w, h, cores, { traco: 1, ...pose });
+        desenharMandala(c, w / 2, h / 2, Math.min(w, h) * RAIO * pose.escala, roda.giro * 0.5, cores);
+      }
       desenhado = cena;
       if (apagada && roda.brilho === 0) return;
       quadro = requestAnimationFrame(passo);
