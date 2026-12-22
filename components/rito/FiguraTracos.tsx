@@ -41,6 +41,7 @@ export function FiguraTracos({
   tamanho,
   atraso,
   pulsar,
+  solta = false,
 }: {
   tracos: string[];
   acesos: boolean[];
@@ -50,6 +51,8 @@ export function FiguraTracos({
   atraso?: (i: number) => number;
   /** Grupo que recebe a classe `tracos-pulso` para um brilho curto. */
   pulsar?: Ref<SVGGElement>;
+  /** Ocupa o próprio espaço na página, em vez de ficar atrás do formulário (o céu da revelação). */
+  solta?: boolean;
 }) {
   const menosMovimento = useMenosMovimento();
   const centro = tamanho / 2;
@@ -72,7 +75,9 @@ export function FiguraTracos({
       focusable="false"
       data-ativa={acesos.some(Boolean) ? "1" : "0"}
       data-fechada={fechada ? "1" : "0"}
-      className="tracos pointer-events-none absolute -z-10 top-1/2 left-1/2 aspect-square w-[min(54rem,100vw)] -translate-x-1/2 -translate-y-1/2 text-ouro"
+      className={`tracos pointer-events-none aspect-square text-ouro ${
+        solta ? "tracos-solta mx-auto block w-[min(22rem,72vw,34dvh)]" : "absolute top-1/2 left-1/2 -z-10 w-[min(54rem,100vw)] -translate-x-1/2 -translate-y-1/2"
+      }`}
     >
       <g ref={pulsar} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
         {/* Cópia girada e mais fraca: o moiré. */}

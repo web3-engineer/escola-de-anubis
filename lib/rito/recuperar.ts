@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { conferirSenha, emailInterno, normalizarCodinome } from "@/lib/rito/credencial";
 import { fraseValida, gerarFrase, hashFrase, normalizarFrase } from "@/lib/rito/frase";
+import { podeGerarPrimeiraFrase } from "@/lib/rito/fraseInicial";
 import { chaveDoPedido } from "@/lib/rito/ip";
 import { obterSessao } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
@@ -151,13 +152,12 @@ export type EstadoFraseInicial = { frase?: string; jaTem?: boolean; irParaConta?
 
 /**
  * Primeira frase (etapa /rito/frase), só no clique de "Mostrar minha frase": gera só se ainda não houver, e só para quem
- * ainda está no rito e tem codinome. Quem já completou o rito troca a frase em Minha conta, confirmando a senha: uma sessão
- * roubada não cunha frase nova sem ela.
+ * está no rito ou acabou de completá-lo (podeGerarPrimeiraFrase). Depois, a frase se troca em Minha conta, confirmando a senha.
  */
 export async function gerarFraseInicial(): Promise<EstadoFraseInicial> {
   const s = await obterSessao();
   if (!s) redirect("/rito/entrar");
-  if (s.perfil.rito_etapa === "completo" || !s.perfil.codinome) return { irParaConta: true };
+  if (!podeGerarPrimeiraFrase(s.perfil, s.user.created_at)) return { irParaConta: true };
 
   const admin = criarClienteAdmin();
   const { data: existente } = await admin.from("recuperacao_frases").select("user_id").eq("user_id", s.user.id).maybeSingle();
@@ -167,6 +167,8 @@ export async function gerarFraseInicial(): Promise<EstadoFraseInicial> {
   const { error } = await admin.from("recuperacao_frases").insert({ user_id: s.user.id, frase_hash: await hashFrase(frase) });
   if (error?.code === "23505") return { jaTem: true };
   if (error) return {};
+  // O aviso "Guarde uma frase" (deixado ao completar o rito) já foi atendido.
+  await admin.from("notificacoes").update({ lida_em: new Date().toISOString() }).eq("user_id", s.user.id).eq("href", "/conta#frase").is("lida_em", null);
   return { frase };
 }
 

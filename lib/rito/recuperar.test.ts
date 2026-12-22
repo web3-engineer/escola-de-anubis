@@ -15,7 +15,7 @@ function from(tabela: string) {
   const q: Record<string, unknown> = {
     then: (ok: (r: Resultado) => unknown, falha: (e: unknown) => unknown) => Promise.resolve(responder(c)).then(ok, falha),
   };
-  for (const m of ["select", "insert", "update", "upsert", "eq", "maybeSingle", "single"]) {
+  for (const m of ["select", "insert", "update", "upsert", "eq", "is", "maybeSingle", "single"]) {
     q[m] = (...args: unknown[]) => {
       c.passos.push([m, ...args]);
       return q;
@@ -300,6 +300,11 @@ describe("gerarFraseInicial", () => {
     sessao.mockResolvedValue({ supabase: servidor, user: { id: "u1" }, perfil: { codinome: "ankh", papel: "membro", suspenso: false, rito_etapa: "completo" } });
     expect(await gerarFraseInicial()).toEqual({ irParaConta: true });
     expect(consultas).toHaveLength(0);
+  });
+
+  it("rito completo há pouco, em conta nova e sem frase: gera (a frase vem depois da revelação)", async () => {
+    sessao.mockResolvedValue({ supabase: servidor, user: { id: "u1", created_at: new Date(Date.now() - 600_000).toISOString() }, perfil: { codinome: "ankh", papel: "membro", suspenso: false, rito_etapa: "completo" } });
+    expect(fraseValida((await gerarFraseInicial()).frase!)).toBe(true);
   });
 
   it("sem codinome: não gera", async () => {

@@ -1,86 +1,82 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
-import { Etapa } from "@/components/rito/Etapa";
-import { FiguraTracos, useMenosMovimento } from "@/components/rito/FiguraTracos";
-import { BotaoLink } from "@/components/ui/Botao";
-import { Painel } from "@/components/ui/Painel";
-import { GLIFO_CORPO, GLIFO_SIGNO, grauESigno } from "@/lib/astro/nomes";
-import { signoDe } from "@/lib/astro/signos";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { Cartao } from "@/components/rito/Cartao";
+import { FiguraTracos } from "@/components/rito/FiguraTracos";
 import type { Mapa } from "@/lib/astro/tipos";
-import type { CAPITULOS } from "@/lib/desperto/capitulos";
+import { MARCO } from "@/lib/rito/cena";
+import type { Revelado } from "@/lib/rito/revelacoes";
 import { ceuDoMapa, FASES_CEU } from "@/lib/tracos/figuras";
 
-type Capitulo = (typeof CAPITULOS)[number];
-
-/** Quando cada linha da revelação aparece (segundos); a figura acende cada ponto no mesmo ritmo. */
-const ATRASO_LINHA = (i: number) => 0.5 + i * 0.45;
-
-export function Revelacao({ nome, mapa, capitulo }: { nome: string; mapa: Mapa; capitulo: Capitulo }) {
-  const calmo = useReducedMotion();
-  const asc = mapa.asc === null ? null : signoDe(mapa.asc);
-  const linhas: [string, string, string, string?][] = [
-    [GLIFO_CORPO.sol, "Sol", grauESigno(mapa.corpos.sol.grau, mapa.corpos.sol.signo)],
-    [GLIFO_CORPO.lua, "Lua", grauESigno(mapa.corpos.lua.grau, mapa.corpos.lua.signo)],
-    asc ? [GLIFO_SIGNO[asc.signo], "Ascendente", grauESigno(asc.grau, asc.signo)] : ["—", "Ascendente", "precisa da hora"],
-    ["☊", "Nodo Norte", grauESigno(mapa.nodoNorte.grau, mapa.nodoNorte.signo), mapa.nodoNorte.casa ? `casa ${mapa.nodoNorte.casa}` : undefined],
-  ];
-  const aparece = (i: number) =>
-    calmo ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { delay: ATRASO_LINHA(i), duration: 0.9 } };
-
-  // O céu da pessoa atrás do painel: a roda com o título, cada ponto com a sua linha, o polígono e a estrela do raio
-  // com o capítulo. Para quem pede menos movimento, já completo.
+/**
+ * O Selo se revela um momento por toque; a cada um, o céu da pessoa acende acima do cartão. No fim, o Selo inteiro.
+ * `proximo` é para onde o rito segue (frase de recuperação ou instalar o app).
+ */
+export function Revelacao({ nome, mapa, revelacoes, proximo }: { nome: string; mapa: Mapa; revelacoes: Revelado[]; proximo: { href: string; rotulo: string } }) {
+  const router = useRouter();
+  const [passo, setPasso] = useState(0); // 0: antes de revelar; 1..n: cada momento; n+1: o Selo inteiro
+  const [indo, setIndo] = useState(false);
   const ceu = useMemo(
     () => ceuDoMapa({ sol: mapa.corpos.sol.lon, lua: mapa.corpos.lua.lon, asc: mapa.asc, nodo: mapa.nodoNorte.lon, raio: mapa.raios.dominante }),
     [mapa],
   );
-  const [faseAnimada, setFase] = useState(-1);
-  useEffect(() => {
-    const quando = [0.1, ...Array.from({ length: 4 }, (_, i) => ATRASO_LINHA(i) + 0.2), ATRASO_LINHA(4) + 0.3];
-    const timers = quando.map((t, fase) => setTimeout(() => setFase(fase), t * 1000));
-    return () => timers.forEach(clearTimeout);
-  }, []);
-  const menosMovimento = useMenosMovimento();
-  const fase = menosMovimento ? FASES_CEU : faseAnimada;
+  const momento = revelacoes[passo - 1];
+  const inteiro = passo > revelacoes.length;
+  const fase = inteiro ? FASES_CEU : passo === 0 ? 0 : momento!.fase;
   const acesos = useMemo(() => ceu.fases.map((f) => f <= fase), [ceu, fase]);
+  const seguir = () => setPasso((p) => p + 1);
 
   return (
-    <>
-      <Etapa n={5} titulo={`${nome}, eis o seu Selo`}>
-        O céu da hora em que você chegou. É por ele que a Escola passa a falar com você.
-      </Etapa>
-      <div className="relative">
-        <FiguraTracos tracos={ceu.tracos} acesos={acesos} fechada={fase >= FASES_CEU} tamanho={ceu.tamanho} />
-        <div className="relative">
-          <Painel>
+    <div className="space-y-5">
+      <FiguraTracos tracos={ceu.tracos} acesos={acesos} fechada={inteiro} tamanho={ceu.tamanho} solta />
+      <div>
+        {passo === 0 ? (
+          <Cartao chave="antes" titulo={`${nome}, este é o céu da sua chegada`} ajuda="Ele vai se abrir aos poucos. Vá no seu tempo." acesas={MARCO.selo} rotulo="Revelar" aoSeguir={seguir} />
+        ) : momento ? (
+          <Cartao
+            chave={momento.chave}
+            sobre={
+              <>
+                <p aria-hidden className="text-[3rem] leading-none text-ouro">{momento.glifo}</p>
+                <p className="mt-4 mb-1 font-leitura text-lg text-bronze italic">{momento.rotulo}</p>
+              </>
+            }
+            titulo={momento.valor}
+            acesas={MARCO.selo}
+            rotulo={passo === revelacoes.length ? "Ver o meu Selo" : "Revelar o próximo"}
+            aoSeguir={seguir}
+          >
+            {momento.detalhe && <p className="-mt-4 text-center text-[0.95rem] text-cinza">{momento.detalhe}</p>}
+            {momento.texto && <p className="mt-5 text-center font-leitura text-xl leading-snug text-pergaminho">{momento.texto}</p>}
+          </Cartao>
+        ) : (
+          <Cartao
+            chave="selo"
+            titulo={`${nome}, eis o seu Selo`}
+            ajuda="É por ele que a Escola passa a falar com você. Ele fica guardado em Meu Selo, com a leitura completa."
+            acesas={MARCO.selo}
+            ocupado={indo}
+            rotulo={proximo.rotulo}
+            aoSeguir={() => {
+              setIndo(true);
+              router.push(proximo.href);
+            }}
+          >
             <ul className="divide-y divide-bronze/25">
-              {linhas.map(([glifo, rotulo, valor, sub], i) => (
-                <motion.li key={rotulo} {...aparece(i)} className="flex items-baseline gap-4 py-3.5">
-                  <span aria-hidden className="w-7 text-center text-2xl text-ouro">{glifo}</span>
-                  <span className="font-titulo text-[0.95rem] tracking-[0.06em] whitespace-nowrap text-bronze">{rotulo}</span>
-                  <span className="ml-auto text-right font-leitura text-xl text-pergaminho">
-                    {valor}
-                    {sub && <span className="block text-[0.95rem] text-cinza">{sub}</span>}
+              {revelacoes.map((r) => (
+                <li key={r.chave} className="flex items-center gap-4 py-3">
+                  <span aria-hidden className="w-7 text-center text-2xl text-ouro">{r.glifo}</span>
+                  <span className="min-w-0">
+                    <span className="block text-[0.95rem] text-cinza">{r.rotulo}</span>
+                    <span className="block font-leitura text-xl leading-tight text-pergaminho">{r.valor}</span>
                   </span>
-                </motion.li>
+                </li>
               ))}
             </ul>
-            <motion.div {...aparece(linhas.length)} className="mt-6 border-t border-ouro/30 pt-6 text-center">
-              <p className="font-titulo text-sm tracking-[0.2em] text-brasa">CAPÍTULO {capitulo.n}</p>
-              <p className="mt-1 font-titulo text-[1.6rem] tracking-[0.04em] text-ouro">{capitulo.nome}</p>
-              <p className="mx-auto mt-2 max-w-[40ch] font-leitura text-lg text-pergaminho/95 italic">{capitulo.tema}</p>
-              <p className="mt-4 text-sm text-cinza">
-                Raio dominante {mapa.raios.dominante} · Personalidade {mapa.raios.personalidade}
-                {mapa.raios.alma !== null ? ` · Alma ${mapa.raios.alma}` : ""}
-              </p>
-            </motion.div>
-          </Painel>
-        </div>
+          </Cartao>
+        )}
       </div>
-      <motion.div {...aparece(linhas.length + 1)} className="mt-10 text-center">
-        <BotaoLink href="/templo">Entrar no Templo</BotaoLink>
-      </motion.div>
-    </>
+    </div>
   );
 }
