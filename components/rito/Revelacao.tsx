@@ -25,7 +25,7 @@ export function Revelacao({ nome, mapa, revelacoes, proximo }: { nome: string; m
   const inteiro = passo > revelacoes.length;
   const fase = inteiro ? FASES_CEU : passo === 0 ? 0 : momento!.fase;
   const acesos = useMemo(() => ceu.fases.map((f) => f <= fase), [ceu, fase]);
-  const seguir = () => setPasso((p) => p + 1);
+  const seguir = () => setPasso(passo + 1); // alvo fixo: um toque duplo no cartão que sai não pula uma revelação
 
   return (
     <div className="space-y-5">

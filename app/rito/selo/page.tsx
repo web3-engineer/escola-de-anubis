@@ -4,8 +4,7 @@ import type { Mapa } from "@/lib/astro/tipos";
 import { lerNodo, lerRaio, lerSigno } from "@/lib/conteudo/astro";
 import { capitulo } from "@/lib/desperto/capitulos";
 import { destinoPorEtapa } from "@/lib/rito/destino";
-import { podeGerarPrimeiraFrase } from "@/lib/rito/fraseInicial";
-import { temFrase } from "@/lib/rito/fraseInicial.servidor";
+import { podeGerarAgora, temFrase } from "@/lib/rito/fraseInicial.servidor";
 import { montarRevelacoes } from "@/lib/rito/revelacoes";
 import { obterSessao } from "@/lib/sessao";
 
@@ -17,7 +16,7 @@ export default async function Selo() {
   if (s.perfil.rito_etapa !== "completo") redirect(destinoPorEtapa(s.perfil.rito_etapa));
   const { data } = await s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>();
   if (!data) redirect("/rito/nascimento");
-  const faltaFrase = podeGerarPrimeiraFrase(s.perfil, s.user.created_at) && !(await temFrase(s.user.id));
+  const faltaFrase = (await temFrase(s.user.id)) === false && (await podeGerarAgora(s));
   return (
     <Revelacao
       nome={s.perfil.nome_exibicao}

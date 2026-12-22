@@ -15,6 +15,7 @@ const SEM_RODA = ["/rito/entrar", "/rito/recuperar"];
 export function FundoRito() {
   const caminho = usePathname();
   const visivel = !SEM_RODA.includes(caminho);
+  const apagada = caminho === "/rito/selo";
   const calmo = useMenosMovimento();
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -25,7 +26,8 @@ export function FundoRito() {
     let cores = lerCores();
     let { w, h } = ajustar(canvas, c);
     const dimensionar = () => {
-      ({ w, h } = ajustar(canvas, c));
+      ({ w, h } = ajustar(canvas, c)); // limpa o canvas
+      desenhado = "";
     };
     const tema = new MutationObserver(() => {
       cores = lerCores();
@@ -35,12 +37,17 @@ export function FundoRito() {
     if (!calmo) document.addEventListener("input", brilhar);
     let anterior: number | undefined;
     let quadro = 0;
+    let desenhado = "";
     const passo = (t: number) => {
       const dt = Math.min(0.05, (t - (anterior ?? t)) / 1000);
       anterior = t;
       if (!calmo) roda.giro += dt * (GIRO_REPOUSO + roda.brilho * 0.25);
       roda.brilho = Math.max(0, roda.brilho - dt * 0.9);
-      desenharRoda(c, w, h, cores, { traco: 1, ...repouso(w, h) });
+      // Parada (menos movimento), só redesenha quando algo muda: não gasta bateria à toa.
+      const cena = [roda.giro, roda.acesas, roda.brilho, w, h, cores.ouro].join();
+      if (cena !== desenhado) desenharRoda(c, w, h, cores, { traco: 1, ...repouso(w, h) });
+      desenhado = cena;
+      if (apagada && roda.brilho === 0) return;
       quadro = requestAnimationFrame(passo);
     };
     quadro = requestAnimationFrame(passo);
@@ -50,8 +57,8 @@ export function FundoRito() {
       window.removeEventListener("resize", dimensionar);
       document.removeEventListener("input", brilhar);
     };
-  }, [visivel, calmo]);
+  }, [visivel, calmo, apagada]);
 
   if (!visivel) return null;
-  return <canvas ref={ref} aria-hidden className={`pointer-events-none fixed inset-0 z-0 h-full w-full transition-opacity duration-1000 ${caminho === "/rito/selo" ? "opacity-0" : ""}`} />;
+  return <canvas ref={ref} aria-hidden className={`pointer-events-none fixed inset-0 z-0 h-full w-full transition-opacity duration-1000 ${apagada ? "opacity-0" : ""}`} />;
 }

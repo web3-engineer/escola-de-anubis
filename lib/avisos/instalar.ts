@@ -1,11 +1,18 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { DateTime } from "luxon";
 import { revalidatePath } from "next/cache";
 import { obterSessao } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 
 const DESTINO = "/instalar";
+
+/** O mesmo id sempre, para a mesma pessoa: a chave primária garante um convite só, mesmo com duas abas ao mesmo tempo. */
+function idDoConvite(pessoa: string): string {
+  const h = createHash("sha256").update(`instalar:${pessoa}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-8${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
 
 /**
  * Deixa no sino o convite para instalar o app, uma única vez por pessoa (lido ou não, não volta).
@@ -15,9 +22,8 @@ export async function avisarInstalar(): Promise<void> {
   const s = await obterSessao();
   if (!s || s.perfil.rito_etapa !== "completo" || s.perfil.suspenso) return;
   const admin = criarClienteAdmin();
-  const { data, error } = await admin.from("notificacoes").select("id").eq("user_id", s.user.id).eq("href", DESTINO).limit(1);
-  if (error || data.length > 0) return;
-  const { error: erroGravar } = await admin.from("notificacoes").insert({
+  const { error } = await admin.from("notificacoes").insert({
+    id: idDoConvite(s.user.id),
     user_id: s.user.id,
     tipo: "comunicado",
     titulo: "Leve a Escola com você",
@@ -25,8 +31,9 @@ export async function avisarInstalar(): Promise<void> {
     href: DESTINO,
     dia: DateTime.now().setZone("America/Sao_Paulo").toISODate()!,
   });
-  if (erroGravar) console.error("[avisos] convite para instalar", erroGravar.code);
-  else revalidatePath("/", "layout");
+  if (error?.code === "23505") return; // já foi deixado
+  if (error) throw new Error(`[avisos] convite para instalar: ${error.code}`); // o aparelho tenta de novo na próxima visita
+  revalidatePath("/", "layout");
 }
 
 /** O app já está instalado neste aparelho: o convite, se existir, deixa de contar no sino. */

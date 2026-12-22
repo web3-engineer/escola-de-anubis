@@ -12,6 +12,7 @@ import { lerPerguntas } from "@/lib/desperto/perguntas.servidor";
 import { pontuarCapitulo } from "@/lib/desperto/pontuar";
 import { conferirCodinome, conferirSenha, emailInterno, normalizarCodinome } from "@/lib/rito/credencial";
 import { aposLogin } from "@/lib/rito/aposLogin";
+import { AVISO_FRASE } from "@/lib/rito/fraseInicial.servidor";
 import { destinoPorEtapa } from "@/lib/rito/destino";
 import { portaAberta, SEM_CONVITE } from "@/lib/rito/porta";
 import { obterSessao } from "@/lib/sessao";
@@ -19,23 +20,18 @@ import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { criarClienteServidor } from "@/lib/supabase/servidor";
 
 /** `campo` diz em qual cartão o erro aparece. */
-export type EstadoForm = { erro?: string; campo?: string; valores?: Record<string, string> };
+export type EstadoForm = { erro?: string; campo?: string };
 
-/** Erro + o que a pessoa digitou, para o formulário não voltar em branco (o React limpa o form após a action). */
-const falha = (erro: string, form: FormData, campo?: string): EstadoForm => ({
-  erro,
-  campo,
-  valores: Object.fromEntries([...form.entries()].filter((e): e is [string, string] => typeof e[1] === "string")),
-});
+const falha = (erro: string, campo?: string): EstadoForm => ({ erro, campo });
 
 const COOKIE_CONVITE = "anubis_convite";
 
 export async function validarConvite(_: EstadoForm, form: FormData): Promise<EstadoForm> {
   const codigo = String(form.get("codigo") ?? "").trim().toUpperCase();
   const semConvite = !codigo && portaAberta();
-  if (!codigo && !semConvite) return falha("Digite o código do convite.", form, "codigo");
-  if (form.get("maior18") !== "on") return falha("A Escola é só para maiores de 18 anos. Confirme para continuar.", form, "principios");
-  if (form.get("termos") !== "on") return falha("Para entrar, aceite os princípios da Escola.", form, "principios");
+  if (!codigo && !semConvite) return falha("Digite o código do convite.", "codigo");
+  if (form.get("maior18") !== "on") return falha("A Escola é só para maiores de 18 anos. Confirme para continuar.", "principios");
+  if (form.get("termos") !== "on") return falha("Para entrar, aceite os princípios da Escola.", "principios");
 
   const loja = await cookies();
   const opcoesCookie = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24, path: "/" };
@@ -51,8 +47,8 @@ export async function validarConvite(_: EstadoForm, form: FormData): Promise<Est
 
   const supabase = await criarClienteServidor();
   const { data: valido, error } = await supabase.rpc("convite_valido", { codigo });
-  if (error) return falha("Não consegui conferir o convite agora. Tente de novo em instantes.", form);
-  if (!valido) return falha("Esse convite não existe, já foi usado ou expirou. Peça um novo a quem te convidou.", form, "codigo");
+  if (error) return falha("Não consegui conferir o convite agora. Tente de novo em instantes.");
+  if (!valido) return falha("Esse convite não existe, já foi usado ou expirou. Peça um novo a quem te convidou.", "codigo");
 
   loja.set(COOKIE_CONVITE, codigo, opcoesCookie);
 
@@ -60,7 +56,7 @@ export async function validarConvite(_: EstadoForm, form: FormData): Promise<Est
   const s = await obterSessao();
   if (s) {
     const { data: ok } = await s.supabase.rpc("usar_convite", { codigo });
-    if (!ok) return falha("Esse convite não pôde ser usado. Peça um novo a quem te convidou.", form, "codigo");
+    if (!ok) return falha("Esse convite não pôde ser usado. Peça um novo a quem te convidou.", "codigo");
     loja.delete(COOKIE_CONVITE);
     redirect("/rito/nascimento");
   }
@@ -76,14 +72,6 @@ async function abrirSemConvite(id: string) {
     .eq("rito_etapa", "convite");
 }
 
-/** Sem a senha no formulário que volta para a tela (o React repõe os valores). */
-const falhaSemSenha = (erro: string, form: FormData, campo?: string): EstadoForm => {
-  const f = falha(erro, form, campo);
-  delete f.valores?.senha;
-  delete f.valores?.repetir;
-  return f;
-};
-
 /**
  * Segunda etapa do rito: com o convite já conferido (cookie), a pessoa escolhe codinome e senha.
  * O servidor cria a conta confirmada (sem e-mail de verdade), consome o convite e abre a sessão.
@@ -96,9 +84,9 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
   const codinome = normalizarCodinome(String(form.get("codinome") ?? ""));
   const senha = String(form.get("senha") ?? "");
   const erroCodinome = conferirCodinome(codinome);
-  if (erroCodinome) return falhaSemSenha(erroCodinome, form, "codinome");
+  if (erroCodinome) return falha(erroCodinome, "codinome");
   const erroSenha = conferirSenha(senha, String(form.get("repetir") ?? ""));
-  if (erroSenha) return falhaSemSenha(erroSenha, form, "senha");
+  if (erroSenha) return falha(erroSenha, "senha");
 
   const semConvite = convite === SEM_CONVITE;
   if (semConvite && !portaAberta()) {
@@ -110,7 +98,7 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
   const { data: valido } = semConvite ? { data: true } : await supabase.rpc("convite_valido", { codigo: convite });
   if (!valido) {
     loja.delete(COOKIE_CONVITE);
-    return falhaSemSenha("Esse convite já foi usado ou expirou. Peça um novo a quem te convidou.", form);
+    return falha("Esse convite já foi usado ou expirou. Peça um novo a quem te convidou.");
   }
 
   const admin = criarClienteAdmin();
@@ -118,8 +106,8 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
   if (error || !criado.user) {
     const jaExiste = error?.code === "email_exists" || error?.status === 422;
     return jaExiste
-      ? falhaSemSenha("Esse codinome já tem dono. Escolha outro.", form, "codinome")
-      : falhaSemSenha("Não consegui criar a sua credencial agora. Tente de novo.", form, "senha");
+      ? falha("Esse codinome já tem dono. Escolha outro.", "codinome")
+      : falha("Não consegui criar a sua credencial agora. Tente de novo.", "senha");
   }
 
   if (semConvite) await abrirSemConvite(criado.user.id);
@@ -127,7 +115,7 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
   if (!entregue) {
     await admin.auth.admin.deleteUser(criado.user.id);
     loja.delete(COOKIE_CONVITE);
-    return falhaSemSenha("Esse convite acabou de ser usado. Peça um novo a quem te convidou.", form);
+    return falha("Esse convite acabou de ser usado. Peça um novo a quem te convidou.");
   }
   loja.delete(COOKIE_CONVITE);
 
@@ -174,17 +162,17 @@ export async function salvarNascimento(_: EstadoForm, form: FormData): Promise<E
   });
   if (!r.success) {
     const campo = String(r.error.issues[0]?.path[0] ?? "cidade");
-    return falha(r.error.issues[0]?.message ?? "Confira os dados.", form, ["nome", "data", "hora"].includes(campo) ? campo : "cidade");
+    return falha(r.error.issues[0]?.message ?? "Confira os dados.", ["nome", "data", "hora"].includes(campo) ? campo : "cidade");
   }
   const d = r.data;
-  if (!semHora && !d.hora) return falha("Informe a hora ou toque em “Não sei a hora”.", form, "hora");
-  if (d.data > new Date().toISOString().slice(0, 10) || d.data < "1900-01-01") return falha("Confira a data de nascimento.", form, "data");
+  if (!semHora && !d.hora) return falha("Informe a hora ou toque em “Não sei a hora”.", "hora");
+  if (d.data > new Date().toISOString().slice(0, 10) || d.data < "1900-01-01") return falha("Confira a data de nascimento.", "data");
 
   let mapa: Mapa;
   try {
     mapa = calcularMapa({ data: d.data, hora: d.hora, lat: d.lat, lon: d.lon, fusoIana: d.fuso });
   } catch {
-    return falha("Não consegui calcular o mapa com esses dados. Confira data, hora e cidade.", form, "data");
+    return falha("Não consegui calcular o mapa com esses dados. Confira data, hora e cidade.", "data");
   }
   const dados: DadosMapa = { ...mapa, ascSigno: mapa.asc === null ? null : signoDe(mapa.asc).signo };
 
@@ -193,7 +181,7 @@ export async function salvarNascimento(_: EstadoForm, form: FormData): Promise<E
     user_id: user.id, data: d.data, hora: d.hora, cidade: d.cidade, lat: d.lat, lon: d.lon, fuso_iana: d.fuso, atualizado_em: new Date().toISOString(),
   });
   const c = await supabase.from("charts").upsert({ user_id: user.id, dados, versao: 1, calculado_em: new Date().toISOString() });
-  if (b.error || c.error) return falha("Não consegui guardar o seu nascimento. Tente de novo.", form, "cidade");
+  if (b.error || c.error) return falha("Não consegui guardar o seu nascimento. Tente de novo.", "cidade");
 
   const proxima = perfil.rito_etapa === "nascimento" ? "perguntas" : perfil.rito_etapa;
   await supabase.from("profiles").update({ nome_exibicao: d.nome, rito_etapa: proxima }).eq("id", user.id);
@@ -227,7 +215,7 @@ export async function salvarRespostas(respostas: number[], assinatura: string): 
   redirect("/rito/selo");
 }
 
-/** Quem sair antes de guardar a frase encontra este aviso no sino; gerar a frase o marca como lido. Falhar não trava o rito. */
+/** Quem sair antes de guardar a frase encontra este aviso no sino; anotá-la o marca como lido. Falhar não trava o rito. */
 async function lembrarDaFrase(id: string, codinome: string | null) {
   if (!codinome) return;
   const admin = criarClienteAdmin();
@@ -238,7 +226,7 @@ async function lembrarDaFrase(id: string, codinome: string | null) {
     tipo: "conta",
     titulo: "Guarde uma frase de recuperação",
     corpo: "Ela devolve o seu acesso se você esquecer a senha. Gere e anote em lugar seguro.",
-    href: "/conta#frase",
+    href: AVISO_FRASE,
     dia: DateTime.now().setZone("America/Sao_Paulo").toISODate()!,
   });
   if (error && error.code !== "23505") console.error("[rito] aviso da frase", error.code);

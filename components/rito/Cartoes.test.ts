@@ -15,6 +15,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn(), 
 
 import { PERGUNTAS_PADRAO } from "@/lib/desperto/perguntas";
 import { roda } from "@/lib/rito/cena";
+import { cruzarLimiar } from "@/lib/rito/limiar";
 import { RitoConvite } from "./RitoConvite";
 import { RitoCredencial } from "./RitoCredencial";
 import { RitoNascimento } from "./RitoNascimento";
@@ -39,6 +40,7 @@ describe("convite", () => {
     expect(Object.fromEntries(acoes.validarConvite.mock.calls[0]![1])).toEqual({ codigo: "ANUBIS-X", maior18: "on", termos: "on" });
   });
   it("porta fechada e sem link: pede o código antes, e não segue sem ele", async () => {
+    cruzarLimiar();
     t = abrirTela(h(RitoConvite, { portaAberta: false, codigoInicial: "" }));
     expect(t.titulo()).toBe("Quem abriu a porta para você?");
     await t.tocar(/Continuar/);
@@ -48,6 +50,7 @@ describe("convite", () => {
     expect(t.titulo()).toBe("Antes de atravessar");
   });
   it("código recusado pelo servidor: volta ao cartão do código com o motivo", async () => {
+    cruzarLimiar();
     acoes.validarConvite.mockResolvedValue({ erro: "Esse convite expirou.", campo: "codigo" });
     t = abrirTela(h(RitoConvite, { portaAberta: false, codigoInicial: "ANUBIS-VELHO" }));
     await t.tocar(/Atravessar/);

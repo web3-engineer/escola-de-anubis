@@ -29,7 +29,7 @@ function Sequencia({ perguntas, assinatura, aviso, aoMudarem, previa }: { pergun
   const p = perguntas[atual];
   const voltar = () => {
     clearTimeout(espera.current);
-    setAtual((a) => Math.max(0, a - 1));
+    setAtual(Math.max(0, atual - 1)); // alvo fixo: um toque duplo não volta duas
   };
 
   if (!p) {
