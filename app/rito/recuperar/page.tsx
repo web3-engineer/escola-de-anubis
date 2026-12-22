@@ -11,7 +11,7 @@ export default async function RecuperarAcesso() {
   if (s) redirect(s.perfil.papel === "admin" && !s.perfil.suspenso && s.perfil.rito_etapa !== "completo" ? "/admin" : destinoPorEtapa(s.perfil.rito_etapa));
   return (
     <>
-      <Etapa titulo="Reabrir a porta">Esqueceu a senha ou o codinome? A frase de seis palavras que você anotou traz a sua conta de volta.</Etapa>
+      <Etapa titulo="Reabrir a porta">Esqueceu a senha ou o nome? A frase de seis palavras que você anotou traz a sua conta de volta.</Etapa>
       <Recuperar />
     </>
   );

@@ -50,12 +50,12 @@ function Concluida({ r }: { r: Resultado }) {
   return (
     <div className="space-y-6">
       <p className="text-center font-leitura text-xl text-pergaminho/95">
-        Seu codinome é <strong className="text-ouro">{r.codinome}</strong>.
+        Você entra com o nome <strong className="text-ouro">{r.codinome}</strong>.
       </p>
       <p className="text-center font-leitura text-lg text-pergaminho/95 italic">
         A frase antiga deixou de valer. Esta é a nova: anote-a agora, ela só aparece desta vez.
       </p>
-      {!r.entrou && <p className="text-center text-[0.95rem] text-pergaminho/95">Entre com o codinome e a nova senha.</p>}
+      {!r.entrou && <p className="text-center text-[0.95rem] text-pergaminho/95">Entre com esse nome e a nova senha.</p>}
       <MostrarFrase frase={r.frase} seguir={{ href: r.entrou ? depoisDeEntrar : "/rito/entrar" }} />
     </div>
   );
@@ -147,7 +147,7 @@ function SemFrase({ aoEnviar }: { aoEnviar: () => void }) {
     <form onSubmit={enviar} className="space-y-7">
       <p className="font-leitura text-lg text-pergaminho/95 italic">Sem a frase, só um guardião da Escola pode ajudar. Diga como ele pode te encontrar.</p>
       <div>
-        <Rotulo htmlFor="codinome">Seu codinome, se lembrar</Rotulo>
+        <Rotulo htmlFor="codinome">Seu nome de entrada, se lembrar</Rotulo>
         <Entrada id="codinome" name="codinome" required={false} maxLength={24} autoComplete="off" autoCapitalize="none" spellCheck={false} />
       </div>
       <div>

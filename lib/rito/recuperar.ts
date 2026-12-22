@@ -98,7 +98,7 @@ const esquemaPedido = z.object({
   codinome: z
     .string()
     .transform(normalizarCodinome)
-    .pipe(z.string().max(24, "O codinome tem no máximo 24 caracteres."))
+    .pipe(z.string().max(24, "O nome tem no máximo 24 caracteres."))
     .transform((c) => c || null),
   contato: z.string().trim().min(1, "Deixe um contato para o guardião falar com você.").max(120, "O contato pode ter no máximo 120 caracteres."),
   mensagem: z
@@ -180,7 +180,7 @@ export async function fraseAnotada(): Promise<void> {
 export async function trocarMinhaFrase(senhaAtual: string): Promise<{ frase?: string; erro?: string }> {
   const s = await obterSessao();
   const codinome = s?.perfil.codinome;
-  if (!s || !codinome) return { erro: "A frase de recuperação é só para contas com codinome e senha." };
+  if (!s || !codinome) return { erro: "A frase de recuperação é só para contas com nome e senha." };
   if (typeof senhaAtual !== "string" || !senhaAtual || senhaAtual.length > 72) return { erro: "A senha atual não confere." };
 
   // Cliente próprio, sem sessão persistida: conferir a senha não mexe nos cookies de quem está logado.

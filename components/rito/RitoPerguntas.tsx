@@ -69,7 +69,7 @@ function Sequencia({ perguntas, assinatura, aviso, aoMudarem, previa }: { pergun
   }
 
   return (
-    <Cartao chave={`p${atual}`} titulo={p.texto} ajuda={aviso ?? (atual === 0 ? "Responda com a primeira coisa que vier." : undefined)} acesas={acesasNa(atual, perguntas.length)} aoVoltar={atual > 0 ? voltar : undefined}>
+    <Cartao chave={`p${atual}`} titulo={p.texto} ajuda={aviso ?? (atual === 0 ? "Responda com a primeira coisa que vier." : undefined)} acesas={acesasNa(atual, perguntas.length)} desenho={["perguntas", respostas.filter((r) => r !== undefined).length / perguntas.length]} aoVoltar={atual > 0 ? voltar : undefined}>
       <div className="space-y-3">
         {p.opcoes.map((o, i) => {
           const marcada = respostas[atual] === i;

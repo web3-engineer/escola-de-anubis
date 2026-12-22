@@ -9,7 +9,7 @@ export type CidadeEscolhida = { rotulo: string; lat: number; lon: number; fuso: 
 const rotuloDe = (c: Cidade) => [c.nome, c.regiao, c.pais].filter(Boolean).join(", ");
 
 /** Busca de cidade: só vale o que se escolhe na lista (dela vêm as coordenadas e o fuso do mapa). */
-export function CampoCidade({ cidade, aoEscolher }: { cidade: CidadeEscolhida | null; aoEscolher: (c: CidadeEscolhida | null) => void }) {
+export function CampoCidade({ cidade, aoEscolher, aoDigitar }: { cidade: CidadeEscolhida | null; aoEscolher: (c: CidadeEscolhida | null) => void; aoDigitar?: (texto: string) => void }) {
   const [busca, setBusca] = useState(cidade?.rotulo ?? "");
   const [opcoes, setOpcoes] = useState<Cidade[]>([]);
   const [buscando, setBuscando] = useState(false);
@@ -71,6 +71,7 @@ export function CampoCidade({ cidade, aoEscolher }: { cidade: CidadeEscolhida | 
         value={busca}
         onChange={(e) => {
           setBusca(e.target.value);
+          aoDigitar?.(e.target.value);
           aoEscolher(null);
         }}
         placeholder="Comece a digitar…"

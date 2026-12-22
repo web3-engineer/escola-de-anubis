@@ -15,6 +15,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn(), 
 
 import { PERGUNTAS_PADRAO } from "@/lib/desperto/perguntas";
 import { roda } from "@/lib/rito/cena";
+import { alvoAtual, TOTAL } from "@/lib/rito/mandala";
 import { cruzarLimiar } from "@/lib/rito/limiar";
 import { RitoConvite } from "./RitoConvite";
 import { RitoCredencial } from "./RitoCredencial";
@@ -63,27 +64,34 @@ describe("convite", () => {
 describe("credencial", () => {
   const ateSenha = async () => {
     t = abrirTela(h(RitoCredencial));
-    t.escrever("#codinome", "Hermes.3am");
+    t.escrever("#nome", "Iara Luz");
     await t.tocar(/Continuar/);
   };
   it("um campo por vez, conferido na hora", async () => {
     t = abrirTela(h(RitoCredencial));
-    t.escrever("#codinome", "a");
+    t.escrever("#nome", "a");
     await t.tocar(/Continuar/);
     expect(t.alerta()).toMatch(/pelo menos 3/);
     expect(t.el.querySelector("#senha")).toBeNull();
   });
-  it("codinome já usado: volta ao codinome e, ao trocar, a senha digitada continua lá", async () => {
-    acoes.criarCredencial.mockResolvedValue({ erro: "Esse codinome já tem dono. Escolha outro.", campo: "codinome" });
+  it("nome já usado: volta ao nome e, ao trocar, a senha digitada continua lá", async () => {
+    acoes.criarCredencial.mockResolvedValue({ erro: "Esse nome já tem dono na Escola.", campo: "nome" });
     await ateSenha();
     t.escrever("#senha", "segredo-123");
     t.escrever("#repetir", "segredo-123");
     await t.tocar(/Continuar/);
-    expect(t.titulo()).toBe("Escolha o seu codinome");
+    expect(t.titulo()).toBe("Como quer ser chamado na Escola?");
     expect(t.alerta()).toMatch(/já tem dono/);
-    t.escrever("#codinome", "outro");
+    t.escrever("#nome", "outro");
     await t.tocar(/Continuar/);
     expect(t.el.querySelector<HTMLInputElement>("#senha")!.value).toBe("segredo-123");
+  });
+  it("o nome vai como a pessoa escreveu, junto com a senha", async () => {
+    await ateSenha();
+    t.escrever("#senha", "segredo-123");
+    t.escrever("#repetir", "segredo-123");
+    await t.tocar(/Continuar/);
+    expect(Object.fromEntries(acoes.criarCredencial.mock.calls[0]![1])).toEqual({ nome: "Iara Luz", senha: "segredo-123", repetir: "segredo-123" });
   });
   it("rede caiu: diz e deixa tentar de novo", async () => {
     acoes.criarCredencial.mockRejectedValue(new Error("Failed to fetch"));
@@ -115,6 +123,13 @@ describe("nascimento", () => {
     expect(t.titulo()).toBe("Sob o céu de qual cidade?");
     await t.tocar(/Continuar/);
     expect(Object.fromEntries(acoes.salvarNascimento.mock.calls[0]![1])).toEqual({ nome: "Iara", data: "1990-03-02", hora: "", semHora: "on", cidade: cidade.rotulo, lat: "-8.05", lon: "-34.9", fuso: "America/Recife" });
+  });
+  it("quem já disse o nome não o diz de novo: começa pelo dia, sem voltar, e o nome segue junto", async () => {
+    t = abrirTela(h(RitoNascimento, { inicial: { nome: "Iara Luz", data: "1990-03-02", hora: "14:30", cidade } }));
+    expect(t.titulo()).toBe("Em que dia você chegou?");
+    expect(t.botao(/Voltar/)).toBeUndefined();
+    for (let i = 0; i < 3; i++) await t.tocar(/Continuar/);
+    expect((acoes.salvarNascimento.mock.calls[0]![1] as FormData).get("nome")).toBe("Iara Luz");
   });
   it("quem já tem hora guardada não a perde ao corrigir outro dado", async () => {
     t = abrirTela(h(RitoNascimento, { refazer: true, inicial: { nome: "Iara", data: "1990-03-02", hora: "14:30", cidade } }));
@@ -174,5 +189,27 @@ describe("perguntas", () => {
     await t.tocar(/Fechar a prévia/);
     expect(fechar).toHaveBeenCalled();
     expect(acoes.salvarRespostas).not.toHaveBeenCalled();
+  });
+});
+
+describe("mandala", () => {
+  it("cada letra do nome desenha mais; apagar desfaz; responder tudo completa", async () => {
+    vi.useFakeTimers();
+    t = abrirTela(h(RitoCredencial));
+    const vazia = alvoAtual();
+    t.escrever("#nome", "Ia");
+    const duas = alvoAtual();
+    t.escrever("#nome", "Iara");
+    expect(duas).toBeGreaterThan(vazia);
+    expect(alvoAtual()).toBeGreaterThan(duas);
+    t.escrever("#nome", "");
+    expect(alvoAtual()).toBe(vazia);
+    t.fechar();
+    t = abrirTela(h(RitoPerguntas, { perguntas: PERGUNTAS_PADRAO }));
+    for (const r of [/Descobrir o que eu vim/, /Solve et coagula/, /Verdadeira Vontade/]) {
+      await t.tocar(r);
+      act(() => vi.advanceTimersByTime(500));
+    }
+    expect(alvoAtual()).toBe(TOTAL);
   });
 });

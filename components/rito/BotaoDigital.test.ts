@@ -54,7 +54,7 @@ it("outro erro mostra a mensagem e não trava", async () => {
   entrarComDigital.mockResolvedValue({ data: null, error: { message: "x" } });
   montar();
   await act(async () => botao()!.click());
-  expect(el.querySelector("[role=alert]")?.textContent).toBe("Não consegui entrar com a digital. Use o codinome e a senha.");
+  expect(el.querySelector("[role=alert]")?.textContent).toBe("Não consegui entrar com a digital. Use o nome e a senha.");
   expect(botao()!.disabled).toBe(false);
 });
 

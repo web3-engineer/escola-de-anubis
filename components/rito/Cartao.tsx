@@ -5,7 +5,8 @@ import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
 import { Botao } from "@/components/ui/Botao";
 import { Erro } from "@/components/ui/Campo";
-import { acender } from "@/lib/rito/cena";
+import { acender, PONTAS } from "@/lib/rito/cena";
+import { preencher, type Camada } from "@/lib/rito/mandala";
 
 type Props = {
   /** Identifica o cartão: ao mudar, o anterior se dissolve e este surge. */
@@ -18,6 +19,8 @@ type Props = {
   erro?: string;
   /** Pontas da roda acesas enquanto este cartão está na tela. */
   acesas: number;
+  /** O que este cartão desenha na mandala do fundo e quanto (0 a 1) já está preenchido. */
+  desenho?: [camada: Camada, fracao: number];
   /** Sem `aoSeguir` não há botão principal (ex.: uma pergunta segue ao tocar na resposta). */
   aoSeguir?: () => void;
   rotulo?: string;
@@ -29,6 +32,12 @@ type Props = {
 export function Cartao(p: Props) {
   const calmo = useMenosMovimento();
   useEffect(() => acender(p.acesas), [p.acesas]);
+  const [camada, fracao] = p.desenho ?? [];
+  const inteira = p.acesas >= PONTAS;
+  useEffect(() => {
+    if (camada) preencher(camada, fracao);
+    else if (inteira) preencher();
+  }, [camada, fracao, inteira]);
   if (calmo) return <Corpo key={p.chave} {...p} />;
   return (
     <AnimatePresence mode="wait">
@@ -61,7 +70,7 @@ function Corpo({ titulo, sobre, ajuda, children, erro, aoSeguir, rotulo = "Conti
   return (
     <motion.form ref={ref} {...movimento} onSubmit={enviar} noValidate className="vidro rito-cartao mx-auto w-full max-w-md px-6 py-8 text-center sm:px-8">
       {sobre}
-      <h1 tabIndex={-1} className="font-titulo text-[1.5rem] leading-snug tracking-[0.03em] text-ouro outline-none">
+      <h1 tabIndex={-1} className="font-titulo text-[1.5rem] leading-snug tracking-[0.03em] text-ouro outline-none!">
         {titulo}
       </h1>
       {ajuda && <div className="mt-3 font-leitura text-lg leading-snug text-pergaminho/95 italic">{ajuda}</div>}

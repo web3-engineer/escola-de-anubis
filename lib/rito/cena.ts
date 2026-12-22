@@ -5,7 +5,7 @@ import { GLIFOS, OLHO_DE_HORUS } from "./glifos";
 export const PONTAS = 7;
 
 /** Quantas pontas acesas em cada momento do rito. */
-export const MARCO = { principios: 0, codinome: 0, senha: 1, nome: 1, data: 2, hora: 2, cidade: 3, perguntas: 4, selo: 7 } as const;
+export const MARCO = { principios: 0, nome: 0, senha: 1, data: 2, hora: 2, cidade: 3, perguntas: 4, selo: 7 } as const;
 
 /** Estado vivo da roda, partilhado entre a abertura e o fundo dos cartões para que uma continue a outra sem salto. */
 export const roda = { giro: 0, acesas: 0, brilho: 0 };
@@ -17,7 +17,7 @@ export const brilhar = () => {
 };
 
 /** Fração do menor lado da tela que o raio da roda ocupa na abertura. */
-const RAIO = 0.4;
+export const RAIO = 0.4;
 /**
  * Como a roda descansa atrás dos cartões; a abertura termina exatamente assim. Em tela alta (celular) ela cresce para
  * aparecer acima e abaixo do cartão, que ocupa quase toda a largura.

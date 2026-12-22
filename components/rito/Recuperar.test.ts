@@ -112,7 +112,7 @@ it("entrada falha no navegador: ainda mostra a frase e manda Seguir para /rito/e
 
   expect(sair).not.toHaveBeenCalled();
   expect(el.querySelectorAll("li")).toHaveLength(6);
-  expect(el.textContent).toContain("Entre com o codinome e a nova senha.");
+  expect(el.textContent).toContain("Entre com esse nome e a nova senha.");
   act(() => (el.querySelector("input[type=checkbox]") as HTMLInputElement).click());
   await act(async () => botao(/seguir/i)!.click());
   expect(replace).toHaveBeenCalledWith("/rito/entrar");
