@@ -27,3 +27,10 @@ export function aspectosNatais(mapa: Mapa): AspectoNatal[] {
   }
   return resultado.sort((a, b) => a.orbe - b.orbe);
 }
+
+/** Os planetas rápidos dizem da pessoa; aspectos só entre os lentos valem para uma geração inteira. */
+export const PESSOAIS: readonly Corpo[] = ["sol", "lua", "mercurio", "venus", "marte"];
+
+/** Os aspectos mais exatos que tocam ao menos um planeta pessoal ("mais forte = mais exato" é convenção da Escola). */
+export const aspectosFortes = (mapa: Mapa, quantos = 3): AspectoNatal[] =>
+  aspectosNatais(mapa).filter((a) => PESSOAIS.includes(a.corpoA)).slice(0, quantos);

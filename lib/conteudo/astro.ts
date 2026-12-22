@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import type { Signo } from "@/lib/astro/tipos";
+import type { AspectoNatal } from "@/lib/astro/aspectos";
+import type { Corpo, Signo } from "@/lib/astro/tipos";
 
 const RAIZ = path.join(process.cwd(), "content", "astro");
 
@@ -57,3 +58,34 @@ export const lerCasa = (n: number) => leitura("casas", n);
 export const lerNodo = (s: Signo) => leitura("nodo", s);
 export const lerRaio = (n: number) => leitura("raios", n);
 export const lerCapitulo = (n: number) => leitura("capitulos", n);
+
+/** O trecho de um documento que fica sob "## chave". */
+function secao(corpo: string, chave: string): string | null {
+  const partes = corpo.split(/^## /m);
+  const achada = partes.find((p) => p.startsWith(`${chave}\n`));
+  return achada ? achada.slice(chave.length).trim() : null;
+}
+
+export type PlanetaPessoal = "mercurio" | "venus" | "marte";
+export type LeituraPlaneta = { tema: string; retrogrado: string; texto: string };
+
+/** O que um planeta pessoal diz num signo. */
+export function lerPlaneta(c: PlanetaPessoal, s: Signo): LeituraPlaneta | null {
+  const d = ler("planetas", c);
+  const texto = d && secao(d.corpo, s);
+  return texto ? { tema: str(d.dados.tema), retrogrado: str(d.dados.retrogrado), texto } : null;
+}
+
+const FLUIDOS: AspectoNatal["aspecto"][] = ["sextil", "trígono"];
+
+/** A conversa entre dois planetas: o assunto deles e o que o ângulo faz com ela. */
+export function lerAspecto(a: { corpoA: Corpo; corpoB: Corpo; aspecto: AspectoNatal["aspecto"] }): string | null {
+  const d = ler("aspectos", "pares");
+  const par = d && secao(d.corpo, `${a.corpoA}-${a.corpoB}`);
+  if (!par) return null;
+  const [semTensao, tensao] = extrair(par, "Tensiona");
+  const [tema, flui] = extrair(semTensao, "Flui");
+  // Sem "Flui", o par só existe em conjunção (Sol com Mercúrio ou Vênus) e o próprio tema já diz tudo.
+  const efeito = a.aspecto === "conjunção" ? flui && str(d.dados["conjunção"]) : FLUIDOS.includes(a.aspecto) ? flui : tensao;
+  return [tema, efeito].filter(Boolean).join(" ");
+}

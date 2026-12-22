@@ -31,4 +31,6 @@ export type Mapa = {
   sistemaCasas: "placidus" | "iguais" | null;
   nodoNorte: { lon: number; signo: Signo; grau: number; casa: number | null };
   raios: { alma: number | null; personalidade: number; dominante: number };
+  /** Só sem a hora: os corpos que mudaram de signo naquele dia. Mapas antigos não têm (ver `signosPossiveis`). */
+  signosDoDia?: Partial<Record<Corpo, Signo[]>>;
 };

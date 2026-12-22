@@ -16,11 +16,18 @@ describe("montarRevelacoes", () => {
     expect(r[3]!.texto).not.toMatch(/^Missão/);
     expect(r.map((x) => x.fase)).toEqual([1, 2, 3, 4, 5, 5]);
   });
-  it("sem a hora: não inventa Ascendente e avisa que a Lua é aproximada", () => {
+  it("sem a hora: não inventa Ascendente e diz o que é certo", () => {
     const r = montarRevelacoes(mapa(null), capitulo(1), ler);
     expect(r.map((x) => x.chave)).not.toContain("asc");
-    expect(r[1]!.detalhe).toMatch(/Aproximada/);
+    expect(r[0]).toMatchObject({ valor: "Peixes", detalhe: "O Sol passou o dia inteiro neste signo" });
+    expect(r[0]!.detalhe).not.toMatch(/\d+°/);
     expect(JSON.stringify(r)).not.toMatch(/casa \d|null|undefined/);
+  });
+  it("sem a hora, num dia de troca: mostra os dois signos e não escolhe um texto", () => {
+    const virada = calcularMapa({ data: "1990-03-20", hora: null, lat: -8.05, lon: -34.9, fusoIana: "America/Recife" });
+    const r = montarRevelacoes(virada, capitulo(1), ler);
+    expect(r[0]!.valor).toBe("Peixes ou Áries");
+    expect(r[0]!.texto).toMatch(/hora do nascimento/);
   });
   it("sem o texto de apoio, o momento ainda aparece", () => {
     const vazio = { signo: () => null, nodo: () => null, raio: () => null };

@@ -49,7 +49,7 @@ describe("contexto astral fundamentado", () => {
     expect(comHora).toMatch(/(retrógrado|direto)/);
     const semHora = contextoPessoal("Iara", calcularMapa({ ...entrada, hora: null }), 1);
     expect(semHora).toMatch(/meio-dia.*aproxima/i);
-    expect(semHora).toMatch(/Lua.*pode.*signo/i);
+    expect(semHora).toMatch(/Lua: \p{L}+ (ou \p{L}+ \(pode ser qualquer um|\(signo certo)/u);
     expect(semHora).not.toContain("Aspectos natais calculados");
     expect(semHora).toMatch(/não afirme.*graus/i);
   });

@@ -1,5 +1,6 @@
-import { grauESigno, NOME_SIGNO, NOME_CORPO } from "@/lib/astro/nomes";
+import { grauESigno, NOME_SIGNO, NOME_CORPO, nomesDosSignos } from "@/lib/astro/nomes";
 import { aspectosNatais } from "@/lib/astro/aspectos";
+import { signosPossiveis } from "@/lib/astro/certeza";
 import { CORPOS } from "@/lib/astro/tipos";
 import { referenciasAstrologicas } from "./referenciasAstrologicas";
 import { signoDe } from "@/lib/astro/signos";
@@ -68,11 +69,16 @@ function contextoDoMapa(nome: string, mapa: Mapa | null, numCapitulo: number): s
   };
   const linhas = mapa.horaConhecida
     ? CORPOS.map((p) => `${NOME_CORPO[p]}: ${grauMinuto(c[p].lon)}${c[p].casa ? `, casa ${c[p].casa}` : ""}${p !== "sol" && p !== "lua" ? `, ${c[p].retrogrado ? "retrógrado" : "direto"}` : ""}`)
-    : CORPOS.map((p) => `${NOME_CORPO[p]}: ${NOME_SIGNO[c[p].signo]} (aproximado ao meio-dia; pode mudar com a hora)`);
+    : CORPOS.map((p) => {
+        const signos = signosPossiveis(mapa, p);
+        return signos.length > 1
+          ? `${NOME_CORPO[p]}: ${nomesDosSignos(signos)} (pode ser qualquer um: trocava de signo naquele dia; só a hora decide)`
+          : `${NOME_CORPO[p]}: ${NOME_SIGNO[signos[0]!]} (signo certo; grau desconhecido)`;
+      });
   linhas.push(asc ? `Ascendente: ${grauMinuto(mapa.asc!)}` : "Ascendente e casas: desconhecidos (sem hora de nascimento)");
   linhas.push(mapa.horaConhecida ? `Nodo Norte médio: ${grauESigno(mapa.nodoNorte.grau, mapa.nodoNorte.signo)}${mapa.nodoNorte.casa ? `, casa ${mapa.nodoNorte.casa}` : ""}` : `Nodo Norte médio: ${NOME_SIGNO[mapa.nodoNorte.signo]} (aproximado)`);
   linhas.push(`Raio dominante: ${mapa.raios.dominante} (convenção da Escola${mapa.horaConhecida ? "" : "; provisório"})`);
-  const incerteza = mapa.horaConhecida ? "" : "\nHora desconhecida: o mapa usa meio-dia local como aproximação. A Lua pode mudar de signo durante o dia; outros corpos e movimentos também podem mudar perto de limites. Não afirme como certos graus, aspectos, casas, ascendente, retrogradação ou signos próximos de limites; peça a hora quando necessário.";
+  const incerteza = mapa.horaConhecida ? "" : "\nHora desconhecida: o mapa usa meio-dia local como aproximação. Onde há dois signos possíveis, como costuma acontecer com a Lua, não escolha um. Não afirme como certos graus, aspectos, casas, ascendente ou retrogradação; peça a hora quando necessário.";
   const aspectos = aspectosNatais(mapa);
   const textoAspectos = mapa.horaConhecida ? `\n\n## Aspectos natais calculados\nOrbes da Escola: conjunção, quadratura, trígono e oposição até 6°; sextil até 4°.\n${aspectos.length ? aspectos.map((a) => `- ${NOME_CORPO[a.corpoA]} ${a.aspecto} ${NOME_CORPO[a.corpoB]} (orbe ${a.orbe.toFixed(2)}°)`).join("\n") : "Nenhum aspecto maior dentro dos orbes adotados."}` : "";
   return `## Quem pergunta\n${nome}. Capítulo ${cap.n} do despertar, ${cap.nome}: ${cap.tema}\n\n## Selo (mapa natal)\n${linhas.join("\n")}${incerteza}${textoAspectos}`;

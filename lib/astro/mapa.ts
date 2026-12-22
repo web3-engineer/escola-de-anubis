@@ -2,7 +2,7 @@ import * as A from "astronomy-engine";
 import { ascMc, casaDe, casasIguais, casasPlacidus } from "./casas";
 import { norm360, raioDoSigno, signoDe } from "./signos";
 import { paraUTC } from "./tempo";
-import { CORPOS, type Corpo, type EntradaMapa, type Mapa, type PosicaoCorpo } from "./tipos";
+import { CORPOS, type Corpo, type EntradaMapa, type Mapa, type PosicaoCorpo, type Signo } from "./tipos";
 
 const CORPO_A: Record<Corpo, A.Body> = {
   sol: A.Body.Sun, lua: A.Body.Moon, mercurio: A.Body.Mercury, venus: A.Body.Venus, marte: A.Body.Mars,
@@ -31,6 +31,17 @@ function obliquidade(t: A.AstroTime): number {
 function nodoMedio(t: A.AstroTime): number {
   const T = t.tt / 36525;
   return norm360(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T + (T * T * T) / 467441 - (T * T * T * T) / 60616000);
+}
+
+/** Os corpos que trocaram de signo entre o começo e o fim do dia local, com os signos na ordem em que passaram. */
+function trocasDoDia(e: EntradaMapa): Partial<Record<Corpo, Signo[]>> {
+  const instantes = ["00:00", "12:00", "23:59"].map((h) => A.MakeTime(paraUTC(e.data, h, e.fusoIana)));
+  const trocas: Partial<Record<Corpo, Signo[]>> = {};
+  for (const c of CORPOS) {
+    const signos = [...new Set(instantes.map((t) => signoDe(longitude(c, t)).signo))];
+    if (signos.length > 1) trocas[c] = signos;
+  }
+  return trocas;
 }
 
 export function calcularMapa(e: EntradaMapa): Mapa {
@@ -91,5 +102,6 @@ export function calcularMapa(e: EntradaMapa): Mapa {
     sistemaCasas,
     nodoNorte: { lon: no, ...signoDe(no), casa: casa(no) },
     raios: { alma, personalidade, dominante },
+    ...(e.hora === null ? { signosDoDia: trocasDoDia(e) } : {}),
   };
 }
