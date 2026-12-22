@@ -96,6 +96,11 @@ const RECORTES = [
   ["loja.webp", "public/arte/cartoes/cristais.webp", { left: 416, top: 914, width: 262, height: 128 }],
   ["loja.webp", "public/arte/cartoes/incensos.webp", { left: 62, top: 1142, width: 262, height: 134 }],
   ["loja.webp", "public/arte/cartoes/elixires.webp", { left: 416, top: 1142, width: 262, height: 134 }],
+  // Programa de Afiliados: Anúbis do topo e a arte de cada cartão (os três ícones viraram SVG, nítidos em qualquer tela).
+  ["afiliados.webp", "public/arte/paginas/afiliados.webp", { left: 0, top: 160, width: 300, height: 268 }],
+  ["afiliados.webp", "public/arte/cartoes/como-funciona.webp", { left: 30, top: 672, width: 248, height: 140 }],
+  ["afiliados.webp", "public/arte/cartoes/produtos-fisicos.webp", { left: 508, top: 934, width: 200, height: 122 }],
+  ["afiliados.webp", "public/arte/cartoes/resultados.webp", { left: 40, top: 1248, width: 196, height: 130 }],
 ];
 
 async function gerarRecortes() {

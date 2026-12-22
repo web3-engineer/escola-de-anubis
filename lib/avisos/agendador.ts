@@ -28,6 +28,21 @@ export async function rodarTarefas(tarefas: Tarefa[], agora: Date): Promise<stri
 }
 
 /**
+ * Embrulha uma tarefa diária: roda na primeira rodada a partir de `horaUtc` e só de novo no dia seguinte. A marca fica na
+ * memória: quando o processo sobe, a tarefa roda uma vez (cobre um dia perdido), então ela precisa aguentar repetição.
+ * Se lançar erro, tenta de novo na próxima rodada.
+ */
+export function umaVezPorDia(horaUtc: number, executar: Tarefa["executar"]): Tarefa["executar"] {
+  let feita: number | undefined;
+  return async (agora) => {
+    const vez = Math.floor((agora.getTime() - horaUtc * 3_600_000) / 86_400_000);
+    if (vez === feita) return;
+    await executar(agora);
+    feita = vez;
+  };
+}
+
+/**
  * Repete as tarefas nos horários cheios, sem sobrepor rodadas. Se uma rodada passar de `limiteMs`, chama `aoTravar`
  * (em produção o processo sai e o Docker o levanta de novo). Devolve a função que para o agendador.
  */

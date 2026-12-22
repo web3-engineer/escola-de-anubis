@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { MeusConvites, type ConviteDoMembro } from "@/components/convites/MeusConvites";
 import { TopoPagina } from "@/components/ui/TopoPagina";
+import { origemDe } from "@/lib/origem";
 import { exigirMembro } from "@/lib/sessao";
 import { dataEmSaoPaulo } from "@/lib/templo/dia";
 
@@ -12,10 +13,7 @@ export default async function Convites() {
     s.supabase.rpc("convites_restantes"),
     s.supabase.rpc("meus_convites"),
   ]);
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
-  const local = host.startsWith("localhost") || host.startsWith("127.0.0.1");
-  const origem = `${h.get("x-forwarded-proto") ?? (local ? "http" : "https")}://${host}`;
+  const origem = origemDe(await headers());
   return (
     <div className="space-y-8">
       <TopoPagina titulo="Meus convites" subtitulo="A Escola cresce por quem já está nela." />

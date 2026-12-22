@@ -7,13 +7,15 @@ import { Sino } from "@/components/avisos/Sino";
 import { Logo } from "@/components/marca/Logo";
 import { FormSair } from "@/components/perfil/BotaoSair";
 import { Porta } from "@/components/ornamentos/Porta";
-import { IconeBalanca, IconeConvite, IconeForum, IconeLivro, IconeOraculo, IconeSacola, IconeSelo, IconeTemplo } from "./icones";
+import { IconeAfiliados, IconeBalanca, IconeConvite, IconeForum, IconeLivro, IconeOraculo, IconeSacola, IconeSelo, IconeTemplo } from "./icones";
 
 /**
  * `tambem`: outros caminhos que também deixam o item ativo (o Oráculo cobre o ritual diário).
  * `soDesktop`: no celular o item fica no menu ☰, não na barra inferior.
  */
-const ITENS: { href: string; nome: string; icone: ReactNode; tambem?: string[]; soDesktop?: boolean }[] = [
+type Item = { href: string; nome: string; icone: ReactNode; tambem?: string[]; soDesktop?: boolean };
+
+const ITENS: Item[] = [
   { href: "/templo", nome: "Templo", icone: <IconeTemplo /> },
   { href: "/oraculo", nome: "Oráculo", tambem: ["/ritual"], icone: <IconeOraculo /> },
   { href: "/biblioteca", nome: "Biblioteca", icone: <IconeLivro /> },
@@ -22,9 +24,13 @@ const ITENS: { href: string; nome: string; icone: ReactNode; tambem?: string[]; 
   { href: "/selo", nome: "Selo", icone: <IconeSelo />, soDesktop: true },
 ];
 
+const AFILIADOS: Item = { href: "/afiliados", nome: "Afiliados", icone: <IconeAfiliados /> };
+
 /** Barra inferior no celular, barra lateral no desktop. */
-export function Navegacao({ naoLidas = 0 }: { naoLidas?: number }) {
+export function Navegacao({ naoLidas = 0, afiliados = false }: { naoLidas?: number; afiliados?: boolean }) {
   const caminho = usePathname();
+  // A aba de afiliados entra depois da Loja só para quem pode ver o programa.
+  const itens = afiliados ? ITENS.flatMap((i) => (i.href === "/loja" ? [i, AFILIADOS] : [i])) : ITENS;
   const ativo = (href: string, tambem: string[] = []) => [href, ...tambem].some((h) => caminho === h || caminho.startsWith(`${h}/`));
   return (
     <nav
@@ -35,14 +41,14 @@ export function Navegacao({ naoLidas = 0 }: { naoLidas?: number }) {
         <Logo className="h-16 w-auto" />
         <span className="font-titulo text-[0.7rem] tracking-[0.3em] text-pergaminho">ESCOLA DE ANÚBIS</span>
       </Link>
-      {/* No celular, 5 colunas iguais: cabe em 320px. */}
-      <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-1 md:px-3">
-        {ITENS.map((i) => (
+      {/* No celular, 5 (ou 6, com Afiliados) colunas iguais: cabem em 320px. */}
+      <ul className={`grid ${afiliados ? "grid-cols-6" : "grid-cols-5"} md:flex md:flex-col md:gap-1 md:px-3`}>
+        {itens.map((i) => (
           <li key={i.href} className={`min-w-0 ${i.soDesktop ? "hidden md:block" : ""}`}>
             <Link
               href={i.href}
               aria-current={ativo(i.href, i.tambem) ? "page" : undefined}
-              className={`flex flex-col items-center gap-1 px-0.5 pt-2.5 pb-2 font-titulo text-[0.56rem] tracking-[0.04em] whitespace-nowrap uppercase transition-colors min-[380px]:text-[0.62rem] min-[380px]:tracking-[0.1em] md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-[0.95rem] md:tracking-[0.06em] md:normal-case ${
+              className={`flex flex-col items-center gap-1 px-0.5 pt-2.5 pb-2 font-titulo ${afiliados ? "text-[0.5rem] tracking-normal min-[380px]:text-[0.56rem] min-[440px]:text-[0.62rem] min-[440px]:tracking-[0.06em]" : "text-[0.56rem] tracking-[0.04em] min-[380px]:text-[0.62rem] min-[380px]:tracking-[0.1em]"} whitespace-nowrap uppercase transition-colors md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-[0.95rem] md:tracking-[0.06em] md:normal-case ${
                 ativo(i.href, i.tambem) ? "text-ouro md:bg-sangue/30" : "text-cinza hover:text-pergaminho"
               }`}
             >

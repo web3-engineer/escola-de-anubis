@@ -1,0 +1,26 @@
+{
+  "data": {
+    "conversionReport": {
+      "nodes": [
+        {
+          "purchaseTime": 1765065600,
+          "clickTime": 1765062000,
+          "conversionId": 8812345678903,
+          "totalCommission": "0",
+          "netCommission": "0",
+          "utmContent": "ABCDEFGH-JKLMNPQR",
+          "orders": [
+            {
+              "orderId": "251207ABCDEF15",
+              "orderStatus": "CANCELLED",
+              "items": [
+                { "itemId": 22334455671, "itemName": "Incenso Nirvana", "itemTotalCommission": "0.005", "refundAmount": "0", "fraudStatus": "UNVERIFIED" }
+              ]
+            }
+          ]
+        }
+      ],
+      "pageInfo": { "limit": 500, "hasNextPage": false, "scrollId": "" }
+    }
+  }
+}
