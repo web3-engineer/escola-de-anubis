@@ -74,10 +74,12 @@ export default async function Perfil() {
 
       <BotaoSair />
 
-      <Painel className="border-brasa/40">
-        <h2 className="mb-2 font-titulo text-[1.1rem] text-brasa">Apagar conta</h2>
-        <ApagarConta />
-      </Painel>
+      <div id="apagar-conta" className="scroll-mt-24">
+        <Painel className="border-brasa/40">
+          <h2 className="mb-2 font-titulo text-[1.1rem] text-brasa">Apagar conta</h2>
+          <ApagarConta />
+        </Painel>
+      </div>
     </div>
   );
 }

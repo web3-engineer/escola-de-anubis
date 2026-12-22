@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Sino } from "@/components/avisos/Sino";
 import { Logo } from "@/components/marca/Logo";
+import { FormSair } from "@/components/perfil/BotaoSair";
 import { Porta } from "@/components/ornamentos/Porta";
 import { IconeBalanca, IconeConvite, IconeForum, IconeLivro, IconeOraculo, IconeSacola, IconeSelo, IconeTemplo } from "./icones";
 
@@ -84,6 +85,11 @@ export function Navegacao({ naoLidas = 0 }: { naoLidas?: number }) {
       <Link href="/perfil" aria-current={ativo("/perfil") ? "page" : undefined} className={`hidden px-6 py-2 text-sm md:mt-6 md:block ${ativo("/perfil") ? "text-ouro" : "text-cinza hover:text-pergaminho"}`}>
         Perfil e privacidade
       </Link>
+      <div className="hidden md:block">
+        <FormSair>
+          <button type="submit" className="w-full px-6 py-2 text-left text-sm text-cinza hover:text-pergaminho">Sair da conta</button>
+        </FormSair>
+      </div>
     </nav>
   );
 }

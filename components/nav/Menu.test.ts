@@ -8,6 +8,8 @@ import { Cabecalho } from "./Cabecalho";
 
 const abrirCaderno = vi.fn();
 vi.mock("@/components/caderno/CadernoProvider", () => ({ useCaderno: () => ({ aberto: false, abrir: abrirCaderno, fechar: vi.fn() }) }));
+const sair = vi.fn();
+vi.mock("@/lib/perfil/acoes", () => ({ sair: () => sair() }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/selo" }));
 vi.mock("next/link", () => ({ default: ({ children, href, ...props }: { children: React.ReactNode; href: string }) => createElement("a", { href, ...props }, children) }));
 vi.mock("next/image", () => ({ default: ({ src, alt }: { src: string; alt: string }) => createElement("img", { src, alt }) }));
@@ -71,6 +73,22 @@ it("Caderno abre o caderno e fecha o menu", () => {
   act(() => caderno.click());
   expect(abrirCaderno).toHaveBeenCalledTimes(1);
   expect(dialogo().open).toBe(false);
+});
+
+it("sair da conta encerra a sessão e limpa os rascunhos do aparelho", async () => {
+  localStorage.setItem("anubis:caderno:x", "rascunho");
+  montar();
+  abrirMenu();
+  const botao = [...dialogo().querySelectorAll("button")].find((b) => b.textContent === "Sair da conta")!;
+  await act(async () => botao.click());
+  expect(sair).toHaveBeenCalledTimes(1);
+  expect(localStorage.getItem("anubis:caderno:x")).toBeNull();
+});
+
+it("apagar a conta leva direto à parte certa do perfil", () => {
+  montar();
+  abrirMenu();
+  expect(dialogo().querySelector('a[href="/perfil#apagar-conta"]')!.textContent).toBe("Apagar minha conta");
 });
 
 it("Esc fecha o menu", () => {
