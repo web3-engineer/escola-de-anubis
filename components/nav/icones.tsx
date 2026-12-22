@@ -51,6 +51,13 @@ export const IconeSacola = ({ tamanho }: P) => (
   </Traco>
 );
 
+export const IconeSair = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M13.5 4H5.5v16h8" />
+    <path d="M10 12h10.5M17 8.5l3.5 3.5-3.5 3.5" />
+  </Traco>
+);
+
 export const IconeMenu = ({ tamanho }: P) => (
   <Traco tamanho={tamanho}>
     <path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17" />

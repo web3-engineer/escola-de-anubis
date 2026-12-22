@@ -6,8 +6,9 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useCaderno } from "@/components/caderno/CadernoProvider";
 import { Logo } from "@/components/marca/Logo";
 import { Porta } from "@/components/ornamentos/Porta";
+import { FormSair } from "@/components/perfil/BotaoSair";
 import { useTema } from "@/components/tema/AlternarTema";
-import { IconeAlquimia, IconeBalanca, IconeConvite, IconeLapis, IconeLua, IconePerfil, IconeSelo, IconeSino, IconeSol } from "./icones";
+import { IconeAlquimia, IconeBalanca, IconeConvite, IconeLapis, IconeLua, IconePerfil, IconeSair, IconeSelo, IconeSino, IconeSol } from "./icones";
 
 const ESTILO_ITEM = "flex w-full items-center gap-4 px-6 py-3.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] transition-colors";
 
@@ -112,6 +113,16 @@ export function Menu({ aberto, aoFechar, naoLidas, alquimia }: { aberto: boolean
             </button>
           </li>
         </ul>
+        <div aria-hidden className="mx-6 my-2 h-px shrink-0 bg-gradient-to-r from-ouro/30 to-transparent" />
+        <FormSair>
+          <button type="submit" className={`${ESTILO_ITEM} text-pergaminho hover:text-ouro`}>
+            <span className="text-ouro"><IconeSair /></span>
+            <span>Sair da conta</span>
+          </button>
+        </FormSair>
+        <Link href="/perfil#apagar-conta" onClick={aoFechar} className="px-6 py-3 text-sm text-cinza hover:text-pergaminho">
+          Apagar minha conta
+        </Link>
       </div>
     </dialog>
   );

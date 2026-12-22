@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirMembro, obterSessao } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { confirmou } from "./confirmar";
 
 const CAMPOS = ["sol", "lua", "asc", "capitulo"] as const;
 
@@ -28,7 +29,7 @@ export async function apagarConta(_: EstadoApagar, form: FormData): Promise<Esta
   // Qualquer conta logada pode se apagar, mesmo quem parou no meio do rito (LGPD).
   const s = await obterSessao();
   if (!s) redirect("/");
-  if (String(form.get("confirmacao") ?? "").trim().toUpperCase() !== "APAGAR") return { erro: "Digite APAGAR para confirmar." };
+  if (!confirmou(form.get("confirmacao"))) return { erro: "Digite APAGAR para confirmar." };
   const admin = criarClienteAdmin();
   const { data: arquivos } = await admin.storage.from("fotos").list(s.user.id, { limit: 1000 });
   if (arquivos?.length) await admin.storage.from("fotos").remove(arquivos.map((a) => `${s.user.id}/${a.name}`));
