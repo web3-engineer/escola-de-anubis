@@ -19,5 +19,8 @@ export const GLIFO_CORPO: Record<Corpo, string> = {
   sol: "☉", lua: "☽", mercurio: "☿", venus: "♀", marte: "♂", jupiter: "♃", saturno: "♄", urano: "♅", netuno: "♆", plutao: "♇",
 };
 
+/** "Touro", ou "Touro ou Gêmeos" quando falta a hora e o corpo trocou de signo no dia. */
+export const nomesDosSignos = (signos: Signo[]) => signos.map((s) => NOME_SIGNO[s]).join(" ou ");
+
 /** "17° Escorpião" */
 export const grauESigno = (grau: number, signo: Signo) => `${Math.floor(grau)}° ${NOME_SIGNO[signo]}`;
