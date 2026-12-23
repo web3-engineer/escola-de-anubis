@@ -26,7 +26,7 @@ type Aparelho = InscricaoPush & { user_id: string };
 const LEVA = 200;
 
 /** O que chama o aparelho assim que acontece. Os da tribo respeitam a opção "Fórum e mensagens" do perfil. */
-const DA_TRIBO = ["mensagem", "comentario", "seguidor"];
+const DA_TRIBO = ["mensagem", "comentario", "seguidor", "live"];
 const TIPOS = ["estudo", ...DA_TRIBO];
 
 /** Os aparelhos ligados, juntos por pessoa: quem tem dois recebe nos dois. */

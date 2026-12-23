@@ -6,9 +6,9 @@ import { exigirAdmin } from "@/lib/sessao";
 
 export const metadata = { title: "Denúncias · Admin" };
 
-type Rep = { id: string; alvo_tipo: "post" | "comment" | "membro" | "mensagem"; alvo_id: string; trecho: string | null; motivo: string; criado_em: string };
+type Rep = { id: string; alvo_tipo: "post" | "comment" | "membro" | "mensagem" | "live" | "live_comentario"; alvo_id: string; trecho: string | null; motivo: string; criado_em: string };
 
-const NOME_ALVO: Record<Rep["alvo_tipo"], string> = { post: "Publicação", comment: "Comentário", membro: "Pessoa", mensagem: "Mensagem privada" };
+const NOME_ALVO: Record<Rep["alvo_tipo"], string> = { post: "Publicação", comment: "Comentário", membro: "Pessoa", mensagem: "Mensagem privada", live: "Live", live_comentario: "Comentário de live" };
 
 export default async function Denuncias() {
   const s = await exigirAdmin();
@@ -17,7 +17,7 @@ export default async function Denuncias() {
   const trechos = new Map<string, string>();
   for (const r of lista) {
     if (r.alvo_tipo === "membro") continue;
-    if (r.alvo_tipo === "mensagem") {
+    if (r.alvo_tipo === "mensagem" || r.alvo_tipo === "live" || r.alvo_tipo === "live_comentario") {
       trechos.set(r.id, r.trecho ?? "(sem texto)");
       continue;
     }
@@ -41,9 +41,10 @@ export default async function Denuncias() {
               {trechos.has(r.id) && <blockquote className="mt-2 line-clamp-4 border-l-2 border-bronze/50 pl-3 text-pergaminho/95">{trechos.get(r.id)}</blockquote>}
               {r.alvo_tipo === "post" && <Link href={`/forum/p/${r.alvo_id}`} className="text-sm text-ouro hover:underline">Abrir publicação</Link>}
               {r.alvo_tipo === "membro" && <Link href={`/membro/${r.alvo_id}`} className="text-sm text-ouro hover:underline">Abrir perfil</Link>}
+              {r.alvo_tipo === "live" && <Link href={`/live/${r.alvo_id}`} className="text-sm text-ouro hover:underline">Abrir live</Link>}
               <div className="mt-3 flex flex-wrap gap-5">
                 {(r.alvo_tipo === "post" || r.alvo_tipo === "comment") && botao(r, "ocultar", "Ocultar")}
-                {r.alvo_tipo !== "membro" && botao(r, "remover", "Remover")}
+                {r.alvo_tipo !== "membro" && botao(r, "remover", r.alvo_tipo === "live" ? "Encerrar a live" : "Remover")}
                 {botao(r, "suspender", "Suspender autor")}
                 {botao(r, "resolver", "Arquivar sem ação")}
               </div>

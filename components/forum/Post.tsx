@@ -6,6 +6,7 @@ import { ressoar } from "@/lib/forum/acoes";
 import { haQuanto } from "@/lib/forum/tempo";
 import { TIPOS_POST, type Comentario, type PostVisto } from "@/lib/forum/tipos";
 import { chamarServidor } from "@/lib/ritual/chamar";
+import { Som } from "@/components/midia/Som";
 import { Avatar } from "./Avatar";
 import { Comentarios } from "./Comentarios";
 import { Galeria } from "./Galeria";
@@ -39,7 +40,9 @@ export function Post({ p, comentarios, aoApagar }: { p: PostVisto; /** Na págin
     setRessoei(ligar);
     void chamarServidor(() => ressoar(p.id, ligar)).then((r) => { if (!r.ok || !r.valor.ok) setRessoei(!ligar); });
   };
-  const soTexto = p.fotos.length === 0;
+  const soTexto = p.pecas.length === 0;
+  // Só o áudio e as palavras: as palavras viram legenda do som.
+  const soAudio = soTexto && !!p.audio;
   const dobrada = !inteira && (p.texto.length > LONGA || p.texto.split("\n").length > 6);
 
   return (
@@ -57,14 +60,15 @@ export function Post({ p, comentarios, aoApagar }: { p: PostVisto; /** Na págin
         <MenuPost postId={p.id} meu={p.meu} aoApagar={aoApagar} />
       </header>
 
-      {soTexto ? (
+      {soAudio ? null : soTexto ? (
         <div className="publicacao-palavras" data-tipo={p.tipo}>
           <p className={`font-leitura whitespace-pre-line wrap-anywhere ${p.texto.length < 140 ? "text-center text-[1.55rem] leading-snug text-balance" : "text-[1.22rem] leading-relaxed"} ${dobrada ? "line-clamp-[9]" : ""}`}>{p.texto}</p>
           {dobrada && <button type="button" onClick={() => setInteira(true)} className="mt-2 text-sm text-[#ffd884]">Ler tudo</button>}
         </div>
       ) : (
-        <Galeria fotos={p.fotos} autor={nome} aoTocarDuas={() => mudar(true)} />
+        <Galeria pecas={p.pecas} autor={nome} aoTocarDuas={() => mudar(true)} />
       )}
+      {p.audio && <div className={soAudio ? "publicacao-som" : "px-4 pt-3"} data-tipo={p.tipo}><Som audio={p.audio} autor={nome} /></div>}
 
       <div className="px-4 pt-1.5 pb-3">
         <div className="-ml-2 flex items-center">
@@ -73,7 +77,7 @@ export function Post({ p, comentarios, aoApagar }: { p: PostVisto; /** Na págin
           <Link href={`/forum/p/${p.id}`} className="ml-auto text-xs text-cinza hover:text-pergaminho"><time dateTime={p.criado_em} suppressHydrationWarning title={quando(p.criado_em)}>{haQuanto(p.criado_em)}</time></Link>
         </div>
         {total > 0 && <p className="text-sm text-pergaminho">Ressoou em {total} {total === 1 ? "pessoa" : "pessoas"}</p>}
-        {!soTexto && p.texto && (
+        {(!soTexto || soAudio) && p.texto && (
           <div className="mt-1">
             <p className={`font-leitura text-[1.12rem] leading-snug whitespace-pre-line wrap-anywhere text-pergaminho/95 ${dobrada ? "line-clamp-3" : ""}`}>
               <Link href={`/membro/${p.autor.id}`} className="mr-1.5 font-titulo text-[0.95rem] text-pergaminho hover:text-ouro">{nome}</Link>

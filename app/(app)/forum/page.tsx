@@ -4,9 +4,13 @@ import { Bolinha } from "@/components/avisos/Bolinha";
 import { Avatar } from "@/components/forum/Avatar";
 import { Feed } from "@/components/forum/Feed";
 import { IconeFoto, IconeMais } from "@/components/forum/Icones";
+import { AvatarAoVivo, OuvirLives } from "@/components/live/AoVivo";
+import { IconeVideo } from "@/components/midia/Icones";
 import { IconeBusca, IconeMensagens } from "@/components/nav/icones";
 import { videosNaoLidos } from "@/lib/estudos/consultas";
 import { carregarFeed, meuAutor, pessoasDaTribo } from "@/lib/forum/consultas";
+import { livesNoAr } from "@/lib/live/consultas";
+import { liveLigada } from "@/lib/live/servidor";
 import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Fórum dos Despertos" };
@@ -19,13 +23,15 @@ export default async function Forum({ searchParams }: PageProps<"/forum">) {
   // Avisos antigos apontam os vídeos para cá; hoje eles moram nas Aulas.
   if (typeof params.video === "string") redirect(`/forum/aulas?video=${encodeURIComponent(params.video)}#videos`);
   const aba = params.aba === "seguindo" ? "seguindo" : "todos";
-  const [posts, eu, pessoas, { count: novas }, videos] = await Promise.all([
+  const [posts, eu, pessoas, { count: novas }, videos, lives] = await Promise.all([
     carregarFeed(s, { espaco: "forum", aba }),
     meuAutor(s),
     pessoasDaTribo(s, undefined, 14),
     s.supabase.from("notificacoes").select("id", { count: "exact", head: true }).eq("tipo", "mensagem").is("lida_em", null),
     videosNaoLidos(s.supabase),
+    livesNoAr(s),
   ]);
+  const transmitindo = new Set(lives.map((l) => l.dono.id));
   const abaCls = (ativa: boolean) => `flex-1 border-b-2 py-3 text-center font-titulo text-[0.95rem] ${ativa ? "border-ouro text-ouro" : "border-transparent text-cinza hover:text-pergaminho"}`;
   return (
     <div className="mx-auto max-w-[34rem]">
@@ -44,7 +50,20 @@ export default async function Forum({ searchParams }: PageProps<"/forum">) {
           <span className="flex h-[4.1rem] w-[4.1rem] items-center justify-center rounded-full border border-dashed border-bronze/70 text-ouro"><IconeBusca tamanho={24} /></span>
           <span>Buscar</span>
         </Link>
-        {pessoas.map((p) => (
+        {liveLigada() && !s.perfil.suspenso && !transmitindo.has(eu.id) && (
+          <Link href="/live/nova" className={RODA}>
+            <span className="flex h-[4.1rem] w-[4.1rem] items-center justify-center rounded-full border border-dashed border-bronze/70 text-ouro"><IconeVideo /></span>
+            <span>Fazer live</span>
+          </Link>
+        )}
+        {lives.map((l) => (
+          <Link key={l.id} href={`/live/${l.id}`} className={RODA} title={l.titulo || undefined}>
+            <AvatarAoVivo nome={l.dono.nome_exibicao} url={l.dono.avatar_url} tamanho={56} />
+            <span className="w-full truncate pt-0.5 text-pergaminho">{l.dono.id === eu.id ? "Sua live" : l.dono.nome_exibicao}</span>
+          </Link>
+        ))}
+        {liveLigada() && <OuvirLives noAr={lives.map((l) => l.id)} />}
+        {pessoas.filter((p) => !transmitindo.has(p.id)).map((p) => (
           <Link key={p.id} href={`/membro/${p.id}`} className={RODA}>
             <Avatar nome={p.nome_exibicao} url={p.avatar_url} tamanho={56} anel />
             <span className="w-full truncate">{p.nome_exibicao}</span>

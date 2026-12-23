@@ -1,0 +1,4 @@
+# Bloco das lives para somar ao Caddyfile do servidor, depois que live.escoladeanubis.com.br apontar para cá.
+live.escoladeanubis.com.br {
+	reverse_proxy escola-live:7880
+}

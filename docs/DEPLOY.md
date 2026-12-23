@@ -1,6 +1,6 @@
 # Deploy da Escola de Anúbis
 
-Produção = **servidor próprio com Docker** (o site e o agendador, atrás do Caddy) + **Supabase cloud** (banco, login, fotos, tempo real).
+Produção = **servidor próprio com Docker** (o site, o agendador, o preparo de mídias e as lives, atrás do Caddy) + **Supabase cloud** (banco, login, fotos, tempo real).
 Endereço: `https://escoladeanubis.com.br`.
 
 Marcado com **[você]**: precisa da sua conta, senha ou cartão. O resto o Claude pode rodar.
@@ -59,6 +59,7 @@ Todas ficam num arquivo só, `/opt/escola-de-anubis/.env`, no servidor. Nunca no
 | `VAPID_PRIVATE_KEY` | chave privada do push (**secreta**) |
 | `VAPID_SUBJECT` | `mailto:` com um contato seu |
 | `SHOPEE_APP_ID`, `SHOPEE_SECRET` | Open API do portal de afiliados da Shopee (**secreta**). Sem as duas, o Programa de Afiliados não abre. Preencha com `deploy/chaves-shopee.sh` |
+| `LIVEKIT_URL`, `LIVEKIT_WSS`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | lives. Quem cria e grava é o `deploy/live/instalar.sh` (2.4). Sem as quatro, a live não aparece no app |
 | `PORTA_ABERTA` | `1` deixa entrar sem convite; vazio exige convite |
 | `REDE_CADDY` | nome da rede Docker do Caddy (veja 2.2) |
 
@@ -96,6 +97,27 @@ SERVIDOR=<servidor> CHAVE=<chave> deploy/publicar.sh
 ```
 O script envia o commit, constrói a imagem no servidor, troca a versão e espera o site responder. O site fica alguns segundos fora durante a troca.
 
+### 2.4 Lives
+
+O LiveKit roda neste mesmo servidor, sem conta nem mensalidade, num conjunto à parte (`/opt/escola-de-anubis/live`): publicar o site não derruba quem está ao vivo.
+
+1. **[você]** Na Hostinger, em DNS: registro **A** de `live` para o IP do servidor.
+2. Com o site já publicado (é ele que cria o volume das mídias):
+   ```bash
+   SERVIDOR=<servidor> CHAVE=<chave> deploy/live/instalar.sh
+   ```
+   As chaves são criadas no próprio servidor e não aparecem na tela.
+3. Somar [`deploy/live/Caddyfile`](../deploy/live/Caddyfile) ao Caddy, com cópia, validação e `reload` como em 2.2.
+4. Publicar o site de novo, ou, na pasta da versão, `APP_VERSAO=<versão> docker compose up -d --force-recreate --wait`, para ele ler as chaves.
+
+Portas abertas para fora: 7891/tcp e 7892-7895/udp. Se o provedor do servidor tiver firewall próprio, libere as duas. Numa rede que só deixa passar a porta 443, a live não abre.
+
+Limites: 300 pessoas por live, quem transmite mais 3 convidados, 3 horas cada, duas gravações ao mesmo tempo. O teto real é a internet do servidor: cada pessoa assistindo usa de 1 a 2 Mbps.
+
+### 2.5 Vídeos e áudios
+
+Ficam no volume `escola-de-anubis_midias` (`/midias` dentro dos contêineres), não no Supabase. O serviço `midias` converte tudo para 720p e apaga o original. Com menos de 8 GB livres no disco, o app para de receber vídeos e avisa a pessoa. Este volume **não** tem cópia de segurança automática.
+
 ## 3. Sua credencial de admin **[você]**
 
 Uma vez, no terminal, na pasta do app (a senha é pedida e não aparece):
@@ -124,6 +146,8 @@ Para fechar: apague o valor de `PORTA_ABERTA` no `.env` e publique de novo; o co
 - [ ] Sair e entrar de novo com codinome e senha; senha errada mostra "não conferem".
 - [ ] Oráculo responde e mostra "restam N hoje"; o painel do admin mostra o custo.
 - [ ] Fórum: relato com foto aparece em outra janela sem recarregar.
+- [ ] Fórum: publicar um vídeo e um áudio; os dois tocam em outro aparelho.
+- [ ] Live: abrir em um celular no 4G e assistir em outro; encerrar e ver a gravação no mural.
 - [ ] Celular: "Adicionar à tela inicial"; com o modo avião, o Selo abre.
 - [ ] Ritual: em `/ritual`, cortar o baralho, a carta vira e a leitura aparece; recarregar mostra a mesma carta; o diário e o códice listam a carta.
 - [ ] Lembretes: ligar o lembrete depois do ritual; o log do agendador (seção 7) mostra "Ciclo de lembretes do ritual concluído" a cada 15 minutos. No iPhone, o push só chega com a Escola instalada na tela inicial.

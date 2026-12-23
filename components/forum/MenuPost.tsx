@@ -33,7 +33,7 @@ export function MenuPost({ postId, meu, aoApagar }: { postId: string; meu: boole
               type="button"
               disabled={apagando}
               onClick={() => {
-                if (!confirm("Apagar esta publicação? As fotos e os comentários vão junto.")) return;
+                if (!confirm("Apagar esta publicação? As fotos, os vídeos, o áudio e os comentários vão junto.")) return;
                 iniciar(async () => {
                   const r = await chamarServidor(() => apagarPost(postId));
                   if (!r.ok || r.valor.erro) return setErro(r.ok ? r.valor.erro : r.erro);

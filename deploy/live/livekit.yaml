@@ -1,0 +1,15 @@
+# As chaves vêm de LIVEKIT_KEYS; o IP público, da linha de comando (docker-compose.yml).
+port: 7880
+rtc:
+  tcp_port: 7891
+  udp_port: 7892-7895
+  use_external_ip: false
+  # O gravador, na mesma rede, chega pelo endereço de dentro.
+  advertise_internal_ip: true
+redis:
+  address: redis:6379
+room:
+  # Só o site abre salas.
+  auto_create: false
+logging:
+  level: info

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { denunciar } from "@/lib/forum/acoes";
 
-export function Denunciar({ alvoTipo, alvoId, aberto: inicial = false }: { alvoTipo: "post" | "comment" | "membro" | "mensagem"; alvoId: string; aberto?: boolean }) {
+export function Denunciar({ alvoTipo, alvoId, aberto: inicial = false }: { alvoTipo: "post" | "comment" | "membro" | "mensagem" | "live" | "live_comentario"; alvoId: string; aberto?: boolean }) {
   const [aberto, setAberto] = useState(inicial);
   const [motivo, setMotivo] = useState("");
   const [feito, setFeito] = useState(false);

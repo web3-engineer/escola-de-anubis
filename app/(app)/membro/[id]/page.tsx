@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AcoesMembro } from "@/components/forum/AcoesMembro";
 import { Avatar } from "@/components/forum/Avatar";
+import { AvatarAoVivo, OuvirLives } from "@/components/live/AoVivo";
 import { Denunciar } from "@/components/forum/Denunciar";
 import { Grade } from "@/components/forum/Grade";
 import { NOME_SIGNO } from "@/lib/astro/nomes";
@@ -10,6 +11,7 @@ import { capitulo } from "@/lib/desperto/capitulos";
 import { carregarFeed } from "@/lib/forum/consultas";
 import { comAvatar } from "@/lib/forum/fotos";
 import { mostrarInteresses } from "@/lib/forum/interesses";
+import { liveLigada } from "@/lib/live/servidor";
 import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Perfil" };
@@ -26,10 +28,11 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
   const [p] = await comAvatar(s.supabase, (data as Publico[] | null) ?? []);
   if (!p) notFound();
   const eu = id === s.user.id;
-  const [{ data: sigo }, { data: bloqueei }, posts] = await Promise.all([
+  const [{ data: sigo }, { data: bloqueei }, posts, { data: live }] = await Promise.all([
     s.supabase.from("follows").select("seguido").eq("seguidor", s.user.id).eq("seguido", id).maybeSingle(),
     s.supabase.from("blocks").select("bloqueado").eq("bloqueador", s.user.id).eq("bloqueado", id).maybeSingle(),
     carregarFeed(s, { espaco: "forum", autor: id }),
+    liveLigada() ? s.supabase.from("lives").select("id, titulo").eq("dono", id).eq("estado", "ao_vivo").maybeSingle<{ id: string; titulo: string }>() : { data: null },
   ]);
   const ceu = [p.sol && `Sol em ${NOME_SIGNO[p.sol]}`, p.lua && `Lua em ${NOME_SIGNO[p.lua]}`, p.asc_signo && `Ascendente em ${NOME_SIGNO[p.asc_signo]}`].filter(Boolean);
   const interesses = mostrarInteresses(p.interesses, eu ? [] : (s.perfil.interesses ?? []));
@@ -38,7 +41,8 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
     <div>
       <header className="mb-6">
         <div className="flex items-center gap-4 min-[400px]:gap-6">
-          <Avatar nome={p.nome_exibicao} url={p.avatar_url} tamanho={84} anel />
+          {live ? <Link href={`/live/${live.id}`} aria-label={eu ? "Voltar para a sua live" : `Assistir à live de ${p.nome_exibicao}`}><AvatarAoVivo nome={p.nome_exibicao} url={p.avatar_url} tamanho={84} /></Link> : <Avatar nome={p.nome_exibicao} url={p.avatar_url} tamanho={84} anel />}
+          {liveLigada() && <OuvirLives noAr={live ? [live.id] : []} dono={id} />}
           <ul className="grid min-w-0 flex-1 grid-cols-3 text-center">
             {numeros.map(([n, rotulo]) => (
               <li key={rotulo} className="min-w-0">
@@ -57,6 +61,7 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
             {interesses.map((i) => <li key={i.id} className="ficha ficha-parada" data-ativa={i.comum}>{i.nome}{i.comum && <span className="sr-only"> (você também)</span>}</li>)}
           </ul>
         )}
+        {live && <Link href={`/live/${live.id}`} className="mt-4 flex min-h-12 items-center justify-center rounded-lg bg-[#c2382a] px-4 py-2 text-center font-titulo text-[0.95rem] text-balance text-white hover:brightness-110">{eu ? "Voltar para a sua live" : live.titulo ? `Assistir ao vivo: ${live.titulo}` : "Assistir ao vivo"}</Link>}
         <div className="mt-4">
           {eu ? (
             <div className="flex gap-2.5">

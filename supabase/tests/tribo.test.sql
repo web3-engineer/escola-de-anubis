@@ -22,8 +22,8 @@ select lives_ok($$ update public.profiles set bio = 'oi', interesses = '{astrolo
 select throws_ok($$ update public.profiles set interesses = '{"Texto Livre"}' where id = auth.uid() $$, '23514', null, 'interesse fora do formato é recusado');
 select throws_ok($$ update public.profiles set interesses = (select array_agg('i' || g) from generate_series(1, 13) g) where id = auth.uid() $$, '23514', null, 'no máximo doze interesses');
 select is((select bio || '/' || interesses[1] from public.perfil_publico(pg_temp.id('a2'))), 'Leio o céu./astrologia', 'os outros veem bio e interesses');
-select is((select em_comum from public.membros_da_tribo('teste-tribo')), 1, 'a busca acha quem se apresentou, com os interesses em comum');
-select is((select count(*)::int from public.membros_da_tribo('Quieto Teste')), 0, 'quem não se apresentou não é listado');
+select is((select em_comum from public.membros_da_tribo('Ísis Teste-Tribo')), 1, 'a busca acha quem se apresentou, com os interesses em comum');
+select is((select count(*)::int from public.membros_da_tribo('Quieto Teste')), 1, 'quem ainda não se apresentou também é encontrado');
 select is((select count(*)::int from public.membros_da_tribo('%')), 0, 'curinga não lista todo mundo');
 
 -- seguir e comentar avisam

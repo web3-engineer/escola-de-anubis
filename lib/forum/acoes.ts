@@ -8,7 +8,8 @@ import { enviarAvisosPendentes } from "@/lib/avisos/pendentes";
 import { exigirMembro } from "@/lib/sessao";
 import { carregarFeed, comentariosDe, meuAutor, pessoasDaTribo } from "./consultas";
 import { limparInteresses, MAX_BIO } from "./interesses";
-import { TIPOS_POST, type Comentario, type FiltroFeed, type Pessoa, type PostVisto } from "./tipos";
+import { apagarMidia } from "@/lib/midia/disco";
+import { MAX_PECAS, TIPOS_POST, type Comentario, type FiltroFeed, type Pessoa, type PostVisto } from "./tipos";
 
 export type EstadoPost = { erro?: string; valores?: Record<string, string> };
 
@@ -20,10 +21,11 @@ const Post = z.object({
   texto: z.string().trim().max(8000, "O texto passou de 8000 caracteres."),
   ocorrido_em: z.iso.datetime({ offset: true, message: "Data do acontecido inválida." }).optional(),
   local_texto: z.string().trim().max(120).optional(),
-  fotos: z.array(z.string()).max(4, "No máximo 4 fotos."),
-  proporcoes: z.array(z.number().min(0.2).max(5).nullable().catch(null)),
+  anexos: z.array(z.union([z.object({ foto: z.string(), proporcao: z.number().min(0.2).max(5).nullable().catch(null) }), z.object({ midia: z.uuid() })])).max(MAX_PECAS + 1, "Cabem 4 fotos ou vídeos e um áudio."),
   caderno: z.record(z.string(), z.string().max(4000)).nullable(),
-}).refine((p) => p.texto || p.fotos.length > 0, "Escolha uma foto ou escreva alguma coisa.");
+}).refine((p) => p.texto || p.anexos.length > 0, "Escolha uma foto, um vídeo, um áudio ou escreva alguma coisa.");
+
+const lerJson = (t: string): unknown => { try { return JSON.parse(t); } catch { return null; } };
 
 const CAMPOS_CADERNO = ["contexto", "intencao", "setSetting", "sentiu", "deuErrado", "integrou", "referencias"] as const;
 
@@ -40,14 +42,13 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
     texto: form.get("texto") ?? (caderno ? Object.values(caderno).join("\n\n") : ""),
     ocorrido_em: String(form.get("ocorrido_em") ?? "") || undefined,
     local_texto: String(form.get("local_texto") ?? "") || undefined,
-    fotos: form.getAll("fotos").map(String).filter(Boolean),
-    proporcoes: form.getAll("proporcoes").map((v) => (v === "" ? null : Number(v))),
+    anexos: lerJson(String(form.get("anexos") || "[]")),
     caderno,
   });
   if (!r.success) return { erro: r.error.issues[0]?.message ?? "Confira a publicação.", valores: valoresDe(form) };
   const d = r.data;
   if (d.tipo === "caderno" && d.espaco === "forum") return { erro: "Caderno de pesquisa é só da Alquimia.", valores: valoresDe(form) };
-  if (d.fotos.some((p) => !p.startsWith(`${s.user.id}/`))) return { erro: "Foto inválida.", valores: valoresDe(form) };
+  if (d.anexos.some((a) => "foto" in a && !a.foto.startsWith(`${s.user.id}/`))) return { erro: "Foto inválida.", valores: valoresDe(form) };
 
   const { data: post, error } = await s.supabase
     .from("posts")
@@ -63,12 +64,14 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
     .select("id")
     .single<{ id: string }>();
   if (error || !post) return { erro: "Não consegui publicar. Tente de novo.", valores: valoresDe(form) };
-  if (d.fotos.length) {
-    const { error: e2 } = await s.supabase.from("post_images").insert(d.fotos.map((path, ordem) => ({ post_id: post.id, autor: s.user.id, path, ordem, proporcao: d.proporcoes[ordem] ?? null })));
+  if (d.anexos.length) {
+    // O banco confere de quem é cada mídia e escreve o caminho e a proporção dela.
+    const linhas = d.anexos.map((a, ordem) => ({ post_id: post.id, autor: s.user.id, ordem, ...("foto" in a ? { path: a.foto, proporcao: a.proporcao, midia_id: null } : { path: `${s.user.id}/midia-${a.midia}`, proporcao: null, midia_id: a.midia }) }));
+    const { error: e2 } = await s.supabase.from("post_images").insert(linhas);
     if (e2) {
-      // Sem as fotos, não é a publicação que a pessoa quis: desfaz, para ela tentar de novo sem sobrar uma pela metade.
+      // Sem os anexos, não é a publicação que a pessoa quis: desfaz, para ela tentar de novo sem sobrar uma pela metade.
       await s.supabase.from("posts").delete().eq("id", post.id);
-      return { erro: "As fotos não foram aceitas. Tente publicar de novo.", valores: valoresDe(form) };
+      return { erro: "Um dos anexos não foi aceito. Tire e ponha de novo.", valores: valoresDe(form) };
     }
   }
   revalidatePath(d.espaco === "forum" ? "/forum" : "/alquimia");
@@ -173,7 +176,7 @@ export async function bloquear(alvo: string, ligar: boolean) {
   revalidatePath(`/membro/${alvo}`);
 }
 
-export async function denunciar(alvoTipo: "post" | "comment" | "membro" | "mensagem", alvoId: string, motivo: string): Promise<{ erro?: string }> {
+export async function denunciar(alvoTipo: "post" | "comment" | "membro" | "mensagem" | "live" | "live_comentario", alvoId: string, motivo: string): Promise<{ erro?: string }> {
   const s = await exigirMembro();
   const m = motivo.trim();
   if (!m) return { erro: "Conte em poucas palavras o que aconteceu." };
@@ -183,11 +186,13 @@ export async function denunciar(alvoTipo: "post" | "comment" | "membro" | "mensa
 
 export async function apagarPost(postId: string): Promise<{ erro?: string }> {
   const s = await exigirMembro();
-  const { data: imgs } = await s.supabase.from("post_images").select("path").eq("post_id", postId);
+  const { data: imgs } = await s.supabase.from("post_images").select("path, midia_id").eq("post_id", postId);
   const { data, error } = await s.supabase.from("posts").delete().eq("id", postId).select("id");
   if (error || !data?.length) return { erro: "Não consegui apagar. Tente de novo." };
-  const paths = (imgs ?? []).map((i: { path: string }) => i.path).filter((p) => p.startsWith(`${s.user.id}/`));
+  const minhas = ((imgs ?? []) as { path: string; midia_id: string | null }[]).filter((i) => i.path.startsWith(`${s.user.id}/`));
+  const paths = minhas.filter((i) => !i.midia_id).map((i) => i.path);
   if (paths.length) await s.supabase.storage.from("fotos").remove(paths);
+  await Promise.all(minhas.map((i) => i.midia_id && apagarMidia(s.user.id, i.midia_id)));
   revalidatePath("/forum");
   return {};
 }

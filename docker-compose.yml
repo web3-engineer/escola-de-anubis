@@ -22,6 +22,7 @@ services:
         NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${NEXT_PUBLIC_VAPID_PUBLIC_KEY:-}
         NEXT_PUBLIC_PASSKEY: ${NEXT_PUBLIC_PASSKEY:-}
     mem_limit: 1g
+    volumes: [midias:/midias]
     # O Next termina as respostas em andamento (o Oráculo pode demorar) antes de sair.
     stop_grace_period: 60s
     healthcheck:
@@ -37,6 +38,19 @@ services:
     command: ["node", "agendador.cjs"]
     mem_limit: 256m
     stop_grace_period: 60s
+
+  # Converte vídeos e áudios e cuida das lives, longe do site para nunca o deixar lento.
+  midias:
+    <<: *comum
+    command: ["node", "midias.cjs"]
+    volumes: [midias:/midias]
+    mem_limit: 2g
+    cpus: 3
+    stop_grace_period: 30s
+    networks: [caddy]
+
+volumes:
+  midias:
 
 networks:
   caddy:

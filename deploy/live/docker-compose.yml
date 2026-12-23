@@ -1,0 +1,68 @@
+# Lives da Escola: LiveKit (a sala), Redis (a fila) e Egress (a gravação).
+# Fica à parte do site: publicar uma versão nova não derruba quem está ao vivo. Instala e atualiza com deploy/live/instalar.sh.
+name: escola-live
+
+x-comum: &comum
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  livekit:
+    <<: *comum
+    image: livekit/livekit-server:v1.13.11
+    command: ["--config", "/livekit.yaml", "--node-ip", "${IP_PUBLICO:?IP público do servidor}"]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:?}: ${LIVEKIT_API_SECRET:?}"
+    volumes: ["./livekit.yaml:/livekit.yaml:ro"]
+    # O sinal (7880) só passa pelo Caddy. Imagem e som entram direto por estas portas.
+    ports: ["7891:7891/tcp", "7892-7895:7892-7895/udp"]
+    mem_limit: 2g
+    cpus: 4
+    depends_on: [redis]
+    networks:
+      interna: {}
+      caddy: { aliases: [escola-live] }
+
+  redis:
+    <<: *comum
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb"]
+    mem_limit: 192m
+    networks: [interna]
+
+  egress:
+    <<: *comum
+    image: livekit/egress:v1.15.0
+    # O gravador abre a sala num Chrome sem tela, que precisa desta permissão para se isolar.
+    cap_add: [SYS_ADMIN]
+    security_opt: []
+    environment:
+      # Duas gravações ao mesmo tempo; a terceira live segue no ar, sem gravação, e a pessoa é avisada.
+      EGRESS_CONFIG_BODY: |
+        api_key: ${LIVEKIT_API_KEY}
+        api_secret: ${LIVEKIT_API_SECRET}
+        ws_url: ws://livekit:7880
+        insecure: true
+        redis: { address: "redis:6379" }
+        cpu_cost: { room_composite_cpu_cost: 2 }
+    volumes:
+      - type: volume
+        source: midias
+        target: /gravacoes
+        volume: { subpath: gravacoes }
+    mem_limit: 4g
+    cpus: 4
+    depends_on: [livekit]
+    networks: [interna]
+
+volumes:
+  midias:
+    external: true
+    name: escola-de-anubis_midias
+
+networks:
+  interna: {}
+  caddy:
+    external: true
+    name: ${REDE_CADDY:?nome da rede Docker em que o Caddy está}

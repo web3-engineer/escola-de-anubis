@@ -52,7 +52,7 @@ export function Pessoas({ sugestoes, meus }: { sugestoes: Pessoa[]; meus: string
         </ul>
       ) : (
         <p role="status" className="py-6 font-leitura text-lg text-cinza italic">
-          {!pronto ? "Procurando…" : achados?.erro && buscando ? achados.erro : buscando ? "Ninguém com esse nome. Só aparece quem já pôs foto, bio, interesses ou publicou algo." : "Ainda não há ninguém novo para sugerir. Busque pelo nome."}
+          {!pronto ? "Procurando…" : achados?.erro && buscando ? achados.erro : buscando ? "Ninguém com esse nome." : "Ainda não há ninguém novo para sugerir. Busque pelo nome."}
         </p>
       )}
     </div>

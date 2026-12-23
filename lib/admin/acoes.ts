@@ -4,6 +4,8 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { exigirAdmin } from "@/lib/sessao";
 import { senhaProvisoria } from "@/lib/rito/credencial";
+import { avisarSala, encerrarLive, encerrarLivesDe, liveLigada } from "@/lib/live/servidor";
+import { apagarMidia } from "@/lib/midia/disco";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 
 const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -40,21 +42,30 @@ export async function moderar(reportId: string, acao: "ocultar" | "remover" | "s
   if (acao === "remover" && tabela) {
     // Apaga também as fotos do Storage, senão o caminho poderia ser reusado num relato novo.
     if (tabela === "posts") {
-      const { data: imgs } = await s.supabase.from("post_images").select("path").eq("post_id", r.alvo_id);
-      const paths = (imgs ?? []).map((i: { path: string }) => i.path);
+      const { data: imgs } = await s.supabase.from("post_images").select("path, autor, midia_id").eq("post_id", r.alvo_id);
+      const lista = (imgs ?? []) as { path: string; autor: string; midia_id: string | null }[];
+      const paths = lista.filter((i) => !i.midia_id).map((i) => i.path);
       if (paths.length) await criarClienteAdmin().storage.from("fotos").remove(paths);
+      await Promise.all(lista.map((i) => i.midia_id && apagarMidia(i.autor, i.midia_id)));
     }
     await s.supabase.from(tabela).delete().eq("id", r.alvo_id);
   }
   // A conversa é fechada até para o admin: só a mensagem denunciada pode ser tirada, e pelo servidor.
   if (acao === "remover" && r.alvo_tipo === "mensagem") await criarClienteAdmin().from("mensagens").delete().eq("id", r.alvo_id);
+  if (acao === "remover" && r.alvo_tipo === "live_comentario") {
+    const { data: c } = await criarClienteAdmin().from("live_comentarios").delete().eq("id", r.alvo_id).select("live_id").maybeSingle<{ live_id: string }>();
+    // Se a live ainda está no ar, some da tela de todos na hora.
+    if (c && liveLigada()) await avisarSala(c.live_id, { t: "apagado", id: r.alvo_id });
+  }
+  if (acao === "remover" && r.alvo_tipo === "live") await encerrarLive(r.alvo_id);
   if (acao === "suspender") {
-    let alvo = r.alvo_tipo === "mensagem" ? (r.alvo_autor ?? "") : r.alvo_id;
+    let alvo = ["mensagem", "live", "live_comentario"].includes(r.alvo_tipo) ? (r.alvo_autor ?? "") : r.alvo_id;
     if (tabela) {
       const { data } = await s.supabase.from(tabela).select("autor").eq("id", r.alvo_id).maybeSingle<{ autor: string }>();
       alvo = data?.autor ?? "";
     }
     if (alvo && alvo !== s.user.id) await s.supabase.from("profiles").update({ suspenso: true }).eq("id", alvo);
+    if (alvo && alvo !== s.user.id) await encerrarLivesDe(alvo);
   }
   await s.supabase.from("reports").update({ status: "resolvida" }).eq("id", reportId);
   revalidatePath("/admin/denuncias");

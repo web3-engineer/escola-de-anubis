@@ -1,7 +1,8 @@
 import "server-only";
 import type { exigirMembro } from "@/lib/sessao";
 import { assinarFotos, comAvatar } from "./fotos";
-import { LEVA, type Autor, type Comentario, type Espaco, type FiltroFeed, type Pessoa, type PostVisto, type TipoPost } from "./tipos";
+import { prontaParaTela, type LinhaMidia } from "@/lib/midia/consultas";
+import { LEVA, type Autor, type Comentario, type Espaco, type FiltroFeed, type Pessoa, type Peca, type PostVisto, type TipoPost } from "./tipos";
 
 type Sessao = Awaited<ReturnType<typeof exigirMembro>>;
 type Linha = {
@@ -14,15 +15,15 @@ type Linha = {
   ocorrido_em: string | null;
   local_texto: string | null;
   criado_em: string;
-  post_images: { path: string; ordem: number; proporcao: number | null }[];
+  post_images: { path: string; ordem: number; proporcao: number | null; midias: LinhaMidia | null }[];
   reactions: { user_id: string }[];
   comments: { count: number }[];
 };
 
-const CAMPOS = "id, autor, espaco, tipo, texto, caderno, ocorrido_em, local_texto, criado_em, post_images(path, ordem, proporcao), reactions(user_id), comments(count)";
+const CAMPOS = "id, autor, espaco, tipo, texto, caderno, ocorrido_em, local_texto, criado_em, post_images(path, ordem, proporcao, midias(id, dono, tipo, estado, duracao, largura, altura, onda)), reactions(user_id), comments(count)";
 
 /** Nome e foto de cada pessoa (via RPC pública: ninguém lê o perfil dos outros direto). */
-async function autoresDe(s: Sessao, ids: string[]): Promise<(id: string) => Autor> {
+export async function autoresDe(s: Sessao, ids: string[]): Promise<(id: string) => Autor> {
   if (ids.length === 0) return (id) => ({ id, nome_exibicao: "Centelha", avatar_url: null });
   const { data } = await s.supabase.rpc("autores_publicos", { ids: [...new Set(ids)] });
   const porId = new Map((await comAvatar(s.supabase, (data ?? []) as Autor[])).map((a) => [a.id, a]));
@@ -34,8 +35,14 @@ async function montar(s: Sessao, linhas: Linha[]): Promise<PostVisto[]> {
   if (linhas.length === 0) return [];
   const [autor, url] = await Promise.all([
     autoresDe(s, linhas.map((l) => l.autor)),
-    assinarFotos(s.supabase, linhas.flatMap((l) => l.post_images.map((i) => i.path))),
+    assinarFotos(s.supabase, linhas.flatMap((l) => l.post_images.filter((i) => !i.midias).map((i) => i.path))),
   ]);
+  const pecaDe = (i: Linha["post_images"][number]): Peca[] => {
+    if (i.midias?.tipo === "audio") return [];
+    if (i.midias) { const m = prontaParaTela(i.midias); return [{ tipo: "video", url: m.url, capa: m.capa, proporcao: i.proporcao, duracao: m.duracao }]; }
+    const u = url.get(i.path);
+    return u ? [{ tipo: "foto", url: u, proporcao: i.proporcao }] : [];
+  };
   return linhas.map((l) => ({
     id: l.id,
     autor: autor(l.autor),
@@ -46,7 +53,8 @@ async function montar(s: Sessao, linhas: Linha[]): Promise<PostVisto[]> {
     ocorrido_em: l.ocorrido_em,
     local_texto: l.local_texto,
     criado_em: l.criado_em,
-    fotos: [...l.post_images].sort((a, b) => a.ordem - b.ordem).flatMap((i) => { const u = url.get(i.path); return u ? [{ url: u, proporcao: i.proporcao }] : []; }),
+    pecas: [...l.post_images].sort((a, b) => a.ordem - b.ordem).flatMap(pecaDe),
+    audio: l.post_images.flatMap((i) => (i.midias?.tipo === "audio" ? [prontaParaTela(i.midias)] : []))[0] ?? null,
     ressoa: l.reactions.length,
     euRessoei: l.reactions.some((r) => r.user_id === s.user.id),
     comentarios: l.comments[0]?.count ?? 0,

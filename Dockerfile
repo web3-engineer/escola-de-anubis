@@ -20,13 +20,16 @@ RUN test -n "$NEXT_PUBLIC_SUPABASE_URL" -a -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" -
 RUN --mount=type=cache,target=/app/.next/cache npm run build && npm run build:agendador
 
 FROM node:22-bookworm-slim
+# ffmpeg: converte os vídeos e áudios da tribo. /midias é o volume onde eles ficam.
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /midias/gravacoes && chown -R node:node /midias && chmod 777 /midias/gravacoes
 WORKDIR /app
 ARG APP_VERSAO
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 APP_VERSAO=$APP_VERSAO
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 MIDIAS_DIR=/midias APP_VERSAO=$APP_VERSAO
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
-COPY --from=build --chown=node:node /app/dist/agendador.cjs ./agendador.cjs
+COPY --from=build --chown=node:node /app/dist/agendador.cjs /app/dist/midias.cjs ./
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

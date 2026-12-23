@@ -8,7 +8,7 @@ export async function GET() {
   if (!s) return NextResponse.json({ erro: "Entre na Escola." }, { status: 401 });
   const uid = s.user.id;
   const sb = s.supabase;
-  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, diretas, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias, pesagens, etapas, cuidados, cadastro] = await Promise.all([
+  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, diretas, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias, pesagens, etapas, cuidados, cadastro, midias, lives, comentariosLive] = await Promise.all([
     sb.from("profiles").select("*").eq("id", uid).maybeSingle(),
     sb.from("birth_data").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("charts").select("*").eq("user_id", uid).maybeSingle(),
@@ -31,6 +31,9 @@ export async function GET() {
     sb.from("cuidados_feitos").select("*").eq("user_id", uid).order("dia"),
     // Filtra pelo dono: a política também deixa o admin ler os cadastros de todos.
     sb.from("afiliados").select("*").eq("user_id", uid).maybeSingle<Record<string, unknown>>(),
+    sb.from("midias").select("id, dono, tipo, origem, estado, tamanho, duracao, criada_em").eq("dono", uid).order("criada_em"),
+    sb.from("lives").select("id, dono, titulo, estado, comecou_em, terminou_em").eq("dono", uid).order("criada_em"),
+    sb.from("live_comentarios").select("*").eq("autor", uid).order("criado_em"),
   ]);
   const afiliadoId = cadastro.data ? String(cadastro.data.id) : null;
   const doAfiliado = async (tabela: string, ordem: string) => {
@@ -54,6 +57,9 @@ export async function GET() {
       posts: posts.data ?? [],
       comentarios: comentarios.data ?? [],
       diretas: diretas.data ?? [],
+      midias: midias.data ?? [],
+      lives: lives.data ?? [],
+      comentariosLive: comentariosLive.data ?? [],
       candidatura: candidatura.data,
       ritual: ritual.data ?? [],
       preferencias: preferencias.data,

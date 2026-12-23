@@ -1,3 +1,5 @@
+import type { MidiaPronta } from "@/lib/midia/regras";
+
 export const TIPOS_POST = {
   momento: "Momento",
   relato3h: "Relato das 3h",
@@ -11,7 +13,11 @@ export type Espaco = "forum" | "alquimia_a" | "alquimia_b";
 
 /** `avatar_url` já vem pronto para a tela (assinado), ou null. */
 export type Autor = { id: string; nome_exibicao: string; avatar_url: string | null };
-export type Foto = { url: string; proporcao: number | null };
+/** Uma foto ou um vídeo da publicação, na ordem em que a pessoa pôs. */
+export type Peca = { tipo: "foto"; url: string; proporcao: number | null } | { tipo: "video"; url: string; capa: string | null; proporcao: number | null; duracao: number };
+/** O que a tela de publicar manda: a foto que já subiu ou a mídia que o servidor já preparou. */
+export type Anexo = { foto: string; proporcao: number | null } | { midia: string };
+export const MAX_PECAS = 4;
 export type PostVisto = {
   id: string;
   autor: Autor;
@@ -22,7 +28,8 @@ export type PostVisto = {
   ocorrido_em: string | null;
   local_texto: string | null;
   criado_em: string;
-  fotos: Foto[];
+  pecas: Peca[];
+  audio: MidiaPronta | null;
   ressoa: number;
   euRessoei: boolean;
   comentarios: number;

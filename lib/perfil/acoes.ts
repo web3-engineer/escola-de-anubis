@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirMembro, obterSessao } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { encerrarLivesDe } from "@/lib/live/servidor";
+import { apagarDono } from "@/lib/midia/disco";
 import { confirmou } from "./confirmar";
 
 const CAMPOS = ["sol", "lua", "asc", "capitulo"] as const;
@@ -24,17 +26,20 @@ export async function sair() {
 
 export type EstadoApagar = { erro?: string };
 
-/** Apaga tudo: fotos do Storage e o usuário do Auth (o resto sai em cascata). */
+/** Apaga tudo: fotos do Storage, vídeos e áudios do servidor e o usuário do Auth (o resto sai em cascata). */
 export async function apagarConta(_: EstadoApagar, form: FormData): Promise<EstadoApagar> {
   // Qualquer conta logada pode se apagar, mesmo quem parou no meio do rito (LGPD).
   const s = await obterSessao();
   if (!s) redirect("/");
   if (!confirmou(form.get("confirmacao"))) return { erro: "Digite APAGAR para confirmar." };
   const admin = criarClienteAdmin();
+  await encerrarLivesDe(s.user.id).catch(() => {});
   const { data: arquivos } = await admin.storage.from("fotos").list(s.user.id, { limit: 1000 });
   if (arquivos?.length) await admin.storage.from("fotos").remove(arquivos.map((a) => `${s.user.id}/${a.name}`));
   const { error } = await admin.auth.admin.deleteUser(s.user.id);
   if (error) return { erro: "Não consegui apagar a conta agora. Tente de novo ou fale com o cuidador da Escola." };
+  // Se o disco falhar agora, a faxina de mídias leva depois: a conta já não existe.
+  await apagarDono(s.user.id).catch(() => {});
   await s.supabase.auth.signOut();
   redirect("/");
 }

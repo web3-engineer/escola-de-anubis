@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:agendador": "esbuild jobs/agendador.ts --bundle --platform=node --format=cjs --target=node22 --alias:server-only=./jobs/sem-server-only.ts --outfile=dist/agendador.cjs"
+    "build:agendador": "esbuild jobs/agendador.ts jobs/midias.ts --bundle --platform=node --format=cjs --target=node22 --alias:server-only=./jobs/sem-server-only.ts --outdir=dist --out-extension:.js=.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.10.0",
@@ -21,6 +21,8 @@
     "fast-xml-parser": "^5.12.1",
     "google-auth-library": "^11.3.4",
     "gray-matter": "^4.0.3",
+    "livekit-client": "^2.26.3",
+    "livekit-server-sdk": "^2.21.0",
     "luxon": "^3.7.2",
     "motion": "^14.14.0",
     "next": "16.4.6",
