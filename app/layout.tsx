@@ -20,7 +20,7 @@ const alegreya = Alegreya_Sans({ variable: "--fonte-alegreya", subsets: ["latin"
 
 export const metadata: Metadata = {
   title: { default: "Escola de Anúbis", template: "%s · Escola de Anúbis" },
-  description: "Uma escola digital onde Anúbis é o professor: oráculo, biblioteca, mapa astral e a tribo dos despertos.",
+  description: "Uma escola digital onde Anúbis é o professor: oráculo, biblioteca, mapa astral, igreja e a tribo dos despertos.",
   applicationName: "Escola de Anúbis",
   appleWebApp: { capable: true, title: "Anúbis", statusBarStyle: "black-translucent" },
   icons: { icon: "/icones/icone-192.png", apple: "/icones/apple-touch-icon.png" },
