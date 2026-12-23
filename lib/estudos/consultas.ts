@@ -23,7 +23,7 @@ export async function modulos(sb: Sb, admin = false): Promise<Modulo[]> {
 }
 /** O que uma etapa pode pedir para ler: só o que já está na Biblioteca. */
 export const acervo = (): Acervo => ({
-  obras: listarObras().map((o) => ({ slug: o.obra, titulo: o.titulo })),
+  obras: listarObras().map((o) => ({ slug: o.obra, titulo: o.titulo, autor: o.autor, capa: o.capa, cor: o.capaCor, capaTitulo: o.capaTitulo })),
   verbetes: listarVerbetes().map((v) => ({ slug: v.slug, titulo: v.titulo })),
 });
 

@@ -12,6 +12,29 @@ export default async function Avisos() {
   const [avisos, fuso, videos] = await Promise.all([listarAvisos(s.supabase), fusoDoMembro(s.supabase), videosNaoLidos(s.supabase)]);
   const agora = new Date();
   const naoLidas = avisos.filter((a) => a.lida_em === null).length + videos.length;
+  const cartao = (a: (typeof avisos)[number]) => {
+    const f = formatarAviso(a, agora, fuso);
+    const lida = a.lida_em !== null;
+    return (
+      <li key={a.id}>
+        <form action={abrirAviso}>
+          <input type="hidden" name="id" value={a.id} />
+          <input type="hidden" name="href" value={f.href ?? ""} />
+          <button
+            type="submit"
+            className={`vidro block w-full px-4 py-3 text-left transition-colors hover:border-ouro/70 ${lida ? "border-bronze/25 bg-carvao/40" : "border-ouro/60 bg-carvao/80"}`}
+          >
+            <span className="flex items-baseline justify-between gap-3">
+              <span className={`font-titulo text-[0.95rem] tracking-[0.05em] ${lida ? "text-cinza" : "text-ouro"}`}>{f.titulo}</span>
+              <span className="shrink-0 text-xs text-cinza">{f.quando}</span>
+            </span>
+            <span className={`mt-1 block font-leitura text-lg ${lida ? "text-cinza" : "text-pergaminho/95"}`}>{f.corpo}</span>
+            {!lida && <span className="sr-only">Não lido</span>}
+          </button>
+        </form>
+      </li>
+    );
+  };
   return (
     <div className="space-y-8">
       <header>
@@ -25,30 +48,10 @@ export default async function Avisos() {
         <>
           <MarcarTodas desabilitado={naoLidas === 0} />
           <ul className="space-y-3">
+            {/* O que a Escola mandou e a pessoa ainda não viu vem antes dos vídeos do canal. */}
+            {avisos.filter((a) => a.lida_em === null).map(cartao)}
             {videos.map((v) => <li key={v.id}><form action={abrirVideo}><input type="hidden" name="id" value={v.id} /><button type="submit" className="vidro block w-full border-ouro/60 bg-carvao/80 px-4 py-3 text-left hover:border-ouro"><span className="font-titulo text-ouro">Novo vídeo da Escola</span><span className="mt-1 block font-leitura text-lg text-pergaminho/95">{v.titulo}</span><span className="sr-only">Não lido</span></button></form></li>)}
-            {avisos.map((a) => {
-              const f = formatarAviso(a, agora, fuso);
-              const lida = a.lida_em !== null;
-              return (
-                <li key={a.id}>
-                  <form action={abrirAviso}>
-                    <input type="hidden" name="id" value={a.id} />
-                    <input type="hidden" name="href" value={f.href ?? ""} />
-                    <button
-                      type="submit"
-                      className={`vidro block w-full px-4 py-3 text-left transition-colors hover:border-ouro/70 ${lida ? "border-bronze/25 bg-carvao/40" : "border-ouro/60 bg-carvao/80"}`}
-                    >
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className={`font-titulo text-[0.95rem] tracking-[0.05em] ${lida ? "text-cinza" : "text-ouro"}`}>{f.titulo}</span>
-                        <span className="shrink-0 text-xs text-cinza">{f.quando}</span>
-                      </span>
-                      <span className={`mt-1 block font-leitura text-lg ${lida ? "text-cinza" : "text-pergaminho/95"}`}>{f.corpo}</span>
-                      {!lida && <span className="sr-only">Não lido</span>}
-                    </button>
-                  </form>
-                </li>
-              );
-            })}
+            {avisos.filter((a) => a.lida_em !== null).map(cartao)}
           </ul>
         </>
       )}

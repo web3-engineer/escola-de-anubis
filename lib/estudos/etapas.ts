@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { tituloCurto } from "@/lib/biblioteca/capa";
 import type { Onde } from "@/lib/caminho/portas";
 
 /** Uma etapa de estudo, montada pelo admin. `id` não muda depois de criado: é ele que fica na marca de quem cumpriu. */
@@ -24,7 +25,8 @@ export const LUGARES: { href: string; nome: string; frase: string; rotulo: strin
 ];
 
 export const MAX_ETAPAS = 12;
-export type Acervo = { obras: { slug: string; titulo: string }[]; verbetes: { slug: string; titulo: string }[] };
+export type Livro = { slug: string; titulo: string; autor?: string; capa?: string; cor?: string; capaTitulo?: boolean };
+export type Acervo = { obras: Livro[]; verbetes: { slug: string; titulo: string }[] };
 
 const EsquemaEtapas = z
   .array(z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/), tipo: z.enum(["livro", "verbete", "caderno", "acao", "livre"]), alvo: z.string().max(120), texto: z.string().trim().max(300) }))
@@ -49,21 +51,29 @@ export function validarEtapas(bruto: unknown, acervo: Acervo): { etapas: Etapa[]
 const SO_ESTUDAR: Etapa = { id: "estudar", tipo: "livre", alvo: "", texto: "Estude o conteúdo desta página." };
 export const etapasDe = (e: { etapas: Etapa[] }): Etapa[] => (e.etapas.length ? e.etapas : [SO_ESTUDAR]);
 
+/** O nome do estudo que é só leitura, para o admin não precisar escrever: "Leia O Caibalion". Sem livro, vazio. */
+export function tituloDaLeitura(etapas: Etapa[], acervo: Acervo): string {
+  const livros = [...new Set(etapas.filter((e) => e.tipo === "livro").map((e) => e.alvo))].flatMap((alvo) => acervo.obras.find((o) => o.slug === alvo) ?? []);
+  if (livros.length === 0) return "";
+  return livros.length > 2 ? `Leia ${livros.length} livros da Biblioteca` : `Leia ${livros.map((l) => tituloCurto(l.titulo)).join(" e ")}`;
+}
+
 /** O que a pessoa lê e aonde vai. Um livro que saiu da Biblioteca não derruba a página: a etapa fica sem link. */
-export function mostrarEtapa(e: Etapa, acervo: Acervo): { texto: string; onde: Onde | null } {
+export function mostrarEtapa(e: Etapa, acervo: Acervo): { texto: string; onde: Onde | null; livro?: Livro } {
   if (e.tipo === "caderno") return { texto: e.texto, onde: { tipo: "caderno", rotulo: "Abrir o caderno" } };
   if (e.tipo === "acao") {
     const l = LUGARES.find((x) => x.href === e.alvo);
     return { texto: e.texto || (l?.frase ?? "Siga este passo."), onde: l ? { tipo: "link", href: l.href, rotulo: l.rotulo } : null };
   }
-  if (e.tipo === "livro" || e.tipo === "verbete") {
-    const livro = e.tipo === "livro";
-    const o = (livro ? acervo.obras : acervo.verbetes).find((x) => x.slug === e.alvo);
-    const nome = o?.titulo.split(" (")[0];
-    return {
-      texto: e.texto || (nome ? (livro ? `Leia o livro ${nome}.` : `Leia o verbete ${nome}.`) : "Leitura da Biblioteca."),
-      onde: o ? { tipo: "link", href: `/biblioteca/${livro ? "textos" : "v"}/${o.slug}`, rotulo: livro ? `Abrir ${nome}` : "Ler o verbete" } : null,
-    };
+  if (e.tipo === "livro") {
+    const o = acervo.obras.find((x) => x.slug === e.alvo);
+    if (!o) return { texto: e.texto || "Leitura da Biblioteca.", onde: null };
+    const nome = tituloCurto(o.titulo);
+    return { texto: e.texto || `Leia o livro ${nome}.`, onde: { tipo: "link", href: `/biblioteca/textos/${o.slug}`, rotulo: `Abrir ${nome}` }, livro: o };
+  }
+  if (e.tipo === "verbete") {
+    const o = acervo.verbetes.find((x) => x.slug === e.alvo);
+    return { texto: e.texto || (o ? `Leia o verbete ${o.titulo.split(" (")[0]}.` : "Leitura da Biblioteca."), onde: o ? { tipo: "link", href: `/biblioteca/v/${o.slug}`, rotulo: "Ler o verbete" } : null };
   }
   return { texto: e.texto, onde: null };
 }

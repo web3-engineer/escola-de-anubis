@@ -2,16 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { EscolherLivros } from "@/components/admin/EscolherLivros";
 import { salvarEstudo } from "@/lib/estudos/acoes";
 import type { Modulo } from "@/lib/estudos/consultas";
-import { LUGARES, MAX_ETAPAS, NOME_TIPO, type Acervo, type Etapa, type TipoEtapa } from "@/lib/estudos/etapas";
+import { LUGARES, MAX_ETAPAS, NOME_TIPO, tituloDaLeitura, type Acervo, type Etapa, type TipoEtapa } from "@/lib/estudos/etapas";
 
 const campo = "mt-1 w-full rounded-lg border border-bronze/40 bg-carvao/70 px-3 py-2 text-pergaminho focus:border-ouro";
 const mini = "rounded border border-bronze/40 px-2.5 py-1 text-sm text-cinza hover:border-ouro/60 hover:text-ouro disabled:opacity-35";
-const novaEtapa = (tipo: TipoEtapa): Etapa => ({ id: `e-${crypto.randomUUID().slice(0, 8)}`, tipo, alvo: "", texto: "" });
+const novaEtapa = (tipo: TipoEtapa, alvo = ""): Etapa => ({ id: `e-${crypto.randomUUID().slice(0, 8)}`, tipo, alvo, texto: "" });
 const VAZIO = { titulo: "", descricao: "", conteudo: "", tipo: "leitura" as Modulo["tipo"], youtube: "", ordem: 0, publicado: false, avisar: true, etapas: [] as Etapa[] };
 
-/** O admin monta um estudo: apresentação, etapas (ler um livro da Biblioteca, escrever no caderno…) e, ao publicar, o aviso a todos. */
+/** O admin monta um estudo: os livros para ler (às vezes é só isso), apresentação, etapas (ler um livro da Biblioteca, escrever no caderno…) e, ao publicar, o aviso a todos. */
 export function EditorEstudo({ estudo, acervo }: { estudo?: Modulo; acervo: Acervo }) {
   const router = useRouter();
   const [d, setD] = useState(() =>
@@ -22,9 +23,19 @@ export function EditorEstudo({ estudo, acervo }: { estudo?: Modulo; acervo: Acer
   const [recado, setRecado] = useState<{ texto: string; erro?: boolean }>();
   const [pendente, iniciar] = useTransition();
   const jaAvisado = Boolean(estudo?.avisado_em);
+  const sugestao = tituloDaLeitura(d.etapas, acervo);
+  const titulo = d.titulo.trim() || sugestao;
   const vaiAvisar = d.publicado && d.avisar && !jaAvisado;
   const mudar = (p: Partial<typeof d>) => setD((x) => ({ ...x, ...p }));
   const mudarEtapa = (id: string, p: Partial<Etapa>) => setD((x) => ({ ...x, etapas: x.etapas.map((e) => (e.id === id ? { ...e, ...p } : e)) }));
+  /** Tirar e pôr de volta um livro já salvo devolve a mesma etapa, para ninguém perder a marca de leitura. */
+  const tocarLivro = (slug: string) =>
+    setD((x) => {
+      const doLivro = (e: Etapa) => e.tipo === "livro" && e.alvo === slug;
+      if (x.etapas.some(doLivro)) return { ...x, etapas: x.etapas.filter((e) => !doLivro(e)) };
+      const salvas = estudo?.etapas.filter(doLivro) ?? [];
+      return { ...x, etapas: [...x.etapas, ...(salvas.length ? salvas : [novaEtapa("livro", slug)])] };
+    });
   const mover = (i: number, passo: number) =>
     setD((x) => {
       const etapas = [...x.etapas];
@@ -37,7 +48,7 @@ export function EditorEstudo({ estudo, acervo }: { estudo?: Modulo; acervo: Acer
     if (vaiAvisar && !window.confirm("Publicar e avisar todos os alunos agora? O aviso deste estudo sai uma vez só.")) return;
     setRecado(undefined);
     iniciar(async () => {
-      const r = await salvarEstudo({ ...d, id: estudo?.id ?? "", ordem: Number(d.ordem), avisar: vaiAvisar }).catch(() => ({ ok: false as const, erro: "A conexão caiu. Atualize a página para ver se o estudo foi salvo." }));
+      const r = await salvarEstudo({ ...d, titulo, id: estudo?.id ?? "", ordem: Number(d.ordem), avisar: vaiAvisar }).catch(() => ({ ok: false as const, erro: "A conexão caiu. Atualize a página para ver se o estudo foi salvo." }));
       if (!r.ok) return setRecado({ texto: r.erro, erro: true });
       setRecado({ texto: r.avisados > 0 ? `Publicado. ${r.avisados} ${r.avisados === 1 ? "aluno recebeu" : "alunos receberam"} o aviso.` : d.publicado ? "Estudo salvo e publicado." : "Rascunho salvo. Só administradores o veem." });
       if (!estudo) setD(VAZIO);
@@ -47,7 +58,12 @@ export function EditorEstudo({ estudo, acervo }: { estudo?: Modulo; acervo: Acer
 
   return (
     <form onSubmit={salvar} className="space-y-4">
-      <label className="block text-sm text-ouro">Título<input className={campo} value={d.titulo} onChange={(e) => mudar({ titulo: e.target.value })} required maxLength={120} /></label>
+      <fieldset className="rounded-xl border border-bronze/30 p-4">
+        <legend className="px-1 font-titulo text-ouro">Livros para ler</legend>
+        <p className="mb-4 text-sm text-cinza">Toque no livro para pôr no estudo. Se for só para ler, basta escolher e publicar.</p>
+        <EscolherLivros livros={acervo.obras} escolhidos={d.etapas.filter((e) => e.tipo === "livro").map((e) => e.alvo)} cheio={d.etapas.length >= MAX_ETAPAS} aoTocar={tocarLivro} />
+      </fieldset>
+      <label className="block text-sm text-ouro">Título<input className={campo} value={d.titulo} onChange={(e) => mudar({ titulo: e.target.value })} required={!sugestao} placeholder={sugestao} maxLength={120} />{sugestao && !d.titulo.trim() && <span className="text-xs text-cinza">Em branco, o estudo se chama “{sugestao}”.</span>}</label>
       <label className="block text-sm text-ouro">Apresentação<textarea className={campo} rows={2} value={d.descricao} onChange={(e) => mudar({ descricao: e.target.value })} maxLength={400} /><span className="text-xs text-cinza">Uma ou duas frases: por que este estudo, e por que agora.</span></label>
 
       <fieldset className="space-y-3 rounded-xl border border-bronze/30 p-4">
@@ -110,6 +126,7 @@ export function EditorEstudo({ estudo, acervo }: { estudo?: Modulo; acervo: Acer
         ) : (
           <label className={`flex items-center gap-2.5 ${d.publicado ? "text-pergaminho" : "text-cinza/60"}`}><input type="checkbox" checked={d.publicado && d.avisar} disabled={!d.publicado} onChange={(e) => mudar({ avisar: e.target.checked })} /> Mandar uma notificação para todos os alunos</label>
         )}
+        {vaiAvisar && titulo && <p className="text-sm text-cinza">O aviso vai dizer: <span className="text-pergaminho">Novo estudo no seu caminho. {titulo}</span></p>}
       </div>
       <button type="submit" disabled={pendente} className="rounded-lg border border-ouro/60 px-5 py-3 font-titulo text-ouro hover:bg-ouro/10 disabled:opacity-50">{pendente ? "Salvando…" : vaiAvisar ? "Publicar e avisar todos" : d.publicado ? "Salvar e publicar" : "Salvar rascunho"}</button>
       {recado && <p role={recado.erro ? "alert" : "status"} className={recado.erro ? "text-[#e9a297]" : "text-ouro"}>{recado.texto}</p>}

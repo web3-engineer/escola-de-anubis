@@ -39,8 +39,8 @@ export function Missoes({ porta, estudos, novos, acervo }: Props) {
             <Missao key={estudo.id} titulo={estudo.titulo} feitas={feitas.length} total={total} novo={novos.has(estudo.id)} aberta={i === 0}>
               <ul>
                 {etapasDe(estudo).map((e) => {
-                  const { texto, onde } = estudo.etapas.length ? mostrarEtapa(e, acervo) : { texto: "Abra o estudo e vá até o fim.", onde: null };
-                  return <EtapaItem key={e.id} estudo={estudo.id} etapa={e.id} texto={texto} onde={onde} feita={feitas.includes(e.id)} />;
+                  const mostra = estudo.etapas.length ? mostrarEtapa(e, acervo) : { texto: "Abra o estudo e vá até o fim.", onde: null };
+                  return <EtapaItem key={e.id} estudo={estudo.id} etapa={e.id} {...mostra} feita={feitas.includes(e.id)} />;
                 })}
               </ul>
               <Link href={pagina} className="ml-10 inline-block py-1.5 text-sm text-ouro underline-offset-4 hover:underline">Abrir o estudo</Link>
