@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Escola de Anúbis",
     short_name: "Anúbis",
-    description: "Uma escola fechada para quem está despertando: mapa astral, oráculo, biblioteca e a tribo dos despertos.",
+    description: "Uma escola digital onde Anúbis é o professor: oráculo, biblioteca, mapa astral e a tribo dos despertos.",
     lang: "pt-BR",
     start_url: "/templo",
     scope: "/",
