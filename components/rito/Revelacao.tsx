@@ -1,22 +1,33 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Cartao } from "@/components/rito/Cartao";
-import { FiguraTracos } from "@/components/rito/FiguraTracos";
+import { FiguraTracos, useMenosMovimento } from "@/components/rito/FiguraTracos";
+import { ViagemDoSelo } from "@/components/rito/ViagemDoSelo";
 import type { Mapa } from "@/lib/astro/tipos";
 import { MARCO } from "@/lib/rito/cena";
+import { desfazerCartao } from "@/lib/rito/portal";
+import { esquecerPedido, revelacaoPedida } from "@/lib/rito/revelar";
 import type { Revelado } from "@/lib/rito/revelacoes";
+import type { Viagem } from "@/lib/ceu/viagem";
 import { ceuDoMapa, FASES_CEU } from "@/lib/tracos/figuras";
 
 /**
- * O Selo se revela um momento por toque; a cada um, o céu da pessoa acende acima do cartão. No fim, o Selo inteiro.
+ * A pessoa confirma e o Selo se revela no céu, uma parte por toque (ver ViagemDoSelo). No fim, o Selo inteiro, no cartão.
+ * Quem pede menos movimento vê as mesmas partes em cartões, com o céu acendendo acima deles.
  * `proximo` é para onde o rito segue (frase de recuperação ou instalar o app).
  */
-export function Revelacao({ nome, mapa, revelacoes, proximo }: { nome: string; mapa: Mapa; revelacoes: Revelado[]; proximo: { href: string; rotulo: string } }) {
+export function Revelacao({ nome, mapa, revelacoes, viagem, proximo }: { nome: string; mapa: Mapa; revelacoes: Revelado[]; viagem: Viagem; proximo: { href: string; rotulo: string } }) {
   const router = useRouter();
   const [passo, setPasso] = useState(0); // 0: antes de revelar; 1..n: cada momento; n+1: o Selo inteiro
   const [indo, setIndo] = useState(false);
+  const calmo = useMenosMovimento();
+  const [viajando, setViajando] = useState(revelacaoPedida);
+  useEffect(() => {
+    esquecerPedido();
+    if (!calmo) void import("@/lib/ceu/viagem").catch(() => {});
+  }, [calmo]);
   const ceu = useMemo(
     () => ceuDoMapa({ sol: mapa.corpos.sol.lon, lua: mapa.corpos.lua.lon, asc: mapa.asc, nodo: mapa.nodoNorte.lon, raio: mapa.raios.dominante }),
     [mapa],
@@ -25,14 +36,22 @@ export function Revelacao({ nome, mapa, revelacoes, proximo }: { nome: string; m
   const inteiro = passo > revelacoes.length;
   const fase = inteiro ? FASES_CEU : passo === 0 ? 0 : momento!.fase;
   const acesos = useMemo(() => ceu.fases.map((f) => f <= fase), [ceu, fase]);
+  const noCeu = viajando && !calmo;
   const seguir = () => setPasso(passo + 1); // alvo fixo: um toque duplo no cartão que sai não pula uma revelação
 
   return (
     <div className="space-y-5">
-      <FiguraTracos tracos={ceu.tracos} acesos={acesos} fechada={inteiro} tamanho={ceu.tamanho} solta />
+      {noCeu && <ViagemDoSelo nome={nome} revelacoes={revelacoes} viagem={viagem} aoFim={() => setPasso(revelacoes.length + 1)} aoSair={() => setViajando(false)} />}
+      <div className={noCeu && !inteiro ? "invisible" : undefined}>
+        <FiguraTracos tracos={ceu.tracos} acesos={acesos} fechada={inteiro} tamanho={ceu.tamanho} solta />
+      </div>
       <div>
-        {passo === 0 ? (
-          <Cartao chave="antes" titulo={`${nome}, este é o céu da sua chegada`} ajuda="Ele vai se abrir aos poucos. Vá no seu tempo." acesas={MARCO.selo} rotulo="Revelar" aoSeguir={seguir} />
+        {noCeu && !inteiro ? null : passo === 0 ? (
+          <Cartao chave="antes" titulo={`${nome}, este é o céu da sua chegada`} ajuda="Ele vai se abrir aos poucos. Vá no seu tempo." acesas={MARCO.selo} rotulo="Revelar" aoSeguir={() => {
+              if (calmo) return seguir();
+              desfazerCartao(document.querySelector("main .rito-cartao"));
+              setViajando(true);
+            }} />
         ) : momento ? (
           <Cartao
             chave={momento.chave}

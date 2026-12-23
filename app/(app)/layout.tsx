@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AtualizarVideos } from "@/components/estudos/AtualizarVideos";
 import { InicializarAvisos } from "@/components/avisos/InicializarAvisos";
+import { CeuDeAgora } from "@/components/ceu/CeuDeAgora";
 import { CadernoProvider } from "@/components/caderno/CadernoProvider";
 import { Lapis } from "@/components/caderno/Lapis";
 import { CuidarInstalacao } from "@/components/pwa/CuidarInstalacao";
@@ -20,6 +21,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   return (
     <CadernoProvider dono={s.user.id}>
       <VeuDaChegada />
+      <CeuDeAgora />
       <InicializarAvisos />
       <CuidarInstalacao dono={s.user.id} />
       <AtualizarVideos />

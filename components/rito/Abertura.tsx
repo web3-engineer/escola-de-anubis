@@ -5,14 +5,14 @@ import { createPortal } from "react-dom";
 import { ajustar, criarChuva, desenharRoda, lerCores, quadroDaAbertura, quadroDaEntrada, roda } from "@/lib/rito/cena";
 
 /**
- * A abertura do rito em tela cheia: chuva de hieróglifos e a roda que se desenha. Chama `aoTerminar` uma vez, no fim ou em
- * "Pular" (ou Esc). Quem a usa não a monta para quem pede menos movimento.
+ * A abertura do rito em tela cheia: chuva de hieróglifos e a roda que se desenha. Chama `aoTerminar` uma vez, no fim.
+ * Não se pula: é parte do rito. Quem a usa não a monta para quem pede menos movimento.
  * `entrada`: a versão curta, para quem já é da casa e acabou de entrar.
  */
 export function Abertura({ aoTerminar, entrada = false }: { aoTerminar: () => void; entrada?: boolean }) {
   const chuvaRef = useRef<HTMLCanvasElement>(null);
   const rodaRef = useRef<HTMLCanvasElement>(null);
-  const pularRef = useRef<HTMLButtonElement>(null);
+  const cena = useRef<HTMLDivElement>(null);
   const terminar = useRef(aoTerminar);
   useEffect(() => {
     terminar.current = aoTerminar;
@@ -25,12 +25,11 @@ export function Abertura({ aoTerminar, entrada = false }: { aoTerminar: () => vo
   };
 
   useEffect(() => {
-    pularRef.current?.focus({ preventScroll: true });
+    cena.current?.focus({ preventScroll: true });
     const rolagem = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const tecla = (e: KeyboardEvent) => {
-      if (e.key === "Escape") encerrar();
-      if (e.key === "Tab") e.preventDefault(); // "Pular" é o único controle: o foco não vai para a página coberta
+      if (e.key === "Tab") e.preventDefault(); // o foco não vai para a página coberta
     };
     window.addEventListener("keydown", tecla);
 
@@ -80,20 +79,12 @@ export function Abertura({ aoTerminar, entrada = false }: { aoTerminar: () => vo
 
   // No <body>, para cobrir tudo: rodapé, botão de tema, avisos.
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={entrada ? "A Escola está se abrindo" : "O rito está se abrindo"} className="rito-abertura fixed inset-0 z-[100] bg-noite">
+    <div ref={cena} tabIndex={-1} role="dialog" aria-modal="true" aria-label={entrada ? "A Escola está se abrindo" : "O rito está se abrindo"} className="rito-abertura fixed inset-0 z-[100] bg-noite outline-none!">
       <canvas ref={chuvaRef} aria-hidden className="absolute inset-0 h-full w-full" />
       <canvas ref={rodaRef} aria-hidden className="absolute inset-0 h-full w-full" />
       {entrada && (
         <p className="entrada-saudacao absolute inset-x-6 bottom-[16dvh] text-center font-titulo text-[1.35rem] tracking-[0.06em] text-ouro">Que bom ter você de volta</p>
       )}
-      <button
-        ref={pularRef}
-        type="button"
-        onClick={encerrar}
-        className="absolute right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] bg-noite/70 px-4 py-3 text-sm text-pergaminho/90 underline underline-offset-4 hover:text-ouro"
-      >
-        Pular
-      </button>
     </div>,
     document.body,
   );

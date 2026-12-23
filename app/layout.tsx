@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, Cinzel, Cormorant_Garamond } from "next/font/google";
 import { Modo3am } from "@/components/fundo/Modo3am";
+import { Musica } from "@/components/som/Musica";
 import { AlternarTema } from "@/components/tema/AlternarTema";
 import { AtualizarApp } from "@/components/pwa/AtualizarApp";
 import { versaoDoServidor } from "@/lib/pwa/versao";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="relative min-h-full">
         <Modo3am />
         <AlternarTema />
+        <Musica />
         <RegistrarSW />
         <AtualizarApp versaoAtual={versaoDoServidor()} />
         {children}

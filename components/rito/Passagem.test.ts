@@ -27,11 +27,12 @@ it("primeiro o olhar de Anúbis, depois a abertura do rito, e só então segue",
   expect(fim).toHaveBeenCalledTimes(1);
 });
 
-it("Pular e Esc levam direto ao fim, uma vez só", () => {
+it("não se pula: sem botão, e Esc não faz nada", () => {
   const fim = vi.fn();
   t = abrirTela(h(Passagem, { aoTerminar: fim }), { calmo: false });
-  act(() => document.querySelector<HTMLButtonElement>("[role=dialog] button")!.click());
+  expect(document.querySelector("[role=dialog] button")).toBeNull();
   act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
-  act(() => vi.advanceTimersByTime(20000));
+  expect(fim).not.toHaveBeenCalled();
+  for (let i = 0; i < 4; i++) act(() => vi.advanceTimersByTime(5000));
   expect(fim).toHaveBeenCalledTimes(1);
 });

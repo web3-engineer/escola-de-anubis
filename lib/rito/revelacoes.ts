@@ -4,7 +4,7 @@ import { signoDe } from "@/lib/astro/signos";
 import type { Mapa, Signo } from "@/lib/astro/tipos";
 
 /** Um momento da revelação do Selo. `fase` é o que acende no céu da pessoa (ver ceuDoMapa). */
-export type Revelado = { chave: string; glifo: string; rotulo: string; valor: string; detalhe?: string; texto?: string; fase: number };
+export type Revelado = { chave: string; glifo: string; rotulo: string; valor: string; detalhe?: string; texto?: string; fase: number; /** Os signos que esta parte mostra no céu (dois, se a hora faltou e o astro mudava de signo). */ signos?: Signo[] };
 
 export type Leituras = {
   signo: (s: Signo) => { resumo: string; comLua: string; ascendente: string } | null;
@@ -25,15 +25,15 @@ export function montarRevelacoes(mapa: Mapa, capitulo: { n: number; nome: string
     const signos = signosPossiveis(mapa, corpo);
     const nome = corpo === "sol" ? "O Sol" : "A Lua";
     if (signos.length > 1) {
-      return { valor: nomesDosSignos(signos), detalhe: `${nome} estava trocando de signo no dia em que você nasceu`, texto: "A hora do nascimento diz qual dos dois é o seu. Se um dia descobrir, conte à Escola em Meu Selo." };
+      return { signos, valor: nomesDosSignos(signos), detalhe: `${nome} estava trocando de signo no dia em que você nasceu`, texto: "A hora do nascimento diz qual dos dois é o seu. Se um dia descobrir, conte à Escola em Meu Selo." };
     }
-    return { valor: NOME_SIGNO[p.signo], detalhe: mapa.horaConhecida ? grauESigno(p.grau, p.signo) + casa(p.casa) : `${nome} passou o dia inteiro neste signo`, texto };
+    return { signos: [p.signo], valor: NOME_SIGNO[p.signo], detalhe: mapa.horaConhecida ? grauESigno(p.grau, p.signo) + casa(p.casa) : `${nome} passou o dia inteiro neste signo`, texto };
   };
   return [
     { chave: "sol", glifo: GLIFO_CORPO.sol, rotulo: "O seu Sol", ...luminar("sol", ler.signo(sol.signo)?.resumo), fase: 1 },
     { chave: "lua", glifo: GLIFO_CORPO.lua, rotulo: "A sua Lua", ...luminar("lua", ler.signo(lua.signo)?.comLua), fase: 2 },
-    ...(asc ? [{ chave: "asc", glifo: GLIFO_SIGNO[asc.signo], rotulo: "O seu Ascendente", valor: NOME_SIGNO[asc.signo], detalhe: grauESigno(asc.grau, asc.signo), texto: ler.signo(asc.signo)?.ascendente, fase: 3 }] : []),
-    { chave: "nodo", glifo: "☊", rotulo: "A sua missão", valor: `Nodo Norte em ${NOME_SIGNO[nodo.signo]}`, detalhe: grauESigno(nodo.grau, nodo.signo) + casa(nodo.casa), texto: ler.nodo(nodo.signo)?.resumo.replace(/^Missão:\s*(\p{L})/u, (_, l: string) => l.toUpperCase()), fase: 4 },
+    ...(asc ? [{ chave: "asc", glifo: GLIFO_SIGNO[asc.signo], rotulo: "O seu Ascendente", valor: NOME_SIGNO[asc.signo], detalhe: grauESigno(asc.grau, asc.signo), texto: ler.signo(asc.signo)?.ascendente, fase: 3, signos: [asc.signo] }] : []),
+    { chave: "nodo", glifo: "☊", rotulo: "A sua missão", valor: `Nodo Norte em ${NOME_SIGNO[nodo.signo]}`, detalhe: grauESigno(nodo.grau, nodo.signo) + casa(nodo.casa), texto: ler.nodo(nodo.signo)?.resumo.replace(/^Missão:\s*(\p{L})/u, (_, l: string) => l.toUpperCase()), fase: 4, signos: [nodo.signo] },
     { chave: "raio", glifo: "✶", rotulo: "O seu raio", valor: `${mapa.raios.dominante}º Raio`, detalhe: raio?.extra.nome || undefined, texto: raio?.resumo, fase: 5 },
     { chave: "capitulo", glifo: "☥", rotulo: "O capítulo em que você está", valor: capitulo.nome, detalhe: `Capítulo ${capitulo.n} do despertar`, texto: capitulo.tema, fase: 5 },
   ];

@@ -9,6 +9,7 @@ import { paraForm, useEnvio } from "@/components/rito/useEnvio";
 import { Entrada, Rotulo } from "@/components/ui/Campo";
 import { abrirCeu, fecharCeu } from "@/lib/ceu/palco";
 import { MARCO } from "@/lib/rito/cena";
+import { desfazerCartao, recuar } from "@/lib/rito/portal";
 import { letras, type Camada } from "@/lib/rito/mandala";
 
 export type Inicial = { nome: string; data?: string; hora?: string | null; cidade?: CidadeEscolhida };
@@ -36,7 +37,9 @@ export function RitoNascimento({ inicial, refazer = false }: { inicial: Inicial;
     if (passo === "cidade" && !calmo) void import("@/lib/ceu/cena").catch(() => {});
   }, [passo, calmo]);
   useEffect(() => {
-    if (erro) fecharCeu();
+    if (!erro) return;
+    recuar();
+    fecharCeu();
   }, [erro]);
 
   const ir = (p: Passo) => {
@@ -106,6 +109,7 @@ export function RitoNascimento({ inicial, refazer = false }: { inicial: Inicial;
       rotulo={ocupado && calmo ? "Desenhando o céu" : refazer ? "Redesenhar meu Selo" : "Continuar"}
       aoSeguir={() => {
         if (!cidade) return setErro("Escolha a cidade na lista.");
+        if (!calmo) desfazerCartao(document.querySelector("main .rito-cartao"));
         const visto = calmo ? undefined : abrirCeu({ data, hora: hora || null, lat: cidade.lat, lon: cidade.lon, fuso: cidade.fuso }, cidade.rotulo.split(",")[0]!);
         enviar(async () => {
           // Quem refaz os dados vai para fora do rito, e o céu não vai junto: ali, primeiro a cena, depois o envio.

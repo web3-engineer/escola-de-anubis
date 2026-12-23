@@ -27,12 +27,12 @@ beforeEach(async () => {
   caminho = window.location.pathname;
   cena.parou = 0;
   visto = vi.fn();
+  vi.useFakeTimers();
   t = abrirTela(pagina(), { calmo: false });
   await act(async () => {
     void abrirCeu(momento, "Fortaleza").then(visto as () => void);
     await vi.dynamicImportSettled();
   });
-  vi.useFakeTimers();
 });
 afterEach(() => {
   act(() => fecharCeu());
@@ -69,9 +69,14 @@ it("se a cena acaba antes do servidor, o céu continua no ar até a próxima eta
   seguir();
   expect(ceu()!.getAttribute("data-saindo")).toBe("true");
 });
-it("Pular adianta o fim, e um erro no envio tira o céu e devolve o cartão na hora", async () => {
-  await act(async () => ceu()!.querySelector("button")!.click());
+it("não se pula: sem botão e sem Esc; mas, se o desenho travar, ninguém fica preso", async () => {
+  act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+  expect(ceu()!.querySelector("button")).toBeNull();
+  expect(visto).not.toHaveBeenCalled();
+  await act(async () => vi.advanceTimersByTime(30_000));
   expect(visto).toHaveBeenCalledTimes(1);
+});
+it("um erro no envio tira o céu e devolve o cartão na hora", () => {
   act(() => fecharCeu());
   expect(ceu()).toBeNull();
   expect(t.el.querySelector("main")!.hasAttribute("inert")).toBe(false);

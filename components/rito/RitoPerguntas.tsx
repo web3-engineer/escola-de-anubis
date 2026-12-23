@@ -6,6 +6,9 @@ import { salvarRespostas } from "@/app/rito/acoes";
 import { Cartao } from "@/components/rito/Cartao";
 import { useEnvio } from "@/components/rito/useEnvio";
 import { assinaturaDasPerguntas, type Pergunta } from "@/lib/desperto/perguntas";
+import { useMenosMovimento } from "@/components/rito/FiguraTracos";
+import { desfazerCartao, recuar } from "@/lib/rito/portal";
+import { pedirRevelacao } from "@/lib/rito/revelar";
 import { MARCO } from "@/lib/rito/cena";
 
 /** Pontas acesas na pergunta `i` de `total`: vão das do nascimento às sete, repartidas pelas perguntas. */
@@ -24,6 +27,10 @@ function Sequencia({ perguntas, assinatura, aviso, aoMudarem, previa }: { pergun
   const [respostas, setRespostas] = useState<(number | undefined)[]>(() => perguntas.map(() => undefined));
   const [atual, setAtual] = useState(0);
   const { erro, ocupado, enviar } = useEnvio(() => {});
+  const calmo = useMenosMovimento();
+  useEffect(() => {
+    if (erro) recuar();
+  }, [erro]);
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(espera.current), []);
   const p = perguntas[atual];
@@ -44,9 +51,13 @@ function Sequencia({ perguntas, assinatura, aviso, aoMudarem, previa }: { pergun
         rotulo={previa ? "Fechar a prévia" : ocupado ? "Pesando o coração…" : "Revelar meu Selo"}
         aoSeguir={() => {
           if (previa) return previa();
+          pedirRevelacao();
+          // O pó do cartão fica girando no anel até o Selo chegar do servidor (ver ViagemDoSelo).
+          if (!calmo) desfazerCartao(document.querySelector("main .rito-cartao"), "Pesando o coração…");
           enviar(async () => {
             const r = await salvarRespostas(respostas as number[], assinatura);
             if (r?.mudaram) {
+              recuar();
               aoMudarem(r.erro);
               router.refresh();
             }

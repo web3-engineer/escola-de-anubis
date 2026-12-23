@@ -5,6 +5,7 @@ import { useState, type MouseEvent } from "react";
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
 import { Passagem } from "@/components/rito/Passagem";
 import { cruzarLimiar } from "@/lib/rito/limiar";
+import { tocarMusica } from "@/lib/som/musica";
 
 export const COMECAR = "/rito/convite";
 
@@ -21,6 +22,7 @@ export function usePassagem() {
   const [indo, setIndo] = useState(false);
   const aoClicar = (e: MouseEvent<HTMLAnchorElement>) => {
     if (outraAba(e)) return;
+    tocarMusica(); // o navegador só libera o som dentro de um toque
     if (calmo) return cruzarLimiar();
     e.preventDefault();
     setIndo(true);

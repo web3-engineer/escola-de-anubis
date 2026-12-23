@@ -12,7 +12,8 @@ vi.mock("@/app/rito/acoes", () => ({
 }));
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn(), replace: vi.fn() }), usePathname: () => "/rito/nascimento", unstable_rethrow: () => {} }));
-vi.mock("@/lib/ceu/cena", () => ({ iniciarCeu: () => () => {} }));
+const cena = vi.hoisted(() => ({ aoFim: () => {} }));
+vi.mock("@/lib/ceu/cena", () => ({ iniciarCeu: (o: { aoFim: () => void }) => { cena.aoFim = o.aoFim; return () => {}; } }));
 
 import { fecharCeu } from "@/lib/ceu/palco";
 import { PERGUNTAS_PADRAO } from "@/lib/desperto/perguntas";
@@ -207,7 +208,10 @@ describe("nascimento", () => {
       await ateACidade(true);
       await t.tocar(/Redesenhar meu Selo/);
       expect(acoes.salvarNascimento).not.toHaveBeenCalled();
-      await act(async () => ceu()!.querySelector("button")!.click());
+      await act(async () => {
+        await vi.dynamicImportSettled();
+        cena.aoFim();
+      });
       expect(acoes.salvarNascimento).toHaveBeenCalledTimes(1);
     });
   });

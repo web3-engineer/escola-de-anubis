@@ -4,10 +4,10 @@ import { ceuDe, estrelas, type Momento } from "./momento";
 import { aplicar, camera, escolherOlhar, meiaAltura, multiplicar } from "./projecao";
 import { PARADA, quadroDoCeu } from "./roteiro";
 
-type Opcoes = { fundo: HTMLCanvasElement; tracos: HTMLCanvasElement; momento: Momento; fonte: string; aoParar: () => void; aoFim: () => void };
+type Opcoes = { fundo: HTMLCanvasElement; tracos: HTMLCanvasElement; momento: Momento; fonte: string; /** Mais que 1 apressa a cena. */ ritmo?: number; /** Segundos até ela começar. */ atraso?: number; aoParar: () => void; aoFim: () => void };
 
 /** Põe a cena para andar e devolve como pará-la. Depois do fim o céu continua vivo, até a tela mudar. */
-export function iniciarCeu({ fundo, tracos, momento, fonte, aoParar, aoFim }: Opcoes) {
+export function iniciarCeu({ fundo, tracos, momento, fonte, ritmo = 1, atraso = 0, aoParar, aoFim }: Opcoes) {
   const ceu = ceuDe(momento);
   const todas = estrelas();
   const gl = criarFundo(fundo, todas);
@@ -35,13 +35,13 @@ export function iniciarCeu({ fundo, tracos, momento, fonte, aoParar, aoFim }: Op
 
   let quadro = 0;
   let anterior: number | undefined;
-  let s = 0;
+  let s = -atraso * ritmo;
   let lentos = 0;
   let parou = false;
   let acabou = false;
   const passo = (agora: number) => {
     const passou = (agora - (anterior ?? agora)) / 1000;
-    s += Math.min(0.1, passou);
+    s += Math.min(0.1, passou) * (acabou ? 1 : ritmo);
     lentos = Math.max(0, lentos + (passou > 0.034 ? 1 : -1));
     if (lentos > 12) {
       lentos = 0;

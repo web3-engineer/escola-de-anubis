@@ -26,10 +26,31 @@ export function camera(az: number, alt: number): M3 {
 }
 
 /** Projeção estereográfica: as constelações mantêm a forma mesmo num campo largo. null para o que está atrás. */
-export const projetar = (c: V3): [number, number] | null => (c[2] < -0.6 ? null : [c[0] / (1 + c[2]), c[1] / (1 + c[2])]);
+export const projetar = (c: V3): [number, number] | null => (c[2] < -0.85 ? null : [c[0] / (1 + c[2]), c[1] / (1 + c[2])]);
 
 /** Meia altura da tela na projeção: em pé, cabem 105° de céu; deitada, 80°. */
 export const meiaAltura = (proporcao: number) => Math.tan(((proporcao < 1 ? 105 : 80) * RAD) / 4);
+
+export const norma = (v: V3): V3 => {
+  const n = Math.hypot(...v) || 1;
+  return [v[0] / n, v[1] / n, v[2] / n];
+};
+export const somar = (a: V3, b: V3, ka = 1, kb = 1): V3 => [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb];
+export const vetorial = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** Caminho mais curto entre duas direções do céu. */
+export function entre(a: V3, b: V3, k: number): V3 {
+  const ang = Math.acos(Math.max(-1, Math.min(1, escalar(a, b))));
+  if (ang < 1e-4) return a;
+  return norma(somar(a, b, Math.sin((1 - k) * ang), Math.sin(k * ang)));
+}
+/** A câmera que olha para `frente` com `cima` para o alto da tela. */
+export function mirar(frente: V3, cima: V3): M3 {
+  const f = norma(frente);
+  const u = norma(somar(cima, f, 1, -escalar(cima, f)));
+  return [vetorial(f, u), u, f];
+}
+/** Média de direções. */
+export const centroDe = (vs: readonly V3[]): V3 => norma(vs.reduce<V3>((s, v) => somar(s, v), [0, 0, 0]));
 
 type Olhavel = { horizonte: M3; corpos: readonly { v: V3; peso: number }[] };
 

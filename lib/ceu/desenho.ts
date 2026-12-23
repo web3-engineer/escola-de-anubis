@@ -9,7 +9,7 @@ type Trecho = { a: V3; b: V3 };
 export type Figura = { nome: string; trechos: Trecho[]; vez: number; principal: boolean; nomeada: boolean; /** Onde o nome coube na primeira vez: dali não sai mais. */ rotulo?: { v: V3; dy: number } };
 
 const limitar = (v: number) => Math.max(0, Math.min(1, v));
-const LILAS = "206 178 255";
+export const LILAS = "206 178 255";
 const DURA = 0.42;
 
 /** As constelações que estavam no campo de visão, do centro para fora; as mais claras ganham destaque. */
@@ -43,13 +43,13 @@ export function figurasNoCampo(ceu: Ceu, estrelas: Estrela[], olhar: M3, mx: num
 export type QuadroTraco = { olhar: M3; horizonte: M3; w: number; h: number; meia: readonly [number, number]; linhas: number; corpos: number; fonte: string };
 
 /** As estrelas em 2D, para aparelhos sem WebGL. */
-export function desenharEstrelas(c: CanvasRenderingContext2D, q: QuadroTraco, estrelas: Estrela[], giro: number, luz: number) {
+export function desenharEstrelas(c: CanvasRenderingContext2D, q: QuadroTraco, estrelas: Estrela[], giro: number, luz: number, comChao = true) {
   c.fillStyle = "#f0e6ff";
   for (const e of estrelas) {
     if (e.mag > 5) break; // vêm das mais claras para as mais fracas
     const v = girar(e.v, giro);
     const p = projetar(aplicar(q.olhar, v));
-    if (!p || aplicar(q.horizonte, v)[2] < 0) continue;
+    if (!p || (comChao && aplicar(q.horizonte, v)[2] < 0)) continue;
     c.globalAlpha = luz * limitar(1.1 - e.mag * 0.16);
     c.beginPath();
     c.arc(q.w * (0.5 + (0.5 * p[0]) / q.meia[0]), q.h * (0.5 - (0.5 * p[1]) / q.meia[1]), Math.max(0.6, 2.6 - e.mag * 0.4), 0, Math.PI * 2);
@@ -167,7 +167,7 @@ export function desenharTracos(c: CanvasRenderingContext2D, q: QuadroTraco, figu
 
 const COR_PLANETA: Record<string, string> = { Mercúrio: "214 206 196", Vênus: "255 240 206", Marte: "255 128 84", Júpiter: "255 214 160", Saturno: "240 206 132" };
 
-function brilho(c: CanvasRenderingContext2D, [x, y]: Ponto, r: number, cor: string, alfa: number) {
+export function brilho(c: CanvasRenderingContext2D, [x, y]: Ponto, r: number, cor: string, alfa: number) {
   const g = c.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, `rgb(${cor} / ${alfa})`);
   g.addColorStop(0.3, `rgb(${cor} / ${alfa * 0.36})`);
@@ -183,7 +183,7 @@ function rumo(de: V3, para: V3) {
 }
 
 /** A Lua com a fase daquele dia: o lado claro aponta para onde estava o Sol. */
-function lua(c: CanvasRenderingContext2D, [x, y]: Ponto, r: number, luz: number, angulo: number, alfa: number) {
+export function lua(c: CanvasRenderingContext2D, [x, y]: Ponto, r: number, luz: number, angulo: number, alfa: number) {
   c.save();
   c.translate(x, y);
   c.rotate(angulo);

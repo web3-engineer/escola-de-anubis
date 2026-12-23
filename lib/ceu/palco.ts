@@ -14,7 +14,7 @@ const trocar = (c: CeuEmCena | null) => {
   atual = c;
   ouvintes.forEach((f) => f());
 };
-/** Abre a cena; a promessa se cumpre quando ela termina, é pulada ou fechada. */
+/** Abre a cena; a promessa se cumpre quando ela termina ou é fechada. */
 export const abrirCeu = (momento: Momento, cidade: string) => new Promise<void>((visto) => trocar({ momento, cidade, de: window.location.pathname, visto }));
 export const fecharCeu = () => trocar(null);
 
