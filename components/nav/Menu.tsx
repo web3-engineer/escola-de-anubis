@@ -8,7 +8,7 @@ import { Logo } from "@/components/marca/Logo";
 import { Porta } from "@/components/ornamentos/Porta";
 import { FormSair } from "@/components/perfil/BotaoSair";
 import { useTema } from "@/components/tema/AlternarTema";
-import { IconeAlquimia, IconeBalanca, IconeConvite, IconeLapis, IconeLua, IconePerfil, IconeSair, IconeSelo, IconeSino, IconeSol } from "./icones";
+import { IconeAlquimia, IconeBalanca, IconeConvite, IconeIgreja, IconeLapis, IconeLua, IconePerfil, IconeSair, IconeSelo, IconeSino, IconeSol } from "./icones";
 
 const ESTILO_ITEM = "flex w-full items-center gap-4 px-6 py-3.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] transition-colors";
 
@@ -76,6 +76,7 @@ export function Menu({ aberto, aoFechar, naoLidas, alquimia }: { aberto: boolean
         </div>
         <div aria-hidden className="mx-6 mb-2 h-px bg-gradient-to-r from-ouro/50 to-transparent" />
         <ul>
+          {item("/igreja", "Igreja", <IconeIgreja />)}
           {item("/selo", "Meu Selo", <IconeSelo />)}
           {item("/caminho", "O Caminho", <Porta tamanho={24} />)}
           {item("/balanca", "A Balança", <IconeBalanca />)}

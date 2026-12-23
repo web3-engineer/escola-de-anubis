@@ -20,6 +20,14 @@ export const IconeTemplo = ({ tamanho }: P) => (
   </Traco>
 );
 
+/** A cruz que é árvore: tronco, braços e as raízes embaixo. */
+export const IconeIgreja = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M12 2.5v15M6.5 8h11" />
+    <path d="M12 17c-1 2-3 2.2-4.5 4M12 17c1 2 3 2.2 4.5 4M12 17v4" />
+  </Traco>
+);
+
 export const IconeOraculo = ({ tamanho }: P) => (
   <Traco tamanho={tamanho}>
     <path d="M2.5 12s3.6-5.8 9.5-5.8 9.5 5.8 9.5 5.8-3.6 5.8-9.5 5.8S2.5 12 2.5 12Z" />

@@ -7,7 +7,7 @@ import { Sino } from "@/components/avisos/Sino";
 import { Logo } from "@/components/marca/Logo";
 import { FormSair } from "@/components/perfil/BotaoSair";
 import { Porta } from "@/components/ornamentos/Porta";
-import { IconeAfiliados, IconeBalanca, IconeConvite, IconeForum, IconeLivro, IconeOraculo, IconeSacola, IconeSelo, IconeTemplo } from "./icones";
+import { IconeAfiliados, IconeBalanca, IconeConvite, IconeForum, IconeIgreja, IconeLivro, IconeOraculo, IconeSacola, IconeSelo, IconeTemplo } from "./icones";
 
 /**
  * `tambem`: outros caminhos que também deixam o item ativo (o Oráculo cobre o ritual diário).
@@ -21,6 +21,7 @@ const ITENS: Item[] = [
   { href: "/biblioteca", nome: "Biblioteca", icone: <IconeLivro /> },
   { href: "/forum", nome: "Fórum", icone: <IconeForum /> },
   { href: "/loja", nome: "Loja", icone: <IconeSacola /> },
+  { href: "/igreja", nome: "Igreja", icone: <IconeIgreja />, soDesktop: true },
   { href: "/selo", nome: "Selo", icone: <IconeSelo />, soDesktop: true },
 ];
 

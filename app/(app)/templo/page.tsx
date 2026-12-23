@@ -68,6 +68,9 @@ export default async function Templo() {
       <h2 className="text-center font-titulo text-[1.5rem] leading-tight tracking-[0.03em] wrap-anywhere text-ouro">{saudacao(s.perfil.nome_exibicao)}</h2>
 
       <div className="space-y-3">
+        <CartaoTemplo href="/igreja" arte="/arte/cartoes/igreja.webp" titulo="Igreja">
+          O Cristo está vivo em você e na criação. Dogmas, ofícios e dias santos.
+        </CartaoTemplo>
         <CartaoTemplo href="/selo" arte="/arte/cartoes/mapa.webp" titulo="Meu Mapa Astral">
           Descubra sua identidade cósmica, os ciclos da sua alma e seus potenciais.
         </CartaoTemplo>
