@@ -8,7 +8,7 @@ export async function GET() {
   if (!s) return NextResponse.json({ erro: "Entre na Escola." }, { status: 401 });
   const uid = s.user.id;
   const sb = s.supabase;
-  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias, pesagens, etapas, cuidados, cadastro] = await Promise.all([
+  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, diretas, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias, pesagens, etapas, cuidados, cadastro] = await Promise.all([
     sb.from("profiles").select("*").eq("id", uid).maybeSingle(),
     sb.from("birth_data").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("charts").select("*").eq("user_id", uid).maybeSingle(),
@@ -16,6 +16,7 @@ export async function GET() {
     sb.from("oracle_messages").select("id, thread_id, user_id, papel, texto, links_validos, criado_em").eq("user_id", uid),
     sb.from("posts").select("*, post_images(path, ordem)").eq("autor", uid),
     sb.from("comments").select("*").eq("autor", uid),
+    sb.from("mensagens").select("*").eq("autor", uid).order("criada_em"),
     sb.from("alquimia_applications").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("ritual_tiragens").select("*").eq("user_id", uid),
     sb.from("notificacao_preferencias").select("*").eq("user_id", uid).maybeSingle(),
@@ -52,6 +53,7 @@ export async function GET() {
       mensagens: mensagens.data ?? [],
       posts: posts.data ?? [],
       comentarios: comentarios.data ?? [],
+      diretas: diretas.data ?? [],
       candidatura: candidatura.data,
       ritual: ritual.data ?? [],
       preferencias: preferencias.data,

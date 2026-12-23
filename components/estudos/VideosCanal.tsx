@@ -8,12 +8,12 @@ const VISIVEIS = 4;
 const data = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "numeric", month: "short" }).format(new Date(iso));
 
 /**
- * Vídeos do canal no Fórum, sem tomar a página: a seção começa recolhida (uma linha), aberta mostra uma lista
+ * Vídeos do canal: a seção começa recolhida (uma linha) ou, com `jaAberta`, à mostra; aberta, traz uma lista
  * compacta e o player só carrega no vídeo que a pessoa abriu. O vídeo vindo de um aviso já abre tudo.
  */
-export function VideosCanal({ videos, videoSelecionado }: { videos: Video[]; videoSelecionado?: string }) {
+export function VideosCanal({ videos, videoSelecionado, jaAberta = false }: { videos: Video[]; videoSelecionado?: string; jaAberta?: boolean }) {
   const selecionado = videos.some((v) => v.id === videoSelecionado) ? videoSelecionado : undefined;
-  const [aberta, setAberta] = useState(Boolean(selecionado));
+  const [aberta, setAberta] = useState(jaAberta || Boolean(selecionado));
   const [tocando, setTocando] = useState<string | undefined>(selecionado);
   const [todos, setTodos] = useState(selecionado ? videos.findIndex((v) => v.id === selecionado) >= VISIVEIS : false);
 

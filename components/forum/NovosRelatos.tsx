@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 
-/** Avisa quando chegam relatos novos (Supabase Realtime, filtrado pelo RLS); não reordena o feed sozinho. */
+/** Avisa quando chegam publicações novas (Supabase Realtime, filtrado pelo RLS); não reordena o feed sozinho. */
 export function NovosRelatos({ espaco }: { espaco: string }) {
   const router = useRouter();
   const [novos, setNovos] = useState(0);
@@ -18,7 +18,7 @@ export function NovosRelatos({ espaco }: { espaco: string }) {
       sb.realtime.setAuth(data.session.access_token);
       canal = sb
         .channel(`posts-${espaco}`)
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts", filter: `espaco=eq.${espaco}` }, () => setNovos((n) => n + 1))
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts", filter: `espaco=eq.${espaco}` }, (e: { new: { autor?: string } }) => { if (e.new.autor !== data.session!.user.id) setNovos((n) => n + 1); })
         .subscribe();
     });
     return () => {
@@ -34,9 +34,9 @@ export function NovosRelatos({ espaco }: { espaco: string }) {
         setNovos(0);
         router.refresh();
       }}
-      className="sticky top-[calc(5.25rem+env(safe-area-inset-top))] z-20 md:top-3 mx-auto mb-4 block border border-ouro/60 bg-sangue/70 px-5 py-2 font-titulo text-sm tracking-[0.1em] text-ouro backdrop-blur"
+      className="sticky top-[calc(5.25rem+env(safe-area-inset-top))] z-20 mx-auto mb-4 block rounded-full border border-ouro/60 bg-noite/90 px-5 py-2 font-titulo text-sm text-ouro backdrop-blur md:top-3"
     >
-      {novos} {novos === 1 ? "novo relato" : "novos relatos"}
+      {novos === 1 ? "1 publicação nova" : `${novos} publicações novas`}
     </button>
   );
 }

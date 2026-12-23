@@ -1,41 +1,45 @@
-import Image from "next/image";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { NOME_FASE } from "@/lib/astro/luaDoDia";
+import { alinhamentoDoDia } from "@/lib/templo/alinhamento";
 import { dataPorExtenso, diaDaSemana, faseDoCiclo, PALAVRAS_FASE, regenteDoDia } from "@/lib/templo/dia";
+import { CeuDoDia } from "./CeuDoDia";
 import { IconeFase } from "./IconeFase";
 import { NomeEmFogo } from "./NomeEmFogo";
 
 /** Força o símbolo planetário como texto (no iPhone, ♂ e ♀ viram emoji sem isso). */
 export const comoTexto = (simbolo: string) => `${simbolo}︎`;
 
-/** O topo do Templo: a data, o arcanjo que guarda o dia, o planeta que rege e a Lua de agora (dia de São Paulo). */
+/** O topo do Templo: primeiro o céu de hoje e o seu encontro mais forte; depois, o arcanjo, o planeta que rege e a Lua (dia de São Paulo). */
 export function Hoje({ saudacao }: { saudacao?: string }) {
   const agora = new Date();
   const regente = regenteDoDia(agora);
   const fase = faseDoCiclo(agora);
+  const { astros, encontros, titulo, frase } = alinhamentoDoDia(agora);
   return (
-    <header>
-      <h1 className="text-[0.9rem] font-normal! tracking-normal text-cinza! first-letter:uppercase">{diaDaSemana(agora)}, {dataPorExtenso(agora)}</h1>
-      {saudacao && <p className="font-leitura text-[1.15rem] leading-snug wrap-anywhere text-pergaminho italic">{saudacao}</p>}
-      <div className="relative text-center">
-        <Image
-          src="/arte/paginas/templo.webp"
-          alt=""
-          width={740}
-          height={250}
-          preload
-          sizes="(min-width: 768px) 42rem, 100vw"
-          className="arte-topo -mx-5 mt-1 h-auto w-[calc(100%+2.5rem)] max-w-none md:mx-0 md:w-full"
-        />
-        <div className="hoje-arcanjo relative z-10">
-          <p className="text-sm text-cinza">Arcanjo do dia</p>
-          <p className="mt-1"><NomeEmFogo nome={regente.arcanjo} /></p>
+    <header className="hoje">
+      <div className="text-center">
+        <h1 className="text-[0.9rem] font-normal! tracking-normal text-cinza! first-letter:uppercase">{diaDaSemana(agora)}, {dataPorExtenso(agora)}</h1>
+        {saudacao && <p className="font-leitura text-[1.15rem] leading-snug wrap-anywhere text-pergaminho italic">{saudacao}</p>}
+      </div>
+      <div className="mt-4 items-center gap-8 md:grid md:grid-cols-[21rem_1fr]">
+        <CeuDoDia astros={astros} encontros={encontros} regente={regente.planeta} titulo={titulo} />
+        <div className="text-center">
+          <div className="hoje-chega mt-5 md:mt-0" style={{ "--vez": "1.4s" } as CSSProperties}>
+            <p className="text-sm text-cinza">O céu de hoje</p>
+            <h2 className="mt-0.5 font-titulo text-[1.35rem] leading-tight text-ouro">{titulo}</h2>
+            <p className="mx-auto mt-1.5 max-w-[24rem] font-leitura text-[1.12rem] leading-snug text-balance text-pergaminho/90 italic">{frase}</p>
+          </div>
+          <div aria-hidden className="mx-auto mt-5 h-px w-24 bg-gradient-to-r from-transparent via-ouro/60 to-transparent" />
+          <div className="hoje-chega mt-4" style={{ "--vez": "2.3s" } as CSSProperties}>
+            <p className="text-sm text-cinza">Arcanjo do dia</p>
+            <p className="mt-3.5"><NomeEmFogo nome={regente.arcanjo} /></p>
+          </div>
+          <dl className="hoje-chega mt-3 flex items-start justify-center gap-x-6 text-left" style={{ "--vez": "3s" } as CSSProperties}>
+            <Sinal icone={<span className="font-leitura text-[1.5rem] leading-none">{comoTexto(regente.simbolo)}</span>} rotulo="Planeta que rege o dia" nome={regente.nome} palavras={regente.palavras} />
+            <Sinal icone={<span className="block [&_svg]:h-5 [&_svg]:w-5"><IconeFase fase={fase} /></span>} rotulo="A lua agora" nome={NOME_FASE[fase]} palavras={PALAVRAS_FASE[fase]} />
+          </dl>
         </div>
       </div>
-      <dl className="mt-2 flex items-start justify-center gap-x-6 text-left">
-        <Sinal icone={<span className="font-leitura text-[1.5rem] leading-none">{comoTexto(regente.simbolo)}</span>} rotulo="Influência" nome={regente.nome} palavras={regente.palavras} />
-        <Sinal icone={<span className="block [&_svg]:h-5 [&_svg]:w-5"><IconeFase fase={fase} /></span>} rotulo="A lua agora" nome={NOME_FASE[fase]} palavras={PALAVRAS_FASE[fase]} />
-      </dl>
     </header>
   );
 }

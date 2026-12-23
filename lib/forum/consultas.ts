@@ -1,6 +1,7 @@
 import "server-only";
 import type { exigirMembro } from "@/lib/sessao";
-import type { Autor, Espaco, PostVisto, TipoPost } from "./tipos";
+import { assinarFotos, comAvatar } from "./fotos";
+import { LEVA, type Autor, type Comentario, type Espaco, type FiltroFeed, type Pessoa, type PostVisto, type TipoPost } from "./tipos";
 
 type Sessao = Awaited<ReturnType<typeof exigirMembro>>;
 type Linha = {
@@ -13,27 +14,31 @@ type Linha = {
   ocorrido_em: string | null;
   local_texto: string | null;
   criado_em: string;
-  post_images: { path: string; ordem: number }[];
+  post_images: { path: string; ordem: number; proporcao: number | null }[];
   reactions: { user_id: string }[];
   comments: { count: number }[];
 };
 
-const CAMPOS = "id, autor, espaco, tipo, texto, caderno, ocorrido_em, local_texto, criado_em, post_images(path, ordem), reactions(user_id), comments(count)";
+const CAMPOS = "id, autor, espaco, tipo, texto, caderno, ocorrido_em, local_texto, criado_em, post_images(path, ordem, proporcao), reactions(user_id), comments(count)";
 
-/** Junta autores (via RPC pública), fotos com URL assinada e contagens. O RLS já filtrou o que a pessoa pode ver. */
+/** Nome e foto de cada pessoa (via RPC pública: ninguém lê o perfil dos outros direto). */
+async function autoresDe(s: Sessao, ids: string[]): Promise<(id: string) => Autor> {
+  if (ids.length === 0) return (id) => ({ id, nome_exibicao: "Centelha", avatar_url: null });
+  const { data } = await s.supabase.rpc("autores_publicos", { ids: [...new Set(ids)] });
+  const porId = new Map((await comAvatar(s.supabase, (data ?? []) as Autor[])).map((a) => [a.id, a]));
+  return (id) => porId.get(id) ?? { id, nome_exibicao: "Centelha", avatar_url: null };
+}
+
+/** Junta autores, fotos com URL assinada e contagens. O RLS já filtrou o que a pessoa pode ver. */
 async function montar(s: Sessao, linhas: Linha[]): Promise<PostVisto[]> {
   if (linhas.length === 0) return [];
-  const ids = [...new Set(linhas.map((l) => l.autor))];
-  const paths = linhas.flatMap((l) => l.post_images.map((i) => i.path));
-  const [{ data: autores }, assinadas] = await Promise.all([
-    s.supabase.rpc("autores_publicos", { ids }),
-    paths.length ? s.supabase.storage.from("fotos").createSignedUrls(paths, 3600) : Promise.resolve({ data: [] as { path: string | null; signedUrl: string }[] }),
+  const [autor, url] = await Promise.all([
+    autoresDe(s, linhas.map((l) => l.autor)),
+    assinarFotos(s.supabase, linhas.flatMap((l) => l.post_images.map((i) => i.path))),
   ]);
-  const porId = new Map(((autores ?? []) as Autor[]).map((a) => [a.id, a]));
-  const url = new Map((assinadas.data ?? []).map((a) => [a.path, a.signedUrl]));
   return linhas.map((l) => ({
     id: l.id,
-    autor: porId.get(l.autor) ?? { id: l.autor, nome_exibicao: "Centelha", avatar_url: null },
+    autor: autor(l.autor),
     espaco: l.espaco,
     tipo: l.tipo,
     texto: l.texto,
@@ -41,7 +46,7 @@ async function montar(s: Sessao, linhas: Linha[]): Promise<PostVisto[]> {
     ocorrido_em: l.ocorrido_em,
     local_texto: l.local_texto,
     criado_em: l.criado_em,
-    fotos: [...l.post_images].sort((a, b) => a.ordem - b.ordem).map((i) => url.get(i.path)).filter((u): u is string => !!u),
+    fotos: [...l.post_images].sort((a, b) => a.ordem - b.ordem).flatMap((i) => { const u = url.get(i.path); return u ? [{ url: u, proporcao: i.proporcao }] : []; }),
     ressoa: l.reactions.length,
     euRessoei: l.reactions.some((r) => r.user_id === s.user.id),
     comentarios: l.comments[0]?.count ?? 0,
@@ -49,29 +54,44 @@ async function montar(s: Sessao, linhas: Linha[]): Promise<PostVisto[]> {
   }));
 }
 
-export async function carregarFeed(s: Sessao, opts: { espaco: Espaco; aba?: "todos" | "seguindo"; autor?: string; limite?: number }) {
-  let q = s.supabase.from("posts").select(CAMPOS).eq("espaco", opts.espaco).order("criado_em", { ascending: false }).limit(opts.limite ?? 40);
+/** Uma leva do feed, da mais nova à mais antiga; `antes` é a data da última que a pessoa já tem na tela. */
+export async function carregarFeed(s: Sessao, opts: FiltroFeed & { antes?: string }): Promise<PostVisto[]> {
+  let q = s.supabase.from("posts").select(CAMPOS).eq("espaco", opts.espaco).order("criado_em", { ascending: false }).limit(LEVA);
   if (opts.autor) q = q.eq("autor", opts.autor);
+  if (opts.antes) q = q.lt("criado_em", opts.antes);
   if (opts.aba === "seguindo") {
     const { data: segue } = await s.supabase.from("follows").select("seguido").eq("seguidor", s.user.id);
     const ids = (segue ?? []).map((f: { seguido: string }) => f.seguido);
     if (ids.length === 0) return [];
-    q = q.in("autor", ids);
+    // As da própria pessoa entram também: ela se vê no meio de quem segue.
+    q = q.in("autor", [...ids, s.user.id]);
   }
   const { data } = await q;
   return montar(s, (data ?? []) as unknown as Linha[]);
 }
 
+export async function comentariosDe(s: Sessao, postId: string): Promise<Comentario[]> {
+  const { data } = await s.supabase.from("comments").select("id, autor, texto, criado_em").eq("post_id", postId).order("criado_em").limit(500);
+  const lista = (data ?? []) as { id: string; autor: string; texto: string; criado_em: string }[];
+  const autor = await autoresDe(s, lista.map((c) => c.autor));
+  return lista.map((c) => ({ ...c, autor: autor(c.autor), meu: c.autor === s.user.id }));
+}
+
 export async function carregarPost(s: Sessao, id: string) {
   const { data } = await s.supabase.from("posts").select(CAMPOS).eq("id", id).maybeSingle();
   if (!data) return null;
-  const [post] = await montar(s, [data as unknown as Linha]);
-  const { data: coms } = await s.supabase.from("comments").select("id, autor, texto, criado_em").eq("post_id", id).order("criado_em");
-  const lista = (coms ?? []) as { id: string; autor: string; texto: string; criado_em: string }[];
-  const { data: autores } = lista.length ? await s.supabase.rpc("autores_publicos", { ids: [...new Set(lista.map((c) => c.autor))] }) : { data: [] };
-  const porId = new Map(((autores ?? []) as Autor[]).map((a) => [a.id, a]));
-  return {
-    post: post!,
-    comentarios: lista.map((c) => ({ ...c, autor: porId.get(c.autor) ?? { id: c.autor, nome_exibicao: "Centelha", avatar_url: null }, meu: c.autor === s.user.id })),
-  };
+  const [[post], comentarios] = await Promise.all([montar(s, [data as unknown as Linha]), comentariosDe(s, id)]);
+  return { post: post!, comentarios };
+}
+
+/** Pessoas que já se apresentaram: sem termo, sugestões por interesse em comum; com termo, busca pelo nome. */
+export async function pessoasDaTribo(s: Sessao, termo?: string, limite = 12): Promise<Pessoa[]> {
+  const { data } = await s.supabase.rpc("membros_da_tribo", { p_termo: termo ?? null, p_limite: limite });
+  return comAvatar(s.supabase, (data ?? []) as Pessoa[]);
+}
+
+/** O avatar de quem está usando o app, pronto para a tela. */
+export async function meuAutor(s: Sessao): Promise<Autor> {
+  const [eu] = await comAvatar(s.supabase, [{ id: s.user.id, nome_exibicao: s.perfil.nome_exibicao, avatar_url: s.perfil.avatar_url }]);
+  return eu!;
 }

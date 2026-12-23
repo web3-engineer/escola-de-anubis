@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AvisosLoja } from "@/components/avisos/AvisosLoja";
+import { AvisosForum } from "@/components/avisos/AvisosForum";
 import { AjustesAvisos } from "@/components/avisos/AjustesAvisos";
 import { ApagarConta } from "@/components/perfil/ApagarConta";
 import { BotaoSair } from "@/components/perfil/BotaoSair";
@@ -21,7 +22,7 @@ export default async function Perfil() {
   const s = await exigirMembro();
   const vis = s.perfil.visibilidade ?? {};
   const [{ data: prefs }, { count: inscricoes }, { count: afiliado }] = await Promise.all([
-    s.supabase.from("notificacao_preferencias").select("lembrete_ativo, lembrete_hora, ceu_ativo, loja_ativo").maybeSingle<{ lembrete_ativo: boolean; lembrete_hora: string; ceu_ativo: boolean; loja_ativo: boolean }>(),
+    s.supabase.from("notificacao_preferencias").select("lembrete_ativo, lembrete_hora, ceu_ativo, loja_ativo, forum_ativo").maybeSingle<{ lembrete_ativo: boolean; lembrete_hora: string; ceu_ativo: boolean; loja_ativo: boolean; forum_ativo: boolean }>(),
     s.supabase.from("push_inscricoes").select("id", { count: "exact", head: true }),
     // Filtra pelo dono: a política também deixa o admin ler os cadastros de todos.
     s.supabase.from("afiliados").select("id", { count: "exact", head: true }).eq("user_id", s.user.id),
@@ -34,6 +35,15 @@ export default async function Perfil() {
       </header>
 
       <Painel>
+        <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">Seu perfil na tribo</h2>
+        <p className="mb-4 font-leitura text-lg text-pergaminho/95">Foto, nome, sobre você e o que ama estudar.</p>
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <Link href="/perfil/editar" className="text-ouro underline-offset-4 hover:underline">Editar perfil</Link>
+          <Link href={`/membro/${s.user.id}`} className="text-ouro underline-offset-4 hover:underline">Ver meu perfil</Link>
+        </div>
+      </Painel>
+
+      <Painel>
         <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">Nascimento</h2>
         <p className="mb-4 font-leitura text-lg text-pergaminho/95">Corrigir data, hora ou cidade recalcula o seu Selo.</p>
         <Link href="/rito/nascimento" className="text-ouro underline-offset-4 hover:underline">Editar nascimento</Link>
@@ -41,7 +51,7 @@ export default async function Perfil() {
       </Painel>
 
       <Painel>
-        <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">O que os membros veem</h2>
+        <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">O que os membros veem do seu mapa</h2>
         <p className="mb-4 font-leitura text-lg text-pergaminho/95">Por padrão, nada do seu mapa aparece no seu perfil público. Data, hora e cidade nunca aparecem.</p>
         <form action={atualizarVisibilidade} className="space-y-2">
           {OPCOES.map(([k, rotulo]) => (
@@ -52,7 +62,6 @@ export default async function Perfil() {
           ))}
           <div className="pt-3"><Botao type="submit" variante="sutil">Salvar</Botao></div>
         </form>
-        <Link href={`/membro/${s.user.id}`} className="mt-4 inline-block text-sm text-cinza hover:text-pergaminho">Ver meu perfil público</Link>
       </Painel>
 
       <Painel>
@@ -61,6 +70,7 @@ export default async function Perfil() {
           prefs={prefs ? { lembreteAtivo: prefs.lembrete_ativo, lembreteHora: String(prefs.lembrete_hora).slice(0, 5), ceuAtivo: prefs.ceu_ativo } : null}
           temInscricao={(inscricoes ?? 0) > 0}
         />
+        <AvisosForum ativo={prefs?.forum_ativo ?? true} />
         <AvisosLoja ativo={prefs?.loja_ativo ?? true} temInscricao={(inscricoes ?? 0) > 0} />
       </Painel>
 

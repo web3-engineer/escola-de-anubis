@@ -1,10 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ProvaItem } from "@/components/caminho/ProvaItem";
 import { EtapaItem } from "@/components/estudos/EtapaItem";
 import { IconeSeta } from "@/components/nav/icones";
-import { BotaoLink } from "@/components/ui/Botao";
-import type { Prova } from "@/lib/caminho/portas";
 import type { Modulo } from "@/lib/estudos/consultas";
 import { etapasDe, mostrarEtapa, type Acervo, type EstudoDaPessoa } from "@/lib/estudos/etapas";
 
@@ -22,37 +19,27 @@ function Missao({ titulo, feitas, total, novo, aberta, children }: { titulo: str
   );
 }
 
-type Props = { porta: { nome: string; provas: Prova[]; feitas: string[]; pesar: boolean } | null; estudos: EstudoDaPessoa<Modulo>[]; novos: Set<string>; acervo: Acervo };
+type Props = { estudos: EstudoDaPessoa<Modulo>[]; novos: Set<string>; acervo: Acervo };
 const CABEM = 3;
 
-/** O que o caminho pede agora: os estudos da Escola e as provas da porta. */
-export function Missoes({ porta, estudos, novos, acervo }: Props) {
-  if (!porta && estudos.length === 0) return <p className="font-leitura text-lg text-pergaminho/95">As sete portas foram atravessadas e os estudos estão em dia. <Link href="/biblioteca" className="text-ouro underline-offset-4 hover:underline">Abrir a Biblioteca</Link></p>;
+/** Os estudos que a Escola pediu e a pessoa ainda não terminou. */
+export function Missoes({ estudos, novos, acervo }: Props) {
   return (
     <>
-      <h3 className="font-titulo text-[1.1rem] text-ouro">Suas missões</h3>
+      <h3 className="font-titulo text-[1.1rem] text-ouro">O que estudar hoje</h3>
       <p className="mt-0.5 font-leitura text-[1.05rem] text-pergaminho/85 italic">Cumpra uma parte hoje. Já é um passo até o Cristo que vive em você.</p>
       <div className="mt-2">
-        {estudos.slice(0, CABEM).map(({ estudo, feitas, total }, i) => {
-          const pagina = `/caminho/estudo/${estudo.id}`;
-          return (
-            <Missao key={estudo.id} titulo={estudo.titulo} feitas={feitas.length} total={total} novo={novos.has(estudo.id)} aberta={i === 0}>
-              <ul>
-                {etapasDe(estudo).map((e) => {
-                  const mostra = estudo.etapas.length ? mostrarEtapa(e, acervo) : { texto: "Abra o estudo e vá até o fim.", onde: null };
-                  return <EtapaItem key={e.id} estudo={estudo.id} etapa={e.id} {...mostra} feita={feitas.includes(e.id)} />;
-                })}
-              </ul>
-              <Link href={pagina} className="ml-10 inline-block py-1.5 text-sm text-ouro underline-offset-4 hover:underline">Abrir o estudo</Link>
-            </Missao>
-          );
-        })}
-        {porta && (
-          <Missao titulo={`Provas da porta: ${porta.nome}`} feitas={porta.provas.filter((p) => porta.feitas.includes(p.id)).length} total={porta.provas.length} aberta={estudos.length === 0}>
-            <ul>{porta.provas.map((p) => <ProvaItem key={p.id} prova={p} feita={porta.feitas.includes(p.id)} />)}</ul>
-            {porta.pesar && <BotaoLink href="/caminho/pesagem" className="my-2 w-full">Atravessar a porta</BotaoLink>}
+        {estudos.slice(0, CABEM).map(({ estudo, feitas, total }, i) => (
+          <Missao key={estudo.id} titulo={estudo.titulo} feitas={feitas.length} total={total} novo={novos.has(estudo.id)} aberta={i === 0}>
+            <ul>
+              {etapasDe(estudo).map((e) => {
+                const mostra = estudo.etapas.length ? mostrarEtapa(e, acervo) : { texto: "Abra o estudo e vá até o fim.", onde: null };
+                return <EtapaItem key={e.id} estudo={estudo.id} etapa={e.id} {...mostra} feita={feitas.includes(e.id)} />;
+              })}
+            </ul>
+            <Link href={`/caminho/estudo/${estudo.id}`} className="ml-10 inline-block py-1.5 text-sm text-ouro underline-offset-4 hover:underline">Abrir o estudo</Link>
           </Missao>
-        )}
+        ))}
       </div>
       {estudos.length > CABEM && <Link href="/caminho" className="mt-2 inline-block py-1.5 text-sm text-ouro underline-offset-4 hover:underline">Ver os {estudos.length} estudos</Link>}
     </>

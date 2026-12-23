@@ -3,6 +3,9 @@ export type Cuidado = { id: string; nome: string; texto: string; medita?: true }
 /** Quantos cuidados do dia já completam o passo: a pessoa escolhe quais, sem ordem. */
 export const BASTAM = 3;
 
+/** A marca da leitura do dia, para quem não tem estudo pedido pela Escola. Não é um cuidado: não conta entre eles. */
+export const ESTUDO = "estudo";
+
 const LIMAO: Cuidado = { id: "limao", nome: "Água com limão ao acordar", texto: "Um copo, se lhe cai bem." };
 const AGUA: Cuidado = { id: "agua", nome: "Beber água durante o dia", texto: "Deixe uma garrafa à vista." };
 const MEDITAR: Cuidado = { id: "meditar", nome: "Meditar em silêncio", texto: "Escolha o tempo. Um sino avisa o fim.", medita: true };

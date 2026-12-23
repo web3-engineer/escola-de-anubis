@@ -7,6 +7,7 @@ export type DadosExportacao = {
   mensagens: Linha[];
   posts: Linha[];
   comentarios: Linha[];
+  diretas: Linha[];
   candidatura: Linha | null;
   ritual: Linha[];
   preferencias: Linha | null;
@@ -55,6 +56,8 @@ export function montarExportacao(d: DadosExportacao, uid: string, agora = new Da
     mapa: doDono(uid, "user_id")(d.mapa) ? d.mapa : null,
     oraculo: { conversas: d.conversas.filter(doDono(uid, "user_id")), mensagens: d.mensagens.filter(doDono(uid, "user_id")) },
     forum: { posts: d.posts.filter(doDono(uid, "autor")), comentarios: d.comentarios.filter(doDono(uid, "autor")) },
+    // Só o que a própria pessoa escreveu: o que recebeu é de quem enviou.
+    mensagens_enviadas: d.diretas.filter(doDono(uid, "autor")),
     alquimia: { candidatura: doDono(uid, "user_id")(d.candidatura) ? d.candidatura : null },
     ritual: {
       tiragens: d.ritual.filter(doDono(uid, "user_id")),

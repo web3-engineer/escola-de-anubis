@@ -702,9 +702,38 @@ html[data-tema="claro"] .bolinha { background: #d2391a; }
 .nome-fogo[data-aceso="true"] .nome-fogo-letra { background: none; }
 html[data-tema="claro"] .nome-fogo-letra { background-image: linear-gradient(to top, #b8430f, #7a3a0c 60%, #5b2a08); }
 html[data-tema="claro"] .nome-fogo[data-aceso="true"] .nome-fogo-letra { background-image: none; }
-/* O arcanjo pisa no chão da pintura: sobe sobre a parte dela que já se dissolveu. */
-.hoje-arcanjo { margin-top: -.4rem; text-shadow: 0 1px 14px var(--color-noite), 0 0 4px var(--color-noite); }
-html[data-tema="claro"] .hoje-arcanjo { margin-top: .75rem; }
+/* ── Barra lateral do computador: aberta, ou recolhida só com os ícones (html[data-barra="fina"], ver useBarra) ── */
+:root { --barra: 14rem; }
+html[data-barra="fina"] { --barra: 4.5rem; }
+.barra-topo { justify-content: flex-end; }
+.barra-lateral .barra-rotulo { white-space: nowrap; }
+.barra-logo { height: 4rem; transition: height .3s var(--ease-rito); }
+@media (min-width: 768px) {
+  .barra-lateral { transition: width .3s var(--ease-rito); }
+  .barra-segue { transition: padding-left .3s var(--ease-rito); }
+  .barra-rotulo { transition: opacity .2s; }
+  html[data-barra="fina"] .barra-topo { justify-content: flex-start; }
+  html[data-barra="fina"] .barra-ponta { transform: translateX(29.5px) scaleX(-1); }
+  html[data-barra="fina"] .barra-logo { height: 2.6rem; }
+  html[data-barra="fina"] .barra-nome { display: none; }
+  html[data-barra="fina"] .barra-marca { padding-top: .5rem; }
+  /* O nome continua na página para quem usa leitor de tela. */
+  html[data-barra="fina"] .barra-rotulo { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .barra-lateral, .barra-segue, .barra-logo, .barra-rotulo { transition: none; } }
+
+/* ── O céu de hoje no Templo: um medalhão sempre noturno, nos dois temas; o resto chega na sua --vez ── */
+.ceu-medalhao { position: relative; width: min(86vw, 21rem); aspect-ratio: 1; margin-inline: auto; border-radius: 50%; background: #070312; font-family: var(--font-leitura); box-shadow: 0 0 0 1px rgb(240 206 132 / .35), 0 0 60px -6px rgb(130 80 230 / .55), 0 0 110px 10px rgb(224 142 44 / .16); }
+html[data-tema="claro"] .ceu-medalhao { box-shadow: 0 0 0 5px rgb(255 255 255 / .8), 0 0 0 6px rgb(119 88 30 / .4), 0 24px 50px -18px rgb(60 36 110 / .55); }
+.hoje-chega { animation: brota 1.2s var(--vez, 0s) ease-out both; }
+@media (prefers-reduced-motion: reduce) { .hoje-chega { animation: none; } }
+
+/* ── O que é para hoje ganha destaque: um chão de luz nos passos e a moldura acesa no livro do trabalho ── */
+.para-hoje { position: relative; isolation: isolate; }
+.para-hoje::before { content: ""; position: absolute; inset: -1.1rem -1rem -1rem; z-index: -1; border-radius: 26px; border: 1px solid color-mix(in srgb, var(--color-ouro) 34%, transparent); background: radial-gradient(75% 90% at 50% 0, color-mix(in srgb, var(--color-ouro) 15%, transparent), transparent 72%); }
+.para-hoje[data-completo="true"]::before { opacity: .45; }
+.livro-trabalho { border-radius: 16px; border: 1px solid color-mix(in srgb, var(--color-ouro) 55%, transparent); background: radial-gradient(18rem 11rem at 12% 20%, color-mix(in srgb, var(--color-ouro) 22%, transparent), transparent 75%); box-shadow: 0 0 34px -14px var(--color-ouro); transition: border-color .3s, box-shadow .3s; }
+.livro-trabalho:hover { border-color: var(--color-ouro); box-shadow: 0 0 44px -10px var(--color-ouro); }
 
 /* ── Os passos de hoje: o losango numerado, o painel que se abre no lugar e a luz que entra pelo passo tocado ── */
 .passo-no { position: relative; isolation: isolate; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; font-family: var(--font-titulo); font-size: .82rem; color: var(--color-bronze); }
@@ -725,3 +754,63 @@ html[data-tema="claro"] .hoje-arcanjo { margin-top: .75rem; }
 /* O verso das cartas no convite do ritual. */
 .verso { position: absolute; inset: .4rem .7rem; display: grid; place-items: center; border-radius: 6px; border: 1px solid #c9a45c; background: radial-gradient(circle at 50% 45%, #3a2c16, #15110b 72%); box-shadow: inset 0 0 0 3px #15110b, inset 0 0 0 4px rgb(201 164 92 / .45), 0 8px 18px -8px rgb(0 0 0 / .8); color: #dfc181; }
 @media (prefers-reduced-motion: reduce) { .passo-no[data-vez="true"]::before, .passo-dentro { animation: none; } .passo-painel { transition: none; } }
+
+/* ── A tribo: Fórum, perfis e mensagens ── */
+.avatar-fio, .avatar-anel { display: inline-flex; flex: none; height: fit-content; vertical-align: top; border-radius: 50%; }
+.avatar-fio { box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-bronze) 45%, transparent); }
+/* O aro da roda: o ouro que gira do sol à brasa. */
+.avatar-anel { padding: 5px; background: conic-gradient(from 210deg, #a8482a, #f0c774 28%, #fff0c6 40%, #dfa24a 58%, #7a3f7d 80%, #a8482a); }
+.avatar-anel > * { box-shadow: 0 0 0 2.5px var(--color-noite); background-color: var(--color-noite); }
+.avatar-anel > span { background-image: linear-gradient(color-mix(in srgb, var(--color-sangue) 45%, transparent) 0 0); }
+.roda-da-tribo { display: flex; gap: .5rem; overflow-x: auto; margin-inline: -1.25rem; padding: .25rem 1.25rem .5rem; scroll-snap-type: x proximity; scroll-padding-inline: 1.25rem; scrollbar-width: none; }
+.roda-da-tribo::-webkit-scrollbar { display: none; }
+.feed { max-width: 34rem; margin-inline: auto; }
+.publicacao { margin-inline: -1.25rem; border-block: 1px solid color-mix(in srgb, var(--color-bronze) 22%, transparent); background: color-mix(in srgb, var(--color-carvao) 42%, transparent); }
+@media (min-width: 640px) { .publicacao { margin-inline: 0; border: 1px solid color-mix(in srgb, var(--color-bronze) 26%, transparent); border-radius: 18px; overflow: clip; } }
+/* Quem só escreve ganha um céu próprio atrás das palavras; a cor vem do assunto. As letras são claras nos dois temas. */
+.publicacao-palavras { --tinta: #59401c; --brilho: #c98f3d; display: flex; flex-direction: column; justify-content: center; min-height: 13rem; padding: 2rem 1.6rem; color: #fbf3df; background: radial-gradient(22rem 14rem at 85% -5%, color-mix(in srgb, var(--brilho) 62%, transparent), transparent 70%), radial-gradient(18rem 14rem at 0% 110%, color-mix(in srgb, var(--brilho) 26%, transparent), transparent 72%), linear-gradient(160deg, var(--tinta), #15110f); }
+.publicacao-palavras.na-grade { min-height: 0; height: 100%; padding: .6rem; background: radial-gradient(9rem 6rem at 90% -5%, color-mix(in srgb, var(--brilho) 60%, transparent), transparent 75%), linear-gradient(160deg, var(--tinta), #15110f); }
+.publicacao-palavras[data-tipo="sonho"] { --tinta: #2a2358; --brilho: #7e6fd8; }
+.publicacao-palavras[data-tipo="relato3h"] { --tinta: #4a1722; --brilho: #c2513a; }
+.publicacao-palavras[data-tipo="avistamento"] { --tinta: #0f3a45; --brilho: #45a9b5; }
+.publicacao-palavras[data-tipo="reflexao"] { --tinta: #21402c; --brilho: #83ab5d; }
+.galeria { display: flex; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: #0b0a0a; touch-action: pan-x pan-y; }
+.galeria::-webkit-scrollbar { display: none; }
+.galeria img { width: 100%; height: 100%; flex: none; object-fit: cover; scroll-snap-align: center; user-select: none; }
+.galeria-seta { position: absolute; top: calc(50% - 1.25rem); display: none; height: 2.5rem; width: 2.5rem; align-items: center; justify-content: center; border-radius: 50%; background: rgb(0 0 0 / .55); color: #fff; }
+@media (hover: hover) { .galeria-seta { display: flex; } }
+.galeria-pulso { position: absolute; inset: 0; display: grid; place-items: center; color: #ff5a45; pointer-events: none; opacity: 0; animation: ressoar .85s var(--ease-rito); }
+.galeria-pulso svg { width: 6.5rem; height: 6.5rem; filter: drop-shadow(0 6px 22px rgb(0 0 0 / .5)); }
+@keyframes ressoar { 0% { opacity: 0; transform: scale(.4); } 25%, 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.12); } }
+.coracao svg { transition: transform .25s var(--ease-rito); }
+.coracao[aria-pressed="true"] svg { transform: scale(1.08); }
+.coracao:active svg { transform: scale(.82); }
+.campo-cresce { field-sizing: content; resize: none; max-height: 9rem; }
+.campo-cresce-longo { field-sizing: content; resize: none; min-height: 6rem; }
+/* O cursor já mostra onde se escreve; o contorno geral quebraria o arredondado destes campos. */
+:is(.campo-cresce, .campo-cresce-longo, .campo-busca):focus-visible { outline: none; border-radius: 1.5rem; }
+.publicar-foto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; min-height: 15rem; padding: 1.5rem; text-align: center; cursor: pointer; border-radius: 18px; border: 1px dashed color-mix(in srgb, var(--color-bronze) 65%, transparent); background: radial-gradient(60% 80% at 50% 0, color-mix(in srgb, var(--color-ouro) 13%, transparent), transparent 75%); transition: border-color .25s; }
+.publicar-foto:hover, .peer:focus-visible ~ .publicar-foto { border-color: var(--color-ouro); }
+.ficha { display: inline-flex; align-items: center; min-height: 2.4rem; padding: .3rem .95rem; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--color-bronze) 45%, transparent); color: var(--color-pergaminho); font-size: .95rem; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.ficha:not(.ficha-parada):hover { border-color: var(--color-ouro); }
+.ficha[data-ativa="true"] { border-color: var(--color-ouro); background: color-mix(in srgb, var(--color-ouro) 20%, transparent); color: var(--color-ouro); }
+.ficha[data-apagada="true"] { opacity: .4; cursor: default; }
+.ficha:has(:focus-visible) { outline: 1.5px solid var(--color-ouro); outline-offset: 3px; }
+.ficha-parada { min-height: 1.95rem; padding-block: .1rem; font-size: .88rem; cursor: default; }
+/* A conversa ocupa a tela: no celular a barra de baixo sai, para o teclado ter lugar. */
+.conversa { display: flex; flex-direction: column; height: calc(100dvh - 4.75rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin: -1.5rem -1.25rem 0; }
+@media (max-width: 767px) {
+  body:has(.conversa) .barra-lateral { display: none; }
+  main:has(.conversa) { padding-bottom: env(safe-area-inset-bottom); }
+}
+@media (min-width: 768px) { .conversa { height: calc(100dvh - 7rem); margin: 0 auto; max-width: 40rem; border: 1px solid color-mix(in srgb, var(--color-bronze) 28%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--color-carvao) 40%, transparent); overflow: clip; } }
+.balao { max-width: 82%; padding: .55rem .95rem; border-radius: 20px; font-size: 1.05rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; cursor: default; background: color-mix(in srgb, var(--color-carvao) 88%, var(--color-ouro)); color: var(--color-pergaminho); }
+.balao[data-minha="true"] { background: color-mix(in srgb, var(--color-ouro) 34%, var(--color-noite)); }
+.balao[data-ponta="true"] { border-bottom-left-radius: 6px; }
+.balao[data-minha="true"][data-ponta="true"] { border-bottom-left-radius: 20px; border-bottom-right-radius: 6px; }
+.balao-digitando { display: inline-flex; gap: .3rem; padding-block: .95rem; }
+.balao-digitando i { width: .4rem; height: .4rem; border-radius: 50%; background: var(--color-cinza); animation: digitando 1.2s infinite; }
+.balao-digitando i:nth-child(2) { animation-delay: .15s; }
+.balao-digitando i:nth-child(3) { animation-delay: .3s; }
+@keyframes digitando { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .galeria-pulso, .balao-digitando i { animation: none; } .coracao svg { transition: none; } }

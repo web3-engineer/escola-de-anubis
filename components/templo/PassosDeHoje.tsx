@@ -5,16 +5,17 @@ import { ConviteRitual } from "@/components/mesa/CartaoRitual";
 import { useDiaLocal } from "@/components/mesa/useDiaLocal";
 import { marcarCuidado } from "@/lib/cuidados/acoes";
 import type { CuidadoFeito } from "@/lib/cuidados/consultas";
-import { BASTAM, cuidadosDoDia } from "@/lib/cuidados/cuidados";
+import { BASTAM, cuidadosDoDia, ESTUDO } from "@/lib/cuidados/cuidados";
 import { diaLocal } from "@/lib/ritual/dia";
 import { romano } from "@/lib/ritual/romano";
 import { CuidadosDeHoje } from "./CuidadosDeHoje";
 import { FluxoDosPassos } from "./FluxoDosPassos";
+import { LeituraDeHoje } from "./LeituraDeHoje";
 
 const FRASES = ["O seu dia no Templo está completo.", "Falta um passo no seu dia.", "Faltam dois passos no seu dia.", "Três passos esperam por você hoje."];
 
-/** O dia da pessoa: um passo no caminho, a carta e os cuidados. Cada passo se abre aqui mesmo, sem sair do lugar. */
-export function PassosDeHoje({ carta, passo, cuidados, novidade, missoes }: { carta: { dia: string; titulo: string } | null; passo: string | null; cuidados: CuidadoFeito[]; novidade: boolean; missoes: ReactNode }) {
+/** O dia da pessoa: o estudo, a carta e os cuidados. Cada passo se abre aqui mesmo, sem sair do lugar. */
+export function PassosDeHoje({ carta, passo, cuidados, novidade, missoes }: { carta: { dia: string; titulo: string } | null; passo: string | null; cuidados: CuidadoFeito[]; novidade: boolean; /** Os estudos pedidos pela Escola. Sem nenhum, o passo é a leitura da própria pessoa. */ missoes: ReactNode }) {
   const local = useDiaLocal();
   const [aberto, setAberto] = useState<number | null>(null);
   // O último passo aberto continua desenhado enquanto o painel se recolhe.
@@ -28,8 +29,9 @@ export function PassosDeHoje({ carta, passo, cuidados, novidade, missoes }: { ca
 
   const doDia = local ? cuidadosDoDia(local.hoje) : [];
   const feitos = marcas.filter((m) => m.dia === local?.hoje && doDia.some((c) => c.id === m.cuidado)).map((m) => m.cuidado);
+  const leu = local !== null && marcas.some((m) => m.dia === local.hoje && m.cuidado === ESTUDO);
   const passos = [
-    { nome: "Um passo no caminho", feito: local !== null && passo !== null && diaLocal(new Date(passo), local.fuso) === local.hoje },
+    { nome: "O estudo de hoje", feito: leu || (local !== null && passo !== null && diaLocal(new Date(passo), local.fuso) === local.hoje) },
     { nome: "A carta do dia", feito: local !== null && carta?.dia === local.hoje },
     { nome: "Os cuidados do dia", feito: feitos.length >= BASTAM },
   ];
@@ -50,12 +52,12 @@ export function PassosDeHoje({ carta, passo, cuidados, novidade, missoes }: { ca
   }
 
   const conteudos = [
-    <div key="caminho">{missoes}</div>,
+    <div key="estudo">{missoes ?? <LeituraDeHoje feita={leu} marcar={(f) => marcar(ESTUDO, f)} erro={erro} />}</div>,
     <ConviteRitual key="carta" ultima={carta} />,
     <CuidadosDeHoje key="cuidados" cuidados={doDia} feitos={feitos} marcar={marcar} erro={erro} />,
   ];
   return (
-    <section aria-labelledby="passos-titulo">
+    <section aria-labelledby="passos-titulo" className="para-hoje" data-completo={proximo < 0}>
       <h2 id="passos-titulo" className="text-center font-leitura text-[1.3rem] font-normal! text-pergaminho! italic">{FRASES[passos.filter((p) => !p.feito).length]}</h2>
       <div className="relative mt-3">
         <FluxoDosPassos alvo={alvo} passos={passos.length} />

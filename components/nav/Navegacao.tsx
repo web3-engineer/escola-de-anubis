@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Sino } from "@/components/avisos/Sino";
 import { Bolinha } from "@/components/avisos/Bolinha";
 import { SEM_PENDENCIAS, type Area, type Pendencias } from "@/lib/avisos/areas";
 import { Logo } from "@/components/marca/Logo";
 import { FormSair } from "@/components/perfil/BotaoSair";
-import { Porta } from "@/components/ornamentos/Porta";
-import { IconeAfiliados, IconeBalanca, IconeConvite, IconeForum, IconeIgreja, IconeLivro, IconeOraculo, IconeSacola, IconeSelo, IconeTemplo } from "./icones";
+import { IconeAfiliados, IconeBalanca, IconeBarra, IconeConvite, IconeForum, IconeIgreja, IconeLivro, IconeMensagens, IconeOraculo, IconePerfil, IconeSacola, IconeSair, IconeSelo, IconeSino, IconeTemplo } from "./icones";
+import { useBarra } from "./useBarra";
 
 /**
  * `tambem`: outros caminhos que também deixam o item ativo (o Oráculo cobre o ritual diário).
@@ -22,7 +21,8 @@ const ITENS: Item[] = [
   { href: "/templo", nome: "Templo", acende: ["/caminho", "/balanca"], icone: <IconeTemplo /> },
   { href: "/oraculo", nome: "Oráculo", tambem: ["/ritual"], acende: ["/ritual"], icone: <IconeOraculo /> },
   { href: "/biblioteca", nome: "Biblioteca", acende: ["/biblioteca"], icone: <IconeLivro /> },
-  { href: "/forum", nome: "Fórum", acende: ["/forum"], icone: <IconeForum /> },
+  { href: "/forum", nome: "Fórum", tambem: ["/membro"], acende: ["/forum"], icone: <IconeForum /> },
+  { href: "/mensagens", nome: "Mensagens", acende: ["/mensagens"], icone: <IconeMensagens />, soDesktop: true },
   { href: "/loja", nome: "Loja", acende: ["/loja"], icone: <IconeSacola /> },
   { href: "/igreja", nome: "Igreja", acende: ["/igreja"], icone: <IconeIgreja />, soDesktop: true },
   { href: "/selo", nome: "Selo", icone: <IconeSelo />, soDesktop: true },
@@ -30,21 +30,37 @@ const ITENS: Item[] = [
 
 const AFILIADOS: Item = { href: "/afiliados", nome: "Afiliados", acende: ["/afiliados"], icone: <IconeAfiliados /> };
 
-/** Barra inferior no celular, barra lateral no desktop. */
+/** Só no desktop: no celular estes ficam no menu ☰. */
+const DA_PESSOA: Item[] = [
+  { href: "/balanca", nome: "A Balança", acende: ["/balanca"], icone: <IconeBalanca /> },
+  { href: "/convites", nome: "Meus convites", acende: ["/convites"], icone: <IconeConvite /> },
+];
+const ESTILO_LADO = "relative flex w-full items-center gap-3 px-3 py-2.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] whitespace-nowrap transition-colors";
+
+/** Barra inferior no celular, barra lateral no desktop (que se recolhe e fica só com os ícones). */
 export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false }: { pendencias?: Pendencias; afiliados?: boolean }) {
   const caminho = usePathname();
+  const { fina, alternar } = useBarra();
   // A aba de afiliados entra depois da Loja só para quem pode ver o programa.
   const itens = afiliados ? ITENS.flatMap((i) => (i.href === "/loja" ? [i, AFILIADOS] : [i])) : ITENS;
   const novas = (areas: Area[] = []) => areas.reduce((n, a) => n + (pendencias.areas[a] ?? 0), 0);
   const ativo = (href: string, tambem: string[] = []) => [href, ...tambem].some((h) => caminho === h || caminho.startsWith(`${h}/`));
+  const dica = (nome: string) => (fina ? nome : undefined);
+  const cor = (aceso: boolean) => (aceso ? "bg-sangue/30 text-ouro" : "text-cinza hover:text-pergaminho");
+  const avisos = pendencias.total > 0 ? `Avisos, ${pendencias.total} ${pendencias.total === 1 ? "não lido" : "não lidos"}` : "Avisos";
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-bronze/30 bg-noite/92 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-y-0 md:right-auto md:w-[calc(14rem+env(safe-area-inset-left))] md:overflow-y-auto md:overscroll-contain md:border-t-0 md:border-r md:pb-4 md:pl-[env(safe-area-inset-left)]"
+      className="barra-lateral fixed inset-x-0 bottom-0 z-40 border-t border-bronze/30 bg-noite/92 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-y-0 md:right-auto md:w-[calc(var(--barra)+env(safe-area-inset-left))] md:overflow-x-hidden md:overflow-y-auto md:overscroll-contain md:border-t-0 md:border-r md:pb-4 md:pl-[env(safe-area-inset-left)]"
     >
-      <Link href="/templo" aria-label="Escola de Anúbis, ir ao Templo" className="hidden flex-col items-center gap-2 px-6 pt-8 pb-8 md:flex">
-        <Logo className="h-16 w-auto" />
-        <span className="font-titulo text-[0.7rem] tracking-[0.3em] text-pergaminho">ESCOLA DE ANÚBIS</span>
+      <div className="barra-topo hidden px-3 pt-4 md:flex">
+        <button type="button" onClick={alternar} aria-expanded={!fina} aria-label={fina ? "Abrir a barra lateral" : "Recolher a barra lateral"} title={fina ? "Abrir a barra lateral" : "Recolher a barra lateral"} className="flex h-10 w-12 items-center justify-center rounded-lg text-cinza transition-colors hover:bg-sangue/20 hover:text-ouro">
+          <IconeBarra tamanho={22} />
+        </button>
+      </div>
+      <Link href="/templo" aria-label="Escola de Anúbis, ir ao Templo" className="barra-marca hidden flex-col items-center gap-2 pb-6 md:flex">
+        <Logo className="barra-logo w-auto" />
+        <span className="barra-nome font-titulo text-[0.7rem] tracking-[0.3em] whitespace-nowrap text-pergaminho">ESCOLA DE ANÚBIS</span>
       </Link>
       {/* No celular, 5 (ou 6, com Afiliados) colunas iguais: cabem em 320px. */}
       <ul className={`grid ${afiliados ? "grid-cols-6" : "grid-cols-5"} md:flex md:flex-col md:gap-1 md:px-3`}>
@@ -52,57 +68,46 @@ export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false }: { 
           <li key={i.href} className={`min-w-0 ${i.soDesktop ? "hidden md:block" : ""}`}>
             <Link
               href={i.href}
+              title={dica(i.nome)}
               aria-current={ativo(i.href, i.tambem) ? "page" : undefined}
               className={`relative flex flex-col items-center gap-1 px-0.5 pt-2.5 pb-2 font-titulo ${afiliados ? "text-[0.5rem] tracking-normal min-[380px]:text-[0.56rem] min-[440px]:text-[0.62rem] min-[440px]:tracking-[0.06em]" : "text-[0.56rem] tracking-[0.04em] min-[380px]:text-[0.62rem] min-[380px]:tracking-[0.1em]"} whitespace-nowrap uppercase transition-colors md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-[0.95rem] md:tracking-[0.06em] md:normal-case ${
                 ativo(i.href, i.tambem) ? "text-ouro md:bg-sangue/30" : "text-cinza hover:text-pergaminho"
               }`}
             >
-              {i.icone}
-              <span className="titulo-chamas">{i.nome}</span>
+              <span className="shrink-0">{i.icone}</span>
+              <span className="barra-rotulo titulo-chamas">{i.nome}</span>
               <Bolinha quantos={novas(i.acende)} className="absolute top-2 left-[calc(50%+.5rem)] md:left-[1.9rem]" />
             </Link>
           </li>
         ))}
       </ul>
-      {/* Só no desktop: no celular estes ficam no menu ☰. */}
-      <div className="hidden md:mt-4 md:block md:px-3">
-        <Link
-          href="/caminho"
-          aria-current={ativo("/caminho") ? "page" : undefined}
-          className={`flex items-center gap-3 px-3 py-2 text-[0.95rem] transition-colors ${ativo("/caminho") ? "bg-sangue/30 text-ouro" : "text-cinza hover:text-pergaminho"}`}
-        >
-          <Porta tamanho={22} />
-          <span className="titulo-chamas font-titulo">O Caminho</span>
-          <Bolinha quantos={novas(["/caminho"])} className="ml-auto" />
+      <div aria-hidden className="mx-6 my-3 hidden h-px bg-bronze/25 md:block" />
+      <div className="hidden flex-col gap-1 px-3 md:flex">
+        {DA_PESSOA.map((i) => (
+          <Link key={i.href} href={i.href} title={dica(i.nome)} aria-current={ativo(i.href) ? "page" : undefined} className={`${ESTILO_LADO} ${cor(ativo(i.href))}`}>
+            <span className="shrink-0">{i.icone}</span>
+            <span className="barra-rotulo titulo-chamas">{i.nome}</span>
+            <Bolinha quantos={novas(i.acende)} className="absolute top-2 left-[1.9rem]" />
+          </Link>
+        ))}
+        <Link href="/avisos" title={dica("Avisos")} aria-label={avisos} aria-current={ativo("/avisos") ? "page" : undefined} className={`${ESTILO_LADO} ${cor(ativo("/avisos"))}`}>
+          <span className="shrink-0"><IconeSino /></span>
+          <span className="barra-rotulo titulo-chamas">Avisos</span>
+          {pendencias.total > 0 && (
+            <span aria-hidden className="absolute top-1.5 left-[1.7rem] flex h-4 min-w-4 items-center justify-center rounded-full bg-brasa px-1 font-leitura text-[0.7rem] leading-none tracking-normal text-noite">
+              {pendencias.total > 99 ? "99+" : pendencias.total}
+            </span>
+          )}
         </Link>
-        <Link
-          href="/balanca"
-          aria-current={ativo("/balanca") ? "page" : undefined}
-          className={`mt-1 flex items-center gap-3 px-3 py-2 text-[0.95rem] transition-colors ${ativo("/balanca") ? "bg-sangue/30 text-ouro" : "text-cinza hover:text-pergaminho"}`}
-        >
-          <IconeBalanca tamanho={22} />
-          <span className="titulo-chamas font-titulo">A Balança</span>
-          <Bolinha quantos={novas(["/balanca"])} className="ml-auto" />
+        <Link href="/perfil" title={dica("Perfil e privacidade")} aria-current={ativo("/perfil") ? "page" : undefined} className={`${ESTILO_LADO} ${cor(ativo("/perfil"))}`}>
+          <span className="shrink-0"><IconePerfil /></span>
+          <span className="barra-rotulo titulo-chamas">Perfil</span>
         </Link>
-        <Link
-          href="/convites"
-          aria-current={ativo("/convites") ? "page" : undefined}
-          className={`mt-1 flex items-center gap-3 px-3 py-2 text-[0.95rem] transition-colors ${ativo("/convites") ? "bg-sangue/30 text-ouro" : "text-cinza hover:text-pergaminho"}`}
-        >
-          <IconeConvite tamanho={22} />
-          <span className="titulo-chamas font-titulo">Meus convites</span>
-          <Bolinha quantos={novas(["/convites"])} className="ml-auto" />
-        </Link>
-      </div>
-      <div className="hidden md:mt-2 md:block">
-        <Sino naoLidas={pendencias.total} comRotulo className="px-6 py-2 text-[0.95rem]" />
-      </div>
-      <Link href="/perfil" aria-current={ativo("/perfil") ? "page" : undefined} className={`hidden px-6 py-2 text-sm md:mt-6 md:block ${ativo("/perfil") ? "text-ouro" : "text-cinza hover:text-pergaminho"}`}>
-        Perfil e privacidade
-      </Link>
-      <div className="hidden md:block">
         <FormSair>
-          <button type="submit" className="w-full px-6 py-2 text-left text-sm text-cinza hover:text-pergaminho">Sair da conta</button>
+          <button type="submit" title={dica("Sair da conta")} className={`${ESTILO_LADO} ${cor(false)}`}>
+            <span className="shrink-0"><IconeSair /></span>
+            <span className="barra-rotulo titulo-chamas">Sair da conta</span>
+          </button>
         </FormSair>
       </div>
     </nav>

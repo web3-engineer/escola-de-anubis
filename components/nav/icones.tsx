@@ -158,3 +158,19 @@ export const IconeAfiliados = ({ tamanho }: P) => (
     <path d="M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3.3 3.3a3.6 3.6 0 0 0 5.1 5.1l1.4-1.4" />
   </Traco>
 );
+
+/** Dois balões de conversa: as mensagens entre membros. */
+export const IconeMensagens = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M3.5 5h12v8.5H9l-3.5 3v-3h-2V5Z" />
+    <path d="M18 9h2.5v8.5h-2v2.8l-3.3-2.8H11" />
+  </Traco>
+);
+
+/** Painel lateral: recolhe e abre a barra. */
+export const IconeBarra = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M3.5 5h17v14h-17zM9 5v14" />
+    <path className="barra-ponta" d="m16 9.5-2.5 2.5 2.5 2.5" />
+  </Traco>
+);

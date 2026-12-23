@@ -33,7 +33,7 @@ export async function decidirCandidatura(userId: string, aprovar: boolean) {
 /** ocultar = some para os membros (fica para o admin); remover = apaga; suspender = conta não age mais; resolver = fecha sem ação. */
 export async function moderar(reportId: string, acao: "ocultar" | "remover" | "suspender" | "resolver") {
   const s = await exigirAdmin();
-  const { data: r } = await s.supabase.from("reports").select("alvo_tipo, alvo_id").eq("id", reportId).single<{ alvo_tipo: string; alvo_id: string }>();
+  const { data: r } = await s.supabase.from("reports").select("alvo_tipo, alvo_id, alvo_autor").eq("id", reportId).single<{ alvo_tipo: string; alvo_id: string; alvo_autor: string | null }>();
   if (!r) return;
   const tabela = r.alvo_tipo === "post" ? "posts" : r.alvo_tipo === "comment" ? "comments" : null;
   if (acao === "ocultar" && tabela) await s.supabase.from(tabela).update({ oculto: true }).eq("id", r.alvo_id);
@@ -46,8 +46,10 @@ export async function moderar(reportId: string, acao: "ocultar" | "remover" | "s
     }
     await s.supabase.from(tabela).delete().eq("id", r.alvo_id);
   }
+  // A conversa é fechada até para o admin: só a mensagem denunciada pode ser tirada, e pelo servidor.
+  if (acao === "remover" && r.alvo_tipo === "mensagem") await criarClienteAdmin().from("mensagens").delete().eq("id", r.alvo_id);
   if (acao === "suspender") {
-    let alvo = r.alvo_id;
+    let alvo = r.alvo_tipo === "mensagem" ? (r.alvo_autor ?? "") : r.alvo_id;
     if (tabela) {
       const { data } = await s.supabase.from(tabela).select("autor").eq("id", r.alvo_id).maybeSingle<{ autor: string }>();
       alvo = data?.autor ?? "";

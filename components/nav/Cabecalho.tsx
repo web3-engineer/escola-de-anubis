@@ -25,7 +25,7 @@ export function Cabecalho({ pendencias, alquimia }: { pendencias: Pendencias; al
             className="relative flex h-11 w-11 items-center justify-center text-ouro"
           >
             <IconeMenu tamanho={26} />
-            {naoLidas > 0 && <span data-aviso aria-hidden className="bolinha absolute top-2 right-1" />}
+            {naoLidas + (pendencias.areas["/mensagens"] ?? 0) > 0 && <span data-aviso aria-hidden className="bolinha absolute top-2 right-1" />}
           </button>
           <Link href="/templo" aria-label="Escola de Anúbis, ir ao Templo" className="flex min-w-0 flex-col items-center gap-1">
             <Logo pequena prioridade className="h-10 w-auto" />

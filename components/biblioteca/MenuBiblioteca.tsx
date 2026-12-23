@@ -36,8 +36,8 @@ export function MenuBiblioteca({ cursos, videos }: { cursos: boolean; videos: bo
     { href: "#livros", titulo: "Livros", texto: "Obras essenciais e raras.", icone: <IconeLivro tamanho={34} /> },
     { href: "#textos", titulo: "Textos", texto: "Artigos, ensaios e traduções.", icone: <Pergaminho /> },
     { href: "/igreja#dogmas", titulo: "Dogmas", texto: "O que a Igreja crê, com fórmula e oração.", icone: <IconeIgreja tamanho={34} /> },
-    ...(cursos ? [{ href: "/forum#cursos", titulo: "Cursos", texto: "Aulas, ciclos e formações.", icone: <Camadas /> }] : []),
-    ...(videos ? [{ href: "/forum#videos", titulo: "Vídeos", texto: "Aulas, reflexões e transmissões.", icone: <Filme /> }] : []),
+    ...(cursos ? [{ href: "/forum/aulas#cursos", titulo: "Cursos", texto: "Aulas, ciclos e formações.", icone: <Camadas /> }] : []),
+    ...(videos ? [{ href: "/forum/aulas#videos", titulo: "Vídeos", texto: "Aulas, reflexões e transmissões.", icone: <Filme /> }] : []),
   ];
   return (
     <nav aria-label="Conteúdos da Biblioteca">

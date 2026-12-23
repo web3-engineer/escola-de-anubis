@@ -6,7 +6,7 @@ import { z } from "zod";
 import { fusoValido } from "@/lib/ritual/dia";
 import { exigirMembro } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
-import { paginaDe } from "./areas";
+import { PAGINA_AULAS, paginaDe } from "./areas";
 import { horaPermitida } from "./decidir";
 import { EsquemaInscricao, type InscricaoCliente } from "./validar";
 
@@ -115,7 +115,7 @@ export async function marcarVistos(pagina: string): Promise<void> {
   const { data } = await s.supabase.from("notificacoes").select("id, href").is("lida_em", null).like("href", `${pagina.replace(/[\\%_]/g, "\\$&")}%`);
   const ids = ((data ?? []) as { id: string; href: string }[]).filter((n) => paginaDe(n.href) === pagina).map((n) => n.id);
   if (ids.length) await s.supabase.from("notificacoes").update({ lida_em: new Date().toISOString() }).in("id", ids);
-  if (pagina === "/forum") await marcarVideos(s);
+  if (pagina === PAGINA_AULAS) await marcarVideos(s);
   atualizarAvisos();
 }
 
@@ -127,7 +127,7 @@ async function marcarVideos(s: Awaited<ReturnType<typeof exigirMembro>>) {
 
 export async function marcarTodasLidas(): Promise<{ ok: boolean }> {
   const s = await exigirMembro();
-  const { error } = await s.supabase.from("notificacoes").update({ lida_em: new Date().toISOString() }).eq("user_id", s.user.id).is("lida_em", null);
+  const { error } = await s.supabase.from("notificacoes").update({ lida_em: new Date().toISOString() }).eq("user_id", s.user.id).neq("tipo", "mensagem").is("lida_em", null);
   const marcados = await marcarVideos(s);
   atualizarAvisos();
   return { ok: !error && !marcados.error };
@@ -162,4 +162,15 @@ export async function inicializarAvisosPadrao(fuso: string): Promise<void> {
     { onConflict: "user_id", ignoreDuplicates: true },
   );
   if (error) console.error("Não foi possível inicializar as preferências de aviso.");
+}
+
+/** Chamar o aparelho quando alguém escreve, comenta ou começa a seguir. */
+export async function definirAvisosForum(ativo: boolean, fuso: string): Promise<{ ok: boolean; erro?: string }> {
+  const s = await exigirMembro();
+  if (typeof ativo !== "boolean" || !fusoValido(fuso)) return { ok: false, erro: "Não reconheci o fuso do aparelho." };
+  const { error } = await s.supabase.from("notificacao_preferencias").upsert(
+    { user_id: s.user.id, fuso_iana: fuso, forum_ativo: ativo, atualizado_em: new Date().toISOString() },
+    { onConflict: "user_id" },
+  );
+  return error ? { ok: false, erro: "Não consegui salvar agora." } : { ok: true };
 }

@@ -16,7 +16,7 @@ export async function lerPendencias(sb: Sb): Promise<Pendencias> {
 
 /** Avisos da caixa, do mais novo para o mais antigo. */
 export async function listarAvisos(sb: Sb, limite = 60): Promise<AvisoLinha[]> {
-  const { data } = await sb.from("notificacoes").select("id, tipo, titulo, corpo, href, criada_em, lida_em").order("criada_em", { ascending: false }).limit(limite);
+  const { data } = await sb.from("notificacoes").select("id, tipo, titulo, corpo, href, criada_em, lida_em").neq("tipo", "mensagem").order("criada_em", { ascending: false }).limit(limite);
   return (data ?? []) as AvisoLinha[];
 }
 

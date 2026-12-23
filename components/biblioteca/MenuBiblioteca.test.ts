@@ -31,8 +31,8 @@ it("com cursos e vídeos mostra todas as linhas, levando ao Fórum", () => {
     ["Livros", "#livros"],
     ["Textos", "#textos"],
     ["Dogmas", "/igreja#dogmas"],
-    ["Cursos", "/forum#cursos"],
-    ["Vídeos", "/forum#videos"],
+    ["Cursos", "/forum/aulas#cursos"],
+    ["Vídeos", "/forum/aulas#videos"],
   ]);
 });
 

@@ -1,6 +1,6 @@
 /** As áreas da Escola que podem acender uma bolinha no menu. */
-export type Area = "/ritual" | "/balanca" | "/caminho" | "/forum" | "/loja" | "/biblioteca" | "/afiliados" | "/convites" | "/perfil" | "/igreja";
-const AREAS: readonly Area[] = ["/ritual", "/balanca", "/caminho", "/forum", "/loja", "/biblioteca", "/afiliados", "/convites", "/perfil", "/igreja"];
+export type Area = "/ritual" | "/balanca" | "/caminho" | "/forum" | "/mensagens" | "/loja" | "/biblioteca" | "/afiliados" | "/convites" | "/perfil" | "/igreja";
+const AREAS: readonly Area[] = ["/ritual", "/balanca", "/caminho", "/forum", "/mensagens", "/loja", "/biblioteca", "/afiliados", "/convites", "/perfil", "/igreja"];
 
 /** Tudo o que a pessoa ainda não viu: o total do sino, quanto há em cada área e as páginas que apagam um aviso ao abrir. */
 export type Pendencias = { total: number; areas: Partial<Record<Area, number>>; paginas: string[] };
@@ -9,7 +9,12 @@ export const SEM_PENDENCIAS: Pendencias = { total: 0, areas: {}, paginas: [] };
 /** O caminho sem busca nem âncora: "/loja?produto=x" → "/loja". */
 export const paginaDe = (href: string) => href.split(/[?#]/)[0]!;
 
-/** `videos`: vídeos novos do canal, que moram no Fórum e não são linhas da caixa de avisos. */
+/** Onde moram os vídeos do canal. */
+export const PAGINA_AULAS = "/forum/aulas";
+/** As mensagens têm a própria bolinha: não contam no sino nem aparecem na caixa de avisos. */
+export const ehMensagem = (href: string | null) => href?.startsWith("/mensagens/") ?? false;
+
+/** `videos`: vídeos novos do canal, que não são linhas da caixa de avisos. */
 export function montarPendencias(hrefs: (string | null)[], videos: number): Pendencias {
   const areas: Pendencias["areas"] = {};
   const paginas = new Set<string>();
@@ -24,7 +29,7 @@ export function montarPendencias(hrefs: (string | null)[], videos: number): Pend
   }
   if (videos > 0) {
     somar("/forum", videos);
-    paginas.add("/forum");
+    paginas.add(PAGINA_AULAS);
   }
-  return { total: hrefs.length + videos, areas, paginas: [...paginas] };
+  return { total: hrefs.filter((h) => !ehMensagem(h)).length + videos, areas, paginas: [...paginas] };
 }

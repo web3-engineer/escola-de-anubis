@@ -1,13 +1,12 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 import { criarPost, type EstadoPost } from "@/lib/forum/acoes";
-import { reencodarSemExif } from "@/lib/forum/imagem";
 import { TIPOS_POST, type Espaco, type TipoPost } from "@/lib/forum/tipos";
-import { criarClienteNavegador } from "@/lib/supabase/navegador";
 import { Botao } from "@/components/ui/Botao";
 import { AreaTexto, Ajuda, Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { Painel } from "@/components/ui/Painel";
+import { useFotos } from "./useFotos";
 
 const PERGUNTAS_CADERNO: [string, string][] = [
   ["contexto", "Contexto: o que você estava estudando e por quê"],
@@ -19,56 +18,23 @@ const PERGUNTAS_CADERNO: [string, string][] = [
   ["referencias", "Referências (autor, obra, ano)"],
 ];
 
-type Foto = { path: string; previa: string };
-
 const LIMITE_POST = 8000;
 
 export function Editor({ userId, espaco = "forum", tipos, inicial }: { userId: string; espaco?: Espaco; tipos: TipoPost[]; inicial?: { tipo?: string; texto?: string } }) {
   const [estado, agir, enviando] = useActionState<EstadoPost, FormData>(criarPost, {});
   const [tipo, setTipo] = useState<TipoPost>((tipos.includes(inicial?.tipo as TipoPost) ? inicial?.tipo : tipos[0]) as TipoPost);
-  const [fotos, setFotos] = useState<Foto[]>([]);
-  const [subindo, setSubindo] = useState(false);
-  const [erroFoto, setErroFoto] = useState<string>();
+  const { fotos, subindo, erro: erroFoto, entrada: entradaFotos, anexar, remover } = useFotos(userId);
   // datetime-local não tem fuso: converte no aparelho para ISO com fuso, senão o servidor (UTC) erra em 3 horas.
   const [ocorridoIso, setOcorridoIso] = useState(estado.valores?.ocorrido_em ?? "");
-  const entradaFotos = useRef<HTMLInputElement>(null);
   const v = estado.valores ?? {};
   const [tamanho, setTamanho] = useState((v.texto ?? inicial?.texto ?? "").length);
-
-  async function anexar(arquivos: FileList | null) {
-    if (!arquivos?.length) return;
-    setErroFoto(undefined);
-    const vagas = 4 - fotos.length;
-    if (arquivos.length > vagas) setErroFoto(`Cabem só mais ${vagas} foto${vagas === 1 ? "" : "s"}.`);
-    setSubindo(true);
-    const sb = criarClienteNavegador();
-    const novas: Foto[] = [];
-    for (const arq of [...arquivos].slice(0, vagas)) {
-      try {
-        const blob = await reencodarSemExif(arq);
-        const path = `${userId}/${crypto.randomUUID()}.jpg`;
-        const { error } = await sb.storage.from("fotos").upload(path, blob, { contentType: "image/jpeg" });
-        if (error) throw error;
-        novas.push({ path, previa: URL.createObjectURL(blob) });
-      } catch {
-        setErroFoto("Uma das fotos não subiu. Tente outra.");
-      }
-    }
-    setFotos((f) => [...f, ...novas]);
-    setSubindo(false);
-    if (entradaFotos.current) entradaFotos.current.value = "";
-  }
-
-  async function remover(path: string) {
-    setFotos((f) => f.filter((x) => x.path !== path));
-    await criarClienteNavegador().storage.from("fotos").remove([path]);
-  }
 
   return (
     <Painel>
       <form action={agir} className="space-y-6">
         <input type="hidden" name="espaco" value={espaco} />
         {fotos.map((f) => <input key={f.path} type="hidden" name="fotos" value={f.path} />)}
+        {fotos.map((f) => <input key={`p-${f.path}`} type="hidden" name="proporcoes" value={f.proporcao ?? ""} />)}
 
         {tipos.length > 1 && (
           <fieldset>

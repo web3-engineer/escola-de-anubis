@@ -4,6 +4,7 @@ import { InicializarAvisos } from "@/components/avisos/InicializarAvisos";
 import { CeuDeAgora } from "@/components/ceu/CeuDeAgora";
 import { CadernoProvider } from "@/components/caderno/CadernoProvider";
 import { Lapis } from "@/components/caderno/Lapis";
+import { OuvirMensagens } from "@/components/mensagens/OuvirMensagens";
 import { CuidarInstalacao } from "@/components/pwa/CuidarInstalacao";
 import { VeuDaChegada } from "@/components/rito/Chegada";
 import { TransicaoPagina } from "@/components/transicao/TransicaoPagina";
@@ -27,7 +28,8 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
       <VerAvisos paginas={pendencias.paginas} />
       <CuidarInstalacao dono={s.user.id} />
       <AtualizarVideos />
-      <div className="area-membro relative z-10 min-h-dvh md:pl-[calc(14rem+env(safe-area-inset-left))]">
+      <OuvirMensagens dono={s.user.id} />
+      <div className="area-membro barra-segue relative z-10 min-h-dvh md:pl-[calc(var(--barra)+env(safe-area-inset-left))]">
         {/* Celular: cabeçalho com ☰, logo e busca. O tema e o caderno ficam no menu ☰. */}
         <Cabecalho pendencias={pendencias} alquimia={alquimia} />
         {/* Computador: busca e lápis no canto de cima (o tema fica ao lado, ver .area-membro em globals.css). */}

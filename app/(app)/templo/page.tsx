@@ -19,18 +19,19 @@ import { porta } from "@/lib/caminho/portas";
 import { lerCarta } from "@/lib/conteudo/tarot";
 import { capitulo } from "@/lib/desperto/capitulos";
 import { cuidadosRecentes } from "@/lib/cuidados/consultas";
+import { livroDoTrabalho } from "@/lib/estudos/trabalho";
 import { acervo, doCaminho, estudosDaPessoa, estudosNovos } from "@/lib/estudos/consultas";
 import { fraseDoDia, listarFrases } from "@/lib/pergaminho/frases";
 import { recomendarVerbete } from "@/lib/recomendar";
 import { ultimaTiragem } from "@/lib/ritual/consultas";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
+import { TIPOS_POST, type TipoPost } from "@/lib/forum/tipos";
 import { exigirMembro } from "@/lib/sessao";
 import { dataEmSaoPaulo, faseDoCiclo, TEXTO_FASE } from "@/lib/templo/dia";
 import { palavrasDoDia } from "@/lib/templo/palavras";
 
 export const metadata = { title: "Templo" };
 
-const TIPO_POST: Record<string, string> = { relato3h: "Relato das 3h", sonho: "Sonho", avistamento: "Avistamento", reflexao: "Reflexão", caderno: "Caderno" };
 
 function saudacao(nome: string) {
   const h = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(new Date()));
@@ -70,6 +71,7 @@ export default async function Templo() {
   const pesar = !completo && podePesar(atual, feitas);
   // Primeiro o que é novo; depois, na ordem do admin.
   const pendentes = doCaminho(estudos).filter((e) => e.proxima).sort((a, b) => Number(novos.has(b.estudo.id)) - Number(novos.has(a.estudo.id)));
+  const livraria = acervo();
   const { ano, mes, dia } = dataEmSaoPaulo(agora);
   const frases = listarFrases();
   const palavras = palavrasDoDia({
@@ -89,12 +91,10 @@ export default async function Templo() {
         passo={passo}
         cuidados={cuidados}
         novidade={pendentes.some((e) => novos.has(e.estudo.id))}
-        missoes={<Missoes porta={completo ? null : { nome: cap.nome, provas, feitas, pesar }} estudos={pendentes} novos={novos} acervo={acervo()} />}
+        missoes={pendentes.length ? <Missoes estudos={pendentes} novos={novos} acervo={livraria} /> : null}
       />
 
-      <SuaPorta portas={montarCaminho(atual, ts)} atual={cap.n} feitas={provasFeitas(atual, feitas)} total={provas.length || 3} pesar={pesar} completo={completo} />
-
-      <RetomarEstudos obras={nomesObras} verbetes={nomesVerbetes} />
+      <RetomarEstudos obras={nomesObras} verbetes={nomesVerbetes} trabalho={livroDoTrabalho(pendentes, novos, livraria)} />
 
       <CartaoRitual ultima={carta} />
 
@@ -127,16 +127,18 @@ export default async function Templo() {
             {posts.map((p) => (
               <li key={p.id}>
                 <Link href={`/forum/p/${p.id}`} className="block py-3 hover:bg-carvao/60">
-                  <span className="font-titulo text-[0.75rem] tracking-[0.18em] text-bronze uppercase">{TIPO_POST[p.tipo] ?? p.tipo}</span>
-                  <p className="line-clamp-2 font-leitura text-lg wrap-anywhere text-pergaminho/95">{p.texto}</p>
+                  <span className="font-titulo text-[0.75rem] tracking-[0.18em] text-bronze uppercase">{TIPOS_POST[p.tipo as TipoPost] ?? p.tipo}</span>
+                  <p className="line-clamp-2 font-leitura text-lg wrap-anywhere text-pergaminho/95">{p.texto || "Uma foto nova"}</p>
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="font-leitura text-lg text-cinza italic">Ninguém escreveu ainda. O primeiro relato pode ser o seu.</p>
+          <p className="font-leitura text-lg text-cinza italic">Ninguém publicou ainda. A primeira foto pode ser a sua.</p>
         )}
       </section>
+
+      <SuaPorta portas={montarCaminho(atual, ts)} atual={cap.n} feitas={provasFeitas(atual, feitas)} total={provas.length || 3} pesar={pesar} completo={completo} />
     </div>
   );
 }

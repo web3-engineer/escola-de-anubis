@@ -59,3 +59,12 @@ it("tocar no losango grava o cuidado de hoje", async () => {
   await act(async () => el.querySelector<HTMLButtonElement>("[role=checkbox]")!.click());
   expect(marcarCuidado).toHaveBeenCalledWith(hoje, ids[0], true);
 });
+
+it("sem estudo pedido, o primeiro passo é a leitura da pessoa e se marca ali mesmo", async () => {
+  montar({ missoes: null });
+  expect(el.textContent).toContain("A leitura de hoje");
+  await act(async () => el.querySelector<HTMLButtonElement>('[aria-label*="Li algumas páginas"]')!.click());
+  expect(marcarCuidado).toHaveBeenCalledWith(hoje, "estudo", true);
+  montar({ missoes: null, cuidados: [{ dia: hoje, cuidado: "estudo" }] });
+  expect(frase()).toBe("Faltam dois passos no seu dia.");
+});

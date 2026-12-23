@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import { enviarAvisosDeEstudo } from "@/lib/avisos/estudos";
+import { enviarAvisosPendentes } from "@/lib/avisos/pendentes";
 import { exigirAdmin, exigirMembro } from "@/lib/sessao";
 import { acervo, estudosDaPessoa, videosCanal } from "./consultas";
 import { etapasDe, validarEtapas, type Etapa } from "./etapas";
@@ -49,7 +49,7 @@ export async function salvarEstudo(entrada: EntradaEstudo): Promise<ResultadoEst
     if (a.error) return { ok: false, erro: "O estudo foi publicado, mas o aviso não saiu. Salve de novo para avisar." };
     avisados = Number(a.data);
     // Quem estiver no horário de silêncio recebe depois, pelo agendador.
-    if (avisados > 0) after(() => enviarAvisosDeEstudo(new Date()).catch((e) => console.error("Aviso de estudo:", e instanceof Error ? e.message : "falha no envio")));
+    if (avisados > 0) after(() => enviarAvisosPendentes(new Date()).catch((e) => console.error("Aviso de estudo:", e instanceof Error ? e.message : "falha no envio")));
   }
   revalidatePath("/", "layout");
   return { ok: true, avisados };
@@ -74,8 +74,8 @@ export async function abrirVideo(form: FormData): Promise<void> {
   const s = await exigirMembro();
   const id = String(form.get("id") ?? "");
   const videos = await videosCanal();
-  if (!videos.some((v) => v.id === id)) redirect("/forum#videos");
+  if (!videos.some((v) => v.id === id)) redirect("/forum/aulas#videos");
   await s.supabase.from("youtube_videos_lidos").upsert({ user_id: s.user.id, video_id: id }, { onConflict: "user_id,video_id", ignoreDuplicates: true });
   revalidatePath("/", "layout");
-  redirect(`/forum?video=${id}#videos`);
+  redirect(`/forum/aulas?video=${id}#videos`);
 }

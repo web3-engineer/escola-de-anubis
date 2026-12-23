@@ -8,6 +8,8 @@ export type Perfil = {
   nome_exibicao: string;
   codinome: string | null;
   avatar_url: string | null;
+  bio: string | null;
+  interesses: string[];
   papel: "membro" | "admin";
   alquimia_status: "nenhum" | "pendente" | "aprovado" | "recusado";
   alquimia_salas: ("a" | "b")[];

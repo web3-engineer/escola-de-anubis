@@ -8,6 +8,7 @@ import { versaoDoServidor } from "@/lib/pwa/versao";
 import { RegistrarSW } from "@/components/pwa/RegistrarSW";
 import { ROTEIRO_INSTALAR } from "@/lib/pwa/roteiroInstalar";
 import { ROTEIRO_LETRA } from "@/lib/biblioteca/preferencias";
+import { ROTEIRO_BARRA } from "@/lib/tema/barra";
 import "./globals.css";
 
 const cinzel = Cinzel({ variable: "--fonte-cinzel", subsets: ["latin"], weight: ["400", "500", "600"] });
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: ROTEIRO_INSTALAR }} />
         {/* Tamanho de letra do leitor de livros, aplicado antes da pintura no primeiro carregamento. */}
         <script dangerouslySetInnerHTML={{ __html: ROTEIRO_LETRA }} />
+        <script dangerouslySetInnerHTML={{ __html: ROTEIRO_BARRA }} />
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("anubis:tema");document.documentElement.dataset.tema=t==="claro"||t==="escuro"?t:(matchMedia("(prefers-color-scheme: light)").matches?"claro":"escuro")}catch(e){document.documentElement.dataset.tema="escuro"}` }} />
       </head>
       <body className="relative min-h-full">

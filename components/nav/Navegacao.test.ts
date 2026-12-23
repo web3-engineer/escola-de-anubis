@@ -26,4 +26,7 @@ describe("Navegacao", () => {
     expect(html.match(/data-bolinha/g)).toHaveLength(1);
     expect(html.indexOf("data-bolinha")).toBeLessThan(html.indexOf("Oráculo"));
   });
+  it("a barra não leva mais ao Caminho", () => {
+    expect(renderToStaticMarkup(createElement(Navegacao))).not.toContain('href="/caminho"');
+  });
 });

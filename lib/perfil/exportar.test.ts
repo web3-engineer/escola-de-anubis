@@ -10,6 +10,7 @@ const dados = {
   mensagens: [{ id: "m1", user_id: EU, texto: "oi" }, { id: "m2", user_id: "outro", texto: "x" }],
   posts: [{ id: "p1", autor: EU }, { id: "p2", autor: "outro" }],
   comentarios: [{ id: "c1", autor: EU }, { id: "c2", autor: "outro" }],
+  diretas: [{ id: "d1", autor: EU, texto: "salve" }, { id: "d2", autor: "outro", texto: "segredo" }],
   candidatura: null,
   ritual: [{ id: "r1", user_id: EU, carta: 3 }, { id: "r2", user_id: "outro", carta: 5 }],
   preferencias: { user_id: EU, lembrete_hora: "09:00:00" },
@@ -36,7 +37,7 @@ const dados = {
 describe("montarExportacao", () => {
   it("traz as chaves esperadas, com os dados da pessoa", () => {
     const e = montarExportacao(dados, EU, new Date("2026-11-17T12:00:00Z"));
-    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "alquimia", "ritual", "caderno", "caminho", "cuidados", "pesagens", "afiliados"]);
+    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "mensagens_enviadas", "alquimia", "ritual", "caderno", "caminho", "cuidados", "pesagens", "afiliados"]);
     expect(e.caderno.map((p) => p.id)).toEqual(["k1"]);
     expect(e.caminho.provas).toHaveLength(1);
     expect(e.caminho.travessias).toHaveLength(1);
@@ -49,6 +50,7 @@ describe("montarExportacao", () => {
     expect(tudo).not.toContain("outro");
     expect(e.forum.posts).toHaveLength(1);
     expect(e.forum.comentarios).toHaveLength(1);
+    expect(e.mensagens_enviadas.map((m) => m.id)).toEqual(["d1"]);
     expect(e.oraculo.conversas).toHaveLength(1);
   });
   it("perfil de outra pessoa é descartado", () => {
