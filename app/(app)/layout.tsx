@@ -11,23 +11,25 @@ import { Cabecalho } from "@/components/nav/Cabecalho";
 import { IconeBusca } from "@/components/nav/icones";
 import { Navegacao } from "@/components/nav/Navegacao";
 import { abaAfiliadosVisivel } from "@/lib/afiliados/estado";
-import { contarNaoLidas } from "@/lib/avisos/consultas";
+import { VerAvisos } from "@/components/avisos/VerAvisos";
+import { lerPendencias } from "@/lib/avisos/consultas";
 import { exigirMembro } from "@/lib/sessao";
 
 export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   const s = await exigirMembro();
-  const [naoLidas, afiliados] = await Promise.all([contarNaoLidas(s.supabase), abaAfiliadosVisivel(s.supabase, s.perfil.papel)]);
+  const [pendencias, afiliados] = await Promise.all([lerPendencias(s.supabase), abaAfiliadosVisivel(s.supabase, s.perfil.papel)]);
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
   return (
     <CadernoProvider dono={s.user.id}>
       <VeuDaChegada />
       <CeuDeAgora />
       <InicializarAvisos />
+      <VerAvisos paginas={pendencias.paginas} />
       <CuidarInstalacao dono={s.user.id} />
       <AtualizarVideos />
       <div className="area-membro relative z-10 min-h-dvh md:pl-[calc(14rem+env(safe-area-inset-left))]">
         {/* Celular: cabeçalho com ☰, logo e busca. O tema e o caderno ficam no menu ☰. */}
-        <Cabecalho naoLidas={naoLidas} alquimia={alquimia} />
+        <Cabecalho pendencias={pendencias} alquimia={alquimia} />
         {/* Computador: busca e lápis no canto de cima (o tema fica ao lado, ver .area-membro em globals.css). */}
         <div className="fixed top-[calc(1rem+env(safe-area-inset-top))] right-[calc(1.5rem+env(safe-area-inset-right))] z-30 hidden items-center gap-2 md:flex">
           <Link href="/biblioteca?buscar=1" aria-label="Buscar na Biblioteca" title="Buscar na Biblioteca" className="flex h-10 w-10 items-center justify-center rounded-full border border-bronze/40 bg-noite/80 text-ouro hover:bg-sangue/40">
@@ -35,7 +37,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
           </Link>
           <Lapis className="h-10 w-10 justify-center rounded-full border border-bronze/40 bg-noite/80" />
         </div>
-        <Navegacao naoLidas={naoLidas} afiliados={afiliados} />
+        <Navegacao pendencias={pendencias} afiliados={afiliados} />
         {/* Celular: o topo começa abaixo do cabeçalho fixo. Desktop: abaixo dos botões do canto, com folga à direita até a tela ser larga o bastante para eles não cobrirem o texto. */}
         <main className="mx-auto w-full max-w-3xl px-5 pt-[calc(6.25rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-10 md:pt-16 md:pr-20 md:pb-16 min-[1120px]:pr-10"><TransicaoPagina>{children}</TransicaoPagina></main>
       </div>

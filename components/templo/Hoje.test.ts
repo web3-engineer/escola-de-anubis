@@ -19,7 +19,7 @@ it("mostra o dia de São Paulo, o arcanjo, o planeta e a fase da Lua de agora", 
   const root = createRoot(el);
   act(() => root.render(createElement(Hoje)));
   const texto = el.textContent ?? "";
-  expect(el.querySelector("h2")!.textContent!.toUpperCase()).toBe("HOJE, 3 DE DEZEMBRO");
+  expect(el.querySelector("h1")!.textContent).toBe("quinta-feira, 3 de dezembro");
   expect(texto).toContain("Tzadkiel");
   expect(texto).toContain("Júpiter");
   expect(texto).toContain("expansão, sabedoria, generosidade");

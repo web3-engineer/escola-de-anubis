@@ -1,12 +1,14 @@
 import { iniciarAgendador, rodarTarefas, umaVezPorDia, type Tarefa } from "../lib/avisos/agendador.ts";
 import { linksAfiliados } from "./afiliados-links.ts";
 import { vendasAfiliados } from "./afiliados-vendas.ts";
+import { avisosDeEstudo } from "./avisos-estudo.ts";
 import { sugestoesLoja } from "./avisos-loja.ts";
 import { lembretesRitual } from "./lembretes-ritual.ts";
 
 /** Processo do agendador (serviço `agendador` do docker-compose). Com `--uma-vez`, roda tudo agora e sai. */
 const tarefas: Tarefa[] = [
   { nome: "lembretes-ritual", executar: lembretesRitual },
+  { nome: "avisos-estudo", executar: avisosDeEstudo },
   { nome: "sugestoes-loja", executar: sugestoesLoja },
   { nome: "links-afiliados", executar: linksAfiliados },
   { nome: "vendas-afiliados", executar: umaVezPorDia(7, vendasAfiliados) }, // 4h de Brasília; por último: é a mais demorada

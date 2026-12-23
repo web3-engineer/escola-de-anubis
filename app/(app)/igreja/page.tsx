@@ -35,7 +35,7 @@ export default async function Igreja() {
       </Link>
 
       <section aria-labelledby="dogmas">
-        <h2 id="dogmas" className="font-titulo text-[1.4rem] text-ouro">Os sete dogmas</h2>
+        <h2 id="dogmas" className="scroll-mt-28 font-titulo text-[1.4rem] text-ouro">Os sete dogmas</h2>
         <p className="mt-1 font-leitura text-lg text-pergaminho/90">O que esta Igreja crê, sem rodeio.</p>
         <ol className="mt-4 divide-y divide-bronze/25 border-y border-bronze/25">
           {listarDogmas().map((d) => (

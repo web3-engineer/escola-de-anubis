@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Logo } from "@/components/marca/Logo";
+import type { Pendencias } from "@/lib/avisos/areas";
 import { IconeBusca, IconeMenu } from "./icones";
 import { Menu } from "./Menu";
 
 /** Cabeçalho do celular: ☰ | logo e nome | 🔍. No computador quem faz esse papel é a barra lateral. */
-export function Cabecalho({ naoLidas, alquimia }: { naoLidas: number; alquimia: boolean }) {
+export function Cabecalho({ pendencias, alquimia }: { pendencias: Pendencias; alquimia: boolean }) {
+  const naoLidas = pendencias.total;
   const [aberto, setAberto] = useState(false);
   return (
     <>
@@ -23,7 +25,7 @@ export function Cabecalho({ naoLidas, alquimia }: { naoLidas: number; alquimia: 
             className="relative flex h-11 w-11 items-center justify-center text-ouro"
           >
             <IconeMenu tamanho={26} />
-            {naoLidas > 0 && <span data-aviso aria-hidden className="absolute top-2 right-1.5 h-2 w-2 rounded-full bg-brasa ring-2 ring-noite" />}
+            {naoLidas > 0 && <span data-aviso aria-hidden className="bolinha absolute top-2 right-1" />}
           </button>
           <Link href="/templo" aria-label="Escola de Anúbis, ir ao Templo" className="flex min-w-0 flex-col items-center gap-1">
             <Logo pequena prioridade className="h-10 w-auto" />
@@ -34,7 +36,7 @@ export function Cabecalho({ naoLidas, alquimia }: { naoLidas: number; alquimia: 
           </Link>
         </div>
       </header>
-      <Menu aberto={aberto} aoFechar={() => setAberto(false)} naoLidas={naoLidas} alquimia={alquimia} />
+      <Menu aberto={aberto} aoFechar={() => setAberto(false)} pendencias={pendencias} alquimia={alquimia} />
     </>
   );
 }

@@ -6,17 +6,16 @@ import type { PortaNoCaminho } from "@/lib/caminho/estado";
 import { capitulo } from "@/lib/desperto/capitulos";
 import { romano } from "@/lib/ritual/romano";
 
-/** O topo do Templo: em que porta a pessoa está, as sete portas em linha e o próximo passo. */
+/** Em que porta a pessoa está, as sete portas em linha, e o próximo passo. As missões moram nos passos de hoje. */
 export function SuaPorta({ portas, atual, feitas, total, pesar, completo }: { portas: PortaNoCaminho[]; atual: number; feitas: number; total: number; pesar: boolean; completo: boolean }) {
   const cap = capitulo(atual);
   return (
-    <Painel as="article" className="overflow-hidden">
+    <Painel as="article" className="overflow-hidden p-5!">
       <span aria-hidden className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-sangue/25 blur-3xl" />
       <p className="font-titulo text-[0.78rem] tracking-[0.22em] text-brasa">{completo ? "O CAMINHO · PERCORRIDO" : `O CAMINHO · PORTA ${romano(atual)} DE VII`}</p>
       <h2 className="mt-1 font-titulo text-[1.5rem] text-ouro">{cap.nome}</h2>
-      <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">{cap.tema}</p>
 
-      <Link href="/caminho" aria-label="Ver as sete portas" className="mt-5 flex items-end gap-1">
+      <Link href="/caminho" aria-label="Ver as sete portas" className="mt-4 flex items-end gap-1">
         {portas.map((p, i) => (
           <span key={p.capitulo} className="flex flex-1 items-end gap-1 last:flex-none">
             <Porta
@@ -35,12 +34,12 @@ export function SuaPorta({ portas, atual, feitas, total, pesar, completo }: { po
         ))}
       </Link>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-cinza">
           {completo ? "As sete portas foram atravessadas." : pesar ? "As provas estão cumpridas. A balança espera." : `${feitas} de ${total} provas cumpridas nesta porta.`}
         </p>
-        <BotaoLink href={pesar ? "/caminho/pesagem" : "/caminho"} variante={pesar ? "ritual" : "sutil"}>
-          {pesar ? "Pesar o coração" : "Seguir o caminho"}
+        <BotaoLink href={pesar ? "/caminho/pesagem" : "/caminho"} className="w-full sm:w-auto">
+          {pesar ? "Atravessar a porta" : "Seguir o caminho"}
         </BotaoLink>
       </div>
     </Painel>

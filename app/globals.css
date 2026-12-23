@@ -689,3 +689,39 @@ html[data-tema="claro"] .fala-minha { background: rgb(255 226 164 / .82); }
   .porta-tema, .landing :is(.landing-botao, .porta-comecar, .porta-entrar) { transition: none; }
   .anel-porta path, .anel-porta text { transition: none; }
 }
+
+/* ── Bolinha de novidade: brasa viva, para saltar do dourado ── */
+.bolinha { display: block; width: .55rem; height: .55rem; flex: none; border-radius: 50%; background: #ff5a36; box-shadow: 0 0 0 2px var(--color-noite), 0 0 9px 2px rgb(255 90 54 / .45); }
+html[data-tema="claro"] .bolinha { background: #d2391a; }
+
+/* ── O nome do arcanjo em fogo (o canvas desenha a chama e as letras; a letra do HTML dá a medida) ── */
+.nome-fogo { position: relative; display: inline-block; font-family: var(--font-titulo); font-weight: 600; font-size: clamp(1.9rem, 8.4vw, 2.5rem); line-height: 1.15; }
+.nome-fogo-letra { display: block; white-space: nowrap; color: transparent; background: linear-gradient(to top, #e8702a, #f3c46c 45%, #fff0c6); -webkit-background-clip: text; background-clip: text; }
+.nome-fogo canvas { position: absolute; max-width: none; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.nome-fogo[data-aceso="true"] canvas { opacity: 1; }
+.nome-fogo[data-aceso="true"] .nome-fogo-letra { background: none; }
+html[data-tema="claro"] .nome-fogo-letra { background-image: linear-gradient(to top, #b8430f, #7a3a0c 60%, #5b2a08); }
+html[data-tema="claro"] .nome-fogo[data-aceso="true"] .nome-fogo-letra { background-image: none; }
+/* O arcanjo pisa no chão da pintura: sobe sobre a parte dela que já se dissolveu. */
+.hoje-arcanjo { margin-top: -.4rem; text-shadow: 0 1px 14px var(--color-noite), 0 0 4px var(--color-noite); }
+html[data-tema="claro"] .hoje-arcanjo { margin-top: .75rem; }
+
+/* ── Os passos de hoje: o losango numerado, o painel que se abre no lugar e a luz que entra pelo passo tocado ── */
+.passo-no { position: relative; isolation: isolate; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; font-family: var(--font-titulo); font-size: .82rem; color: var(--color-bronze); }
+.passo-no::before { content: ""; position: absolute; inset: 0; z-index: -1; rotate: 45deg; scale: .78; border: 1px solid var(--color-bronze); background: var(--color-noite); transition: background-color .7s, border-color .5s, box-shadow .7s; }
+.passo-no[data-vez="true"] { color: var(--color-ouro); }
+.passo-no[data-vez="true"]::before { border-color: var(--color-ouro); animation: passo-pulso 2.8s ease-in-out infinite; }
+.passo-no[data-feito="true"] { color: var(--color-noite); font-weight: 700; }
+.passo-no[data-feito="true"]::before { border-color: var(--color-ouro); background: var(--color-ouro); box-shadow: 0 0 14px color-mix(in srgb, var(--color-ouro) 55%, transparent); }
+.passo-novo { position: absolute; top: -.2rem; right: -.35rem; }
+@keyframes passo-pulso { 0%, 100% { box-shadow: 0 0 6px color-mix(in srgb, var(--color-ouro) 30%, transparent); } 50% { box-shadow: 0 0 22px 3px color-mix(in srgb, var(--color-ouro) 60%, transparent); } }
+.passo-painel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .55s var(--ease-rito), opacity .4s; }
+.passo-painel[data-aberto="true"] { grid-template-rows: 1fr; opacity: 1; }
+.passo-painel > div { min-height: 0; overflow: hidden; }
+.passo-luz { position: relative; overflow: hidden; }
+.passo-luz::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 9rem; pointer-events: none; background: radial-gradient(11rem 7rem at var(--x) 0, color-mix(in srgb, var(--color-ouro) 24%, transparent), transparent), radial-gradient(7rem 1.5px at var(--x) 0, var(--color-ouro), transparent); }
+.passo-dentro { position: relative; animation: surgir .5s ease-out both; }
+.passo-dentro[hidden] { display: none; }
+/* O verso das cartas no convite do ritual. */
+.verso { position: absolute; inset: .4rem .7rem; display: grid; place-items: center; border-radius: 6px; border: 1px solid #c9a45c; background: radial-gradient(circle at 50% 45%, #3a2c16, #15110b 72%); box-shadow: inset 0 0 0 3px #15110b, inset 0 0 0 4px rgb(201 164 92 / .45), 0 8px 18px -8px rgb(0 0 0 / .8); color: #dfc181; }
+@media (prefers-reduced-motion: reduce) { .passo-no[data-vez="true"]::before, .passo-dentro { animation: none; } .passo-painel { transition: none; } }

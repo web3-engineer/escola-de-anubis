@@ -8,7 +8,7 @@ export async function GET() {
   if (!s) return NextResponse.json({ erro: "Entre na Escola." }, { status: 401 });
   const uid = s.user.id;
   const sb = s.supabase;
-  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias, pesagens, cadastro] = await Promise.all([
+  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias, pesagens, etapas, cuidados, cadastro] = await Promise.all([
     sb.from("profiles").select("*").eq("id", uid).maybeSingle(),
     sb.from("birth_data").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("charts").select("*").eq("user_id", uid).maybeSingle(),
@@ -26,6 +26,8 @@ export async function GET() {
     sb.from("caminho_provas").select("*").eq("user_id", uid).order("feito_em"),
     sb.from("caminho_travessias").select("*").eq("user_id", uid).order("capitulo"),
     sb.from("pesagens").select("*").eq("user_id", uid).order("dia"),
+    sb.from("estudo_etapas_feitas").select("*").eq("user_id", uid).order("feito_em"),
+    sb.from("cuidados_feitos").select("*").eq("user_id", uid).order("dia"),
     // Filtra pelo dono: a política também deixa o admin ler os cadastros de todos.
     sb.from("afiliados").select("*").eq("user_id", uid).maybeSingle<Record<string, unknown>>(),
   ]);
@@ -59,6 +61,8 @@ export async function GET() {
       provas: provas.data ?? [],
       travessias: travessias.data ?? [],
       pesagens: pesagens.data ?? [],
+      etapas: etapas.data ?? [],
+      cuidados: cuidados.data ?? [],
       afiliado: { cadastro: cadastro.data, links, vendas, ajustes, pagamentos },
     },
     uid,

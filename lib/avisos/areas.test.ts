@@ -1,0 +1,13 @@
+import { expect, it } from "vitest";
+import { montarPendencias } from "./areas";
+
+it("soma cada aviso na sua área e guarda a página que o apaga", () => {
+  const p = montarPendencias(["/caminho/estudo/a", "/caminho/estudo/b", "/loja?produto=x", "/avisos", null], 2);
+  expect(p.total).toBe(7);
+  expect(p.areas).toEqual({ "/caminho": 2, "/loja": 1, "/forum": 2 });
+  expect(p.paginas).toEqual(["/caminho/estudo/a", "/caminho/estudo/b", "/loja", "/forum"]);
+});
+
+it("um nome parecido não acende a área errada", () => {
+  expect(montarPendencias(["/caminhos", "/lojas/x"], 0).areas).toEqual({});
+});

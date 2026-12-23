@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { IconeLivro, IconeSeta } from "@/components/nav/icones";
+import { IconeIgreja, IconeLivro, IconeSeta } from "@/components/nav/icones";
 
 const Traco = ({ children }: { children: ReactNode }) => (
   <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -35,6 +35,7 @@ export function MenuBiblioteca({ cursos, videos }: { cursos: boolean; videos: bo
   const linhas = [
     { href: "#livros", titulo: "Livros", texto: "Obras essenciais e raras.", icone: <IconeLivro tamanho={34} /> },
     { href: "#textos", titulo: "Textos", texto: "Artigos, ensaios e traduções.", icone: <Pergaminho /> },
+    { href: "/igreja#dogmas", titulo: "Dogmas", texto: "O que a Igreja crê, com fórmula e oração.", icone: <IconeIgreja tamanho={34} /> },
     ...(cursos ? [{ href: "/forum#cursos", titulo: "Cursos", texto: "Aulas, ciclos e formações.", icone: <Camadas /> }] : []),
     ...(videos ? [{ href: "/forum#videos", titulo: "Vídeos", texto: "Aulas, reflexões e transmissões.", icone: <Filme /> }] : []),
   ];

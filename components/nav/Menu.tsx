@@ -7,13 +7,16 @@ import { useCaderno } from "@/components/caderno/CadernoProvider";
 import { Logo } from "@/components/marca/Logo";
 import { Porta } from "@/components/ornamentos/Porta";
 import { FormSair } from "@/components/perfil/BotaoSair";
+import { Bolinha } from "@/components/avisos/Bolinha";
+import type { Area, Pendencias } from "@/lib/avisos/areas";
 import { useTema } from "@/components/tema/AlternarTema";
 import { IconeAlquimia, IconeBalanca, IconeConvite, IconeIgreja, IconeLapis, IconeLua, IconePerfil, IconeSair, IconeSelo, IconeSino, IconeSol } from "./icones";
 
 const ESTILO_ITEM = "flex w-full items-center gap-4 px-6 py-3.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] transition-colors";
 
 /** A gaveta do ☰ (só no celular): o que não cabe na barra inferior. */
-export function Menu({ aberto, aoFechar, naoLidas, alquimia }: { aberto: boolean; aoFechar: () => void; naoLidas: number; alquimia: boolean }) {
+export function Menu({ aberto, aoFechar, pendencias, alquimia }: { aberto: boolean; aoFechar: () => void; pendencias: Pendencias; alquimia: boolean }) {
+  const naoLidas = pendencias.total;
   const ref = useRef<HTMLDialogElement>(null);
   const caminho = usePathname();
   const { abrir: abrirCaderno } = useCaderno();
@@ -40,7 +43,7 @@ export function Menu({ aberto, aoFechar, naoLidas, alquimia }: { aberto: boolean
       >
         <span className="text-ouro">{icone}</span>
         <span>{nome}</span>
-        {extra}
+        {extra ?? <Bolinha quantos={pendencias.areas[href as Area]} className="ml-auto" />}
       </Link>
     </li>
   );

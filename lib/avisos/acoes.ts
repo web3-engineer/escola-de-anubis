@@ -6,6 +6,7 @@ import { z } from "zod";
 import { fusoValido } from "@/lib/ritual/dia";
 import { exigirMembro } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { paginaDe } from "./areas";
 import { horaPermitida } from "./decidir";
 import { EsquemaInscricao, type InscricaoCliente } from "./validar";
 
@@ -107,12 +108,27 @@ export async function marcarLida(id: string): Promise<{ ok: boolean }> {
   return { ok: !error };
 }
 
+/** Abrir a página de que o aviso falava vale como lê-lo: a bolinha da área se apaga. */
+export async function marcarVistos(pagina: string): Promise<void> {
+  const s = await exigirMembro();
+  if (typeof pagina !== "string" || !pagina.startsWith("/") || pagina === "/avisos") return;
+  const { data } = await s.supabase.from("notificacoes").select("id, href").is("lida_em", null).like("href", `${pagina.replace(/[\\%_]/g, "\\$&")}%`);
+  const ids = ((data ?? []) as { id: string; href: string }[]).filter((n) => paginaDe(n.href) === pagina).map((n) => n.id);
+  if (ids.length) await s.supabase.from("notificacoes").update({ lida_em: new Date().toISOString() }).in("id", ids);
+  if (pagina === "/forum") await marcarVideos(s);
+  atualizarAvisos();
+}
+
+async function marcarVideos(s: Awaited<ReturnType<typeof exigirMembro>>) {
+  const { videosCanal } = await import("@/lib/estudos/consultas");
+  const videos = await videosCanal();
+  return videos.length ? await s.supabase.from("youtube_videos_lidos").upsert(videos.map((v) => ({ user_id: s.user.id, video_id: v.id })), { onConflict: "user_id,video_id", ignoreDuplicates: true }) : { error: null };
+}
+
 export async function marcarTodasLidas(): Promise<{ ok: boolean }> {
   const s = await exigirMembro();
   const { error } = await s.supabase.from("notificacoes").update({ lida_em: new Date().toISOString() }).eq("user_id", s.user.id).is("lida_em", null);
-  const { videosCanal } = await import("@/lib/estudos/consultas");
-  const videos = await videosCanal();
-  const marcados = videos.length ? await s.supabase.from("youtube_videos_lidos").upsert(videos.map((v) => ({ user_id: s.user.id, video_id: v.id })), { onConflict: "user_id,video_id", ignoreDuplicates: true }) : { error: null };
+  const marcados = await marcarVideos(s);
   atualizarAvisos();
   return { ok: !error && !marcados.error };
 }

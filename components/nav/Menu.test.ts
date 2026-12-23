@@ -2,6 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { Pendencias } from "@/lib/avisos/areas";
 import { Cabecalho } from "./Cabecalho";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -34,8 +35,8 @@ afterEach(() => {
   el.remove();
 });
 
-function montar(props: { naoLidas?: number; alquimia?: boolean } = {}) {
-  act(() => root.render(createElement(Cabecalho, { naoLidas: props.naoLidas ?? 0, alquimia: props.alquimia ?? false })));
+function montar(props: { naoLidas?: number; areas?: Pendencias["areas"]; alquimia?: boolean } = {}) {
+  act(() => root.render(createElement(Cabecalho, { pendencias: { total: props.naoLidas ?? 0, areas: props.areas ?? {}, paginas: [] }, alquimia: props.alquimia ?? false })));
 }
 const botaoMenu = () => el.querySelector<HTMLButtonElement>('header button[aria-haspopup="dialog"]')!;
 const dialogo = () => el.querySelector("dialog")!;
@@ -116,7 +117,7 @@ it("mostra o ponto de aviso e o contador quando há avisos não lidos", () => {
 it("o leitor de tela ouve quantos avisos há no ☰", () => {
   montar({ naoLidas: 3 });
   expect(botaoMenu().getAttribute("aria-label")).toBe("Abrir menu, 3 avisos não lidos");
-  act(() => root.render(createElement(Cabecalho, { naoLidas: 1, alquimia: false })));
+  act(() => root.render(createElement(Cabecalho, { pendencias: { total: 1, areas: {}, paginas: [] }, alquimia: false })));
   expect(botaoMenu().getAttribute("aria-label")).toBe("Abrir menu, 1 aviso não lido");
 });
 
@@ -129,4 +130,11 @@ it("sem avisos não há ponto", () => {
 it("a lupa leva à busca da Biblioteca", () => {
   montar();
   expect(el.querySelector('a[aria-label="Buscar na Biblioteca"]')!.getAttribute("href")).toBe("/biblioteca?buscar=1");
+});
+
+it("acende a bolinha só na área que tem novidade", () => {
+  montar({ naoLidas: 2, areas: { "/caminho": 2 } });
+  abrirMenu();
+  expect(dialogo().querySelector('a[href="/caminho"]')!.textContent).toBe("O Caminho, 2 novidades");
+  expect(dialogo().querySelectorAll("[data-bolinha]")).toHaveLength(1);
 });

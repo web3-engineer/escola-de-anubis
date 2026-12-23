@@ -1,29 +1,32 @@
 import Link from "next/link";
-import { CartaoBalanca } from "@/components/balanca/CartaoBalanca";
+import { arteDaCarta } from "@/components/mesa/CartaArte";
 import { CartaoRitual } from "@/components/mesa/CartaoRitual";
+import { Missoes } from "@/components/templo/Missoes";
+import { PalavraDaVisita } from "@/components/templo/PalavraDaVisita";
+import { PassosDeHoje } from "@/components/templo/PassosDeHoje";
 import { CartaoTemplo } from "@/components/templo/CartaoTemplo";
 import { Hoje } from "@/components/templo/Hoje";
-import { PergaminhoDoDia } from "@/components/templo/PergaminhoDoDia";
 import { RetomarEstudos } from "@/components/templo/RetomarEstudos";
 import { SuaPorta } from "@/components/templo/SuaPorta";
 import { BotaoLink } from "@/components/ui/Botao";
-import { Painel } from "@/components/ui/Painel";
-import { TopoPagina } from "@/components/ui/TopoPagina";
 import { NOME_FASE } from "@/lib/astro/luaDoDia";
 import type { Mapa } from "@/lib/astro/tipos";
-import { ultimaPesagem } from "@/lib/balanca/consultas";
+import { tituloCurto } from "@/lib/biblioteca/capa";
 import { lerTexto, listarObras, listarVerbetes } from "@/lib/biblioteca/carregar";
-import { nomeTradicao } from "@/lib/biblioteca/tradicoes";
-import { provasMarcadas, travessias } from "@/lib/caminho/consultas";
+import { provasMarcadas, travessias, ultimoPasso } from "@/lib/caminho/consultas";
 import { caminhoCompleto, montarCaminho, normalizarCapitulo, podePesar, provasFeitas } from "@/lib/caminho/estado";
 import { porta } from "@/lib/caminho/portas";
 import { lerCarta } from "@/lib/conteudo/tarot";
 import { capitulo } from "@/lib/desperto/capitulos";
+import { cuidadosRecentes } from "@/lib/cuidados/consultas";
+import { acervo, doCaminho, estudosDaPessoa, estudosNovos } from "@/lib/estudos/consultas";
+import { fraseDoDia, listarFrases } from "@/lib/pergaminho/frases";
 import { recomendarVerbete } from "@/lib/recomendar";
 import { ultimaTiragem } from "@/lib/ritual/consultas";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
 import { exigirMembro } from "@/lib/sessao";
-import { faseDoCiclo } from "@/lib/templo/dia";
+import { dataEmSaoPaulo, faseDoCiclo, TEXTO_FASE } from "@/lib/templo/dia";
+import { palavrasDoDia } from "@/lib/templo/palavras";
 
 export const metadata = { title: "Templo" };
 
@@ -31,7 +34,7 @@ const TIPO_POST: Record<string, string> = { relato3h: "Relato das 3h", sonho: "S
 
 function saudacao(nome: string) {
   const h = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(new Date()));
-  if (h < 5) return `Ainda acordado, ${nome}?`;
+  if (h < 5) return `A madrugada também ensina, ${nome}.`;
   if (h < 12) return `Bom dia, ${nome}.`;
   if (h < 18) return `Boa tarde, ${nome}.`;
   return `Boa noite, ${nome}.`;
@@ -39,90 +42,80 @@ function saudacao(nome: string) {
 
 export default async function Templo() {
   const s = await exigirMembro();
+  const agora = new Date();
   const atual = normalizarCapitulo(s.perfil.capitulo);
-  const [{ data: chart }, { data: posts }, tiragem, feitas, ts, pesagem] = await Promise.all([
+  const [{ data: chart }, { data: posts }, tiragem, feitas, ts, estudos, novos, passo, cuidados] = await Promise.all([
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>(),
-    s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").order("criado_em", { ascending: false }).limit(5),
+    s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").order("criado_em", { ascending: false }).limit(3),
     ultimaTiragem(s.supabase),
     provasMarcadas(s.supabase, s.user.id, atual),
     travessias(s.supabase, s.user.id),
-    ultimaPesagem(s.supabase),
+    estudosDaPessoa(s.supabase),
+    estudosNovos(s.supabase),
+    ultimoPasso(s.supabase, s.user.id),
+    cuidadosRecentes(s.supabase, agora),
   ]);
   const completo = caminhoCompleto(atual, ts);
-  const cartaDoRitual = tiragem ? lerCarta(tiragem.carta) : null;
-  const fase = faseDoCiclo(new Date());
+  const daCarta = tiragem ? lerCarta(tiragem.carta) : null;
+  const carta = tiragem && daCarta ? { dia: tiragem.dia, titulo: tituloDaCarta(daCarta.titulo, tiragem.invertida), arte: arteDaCarta(daCarta), invertida: tiragem.invertida } : null;
+  const fase = faseDoCiclo(agora);
   const cap = capitulo(atual);
-  const leitura = chart ? recomendarVerbete(chart.dados, cap.n, listarVerbetes()) : null;
-  const nomesObras = Object.fromEntries(listarObras().map((o) => [o.obra, { titulo: o.titulo, capitulos: lerTexto(o.obra)?.capitulos.length ?? 0 }]));
-  const nomesVerbetes = Object.fromEntries(listarVerbetes().map((v) => [v.slug, v.titulo]));
+  const obras = listarObras();
+  const verbetes = listarVerbetes();
+  const nomesObras = Object.fromEntries(obras.map((o) => [o.obra, { titulo: tituloCurto(o.titulo), capitulos: lerTexto(o.obra)?.capitulos.length ?? 0, capa: o.capa ?? null, cor: o.capaCor ?? "#3a2a2a" }]));
+  const nomesVerbetes = Object.fromEntries(verbetes.map((v) => [v.slug, v.titulo]));
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
+
+  const provas = completo ? [] : (porta(atual)?.provas ?? []);
+  const pesar = !completo && podePesar(atual, feitas);
+  // Primeiro o que é novo; depois, na ordem do admin.
+  const pendentes = doCaminho(estudos).filter((e) => e.proxima).sort((a, b) => Number(novos.has(b.estudo.id)) - Number(novos.has(a.estudo.id)));
+  const { ano, mes, dia } = dataEmSaoPaulo(agora);
+  const frases = listarFrases();
+  const palavras = palavrasDoDia({
+    frases,
+    doDia: frases.indexOf(fraseDoDia(agora, frases)),
+    praticas: TEXTO_FASE[fase].praticas,
+    fase: NOME_FASE[fase],
+    leitura: chart ? recomendarVerbete(chart.dados, cap.n, verbetes) : null,
+  });
 
   return (
     <div className="space-y-8">
-      <TopoPagina
-        titulo="Templo"
-        subtitulo="Céu, Tempo e Consciência."
-        imagem={{ src: "/arte/paginas/templo.webp", alt: "Salão do templo com Anúbis, a esfera armilar e o fogo sagrado", largura: 740, altura: 250 }}
+      <Hoje saudacao={saudacao(s.perfil.nome_exibicao)} />
+
+      <PassosDeHoje
+        carta={carta && { dia: carta.dia, titulo: carta.titulo }}
+        passo={passo}
+        cuidados={cuidados}
+        novidade={pendentes.some((e) => novos.has(e.estudo.id))}
+        missoes={<Missoes porta={completo ? null : { nome: cap.nome, provas, feitas, pesar }} estudos={pendentes} novos={novos} acervo={acervo()} />}
       />
 
-      <h2 className="text-center font-titulo text-[1.5rem] leading-tight tracking-[0.03em] wrap-anywhere text-ouro">{saudacao(s.perfil.nome_exibicao)}</h2>
+      <SuaPorta portas={montarCaminho(atual, ts)} atual={cap.n} feitas={provasFeitas(atual, feitas)} total={provas.length || 3} pesar={pesar} completo={completo} />
 
-      <div className="space-y-3">
+      <RetomarEstudos obras={nomesObras} verbetes={nomesVerbetes} />
+
+      <CartaoRitual ultima={carta} />
+
+      <PalavraDaVisita dia={`${ano}-${mes}-${dia}`} palavras={palavras} />
+
+      <section className="space-y-3">
+        <h2 className="mb-4 font-titulo text-[1.3rem] text-ouro">Os salões do Templo</h2>
         <CartaoTemplo href="/igreja" arte="/arte/cartoes/igreja.webp" titulo="Igreja">
           O Cristo está vivo em você e na criação. Dogmas, ofícios e dias santos.
         </CartaoTemplo>
         <CartaoTemplo href="/selo" arte="/arte/cartoes/mapa.webp" titulo="Meu Mapa Astral">
           Descubra sua identidade cósmica, os ciclos da sua alma e seus potenciais.
         </CartaoTemplo>
-        <CartaoTemplo href="/templo/lua" arte="/arte/cartoes/lua.webp" titulo="Fase da Lua">
-          A lua agora: <span className="text-ouro">{NOME_FASE[fase]}</span>
-          <span className="mt-0.5 block">Influências, rituais e práticas para o ciclo atual.</span>
+        <CartaoTemplo href="/templo/lua" arte="/arte/cartoes/lua.webp" titulo="Fases da Lua">
+          Influências, rituais e práticas para o ciclo atual.
         </CartaoTemplo>
         <CartaoTemplo href="/templo/calendario" arte="/arte/cartoes/calendario.webp" titulo="Calendário Esotérico">
           Arcanjos, influências planetárias e orientações diárias.
         </CartaoTemplo>
-      </div>
-
-      <Hoje />
-
-      <SuaPorta
-        portas={montarCaminho(atual, ts)}
-        atual={cap.n}
-        feitas={provasFeitas(atual, feitas)}
-        total={porta(atual)?.provas.length ?? 3}
-        pesar={!completo && podePesar(atual, feitas)}
-        completo={completo}
-      />
-
-      <CartaoRitual ultima={tiragem && cartaDoRitual ? { dia: tiragem.dia, titulo: tituloDaCarta(cartaDoRitual.titulo, tiragem.invertida) } : null} />
-
-      <CartaoBalanca ultima={pesagem ? { dia: pesagem.dia } : null} />
-
-      <Painel as="article" className="flex flex-wrap items-center justify-between gap-4">
-        <div><h2 className="font-titulo text-lg text-ouro">A Loja</h2><p className="font-leitura text-lg text-cinza">Boas compras</p></div>
-        <BotaoLink href="/loja" variante="sutil">Conhecer a loja</BotaoLink>
-      </Painel>
-
-      <PergaminhoDoDia />
-
-      <RetomarEstudos obras={nomesObras} verbetes={nomesVerbetes} />
-
-      {leitura && (
-        <Painel as="article">
-          <p className="font-titulo text-[0.78rem] tracking-[0.22em] text-brasa">LEITURA PARA VOCÊ · {nomeTradicao(leitura.tradicao).toUpperCase()}</p>
-          <h2 className="mt-1 font-titulo text-[1.35rem] text-ouro">{leitura.titulo}</h2>
-          <p className="mt-2 font-leitura text-lg text-pergaminho/95">{leitura.resumo}</p>
-          <Link href={`/biblioteca/v/${leitura.slug}`} className="mt-3 inline-block text-sm text-ouro underline-offset-4 hover:underline">
-            Ler o verbete
-          </Link>
-        </Painel>
-      )}
-
-      <div className="flex flex-wrap gap-3">
-        <BotaoLink href="/oraculo/perguntar">Perguntar ao Oráculo</BotaoLink>
-        <BotaoLink href="/selo" variante="sutil">Meu Selo</BotaoLink>
         {alquimia && <BotaoLink href="/alquimia" variante="sutil">Alquimia Real</BotaoLink>}
-      </div>
+      </section>
 
       <section>
         <div className="mb-3 flex items-baseline justify-between">

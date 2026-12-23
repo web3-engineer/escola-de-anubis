@@ -18,22 +18,24 @@ function linhas(props: { cursos: boolean; videos: boolean }) {
   return r;
 }
 
-it("sem cursos nem vídeos mostra só Livros e Textos", () => {
+it("sem cursos nem vídeos mostra Livros, Textos e Dogmas", () => {
   expect(linhas({ cursos: false, videos: false })).toEqual([
     ["Livros", "#livros"],
     ["Textos", "#textos"],
+    ["Dogmas", "/igreja#dogmas"],
   ]);
 });
 
-it("com cursos e vídeos mostra as quatro linhas, levando ao Fórum", () => {
+it("com cursos e vídeos mostra todas as linhas, levando ao Fórum", () => {
   expect(linhas({ cursos: true, videos: true })).toEqual([
     ["Livros", "#livros"],
     ["Textos", "#textos"],
+    ["Dogmas", "/igreja#dogmas"],
     ["Cursos", "/forum#cursos"],
     ["Vídeos", "/forum#videos"],
   ]);
 });
 
 it("mostra só o que existe: vídeos sem cursos", () => {
-  expect(linhas({ cursos: false, videos: true }).map((l) => l[0])).toEqual(["Livros", "Textos", "Vídeos"]);
+  expect(linhas({ cursos: false, videos: true }).map((l) => l[0])).toEqual(["Livros", "Textos", "Dogmas", "Vídeos"]);
 });

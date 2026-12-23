@@ -22,6 +22,8 @@ const dados = {
   provas: [{ user_id: EU, capitulo: 1, prova: "ritual" }, { user_id: "outro", capitulo: 1, prova: "ritual" }],
   travessias: [{ user_id: EU, capitulo: 1, respostas: ["a", "b", "c"] }, { user_id: "outro", capitulo: 1, respostas: ["x", "y", "z"] }],
   pesagens: [{ id: "w1", user_id: EU, dia: "2026-12-01" }, { id: "w2", user_id: "outro", dia: "2026-12-01" }],
+  etapas: [{ etapa: "livro", user_id: EU }, { etapa: "alheia", user_id: "outro" }],
+  cuidados: [{ cuidado: "agua", user_id: EU }, { cuidado: "limao", user_id: "outro" }],
   afiliado: {
     cadastro: { id: "af1", user_id: EU, nome_completo: "Iara Souza", cpf: "52998224725" },
     links: [{ id: "l1", afiliado_id: "af1" }, { id: "l2", afiliado_id: "af2" }],
@@ -34,7 +36,7 @@ const dados = {
 describe("montarExportacao", () => {
   it("traz as chaves esperadas, com os dados da pessoa", () => {
     const e = montarExportacao(dados, EU, new Date("2026-11-17T12:00:00Z"));
-    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "alquimia", "ritual", "caderno", "caminho", "pesagens", "afiliados"]);
+    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "alquimia", "ritual", "caderno", "caminho", "cuidados", "pesagens", "afiliados"]);
     expect(e.caderno.map((p) => p.id)).toEqual(["k1"]);
     expect(e.caminho.provas).toHaveLength(1);
     expect(e.caminho.travessias).toHaveLength(1);
@@ -65,6 +67,11 @@ describe("montarExportacao", () => {
     const tudo = JSON.stringify(e);
     for (const segredo of ["CHAVE-SECRETA", "AUTH-SECRETO", "TOKEN-SECRETO"]) expect(tudo).not.toContain(segredo);
   });
+  it("traz só os estudos e os cuidados do dono", () => {
+    const e = montarExportacao(dados, EU);
+    expect([e.caminho.estudos.map((x) => x.etapa), e.cuidados.map((x) => x.cuidado)]).toEqual([["livro"], ["agua"]]);
+  });
+
   it("traz só as pesagens do dono", () => {
     expect(montarExportacao(dados, EU).pesagens.map((w) => w.id)).toEqual(["w1"]);
   });

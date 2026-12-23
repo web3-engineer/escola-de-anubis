@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ProvaItem } from "@/components/caminho/ProvaItem";
+import { CartaoEstudo } from "@/components/estudos/CartaoEstudo";
 import { Porta } from "@/components/ornamentos/Porta";
 import { BotaoLink } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
@@ -8,6 +9,8 @@ import { provasMarcadas, travessias } from "@/lib/caminho/consultas";
 import { caminhoCompleto, montarCaminho, normalizarCapitulo, podePesar, type PortaNoCaminho } from "@/lib/caminho/estado";
 import { porta } from "@/lib/caminho/portas";
 import { capitulo } from "@/lib/desperto/capitulos";
+import { acervo, doCaminho, estudosDaPessoa, estudosNovos } from "@/lib/estudos/consultas";
+import { mostrarEtapa } from "@/lib/estudos/etapas";
 import { romano } from "@/lib/ritual/romano";
 import { exigirMembro } from "@/lib/sessao";
 
@@ -25,7 +28,10 @@ const COR: Record<PortaNoCaminho["situacao"], string> = {
 export default async function Caminho({ searchParams }: PageProps<"/caminho">) {
   const s = await exigirMembro();
   const atual = normalizarCapitulo(s.perfil.capitulo);
-  const [feitas, ts] = await Promise.all([provasMarcadas(s.supabase, s.user.id, atual), travessias(s.supabase, s.user.id)]);
+  const [feitas, ts, todos, novos] = await Promise.all([provasMarcadas(s.supabase, s.user.id, atual), travessias(s.supabase, s.user.id), estudosDaPessoa(s.supabase), estudosNovos(s.supabase)]);
+  // Os cumpridos descem para o fim da lista.
+  const estudos = doCaminho(todos).sort((a, b) => Number(!a.proxima) - Number(!b.proxima));
+  const livros = acervo();
   const portas = montarCaminho(atual, ts);
   const completo = caminhoCompleto(atual, ts);
   const pesar = !completo && podePesar(atual, feitas);
@@ -55,6 +61,17 @@ export default async function Caminho({ searchParams }: PageProps<"/caminho">) {
             <p className="mt-2 font-titulo text-[1.3rem] text-ouro">Você atravessou a última porta.</p>
           )}
         </Painel>
+      )}
+
+      {estudos.length > 0 && (
+        <section>
+          <h2 className="font-titulo text-[1.3rem] text-ouro">Estudos da Escola</h2>
+          <ul className="mt-3 space-y-2.5">
+            {estudos.map((e) => (
+              <li key={e.estudo.id}><CartaoEstudo id={e.estudo.id} titulo={e.estudo.titulo} proxima={e.proxima && mostrarEtapa(e.proxima, livros).texto} feitas={e.feitas.length} total={e.total} novo={novos.has(e.estudo.id)} /></li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <ol className="caminho-timeline relative">

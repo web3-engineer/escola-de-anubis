@@ -16,6 +16,8 @@ export type DadosExportacao = {
   provas: Linha[];
   travessias: Linha[];
   pesagens: Linha[];
+  etapas: Linha[];
+  cuidados: Linha[];
   afiliado: { cadastro: Linha | null; links: Linha[]; vendas: Linha[]; ajustes: Linha[]; pagamentos: Linha[] };
 };
 
@@ -61,7 +63,8 @@ export function montarExportacao(d: DadosExportacao, uid: string, agora = new Da
       inscricoes: d.inscricoes.filter(doDono(uid, "user_id")).map((i) => ({ id: i.id, criado_em: i.criado_em, servico: servicoDe(i.endpoint) })),
     },
     caderno: d.caderno.filter(doDono(uid, "user_id")),
-    caminho: { provas: d.provas.filter(doDono(uid, "user_id")), travessias: d.travessias.filter(doDono(uid, "user_id")) },
+    caminho: { provas: d.provas.filter(doDono(uid, "user_id")), travessias: d.travessias.filter(doDono(uid, "user_id")), estudos: d.etapas.filter(doDono(uid, "user_id")) },
+    cuidados: d.cuidados.filter(doDono(uid, "user_id")),
     pesagens: d.pesagens.filter(doDono(uid, "user_id")),
     afiliados: afiliadosDe(d.afiliado, uid),
   };

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import ReactMarkdown from "react-markdown";
 import type { Modulo } from "@/lib/estudos/consultas";
 import type { Video } from "@/lib/estudos/youtube";
 import { PlayerYoutube } from "./PlayerYoutube";
@@ -12,9 +11,9 @@ export function EstudosForum({ modulos, videos, videoSelecionado }: { modulos: M
   return <div className="mb-12 space-y-9">
     <VideosCanal videos={videos} videoSelecionado={videoSelecionado} />
     {transmissoes.length > 0 && <section className="space-y-3"><h2 className="font-titulo text-2xl text-ouro">Transmissões</h2>{transmissoes.map((m) => <details key={m.id} className="vidro p-4"><summary className="cursor-pointer font-titulo text-ouro">{m.titulo}</summary><p className="my-3 text-cinza">{m.descricao}</p>{m.youtube_id && <PlayerYoutube id={m.youtube_id} titulo={m.titulo} />}</details>)}</section>}
-    <section id="cursos" className="scroll-mt-28 space-y-3 md:scroll-mt-20"><div><p className="text-xs tracking-[0.16em] text-bronze">APRENDER NA ESCOLA</p><h2 className="mt-1 font-titulo text-2xl text-ouro">Cursos e leituras</h2></div>
-      {estudos.length === 0 ? <p className="font-leitura text-lg text-cinza">Os primeiros conteúdos estão sendo preparados.</p> : estudos.map((m) => <details key={m.id} className="vidro p-5"><summary className="cursor-pointer font-titulo text-lg text-ouro"><span className="mr-2 text-xs text-bronze">{nomes[m.tipo]}</span>{m.titulo}</summary>{m.descricao && <p className="mt-3 font-leitura text-lg text-pergaminho/80">{m.descricao}</p>}{m.youtube_id && <div className="mt-4"><PlayerYoutube id={m.youtube_id} titulo={m.titulo} /></div>}{m.conteudo && <div className="prose-ritual mt-4 space-y-3 break-words font-leitura text-lg text-pergaminho/95"><ReactMarkdown>{m.conteudo}</ReactMarkdown></div>}</details>)}
-    </section>
+    {estudos.length > 0 && <section id="cursos" className="scroll-mt-28 space-y-3 md:scroll-mt-20"><h2 className="font-titulo text-2xl text-ouro">Cursos e leituras</h2>
+      {estudos.map((m) => <Link key={m.id} href={`/caminho/estudo/${m.id}`} className="vidro block p-5 transition-colors hover:border-ouro/50!"><span className="font-titulo text-lg text-ouro"><span className="mr-2 text-xs text-bronze">{nomes[m.tipo]}</span>{m.titulo}</span>{m.descricao && <span className="mt-1 block font-leitura text-lg text-pergaminho/80">{m.descricao}</span>}</Link>)}
+    </section>}
     <div className="border-t border-bronze/25 pt-2"><Link href="/forum/novo" className="text-sm text-ouro hover:underline">Compartilhar uma reflexão</Link></div>
   </div>;
 }

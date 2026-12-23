@@ -15,7 +15,7 @@ export function CartaoTemplo({ href, arte, titulo, children }: { href: string; a
       <span aria-hidden className="my-4 w-px shrink-0 bg-bronze/40" />
       <span className="flex min-w-0 flex-1 items-center gap-2 py-4 pr-3 pl-4">
         <span className="min-w-0 flex-1">
-          <span className="block font-titulo text-[0.95rem] leading-snug tracking-[0.12em] text-pergaminho uppercase min-[380px]:text-[1.05rem]">{titulo}</span>
+          <span className="block font-titulo text-[0.95rem] leading-snug tracking-[0.12em] text-pergaminho uppercase max-[340px]:text-[0.8rem] max-[340px]:tracking-[0.05em] min-[380px]:text-[1.05rem]">{titulo}</span>
           <span className="mt-1 block font-leitura text-[1rem] leading-snug text-pergaminho/85 italic">{children}</span>
         </span>
         <span className="shrink-0 text-ouro transition-transform group-hover:translate-x-0.5"><IconeSeta /></span>

@@ -1,16 +1,17 @@
 import "server-only";
 import { DateTime } from "luxon";
 import { videosNaoLidos } from "@/lib/estudos/consultas";
+import { montarPendencias, type Pendencias } from "./areas";
 import type { criarClienteServidor } from "@/lib/supabase/servidor";
 
 type Sb = Awaited<ReturnType<typeof criarClienteServidor>>;
 
 export type AvisoLinha = { id: string; tipo: string; titulo: string; corpo: string; href: string | null; criada_em: string; lida_em: string | null };
 
-/** Quantos avisos a pessoa ainda não leu (o contador do sino). */
-export async function contarNaoLidas(sb: Sb): Promise<number> {
-  const [{ count }, videos] = await Promise.all([sb.from("notificacoes").select("id", { count: "exact", head: true }).is("lida_em", null), videosNaoLidos(sb)]);
-  return (count ?? 0) + videos.length;
+/** O que a pessoa ainda não viu, para o sino e para as bolinhas de cada área. */
+export async function lerPendencias(sb: Sb): Promise<Pendencias> {
+  const [{ data }, videos] = await Promise.all([sb.from("notificacoes").select("href").is("lida_em", null).order("criada_em", { ascending: false }).limit(200), videosNaoLidos(sb)]);
+  return montarPendencias(((data ?? []) as { href: string | null }[]).map((n) => n.href), videos.length);
 }
 
 /** Avisos da caixa, do mais novo para o mais antigo. */

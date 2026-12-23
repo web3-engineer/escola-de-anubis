@@ -21,4 +21,9 @@ describe("Navegacao", () => {
     expect(html.indexOf("Loja")).toBeLessThan(html.indexOf("Afiliados"));
     expect(html.indexOf("Afiliados")).toBeLessThan(html.indexOf("Selo"));
   });
+  it("um estudo novo acende o Templo na barra, e só ele", () => {
+    const html = barra(renderToStaticMarkup(createElement(Navegacao, { pendencias: { total: 1, areas: { "/caminho": 1 }, paginas: [] } })));
+    expect(html.match(/data-bolinha/g)).toHaveLength(1);
+    expect(html.indexOf("data-bolinha")).toBeLessThan(html.indexOf("Oráculo"));
+  });
 });
