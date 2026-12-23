@@ -27,8 +27,8 @@ export function Portas() {
 
   return (
     <>
-      <BotaoLink href={COMECAR} onClick={ir("comecar")} className="w-full max-w-72">Iniciar meus estudos</BotaoLink>
-      <Link href={ENTRAR} onClick={ir("entrar")} className="w-full max-w-72 border border-bronze/60 bg-noite/40 px-7 py-3 text-center font-titulo text-[0.92rem] tracking-[0.1em] text-pergaminho transition-colors duration-300 hover:border-ouro/70 hover:text-ouro">
+      <BotaoLink href={COMECAR} onClick={ir("comecar")} className="porta-comecar w-full max-w-72">Iniciar meus estudos</BotaoLink>
+      <Link href={ENTRAR} onClick={ir("entrar")} className="porta-entrar w-full max-w-72 border border-bronze/60 bg-noite/40 px-7 py-3 text-center font-titulo text-[0.92rem] tracking-[0.1em] text-pergaminho transition-colors duration-300 hover:border-ouro/70 hover:text-ouro">
         Já sou aluno
       </Link>
       {indo === "comecar" && (

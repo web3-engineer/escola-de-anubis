@@ -441,3 +441,176 @@ html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) 
   .tracos, .tracos .tracos-giro, .tracos .tracos-giro-inverso, .tracos > g, .tracos .tracos-pulso { animation: none !important; }
 }
 
+
+/* ── A Cruz Viva, sinal da Igreja: brota da terra para cima, uma vez ── */
+.cruz-viva { color: var(--color-ouro); }
+.cruz-luz, .cruz-semente { transform-origin: 160px 128px; animation: cruz-respira 7s ease-in-out infinite; }
+.cruz-semente { animation-name: cruz-pulsa; }
+@keyframes cruz-pulsa { 0%, 100% { opacity: .9; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes cruz-respira { 0%, 100% { opacity: .65; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.04); } }
+.cruz-nasce :is(.cruz-fios path, .cruz-terra, .cruz-tronco) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: desenhar 1.6s var(--ease-rito) forwards; }
+.cruz-nasce .cruz-terra { animation-delay: .5s; }
+.cruz-nasce .cruz-tronco { animation-duration: 2.2s; animation-delay: .8s; }
+.cruz-nasce :is(.cruz-broto, .cruz-halo) { animation: cruz-brota 1.2s 2.2s ease-out backwards; }
+@keyframes cruz-brota { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cruz-viva * { animation: none !important; }
+  .cruz-nasce :is(.cruz-fios path, .cruz-terra, .cruz-tronco) { stroke-dashoffset: 0; }
+}
+/* Os textos que abrem e fecham (ofícios e perguntas). */
+.abre > summary { list-style: none; cursor: pointer; }
+.abre > summary::-webkit-details-marker { display: none; }
+.abre > summary .abre-sinal { transition: transform .3s var(--ease-rito); }
+.abre[open] > summary .abre-sinal { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .abre > summary .abre-sinal { transition: none; } }
+
+/* ── A página de entrada (landing) ── */
+:root {
+  --ceu-ambar: rgb(224 142 44 / .34); --ceu-violeta: rgb(139 84 255 / .28); --ceu-agua: rgb(64 186 214 / .2);
+  --halo-sol: #e79a3c;
+  --cristal: linear-gradient(155deg, rgb(255 255 255 / .13), rgb(255 255 255 / .04) 42%, rgb(255 255 255 / .08));
+  --cristal-aro: linear-gradient(150deg, rgb(255 255 255 / .75), rgb(255 255 255 / .08) 28%, rgb(255 255 255 / .04) 62%, rgb(255 255 255 / .42));
+  --cristal-luz: rgb(255 240 210 / .2);
+  --cristal-relevo: 0 30px 60px -28px rgb(0 0 0 / .85), 0 6px 16px -8px rgb(0 0 0 / .55), inset 0 1px 1px rgb(255 255 255 / .28), inset 0 -14px 26px -18px rgb(255 255 255 / .22);
+  --peca-sombra: drop-shadow(0 18px 16px rgb(0 0 0 / .6));
+}
+html[data-tema="claro"] {
+  --ceu-ambar: rgb(255 190 92 / .62); --ceu-violeta: rgb(178 146 255 / .5); --ceu-agua: rgb(96 206 226 / .5);
+  --halo-sol: #ffc766;
+  --cristal: linear-gradient(155deg, rgb(255 255 255 / .72), rgb(255 255 255 / .3) 45%, rgb(255 255 255 / .5));
+  --cristal-aro: linear-gradient(150deg, #fff, rgb(255 255 255 / .35) 30%, rgb(140 128 170 / .22) 64%, #fff);
+  --cristal-luz: rgb(255 255 255 / .8);
+  --cristal-relevo: 0 34px 60px -30px rgb(74 62 104 / .5), 0 8px 18px -10px rgb(74 62 104 / .28), inset 0 2px 2px rgb(255 255 255 / .95), inset 0 -16px 28px -18px rgb(255 255 255 / .95), inset 0 -1px 1px rgb(120 104 150 / .16);
+  --peca-sombra: drop-shadow(0 18px 14px rgb(66 48 20 / .34));
+}
+.landing { overflow-x: clip; }
+
+/* O céu que anda atrás do cristal: as três luzes da própria figura (âmbar, ametista e o azul dos olhos). */
+.landing-ceu { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.landing-ceu i { position: absolute; width: 95vmax; height: 95vmax; border-radius: 50%; will-change: transform; animation: ceu-anda 30s ease-in-out infinite alternate; }
+.landing-ceu i:nth-child(1) { left: -38vmax; top: -30vmax; background: radial-gradient(circle, var(--ceu-ambar), transparent 64%); }
+.landing-ceu i:nth-child(2) { right: -40vmax; top: -8vmax; background: radial-gradient(circle, var(--ceu-violeta), transparent 64%); animation-duration: 38s; animation-direction: alternate-reverse; }
+.landing-ceu i:nth-child(3) { left: 4vmax; bottom: -58vmax; background: radial-gradient(circle, var(--ceu-agua), transparent 64%); animation-duration: 25s; }
+@keyframes ceu-anda { from { transform: translate3d(-7vmax, -5vmax, 0) scale(.92); } to { transform: translate3d(13vmax, 10vmax, 0) scale(1.15); } }
+
+/* Cristal: transparente, com aro de luz, brilho que segue o ponteiro (LuzDoCristal) e relevo de peça solta. */
+.cristal {
+  position: relative; border-radius: 30px; background: var(--cristal); box-shadow: var(--cristal-relevo);
+  -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
+}
+.cristal::before, .cristal::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.cristal::before { padding: 1.3px; background: var(--cristal-aro); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.cristal::after { background: radial-gradient(18rem circle at var(--lx, 22%) var(--ly, 0%), var(--cristal-luz), transparent 70%); z-index: -1; }
+.cristal[data-lente="pronta"] { -webkit-backdrop-filter: blur(5px) var(--lente) saturate(170%); backdrop-filter: blur(5px) var(--lente) saturate(170%); }
+
+/* Botões: cápsulas do mesmo cristal; a principal é ouro líquido. */
+.landing :is(.landing-botao, .porta-comecar) {
+  border: 0; border-radius: 999px; font-weight: 600; color: #2a1c06;
+  background: linear-gradient(180deg, #ffeab8, #e7bd68 46%, #c8953c);
+  box-shadow: 0 14px 26px -12px rgb(170 112 24 / .75), inset 0 1.5px 1px rgb(255 255 255 / .85), inset 0 -6px 10px -5px rgb(120 72 8 / .5);
+  transition: filter .25s, transform .25s var(--ease-rito);
+}
+.landing .porta-entrar {
+  border: 0; border-radius: 999px; background: var(--cristal); color: var(--color-pergaminho);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-pergaminho) 22%, transparent), inset 0 1.5px 1px rgb(255 255 255 / .5), 0 12px 22px -14px rgb(0 0 0 / .6);
+  transition: transform .25s var(--ease-rito);
+}
+.landing :is(.landing-botao, .porta-comecar):hover { filter: brightness(1.06); }
+.landing :is(.landing-botao, .porta-comecar, .porta-entrar):active { transform: scale(.96); }
+.landing-barra { border-radius: 999px; }
+/* O tema mora dentro da barra: à esquerda no celular, na ponta direita no computador. */
+body:has(.landing) .alternar-tema { top: calc(1.375rem + env(safe-area-inset-top)); left: 1.3rem; background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (min-width: 768px) { body:has(.landing) .alternar-tema { top: calc(1.25rem + env(safe-area-inset-top)); left: auto; right: calc(max(.75rem, 50vw - 36rem) + .6rem); } }
+
+/* Fade ao chegar e ao passar (Surgir). O atraso escalona os cartões da mesma fila, só na chegada. */
+[data-surge] { transition: opacity .9s ease-out calc(var(--ordem, 0) * .14s), translate 1.1s var(--ease-rito) calc(var(--ordem, 0) * .14s); }
+[data-surge][data-fora]:not(:focus-within) { opacity: 0; transition: opacity .5s ease-in, translate .6s ease-in; }
+[data-surge][data-fora="abaixo"]:not(:focus-within) { translate: 0 2.4rem; }
+[data-surge][data-fora="acima"]:not(:focus-within) { translate: 0 -1.6rem; }
+/* Anúbis se despede junto com a rolagem, onde o navegador sabe ligar uma coisa à outra. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cena { animation: cena-despede linear both; animation-timeline: scroll(root); animation-range: 12svh 88svh; }
+  }
+}
+@keyframes cena-despede { to { opacity: 0; transform: translateY(6svh) scale(1.05); } }
+
+/* O palco de Anúbis. --px e --py vêm do ponteiro (Cena): cada camada anda um tanto, e a profundidade aparece. */
+.abertura { min-height: max(100svh, 40rem); padding-top: calc(var(--figura) * .57 + 4rem); padding-bottom: 1.25rem; --figura: min(118vw, 72svh); }
+.abertura-laje { z-index: 2; animation: landing-chega 1.1s .5s var(--ease-rito) backwards; }
+/* No claro, o corpo escuro de Anúbis passa atrás do título: a laje fica mais leitosa para a letra não perder força. */
+html[data-tema="claro"] .abertura-laje { background: linear-gradient(180deg, rgb(255 255 255 / .66), rgb(255 255 255 / .74) 55%, rgb(255 255 255 / .5)); }
+html[data-tema="claro"] .abertura-laje h1 { color: #5c400f; }
+@keyframes landing-chega { from { opacity: 0; transform: translateY(26px); } }
+.cena { --px: 0; --py: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
+.cena > * { position: absolute; }
+.cena-anubis { left: 50%; top: calc(4.6rem + env(safe-area-inset-top)); height: calc(var(--figura) * 1.25); aspect-ratio: 1122 / 1402; margin-left: calc(var(--figura) * -.54); transform: translate3d(calc(var(--px) * 12px), calc(var(--py) * 7px), 0); }
+.cena-figura { filter: var(--peca-sombra); animation: anubis-revela 2.6s .5s ease-out both; -webkit-mask-image: linear-gradient(#000 74%, transparent 97%); mask-image: linear-gradient(#000 74%, transparent 97%); }
+@keyframes anubis-revela { from { filter: brightness(0); } 25% { filter: brightness(0); } to { filter: brightness(1); } }
+.cena-olho { position: absolute; top: 23.3%; width: 9%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: radial-gradient(circle, rgb(214 250 255 / .95), rgb(76 208 240 / .55) 18%, transparent 62%); mix-blend-mode: screen; animation: olho-acende 5.5s .15s ease-in-out infinite both; }
+@keyframes olho-acende { 0%, 100% { opacity: .45; scale: .8; } 14% { opacity: 1; scale: 1.35; } 55% { opacity: .9; scale: 1; } }
+.cena-chama { position: absolute; left: 12.4%; top: 19%; width: 46%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: radial-gradient(circle, rgb(206 140 255 / .7), rgb(150 80 255 / .28) 34%, transparent 66%); mix-blend-mode: screen; animation: chama-respira 4.2s ease-in-out infinite; }
+html[data-tema="claro"] .cena-chama { mix-blend-mode: normal; opacity: .5; z-index: -1; }
+@keyframes chama-respira { 0%, 100% { opacity: .55; scale: .88; } 50% { opacity: 1; scale: 1.08; } }
+.cena-halo { left: 50%; top: calc(4.6rem + env(safe-area-inset-top) + var(--figura) * .29); width: calc(var(--figura) * 1.5); aspect-ratio: 1; translate: -50% -50%; color: var(--color-ouro); transform: translate3d(calc(var(--px) * -16px), calc(var(--py) * -10px), 0); }
+html[data-tema="claro"] .cena-halo { color: #b07a22; }
+.halo > :is(g, circle) { transform-box: view-box; transform-origin: 50% 50%; }
+.halo-sol { animation: cruz-respira 8s ease-in-out infinite; }
+.halo-portas { animation: oraculo-girar 140s linear infinite; }
+.halo-riscos { animation: oraculo-girar 90s linear infinite reverse; }
+.halo-porta { animation: porta-acende 1.1s var(--ease-rito) both; }
+@keyframes porta-acende { from { opacity: .08; } 45% { opacity: 1; stroke: #fff3cf; } }
+.cena-raios { left: 50%; top: calc(4.6rem + var(--figura) * .29); width: 190vmax; aspect-ratio: 1; translate: -50% -50%; background: repeating-conic-gradient(from 0deg, transparent 0 5deg, var(--ceu-ambar) 9deg, transparent 14deg, transparent 17.142deg); -webkit-mask-image: radial-gradient(circle, transparent 12%, #000 18%, transparent 46%); mask-image: radial-gradient(circle, transparent 12%, #000 18%, transparent 46%); opacity: .55; animation: oraculo-girar 160s linear infinite; }
+.cena-poeira { inset: 0; }
+html[data-tema="claro"] .cena-poeira { filter: brightness(.7) saturate(1.5); }
+
+/* As testemunhas: as lamparinas acendem das pontas para o meio, e a última é a de quem chega. */
+.testemunhas-luzes { display: block; width: calc(100% + 1.5rem); max-width: none; margin: -5.5rem -.75rem 1.6rem; overflow: visible; filter: var(--peca-sombra); }
+.lamparina-fogo { transition: opacity 1.1s ease-out calc((3 - var(--vez)) * .32s + .3s); }
+.lamparina-sua .lamparina-fogo { transition: opacity 1.8s ease-out 1.7s; }
+[data-fora] .lamparina-fogo { opacity: 0; transition: none; }
+.lamparina-chama { transform-box: fill-box; transform-origin: 50% 100%; animation: chama-danca 3.1s ease-in-out calc(var(--vez) * -.7s) infinite; }
+@keyframes chama-danca { 0%, 100% { transform: none; } 30% { transform: scale(.94, 1.06) skewX(2deg); } 65% { transform: scale(1.05, .95) skewX(-2.5deg); } }
+
+/* As peças saltam do cartão. */
+.passo-peca { position: absolute; left: 50%; bottom: calc(100% - 9rem); translate: -50% 0; display: flex; align-items: flex-end; justify-content: center; filter: var(--peca-sombra); }
+.passo-cajado { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.sala-palco { position: relative; display: flex; align-items: center; justify-content: center; height: 16rem; filter: var(--peca-sombra); }
+.sala-livros { display: flex; align-items: flex-end; justify-content: center; translate: 0 -1.6rem; }
+.sala-livros img { width: clamp(4.4rem, 15vw, 8.6rem); aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px 6px 6px 3px; margin-inline: -.55rem; box-shadow: inset 5px 0 6px -3px rgb(0 0 0 / .5), 0 0 0 1px rgb(0 0 0 / .18); }
+.sala-livros img:nth-child(1) { transform: rotate(-13deg) translateY(1.1rem); }
+.sala-livros img:nth-child(2) { transform: rotate(-6deg) translateY(.3rem); z-index: 1; }
+.sala-livros img:nth-child(3) { transform: translateY(-1.4rem) scale(1.12); z-index: 2; }
+.sala-livros img:nth-child(4) { transform: rotate(6deg) translateY(.3rem); z-index: 1; }
+.sala-livros img:nth-child(5) { transform: rotate(13deg) translateY(1.1rem); }
+.passo-peca img[src*="julgamento"] { -webkit-mask-image: linear-gradient(#000 96%, transparent); mask-image: linear-gradient(#000 96%, transparent); }
+.cruz-relevo :is(.cruz-tronco, .cruz-broto) { stroke: #5a3b0c; }
+.cruz-relevo .cruz-semente { color: #fff6da; filter: drop-shadow(0 0 7px #ffd98a); }
+.astrolabio { color: var(--color-ouro); }
+.astrolabio-ceu { transform-box: view-box; transform-origin: 50% 50%; animation: oraculo-girar 120s linear infinite; }
+.sala-falas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2.2rem .9rem; padding-inline: 1rem; }
+.sala-falas > span { padding: clamp(.7rem, 2vw, 1rem) clamp(1.1rem, 3vw, 1.7rem); font-size: clamp(1.1rem, 3vw, 1.6rem); color: var(--color-ouro); }
+.sala-falas > :nth-child(1) { border-radius: 26px 26px 26px 6px; translate: 0 -1.2rem; }
+.sala-falas > :nth-child(2) { border-radius: 26px 26px 6px; translate: 0 1rem; }
+.sala-falas > :nth-child(3) { border-radius: 26px 26px 26px 6px; translate: 0 -.6rem; }
+.fala-minha { background: color-mix(in srgb, var(--color-ouro) 30%, transparent); }
+html[data-tema="claro"] .fala-minha { background: rgb(255 226 164 / .82); }
+.fala-cristal { background: color-mix(in srgb, var(--color-carvao) 55%, transparent); box-shadow: inset 0 1px 1px rgb(255 255 255 / .22); }
+.porta-tema { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .5s var(--ease-rito), visibility .5s; }
+.porta-tema > span { overflow: hidden; min-height: 0; }
+.porta-tema[data-aberta="true"] { grid-template-rows: 1fr; visibility: visible; }
+@media (prefers-reduced-transparency: reduce) {
+  .cristal, .cristal[data-lente="pronta"] { background: var(--color-carvao); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.anel-porta path { fill: color-mix(in srgb, var(--color-ouro) 4%, transparent); stroke: color-mix(in srgb, var(--color-bronze) 45%, transparent); stroke-width: 1; transition: fill .7s, stroke .7s; }
+.anel-porta text { fill: var(--color-cinza); transition: fill .7s; }
+.anel-porta[data-acesa="true"] path { fill: color-mix(in srgb, var(--color-ouro) 17%, transparent); stroke: color-mix(in srgb, var(--color-ouro) 60%, transparent); }
+.anel-porta[data-acesa="true"] text { fill: var(--color-ouro); }
+.anel-porta[data-atual="true"] path { fill: var(--color-ouro); stroke: var(--color-ouro); }
+.anel-porta[data-atual="true"] text { fill: var(--color-noite); }
+@media (prefers-reduced-motion: no-preference) { html:has(.landing) { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) {
+  .landing-ceu i, .abertura-laje, .cena-figura, .cena-olho, .cena-chama, .cena-raios, .halo :is(.halo-sol, .halo-portas, .halo-riscos, .halo-porta), .astrolabio-ceu, .lamparina-chama { animation: none; }
+  .porta-tema, .landing :is(.landing-botao, .porta-comecar, .porta-entrar) { transition: none; }
+  .anel-porta path, .anel-porta text { transition: none; }
+}
