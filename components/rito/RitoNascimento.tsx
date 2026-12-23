@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { salvarNascimento } from "@/app/rito/acoes";
 import { CampoCidade, type CidadeEscolhida } from "@/components/rito/CampoCidade";
 import { Cartao } from "@/components/rito/Cartao";
+import { useMenosMovimento } from "@/components/rito/FiguraTracos";
 import { paraForm, useEnvio } from "@/components/rito/useEnvio";
 import { Entrada, Rotulo } from "@/components/ui/Campo";
+import { abrirCeu, fecharCeu } from "@/lib/ceu/palco";
 import { MARCO } from "@/lib/rito/cena";
 import { letras, type Camada } from "@/lib/rito/mandala";
 
@@ -26,6 +28,16 @@ export function RitoNascimento({ inicial, refazer = false }: { inicial: Inicial;
   const [cidade, setCidade] = useState<CidadeEscolhida | null>(inicial.cidade ?? null);
   const [busca, setBusca] = useState("");
   const { erro, setErro, ocupado, enviar } = useEnvio((campo) => setPasso(PASSOS.find((p) => p === campo) ?? "cidade"));
+
+  const calmo = useMenosMovimento();
+
+  // O céu já fica carregado enquanto a pessoa procura a cidade; se o servidor recusar os dados, ele sai e o cartão volta.
+  useEffect(() => {
+    if (passo === "cidade" && !calmo) void import("@/lib/ceu/cena").catch(() => {});
+  }, [passo, calmo]);
+  useEffect(() => {
+    if (erro) fecharCeu();
+  }, [erro]);
 
   const ir = (p: Passo) => {
     setErro(undefined);
@@ -48,7 +60,7 @@ export function RitoNascimento({ inicial, refazer = false }: { inicial: Inicial;
     return (
       <Cartao
         {...comum}
-        titulo="Em que dia você chegou?"
+        titulo="Em que dia você nasceu?"
         ajuda="Só você vê o seu nascimento."
         aoSeguir={() => {
           const hoje = new Date().toISOString().slice(0, 10);
@@ -67,8 +79,8 @@ export function RitoNascimento({ inicial, refazer = false }: { inicial: Inicial;
     return (
       <Cartao
         {...comum}
-        titulo="A que horas o céu te recebeu?"
-        ajuda="Ela costuma estar na certidão de nascimento. Com a hora, o Selo mostra também o seu Ascendente."
+        titulo="A que horas você nasceu?"
+        ajuda="Costuma estar na certidão de nascimento. Com a hora, o Selo mostra também o seu Ascendente."
         aoSeguir={() => (hora ? ir("cidade") : setErro("Informe a hora ou toque em “Não sei a hora”."))}
       >
         <Rotulo htmlFor="hora">Hora</Rotulo>
@@ -90,11 +102,16 @@ export function RitoNascimento({ inicial, refazer = false }: { inicial: Inicial;
   return (
     <Cartao
       {...comum}
-      titulo="Sob o céu de qual cidade?"
-      rotulo={ocupado ? "Desenhando o céu…" : refazer ? "Redesenhar meu Selo" : "Continuar"}
+      titulo="Em que cidade você nasceu?"
+      rotulo={ocupado && calmo ? "Desenhando o céu" : refazer ? "Redesenhar meu Selo" : "Continuar"}
       aoSeguir={() => {
         if (!cidade) return setErro("Escolha a cidade na lista.");
-        enviar(() => salvarNascimento({}, paraForm({ nome, data, hora, semHora: !hora, cidade: cidade.rotulo, lat: String(cidade.lat), lon: String(cidade.lon), fuso: cidade.fuso })));
+        const visto = calmo ? undefined : abrirCeu({ data, hora: hora || null, lat: cidade.lat, lon: cidade.lon, fuso: cidade.fuso }, cidade.rotulo.split(",")[0]!);
+        enviar(async () => {
+          // Quem refaz os dados vai para fora do rito, e o céu não vai junto: ali, primeiro a cena, depois o envio.
+          if (refazer) await visto;
+          return salvarNascimento({}, paraForm({ nome, data, hora, semHora: !hora, cidade: cidade.rotulo, lat: String(cidade.lat), lon: String(cidade.lon), fuso: cidade.fuso }));
+        });
       }}
     >
       <CampoCidade cidade={cidade} aoEscolher={setCidade} aoDigitar={setBusca} />

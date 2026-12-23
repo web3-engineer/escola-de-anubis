@@ -4,9 +4,9 @@ import { vi } from "vitest";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-/** Monta um componente no jsdom com "menos movimento" ligado (as transições não terminam no jsdom). */
-export function abrirTela(no: ReactNode) {
-  window.matchMedia = ((q: string) => ({ matches: q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+/** Monta um componente no jsdom com "menos movimento" ligado (as transições não terminam no jsdom); `calmo: false` desliga. */
+export function abrirTela(no: ReactNode, { calmo = true } = {}) {
+  window.matchMedia = ((q: string) => ({ matches: calmo && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
   HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as never;
   const el = document.createElement("div");
   document.body.appendChild(el);

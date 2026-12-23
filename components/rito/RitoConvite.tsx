@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { validarConvite } from "@/app/rito/acoes";
-import { Abertura } from "@/components/rito/Abertura";
 import { Cartao } from "@/components/rito/Cartao";
+import { Desdobra } from "@/components/rito/Desdobra";
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
+import { Passagem } from "@/components/rito/Passagem";
 import { paraForm, useEnvio } from "@/components/rito/useEnvio";
 import { Aviso18 } from "@/components/ui/Aviso18";
 import { Entrada, Rotulo } from "@/components/ui/Campo";
@@ -38,7 +39,7 @@ export function RitoConvite(p: Props) {
           </Link>
         </p>
       </Cartao>
-      {abrindo && <Abertura aoTerminar={cruzarLimiar} />}
+      {abrindo && <Passagem aoTerminar={cruzarLimiar} />}
     </>
   );
 }
@@ -47,6 +48,9 @@ function Cartoes({ portaAberta, codigoInicial }: Props) {
   const [codigo, setCodigo] = useState(codigoInicial);
   const [maior18, setMaior18] = useState(false);
   const [termos, setTermos] = useState(false);
+  /** Até onde o termo já se abriu: 0 só a idade, 1 os princípios, 2 a porta. Não volta atrás. */
+  const [visto, setVisto] = useState(0);
+  const calmo = useMenosMovimento();
   const [passo, setPasso] = useState<"codigo" | "principios">(!portaAberta && !codigoInicial ? "codigo" : "principios");
   const { erro, setErro, ocupado, enviar } = useEnvio((campo) => campo === "codigo" && setPasso("codigo"));
 
@@ -54,6 +58,7 @@ function Cartoes({ portaAberta, codigoInicial }: Props) {
     return (
       <Cartao
         chave="codigo"
+        nasce
         titulo="Quem abriu a porta para você?"
         ajuda={portaAberta ? "Escreva o código que recebeu. Sem código, deixe em branco e siga." : "A Escola é fechada: você entra pelo código que alguém da casa te deu."}
         acesas={MARCO.principios}
@@ -70,34 +75,49 @@ function Cartoes({ portaAberta, codigoInicial }: Props) {
     );
   }
 
-  const caixa = "flex cursor-pointer items-start gap-3";
   return (
     <Cartao
       chave="principios"
+      nasce
       titulo="Antes de atravessar"
       acesas={MARCO.principios}
       desenho={["principios", (Number(maior18) + Number(termos)) / 2]}
       erro={erro}
       ocupado={ocupado}
+      pronto={calmo || visto >= 2}
       rotulo={ocupado ? "Conferindo…" : "Atravessar"}
       aoSeguir={() => enviar(() => validarConvite({}, paraForm({ codigo, maior18, termos })))}
       aoVoltar={!portaAberta && !codigoInicial ? () => setPasso("codigo") : undefined}
     >
-      <div className="space-y-4 font-leitura text-lg text-pergaminho/95">
-        <label className={caixa}>
-          <input type="checkbox" checked={maior18} onChange={(e) => setMaior18(e.target.checked)} className="mt-1.5 size-4 shrink-0 accent-[var(--color-brasa)]" />
-          <strong className="text-pergaminho">Tenho 18 anos ou mais.</strong>
-        </label>
-        <label className={caixa}>
-          <input type="checkbox" checked={termos} onChange={(e) => setTermos(e.target.checked)} className="mt-1.5 size-4 shrink-0 accent-[var(--color-brasa)]" />
-          <span>Aceito os princípios da Escola: respeito às tradições, nada de promessa de cura, e o que é íntimo continua meu (nascimento e conversas com o Oráculo só eu vejo).</span>
-        </label>
-        {portaAberta && !codigoInicial && (
-          <button type="button" onClick={() => setPasso("codigo")} className="text-base text-pergaminho/80 underline underline-offset-4 hover:text-ouro">
-            Tenho um código de convite
-          </button>
-        )}
+      <div className="font-leitura text-[1.3rem] leading-snug text-pergaminho">
+        <Selo marcado={maior18} aoMarcar={(v) => { setMaior18(v); if (v) setVisto((n) => Math.max(n, termos ? 2 : 1)); }}>Tenho 18 anos ou mais.</Selo>
+        <Desdobra aberto={calmo || visto >= 1}>
+          <div className="space-y-4 pt-7 text-center text-balance">
+            {PRINCIPIOS.map((p, i) => <p key={p} className="brota" style={vez(0.5 + i * 1.1)}>{p}</p>)}
+          </div>
+          <div className="pt-7">
+            <Selo marcado={termos} aoMarcar={(v) => { setTermos(v); if (v) setVisto(2); }} vez={0.5 + PRINCIPIOS.length * 1.1}>Aceito estes princípios.</Selo>
+          </div>
+        </Desdobra>
       </div>
     </Cartao>
+  );
+}
+
+const PRINCIPIOS = [
+  "Aqui toda tradição é respeitada.",
+  "Ninguém aqui promete cura.",
+  "O que é íntimo continua seu: o seu nascimento e as suas conversas com o Oráculo, só você vê.",
+];
+
+const vez = (s: number) => ({ "--vez": `${s}s` }) as CSSProperties;
+
+/** Uma promessa que se sela com o toque: o círculo se enche de ouro. */
+function Selo({ marcado, aoMarcar, vez: quando, children }: { marcado: boolean; aoMarcar: (v: boolean) => void; vez?: number; children: ReactNode }) {
+  return (
+    <label className={`${quando === undefined ? "" : "brota"} flex cursor-pointer items-center gap-4 py-1`} style={quando === undefined ? undefined : vez(quando)}>
+      <input type="checkbox" checked={marcado} onChange={(e) => aoMarcar(e.target.checked)} className="selo-caixa" />
+      <strong className="font-semibold">{children}</strong>
+    </label>
   );
 }

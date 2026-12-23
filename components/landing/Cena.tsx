@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { Halo } from "@/components/landing/Halo";
+import { Olhos } from "@/components/landing/Olhos";
 import { Poeira } from "@/components/mesa/Poeira";
 
 /** O palco: os olhos acendem no escuro, a luz revela Anúbis, e as camadas se afastam com o ponteiro. */
@@ -41,8 +42,7 @@ export function Cena() {
       <div className="cena-poeira" aria-hidden><Poeira intensidade={1.2} /></div>
       <div className="cena-anubis">
         <Image src="/arte/anubis-guardiao.webp" alt="Anúbis de frente, com o cajado aceso na mão" width={1122} height={1402} preload sizes="(min-width: 768px) 46rem, 115vw" className="cena-figura h-full w-full" />
-        <span aria-hidden className="cena-olho" style={{ left: "48.6%" }} />
-        <span aria-hidden className="cena-olho" style={{ left: "60.1%" }} />
+        <Olhos />
         <span aria-hidden className="cena-chama" />
       </div>
     </div>

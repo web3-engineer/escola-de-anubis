@@ -117,6 +117,34 @@ body::before {
 .palco[data-pronto="true"] .palco-aviso { animation: surgir 1.4s 3.8s ease-out forwards; }
 @keyframes palco-arte { from { opacity: 0; transform: scale(1.06); } 45% { opacity: .4; } to { opacity: 1; transform: none; } }
 @keyframes palco-letra { from { opacity: 0; filter: blur(7px); transform: translateY(6px); } to { opacity: 1; filter: none; transform: none; } }
+/* O termo que chega aos poucos (RitoConvite): cada trecho se abre, e cada linha brota na sua --vez. */
+.desdobra { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .9s var(--ease-rito), opacity .9s ease-out, visibility .9s; }
+.desdobra > div { min-height: 0; overflow: hidden; }
+.desdobra[data-aberto="true"] { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
+.desdobra[data-aberto="true"] > div { overflow: visible; }
+.brota { animation: brota 1.3s var(--vez, 0s) ease-out both; }
+.desdobra[data-aberto="false"] .brota { animation: none; opacity: 0; }
+@keyframes brota { from { opacity: 0; filter: blur(7px); translate: 0 8px; } to { opacity: 1; filter: none; translate: 0 0; } }
+/* O céu do nascimento (CeuDoNascimento): escuro nos dois temas. O cartão de baixo se dissolve e volta quando ele se despede. */
+.ceu-cena { background: #05020d; color: #f3e6ff; animation: surgir .9s ease-out both; transition: opacity 1.4s ease-in-out; }
+.ceu-cena[data-saindo="true"] { opacity: 0; animation: none; pointer-events: none; }
+.ceu-legenda::before { content: ""; position: absolute; inset: -4.5rem -1.5rem -9rem; z-index: -1; background: radial-gradient(closest-side, rgb(5 2 13 / .72), transparent); }
+.ceu-legenda > :first-child { color: #ffe0a3; }
+.ceu-legenda { opacity: 0; filter: blur(8px); translate: 0 10px; transition: opacity 1.8s ease-out, filter 1.8s ease-out, translate 1.8s var(--ease-rito); text-shadow: 0 0 24px rgb(150 80 255 / .8), 0 1px 10px rgb(5 2 13 / .9); }
+.ceu-legenda[data-parou="true"] { opacity: 1; filter: none; translate: 0 0; }
+.ceu-legenda > :last-child { color: #d9c3ff; }
+.ceu-pular { color: rgb(243 230 255 / .8); }
+.ceu-pular:hover { color: #ffe2aa; }
+.rito-cartao { transition: opacity .9s ease-out, scale .9s var(--ease-rito); }
+main[data-ceu] .rito-cartao { opacity: 0 !important; scale: .94; }
+
+/* O cartão que nasce no lugar do Olho de Hórus: o clarão dourado se recolhe na borda. */
+.cartao-nasce { animation: cartao-nasce 2.2s ease-out; }
+@keyframes cartao-nasce { from { border-color: #ffdf9a; box-shadow: 0 0 90px 12px rgb(255 200 95 / .6), 0 0 22px rgb(255 226 160 / .7); } }
+@media (prefers-reduced-motion: reduce) { .cartao-nasce { animation: none; } }
+.selo-caixa { appearance: none; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 1.5px solid var(--color-ouro); background: radial-gradient(circle, #fff3cf, #e7bd68 45%, #b98428) center / 0% 0% no-repeat; transition: background-size .5s var(--ease-rito), box-shadow .6s; cursor: pointer; }
+.selo-caixa:checked { background-size: 100% 100%; box-shadow: 0 0 0 4px rgb(231 189 104 / .18), 0 0 22px rgb(231 189 104 / .6); }
+@media (prefers-reduced-motion: reduce) { .desdobra, .selo-caixa { transition: none; } .brota { animation: none; } }
 .tela-apaga { animation: surgir .65s ease-in both; }
 .tela-acende { animation: surgir 1.5s ease-in reverse both; }
 .entrada-saudacao { animation: entrada-saudacao 3.1s .3s ease-in-out both; }
@@ -547,8 +575,41 @@ html[data-tema="claro"] .abertura-laje h1 { color: #5c400f; }
 .cena-anubis { left: 50%; top: calc(4.6rem + env(safe-area-inset-top)); height: calc(var(--figura) * 1.25); aspect-ratio: 1122 / 1402; margin-left: calc(var(--figura) * -.54); transform: translate3d(calc(var(--px) * 12px), calc(var(--py) * 7px), 0); }
 .cena-figura { filter: var(--peca-sombra); animation: anubis-revela 2.6s .5s ease-out both; -webkit-mask-image: linear-gradient(#000 74%, transparent 97%); mask-image: linear-gradient(#000 74%, transparent 97%); }
 @keyframes anubis-revela { from { filter: brightness(0); } 25% { filter: brightness(0); } to { filter: brightness(1); } }
-.cena-olho { position: absolute; top: 23.3%; width: 9%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: radial-gradient(circle, rgb(214 250 255 / .95), rgb(76 208 240 / .55) 18%, transparent 62%); mix-blend-mode: screen; animation: olho-acende 5.5s .15s ease-in-out infinite both; }
-@keyframes olho-acende { 0%, 100% { opacity: .45; scale: .8; } 14% { opacity: 1; scale: 1.35; } 55% { opacity: .9; scale: 1; } }
+/* Os olhos: a íris incandescente, o clarão em volta, o risco de luz e o banho azul no rosto. --f é a força. */
+.olhos { position: absolute; inset: 0; --f: 1; }
+.cena-olho { position: absolute; top: 23.2%; width: 14%; aspect-ratio: 1; translate: -50% -50%; mix-blend-mode: screen; animation: olho-acende 5.5s .15s ease-in-out infinite both; }
+.cena-olho > i, .olhos-banho { position: absolute; border-radius: 50%; }
+.olho-clarao { inset: 0; background: radial-gradient(circle, rgb(170 244 255 / .95), rgb(60 200 245 / .6) 16%, rgb(30 130 230 / .22) 38%, transparent 66%); }
+.olho-iris { left: 50%; top: 50%; width: 21%; aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(circle, #fff 28%, #a8f3ff 52%, rgb(70 215 255 / .5) 74%, transparent); filter: blur(.6px); }
+.olho-risco { left: 50%; top: 50%; width: 210%; height: 5.5%; translate: -50% -50%; background: radial-gradient(closest-side, #f2fdff, rgb(110 225 255 / .7) 30%, transparent); animation: olho-risca 5.5s .15s ease-in-out infinite both; }
+.olhos-banho { left: 54.4%; top: 23.6%; width: 44%; aspect-ratio: 1.25; translate: -50% -50%; background: radial-gradient(closest-side, rgb(80 205 255 / .5), rgb(50 130 240 / .18) 55%, transparent); mix-blend-mode: screen; animation: olho-acende 5.5s .15s ease-in-out infinite both; }
+@keyframes olho-acende { 0%, 100% { opacity: .55; scale: .82; } 14% { opacity: 1; scale: 1.3; } 55% { opacity: .95; scale: 1; } }
+@keyframes olho-risca { 0%, 100% { opacity: 0; scale: .2 1; } 14% { opacity: 1; scale: 1.15 1; } 45% { opacity: .35; scale: .7 1; } }
+
+/* A passagem (Despertar): --olhar é a duração, a mesma de DURACAO_OLHAR. Nada anda antes de a arte chegar. */
+.despertar { --olhar: 3.4s; --figura: min(118vw, 72svh); --px: 0; --py: 0; }
+.despertar :is(.despertar-noite, .despertar-figura, .cena-olho, .olhos-banho) { opacity: 0; animation: none; }
+/* Na passagem a íris ganha a forma do olho, com o canto de dentro mais baixo: sozinhos no escuro, ainda são os olhos dele. */
+.despertar .olho-iris { width: 34%; aspect-ratio: 2.3; border-radius: 62% 38% 62% 38% / 78% 42% 78% 42%; rotate: 13deg; }
+.despertar .cena-olho + .cena-olho .olho-iris { border-radius: 38% 62% 38% 62% / 42% 78% 42% 78%; rotate: -13deg; }
+.despertar .olho-clarao { scale: 1 .72; }
+.despertar-anubis { transform-origin: 54.4% 23.2%; }
+.despertar-figura { -webkit-mask-image: linear-gradient(#000 74%, transparent 97%); mask-image: linear-gradient(#000 74%, transparent 97%); }
+.despertar[data-pronto="true"] .despertar-noite { animation: surgir .9s ease-out both; }
+.despertar[data-pronto="true"] .despertar-anubis { animation: olhar-chega var(--olhar) cubic-bezier(.4, 0, .5, 1) both; }
+.despertar[data-pronto="true"] .despertar-figura { animation: olhar-figura var(--olhar) linear both; }
+.despertar[data-pronto="true"] .cena-olho { animation: olhar-olho var(--olhar) linear both; }
+.despertar[data-pronto="true"] .olho-risco { animation: olhar-risco var(--olhar) ease-in-out both; }
+.despertar[data-pronto="true"] .olhos-banho { animation: olhar-banho var(--olhar) linear both; }
+@keyframes olhar-chega { to { scale: 1.32; } }
+@keyframes olhar-figura { 0% { opacity: 0; } 9%, 44% { opacity: 1; filter: none; } 74%, 100% { opacity: 0; filter: brightness(.25); } }
+@keyframes olhar-olho { 0% { opacity: .5; scale: .9; } 18% { opacity: 1; scale: 1.25; } 30% { opacity: .85; scale: 1.1; } 50% { opacity: 1; scale: 2; } 76% { opacity: 1; scale: 1.8; } 100% { opacity: 0; scale: .5; } }
+@keyframes olhar-risco { 0% { opacity: 0; scale: .1 1; } 50% { opacity: 1; scale: 1.5 1; } 78% { opacity: .9; scale: 1.1 .8; } 100% { opacity: 0; scale: 0 .4; } }
+@keyframes olhar-banho { 0% { opacity: 0; } 50% { opacity: 1; scale: 1.25; } 80%, 100% { opacity: 0; scale: 1.5; } }
+/* No claro não há escuro que segure a luz: os olhos pintam por cima, em azul mais fundo. */
+html[data-tema="claro"] .despertar :is(.cena-olho, .olhos-banho) { mix-blend-mode: normal; }
+html[data-tema="claro"] .despertar .olho-clarao { background: radial-gradient(circle, rgb(120 226 250 / .95), rgb(40 176 226 / .55) 20%, rgb(40 140 220 / .2) 42%, transparent 66%); }
+
 .cena-chama { position: absolute; left: 12.4%; top: 19%; width: 46%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: radial-gradient(circle, rgb(206 140 255 / .7), rgb(150 80 255 / .28) 34%, transparent 66%); mix-blend-mode: screen; animation: chama-respira 4.2s ease-in-out infinite; }
 html[data-tema="claro"] .cena-chama { mix-blend-mode: normal; opacity: .5; z-index: -1; }
 @keyframes chama-respira { 0%, 100% { opacity: .55; scale: .88; } 50% { opacity: 1; scale: 1.08; } }
@@ -610,7 +671,7 @@ html[data-tema="claro"] .fala-minha { background: rgb(255 226 164 / .82); }
 .anel-porta[data-atual="true"] text { fill: var(--color-noite); }
 @media (prefers-reduced-motion: no-preference) { html:has(.landing) { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) {
-  .landing-ceu i, .abertura-laje, .cena-figura, .cena-olho, .cena-chama, .cena-raios, .halo :is(.halo-sol, .halo-portas, .halo-riscos, .halo-porta), .astrolabio-ceu, .lamparina-chama { animation: none; }
+  .landing-ceu i, .abertura-laje, .cena-figura, .cena-olho, .olho-risco, .olhos-banho, .cena-chama, .cena-raios, .halo :is(.halo-sol, .halo-portas, .halo-riscos, .halo-porta), .astrolabio-ceu, .lamparina-chama { animation: none; }
   .porta-tema, .landing :is(.landing-botao, .porta-comecar, .porta-entrar) { transition: none; }
   .anel-porta path, .anel-porta text { transition: none; }
 }

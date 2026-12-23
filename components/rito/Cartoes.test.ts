@@ -11,12 +11,15 @@ vi.mock("@/app/rito/acoes", () => ({
   salvarRespostas: (...a: unknown[]) => acoes.salvarRespostas(...a),
 }));
 const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn(), replace: vi.fn() }), unstable_rethrow: () => {} }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn(), replace: vi.fn() }), usePathname: () => "/rito/nascimento", unstable_rethrow: () => {} }));
+vi.mock("@/lib/ceu/cena", () => ({ iniciarCeu: () => () => {} }));
 
+import { fecharCeu } from "@/lib/ceu/palco";
 import { PERGUNTAS_PADRAO } from "@/lib/desperto/perguntas";
 import { roda } from "@/lib/rito/cena";
 import { alvoAtual, TOTAL } from "@/lib/rito/mandala";
 import { cruzarLimiar } from "@/lib/rito/limiar";
+import { PalcoCeu } from "./PalcoCeu";
 import { RitoConvite } from "./RitoConvite";
 import { RitoCredencial } from "./RitoCredencial";
 import { RitoNascimento } from "./RitoNascimento";
@@ -58,6 +61,44 @@ describe("convite", () => {
     expect(t.titulo()).toBe("Quem abriu a porta para você?");
     expect(t.alerta()).toBe("Esse convite expirou.");
     expect(t.el.querySelector<HTMLInputElement>("#codigo")!.value).toBe("ANUBIS-VELHO");
+  });
+});
+
+describe("o termo chega aos poucos", () => {
+  const fechado = (texto: RegExp) => [...t.el.querySelectorAll("[inert]")].some((e) => texto.test(e.textContent ?? ""));
+  const caixas = () => [...t.el.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+
+  it("primeiro a idade; depois os princípios; por fim a porta", async () => {
+    cruzarLimiar();
+    t = abrirTela(h(RitoConvite, { portaAberta: true, codigoInicial: "" }), { calmo: false });
+    expect(fechado(/Ninguém aqui promete cura/)).toBe(true);
+    expect(fechado(/Atravessar/)).toBe(true);
+    act(() => caixas()[0]!.click());
+    expect(fechado(/Ninguém aqui promete cura/)).toBe(false);
+    expect(fechado(/Atravessar/)).toBe(true);
+    act(() => caixas()[1]!.click());
+    expect(fechado(/Atravessar/)).toBe(false);
+    await t.tocar(/Atravessar/);
+    expect(Object.fromEntries(acoes.validarConvite.mock.calls[0]![1])).toEqual({ codigo: "", maior18: "on", termos: "on" });
+  });
+  it("o cartão já nasce com o título e a pergunta da idade, sem espera", () => {
+    cruzarLimiar();
+    t = abrirTela(h(RitoConvite, { portaAberta: true, codigoInicial: "" }), { calmo: false });
+    expect(t.el.querySelector(".cartao-nasce h1")?.textContent).toBe("Antes de atravessar");
+    expect(caixas()[0]!.closest(".brota")).toBeNull();
+  });
+  it("desmarcar não esconde o que já apareceu", () => {
+    cruzarLimiar();
+    t = abrirTela(h(RitoConvite, { portaAberta: true, codigoInicial: "" }), { calmo: false });
+    act(() => caixas()[0]!.click());
+    act(() => caixas()[0]!.click());
+    expect(fechado(/Ninguém aqui promete cura/)).toBe(false);
+  });
+  it("com menos movimento, tudo já está à vista; e com a porta aberta ninguém fala em código", () => {
+    cruzarLimiar();
+    t = abrirTela(h(RitoConvite, { portaAberta: true, codigoInicial: "" }));
+    expect(t.el.querySelector("[inert]")).toBeNull();
+    expect(t.el.textContent).not.toMatch(/código/i);
   });
 });
 
@@ -120,13 +161,13 @@ describe("nascimento", () => {
     t.escrever("#data", "1990-03-02");
     await t.tocar(/Continuar/);
     await t.tocar(/Não sei a hora/);
-    expect(t.titulo()).toBe("Sob o céu de qual cidade?");
+    expect(t.titulo()).toBe("Em que cidade você nasceu?");
     await t.tocar(/Continuar/);
     expect(Object.fromEntries(acoes.salvarNascimento.mock.calls[0]![1])).toEqual({ nome: "Iara", data: "1990-03-02", hora: "", semHora: "on", cidade: cidade.rotulo, lat: "-8.05", lon: "-34.9", fuso: "America/Recife" });
   });
   it("quem já disse o nome não o diz de novo: começa pelo dia, sem voltar, e o nome segue junto", async () => {
     t = abrirTela(h(RitoNascimento, { inicial: { nome: "Iara Luz", data: "1990-03-02", hora: "14:30", cidade } }));
-    expect(t.titulo()).toBe("Em que dia você chegou?");
+    expect(t.titulo()).toBe("Em que dia você nasceu?");
     expect(t.botao(/Voltar/)).toBeUndefined();
     for (let i = 0; i < 3; i++) await t.tocar(/Continuar/);
     expect((acoes.salvarNascimento.mock.calls[0]![1] as FormData).get("nome")).toBe("Iara Luz");
@@ -137,6 +178,38 @@ describe("nascimento", () => {
     await t.tocar(/Redesenhar meu Selo/);
     const f = acoes.salvarNascimento.mock.calls[0]![1] as FormData;
     expect([f.get("hora"), f.get("semHora")]).toEqual(["14:30", null]);
+  });
+
+  describe("com o céu em cena", () => {
+    const inicial = { nome: "Iara", data: "1990-03-02", hora: "14:30", cidade };
+    const ceu = () => document.querySelector(".ceu-cena");
+    const ateACidade = async (refazer: boolean) => {
+      t = abrirTela(h("main", null, h(RitoNascimento, { refazer, inicial }), h(PalcoCeu)), { calmo: false });
+      while (t.titulo() !== "Em que cidade você nasceu?") await t.tocar(/Continuar/);
+    };
+    afterEach(() => act(() => fecharCeu()));
+    it("a cidade abre o céu e já envia; o botão não fala em desenhar nada", async () => {
+      acoes.salvarNascimento.mockReturnValue(new Promise(() => {}));
+      await ateACidade(false);
+      await t.tocar(/Continuar/);
+      expect(ceu()!.textContent).toContain("O céu de Recife");
+      expect(t.el.textContent).not.toContain("Desenhando");
+      expect(acoes.salvarNascimento).toHaveBeenCalledTimes(1);
+    });
+    it("se o servidor recusa, o céu sai e o cartão volta com o motivo", async () => {
+      acoes.salvarNascimento.mockResolvedValue({ erro: "Confira a cidade." });
+      await ateACidade(false);
+      await t.tocar(/Continuar/);
+      expect(ceu()).toBeNull();
+      expect(t.alerta()).toBe("Confira a cidade.");
+    });
+    it("quem refaz os dados vê a cena inteira antes de sair do rito", async () => {
+      await ateACidade(true);
+      await t.tocar(/Redesenhar meu Selo/);
+      expect(acoes.salvarNascimento).not.toHaveBeenCalled();
+      await act(async () => ceu()!.querySelector("button")!.click());
+      expect(acoes.salvarNascimento).toHaveBeenCalledTimes(1);
+    });
   });
 });
 

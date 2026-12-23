@@ -13,7 +13,7 @@ function pintar() {
     longe = Math.max(longe, Math.hypot(x, y));
   };
   const c = { save() {}, restore() {}, translate() {}, rotate() {}, beginPath() {}, moveTo: ver, lineTo: ver, stroke: () => grupos++, arc: (x: number, y: number, r: number, de: number, ate: number) => { for (let i = 0; i <= 8; i++) ver(x + r * Math.cos(de + ((ate - de) * i) / 8), y + r * Math.sin(de + ((ate - de) * i) / 8)); } };
-  desenharMandala(c as unknown as CanvasRenderingContext2D, 0, 0, 1, 0, { ouro: "", claro: "", apagado: "" });
+  desenharMandala(c as unknown as CanvasRenderingContext2D, 0, 0, 1, 0, { ouro: "", claro: "", apagado: "", luz: "", brasa: "" });
   return { grupos, longe };
 }
 beforeEach(zerar);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/marca/Logo";
+import { LinkComecar } from "@/components/portal/LinkComecar";
 
 const ANCORAS = [
   { href: "#caminho", nome: "O caminho" },
@@ -22,7 +23,7 @@ export function Topo() {
         </nav>
         <div className="ml-auto hidden items-center gap-4 md:flex lg:ml-0">
           <Link href="/rito/entrar" className="py-2 text-[1rem] text-pergaminho/90 hover:text-ouro">Entrar</Link>
-          <Link href="/rito/convite" className="landing-botao rounded-full px-5 py-2 font-titulo text-[0.92rem] tracking-[0.06em] whitespace-nowrap">Começar</Link>
+          <LinkComecar className="landing-botao rounded-full px-5 py-2 font-titulo text-[0.92rem] tracking-[0.06em] whitespace-nowrap">Começar</LinkComecar>
         </div>
       </div>
     </header>

@@ -10,6 +10,21 @@ it("a abertura começa vazia, enche a tela e termina igual à roda dos cartões,
   expect(fim.alfa).toBeCloseTo(repouso(375, 812).alfa);
   expect(fim.escala).toBeCloseTo(repouso(375, 812).escala);
 });
+it("no fim da abertura o Olho de Hórus brilha, se desfaz por inteiro e só então o cartão entra", () => {
+  const olho = (t: number) => quadroDaAbertura(t, 375, 812).olho;
+  expect(olho(3.6)).toMatchObject({ alfa: 1, brilho: 0, desfeito: 0 });
+  expect(olho(5)).toMatchObject({ desfeito: 0 });
+  expect(olho(5).brilho).toBeGreaterThan(0.9);
+  expect(olho(5.9).desfeito).toBeGreaterThan(0.2);
+  expect(olho(5.9).desfeito).toBeLessThan(0.9);
+  expect(quadroDaAbertura(DURACAO_ABERTURA - 0.05, 375, 812)).toMatchObject({ fim: false, olho: { desfeito: 1 } });
+});
+it("na entrada curta o Olho não se desfaz: apaga junto com a roda", () => {
+  for (const t of [1, 2.4, 3, DURACAO_ENTRADA]) {
+    const q = quadroDaEntrada(t, 375, 812);
+    expect(q.olho).toEqual({ alfa: q.alfa, brilho: 0, desfeito: 0 });
+  }
+});
 it("a entrada de quem já é da casa é mais curta, mostra a roda inteira e termina no escuro", () => {
   expect(DURACAO_ENTRADA).toBeLessThan(DURACAO_ABERTURA);
   expect(quadroDaEntrada(2.4, 375, 812)).toMatchObject({ traco: 1, alfa: 1, fim: false });

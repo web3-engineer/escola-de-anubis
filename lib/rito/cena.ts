@@ -1,5 +1,6 @@
 import { GLIFO_SIGNO } from "@/lib/astro/nomes";
-import { GLIFOS, OLHO_DE_HORUS } from "./glifos";
+import { GLIFOS } from "./glifos";
+import { desenharOlho, type Olho } from "./olho";
 
 /** Pontas da estrela da roda. Cada passo do rito acende a sua parte; as sete acesas fecham o Selo. */
 export const PONTAS = 7;
@@ -25,39 +26,47 @@ export const RAIO = 0.4;
 export const repouso = (w: number, h: number) => ({ alfa: 0.3, escala: Math.max(1.45, (0.36 * h) / (RAIO * Math.min(w, h))) });
 /** Velocidade da roda em repouso (radianos por segundo). */
 export const GIRO_REPOUSO = 0.05;
-export const DURACAO_ABERTURA = 6.2;
+export const DURACAO_ABERTURA = 6.9;
 
 const limitar = (v: number) => Math.max(0, Math.min(1, v));
 const suave = (v: number) => v * v * (3 - 2 * v);
 
-/** A abertura no tempo (segundos): a chuva cai, a roda se desenha e recua para trás do primeiro cartão. */
-export function quadroDaAbertura(s: number, w: number, h: number) {
+/** A chuva cai, a roda se desenha e, em `recua`, vai para trás do primeiro cartão. `seca`: quando a chuva começa a parar. */
+function quadroDaRoda(s: number, w: number, h: number, seca: number, recua: number) {
   const final = repouso(w, h);
-  const recuo = suave(limitar((s - 4.6) / 1.5));
+  const recuo = suave(limitar((s - recua) / 1.5));
   return {
-    chuva: s < 4.4 ? limitar(s / 0.8) : 1 - limitar((s - 4.4) / 1.2),
+    chuva: s < seca ? limitar(s / 0.8) : 1 - limitar((s - seca) / 1.2),
     traco: suave(limitar((s - 0.3) / 3.6)),
     alfa: 1 - recuo * (1 - final.alfa),
     escala: 1 + recuo * (final.escala - 1),
     giro: GIRO_REPOUSO + (1 - recuo) * 0.3,
-    fim: s >= DURACAO_ABERTURA,
   };
+}
+
+/** A abertura no tempo (segundos): com a roda pronta, o Olho de Hórus brilha e se desfaz; no lugar dele entra o cartão. */
+export function quadroDaAbertura(s: number, w: number, h: number) {
+  const olho: Olho = { alfa: 1, brilho: suave(limitar((s - 3.8) / 1.1)), desfeito: limitar((s - 5.1) / 1.7) };
+  return { ...quadroDaRoda(s, w, h, 4.1, 5.3), olho, fim: s >= DURACAO_ABERTURA };
 }
 
 /** A entrada de quem já é da casa: a mesma cena, mais curta, que termina no escuro de onde a página de dentro se acende. */
 export const DURACAO_ENTRADA = 3.6;
 export function quadroDaEntrada(s: number, w: number, h: number) {
-  const q = quadroDaAbertura((s * DURACAO_ABERTURA) / DURACAO_ENTRADA, w, h);
-  return { ...q, alfa: q.alfa * (1 - suave(limitar((s - DURACAO_ENTRADA + 0.9) / 0.8))) };
+  const q = quadroDaRoda((s * 6.2) / DURACAO_ENTRADA, w, h, 4.4, 4.6);
+  const alfa = q.alfa * (1 - suave(limitar((s - DURACAO_ENTRADA + 0.9) / 0.8)));
+  const olho: Olho = { alfa, brilho: 0, desfeito: 0 };
+  return { ...q, alfa, olho, fim: s >= DURACAO_ENTRADA };
 }
 
-export type Cores = { ouro: string; claro: string; apagado: string };
+/** `luz` e `brasa` são o clarão e o miolo do Olho aceso. */
+export type Cores = { ouro: string; claro: string; apagado: string; luz: string; brasa: string };
 /** As cores do tema atual (claro ou escuro), lidas do CSS. */
 export function lerCores(): Cores {
   const css = getComputedStyle(document.documentElement);
   const v = (n: string, padrao: string) => css.getPropertyValue(n).trim() || padrao;
   const claro = document.documentElement.dataset.tema === "claro";
-  return { ouro: v("--color-ouro", "#dfc181"), claro: claro ? "#4a3510" : "#fbeecb", apagado: v("--color-bronze", "#b2a48c") };
+  return { ouro: v("--color-ouro", "#dfc181"), claro: claro ? "#4a3510" : "#fbeecb", apagado: v("--color-bronze", "#b2a48c"), luz: claro ? "#e9a92c" : "#ffcf6b", brasa: claro ? "#d08a12" : "#fff6dc" };
 }
 
 /** Ajusta o canvas ao tamanho da tela com nitidez, sem passar de 2× (celular). */
@@ -73,10 +82,9 @@ export function ajustar(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D
 
 const VOLTA = Math.PI * 2;
 const SIGNOS = Object.values(GLIFO_SIGNO);
-let olho: Path2D | undefined;
 
-/** Desenha a roda inteira ou até `traco` (0 a 1). */
-export function desenharRoda(c: CanvasRenderingContext2D, w: number, h: number, cores: Cores, o: { traco: number; alfa: number; escala: number }) {
+/** Desenha a roda inteira ou até `traco` (0 a 1). O Olho no centro só aparece na abertura: atrás dos cartões ele já se desfez. */
+export function desenharRoda(c: CanvasRenderingContext2D, w: number, h: number, cores: Cores, o: { traco: number; alfa: number; escala: number; olho?: Olho }) {
   c.clearRect(0, 0, w, h);
   if (o.alfa <= 0 || o.traco <= 0) return;
   const R = Math.min(w, h) * RAIO;
@@ -143,13 +151,13 @@ export function desenharRoda(c: CanvasRenderingContext2D, w: number, h: number, 
   }
   c.restore();
 
-  olho ??= new Path2D(OLHO_DE_HORUS);
-  c.globalAlpha = alfa * limitar(o.traco * 2 - 0.4);
-  c.fillStyle = cores.ouro;
-  const k = (R * 0.46) / 100;
-  c.scale(k, k);
-  c.fill(olho);
   c.restore();
+  if (o.olho) {
+    c.save();
+    c.translate(w / 2, h / 2);
+    desenharOlho(c, (R * 0.46) / 100, cores, { ...o.olho, alfa: o.olho.alfa * limitar(o.traco * 2 - 0.4) });
+    c.restore();
+  }
 }
 
 /** Chuva de hieróglifos: em cada coluna caem gotas de ponta clara, que deixam um rastro dourado que se apaga. */
