@@ -60,7 +60,8 @@ services:
     init: true
     restart: unless-stopped
     read_only: true
-    tmpfs: [/tmp]
+    # Toth e Ísis carregam da pasta temporária a biblioteca de pronúncia: ela precisa aceitar execução.
+    tmpfs: ["/tmp:exec,size=128m"]
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
