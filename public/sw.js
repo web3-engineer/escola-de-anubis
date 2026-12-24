@@ -5,7 +5,7 @@
  * - Interruptor: se /sw-desligar responder 200, o SW limpa os caches e se desregistra.
  * - Push: mostra o aviso do ritual (título e texto genéricos, sem dado pessoal) e, ao tocar, abre /ritual.
  */
-const VERSAO = "anubis-v9";
+const VERSAO = "anubis-v10";
 const CASCA = ["/offline", "/manifest.webmanifest", "/icones/icone-192.png", "/icones/icone-512.png", "/arte/julgamento.webp"];
 const GUARDAR = [/^\/selo$/, /^\/biblioteca(\/.*)?$/, /^\/templo$/, /^\/ritual(\/codice)?$/];
 const NUNCA = [/^\/api\//, /^\/auth\//, /^\/rito/, /^\/admin/];
@@ -68,7 +68,8 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       (async () => {
         try {
-          const res = await fetch(req);
+          // Uma falha de sinal costuma durar um instante: tenta de novo antes de dizer que não há conexão.
+          const res = await fetch(req).catch(() => new Promise((r) => setTimeout(r, 800)).then(() => fetch(req)));
           if (res.ok && !res.redirected && GUARDAR.some((r) => r.test(url.pathname))) (await caches.open(VERSAO)).put(req, res.clone());
           return res;
         } catch {

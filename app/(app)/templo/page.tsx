@@ -46,10 +46,9 @@ export default async function Templo() {
   const s = await exigirMembro();
   const agora = new Date();
   const atual = normalizarCapitulo(s.perfil.capitulo);
-  const anubis = await contaAnubis(s);
   const [{ data: chart }, { data: posts }, tiragem, feitas, ts, estudos, novos, passo, cuidados] = await Promise.all([
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>(),
-    anubis ? s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").eq("autor", anubis).order("criado_em", { ascending: false }).limit(3) : { data: [] },
+    contaAnubis(s).then(async (anubis) => (anubis ? await s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").eq("autor", anubis).order("criado_em", { ascending: false }).limit(3) : { data: [] })),
     ultimaTiragem(s.supabase),
     provasMarcadas(s.supabase, s.user.id, atual),
     travessias(s.supabase, s.user.id),

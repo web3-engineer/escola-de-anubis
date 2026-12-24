@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { exigirMembro } from "@/lib/sessao";
 import { assinarFotos, comAvatar } from "./fotos";
 import { prontaParaTela, type LinhaMidia } from "@/lib/midia/consultas";
@@ -71,10 +72,10 @@ export async function contaAnubis(s: Sessao): Promise<string | null> {
 }
 
 /** Quem fala no feed principal: Anúbis e A Testemunha. */
-export async function vozesDoFeed(s: Sessao): Promise<string[]> {
+export const vozesDoFeed = cache(async (s: Sessao): Promise<string[]> => {
   const { data } = await s.supabase.rpc("vozes_do_feed");
   return (data as string[] | null) ?? [];
-}
+});
 
 /** Uma leva do feed, da mais nova à mais antiga; `antes` é a data da última que a pessoa já tem na tela. */
 export async function carregarFeed(s: Sessao, opts: FiltroFeed & { antes?: string }): Promise<PostVisto[]> {

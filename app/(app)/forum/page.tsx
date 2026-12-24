@@ -25,10 +25,10 @@ export default async function Forum({ searchParams }: PageProps<"/forum">) {
   // Avisos antigos apontam os vídeos para cá; hoje eles moram nas Aulas.
   if (typeof params.video === "string") redirect(`/forum/aulas?video=${encodeURIComponent(params.video)}#videos`);
   const seguindo = params.aba === "seguindo";
-  const vozes = await vozesDoFeed(s);
   const souAnubis = s.perfil.voz;
   const filtro: FiltroFeed = { espaco: "forum", aba: seguindo ? "seguindo" : "casa" };
-  const [posts, eu, pessoas, { count: novas }, videos, lives, stories] = await Promise.all([
+  const [vozes, posts, eu, pessoas, { count: novas }, videos, lives, stories] = await Promise.all([
+    vozesDoFeed(s),
     carregarFeed(s, filtro),
     meuAutor(s),
     pessoasDaTribo(s, undefined, 14),

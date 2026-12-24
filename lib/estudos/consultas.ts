@@ -10,7 +10,7 @@ export type Modulo = { id: string; titulo: string; descricao: string; conteudo: 
 /** O feed público é atualizado no máximo a cada cinco minutos; falhas não derrubam o fórum. */
 export async function videosCanal(): Promise<Video[]> {
   try {
-    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CANAL_ID}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(6000) });
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CANAL_ID}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(2500) });
     if (!res.ok) throw new Error(`YouTube ${res.status}`);
     return lerFeed(await res.text());
   } catch { return []; }

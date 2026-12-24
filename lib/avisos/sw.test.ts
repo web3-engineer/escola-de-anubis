@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
  * Executa public/sw.js num sandbox com um `self` falso e dispara os eventos de push e de clique.
  * O service worker é escrito à mão (sem build), então esta é a forma de testá-lo.
  */
-function carregarSW(opcoes: { janelas?: { url: string; focada?: string[] }[] } = {}) {
+function carregarSW(opcoes: { janelas?: { url: string; focada?: string[] }[]; fetch?: (r: unknown) => Promise<unknown>; guardado?: Record<string, unknown> } = {}) {
   const ouvintes: Record<string, (e: unknown) => void> = {};
   const mostradas: { titulo: string; opcoes: Record<string, unknown> }[] = [];
   const abertas: string[] = [];
@@ -25,7 +25,7 @@ function carregarSW(opcoes: { janelas?: { url: string; focada?: string[] }[] } =
     skipWaiting: async () => {},
     addEventListener: (tipo: string, fn: (e: unknown) => void) => void (ouvintes[tipo] = fn),
   };
-  const sandbox = { self, caches: { open: async () => ({ addAll: async () => {} }), keys: async () => [], delete: async () => true, match: async () => undefined }, fetch: async () => ({ ok: false }), URL, Response, console };
+  const sandbox = { self, caches: { open: async () => ({ addAll: async () => {} }), keys: async () => [], delete: async () => true, match: async (r: unknown) => opcoes.guardado?.[r as string] }, fetch: opcoes.fetch ?? (async () => ({ ok: false })), setTimeout: (f: () => void) => setTimeout(f, 0), URL, Response, console };
   vm.runInNewContext(fs.readFileSync(path.join(process.cwd(), "public", "sw.js"), "utf8"), sandbox);
 
   const disparar = async (tipo: string, evento: Record<string, unknown>) => {
@@ -98,5 +98,30 @@ describe("service worker: clique na notificação", () => {
     await sw.disparar("notificationclick", clique("https://atacante.com/"));
     expect(sw.focadas).toEqual([]);
     expect(sw.abertas).toEqual(["https://escola.exemplo/ritual"]);
+  });
+});
+
+describe("service worker: abrir uma página", () => {
+  const abrir = async (falhas: number) => {
+    let vezes = 0;
+    const sw = carregarSW({
+      guardado: { "/offline": "tela sem conexão" },
+      fetch: async (r) => {
+        if (typeof r === "string") return { ok: false };
+        if (++vezes <= falhas) throw new TypeError("sem sinal");
+        return { ok: true, redirected: false };
+      },
+    });
+    let resposta: Promise<unknown> | undefined;
+    sw.ouvintes.fetch!({ request: { method: "GET", mode: "navigate", url: "https://escola.exemplo/forum" }, respondWith: (p: Promise<unknown>) => (resposta = p), waitUntil: () => {} });
+    return { resposta: await resposta, vezes };
+  };
+
+  it("o sinal falha uma vez: tenta de novo e abre a página", async () => {
+    expect(await abrir(1)).toEqual({ resposta: { ok: true, redirected: false }, vezes: 2 });
+  });
+
+  it("sem sinal de verdade: a tela sem conexão, depois de duas tentativas", async () => {
+    expect(await abrir(9)).toEqual({ resposta: "tela sem conexão", vezes: 2 });
   });
 });

@@ -15,10 +15,13 @@ import { abaAfiliadosVisivel } from "@/lib/afiliados/estado";
 import { VerAvisos } from "@/components/avisos/VerAvisos";
 import { lerPendencias } from "@/lib/avisos/consultas";
 import { exigirMembro } from "@/lib/sessao";
+import { criarClienteServidor } from "@/lib/supabase/servidor";
 
 export default async function LayoutMembro({ children }: LayoutProps<"/">) {
-  const s = await exigirMembro();
-  const [pendencias, afiliados] = await Promise.all([lerPendencias(s.supabase), abaAfiliadosVisivel(s.supabase, s.perfil.papel)]);
+  // Tudo numa espera só: a página só começa a ser montada quando a moldura termina.
+  const sb = await criarClienteServidor();
+  const [s, pendencias, abaAberta] = await Promise.all([exigirMembro(), lerPendencias(sb), abaAfiliadosVisivel(sb, "membro")]);
+  const afiliados = abaAberta || s.perfil.papel === "admin";
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
   return (
     <CadernoProvider dono={s.user.id}>

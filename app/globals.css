@@ -517,6 +517,14 @@ html[data-tema="claro"] .oraculo-topo::before { background: color-mix(in srgb, v
   .oraculo-troca-atual { min-height: calc(100dvh - 14rem); }
 }
 
+/* A página que está chegando (components/transicao/Abrindo.tsx): o olho responde ao toque na hora. */
+.abrindo { min-height: 52dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; font-family: var(--font-leitura); font-style: italic; font-size: 1.15rem; color: var(--color-cinza); animation: abrindo-surge .3s ease-out both; }
+.abrindo .oraculo-simbolo { width: 7.5rem; }
+.abrindo .oraculo-olho { animation: oraculo-abrir 2.2s ease-in-out infinite; }
+html[data-tema="claro"] .abrindo .oraculo-olho { stroke: #7a5518; }
+html[data-tema="claro"] .abrindo .oraculo-simbolo { filter: none; }
+@keyframes abrindo-surge { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .abrindo, .abrindo .oraculo-olho { animation: none; } }
 /* A espera é uma cena: o portal no lugar da resposta e, embaixo, o que ele está fazendo agora. */
 .oraculo-fazendo { margin-top: 1.75rem; text-align: center; font-family: var(--font-leitura); }
 .oraculo-fazendo[data-falando="true"] { margin-top: .9rem; }
