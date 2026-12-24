@@ -4,7 +4,7 @@ import type { Cores } from "./cena";
  * A mandala do rito: cada campo preenchido desenha a sua camada em volta da roda. Letra a letra nos campos escritos,
  * de uma vez (em varredura) no dia e na hora. Apagar desfaz; seguir para o próximo cartão fecha a camada.
  */
-export const CAMADAS = ["principios", "nome", "senha", "data", "cidade", "hora", "perguntas"] as const;
+export const CAMADAS = ["principios", "nome", "senha", "data", "cidade", "hora", "selo"] as const;
 export type Camada = (typeof CAMADAS)[number];
 
 /** Linha de (x1,y1) a (x2,y2) ou arco de centro (x,y); medidas em raios da roda. */
@@ -73,8 +73,8 @@ const DESENHO: Record<Camada, Batida[]> = {
     ...emCruz(24, (i) => arco(0, 0, 1.35, TOPO + i * VINTE_E_QUATRO, TOPO + (i + 1) * VINTE_E_QUATRO)),
     ...emCruz(12, (i) => arco(...ponto(1.35, TOPO + (i + 0.5) * DOZE), 0.022, 0, VOLTA)),
   ],
-  // As respostas: o grande lótus que liga o centro ao horizonte.
-  perguntas: LADOS.flatMap((l) => emCruz(12, (i) => petala(TOPO + (i + 0.5) * DOZE, 0.5, 1.35, DOZE / 2, l))),
+  // O Selo: o grande lótus que liga o centro ao horizonte.
+  selo: LADOS.flatMap((l) => emCruz(12, (i) => petala(TOPO + (i + 0.5) * DOZE, 0.5, 1.35, DOZE / 2, l))),
 };
 
 const batidas = CAMADAS.flatMap((c) => DESENHO[c].map((tracos) => ({ camada: c, tracos, p: 0, calor: 0 })));

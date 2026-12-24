@@ -14,7 +14,7 @@ export default async function PerfilAfiliado() {
   if (!afiliado) redirect("/perfil");
   return (
     <div className="space-y-6">
-      <Link href="/perfil" className="text-sm text-cinza hover:text-pergaminho">← Perfil e privacidade</Link>
+      <Link href="/perfil" className="text-sm text-cinza hover:text-pergaminho">← Meu perfil</Link>
       <header>
         <h1 className="text-[1.6rem] font-semibold text-pergaminho">Dados de afiliado</h1>
         <p className="mt-1 text-[1rem] text-pergaminho/80">Nome completo, CPF e chave Pix usados nos pagamentos das comissões.</p>

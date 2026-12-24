@@ -4,7 +4,6 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { calcularMapa } from "@/lib/astro/mapa";
 import { capitulo } from "@/lib/desperto/capitulos";
 import { roteiroDoSelo } from "@/lib/ceu/roteiroDoSelo";
-import { pedirRevelacao } from "@/lib/rito/revelar";
 import { montarRevelacoes } from "@/lib/rito/revelacoes";
 import { abrirTela } from "@/test/tela";
 
@@ -33,7 +32,7 @@ it("nada do mapa aparece antes da hora: um momento por toque e, no fim, o Selo i
   t = abrirTela(h(Revelacao, { nome: "Centelha", mapa, revelacoes, viagem, proximo: { href: "/rito/frase", rotulo: "Guardar a minha chave" } }));
   for (const r of revelacoes) expect(t.el.textContent).not.toContain(r.valor);
   let antes = acesos();
-  await t.tocar(/^Revelar$/);
+  await t.tocar(/^Revelar meu Selo$/);
   for (const [i, r] of revelacoes.entries()) {
     expect(t.titulo()).toBe(r.valor);
     expect(acesos()).toBeGreaterThanOrEqual(antes);
@@ -60,7 +59,7 @@ const abrir = async () => {
 it("a pessoa confirma e a viagem mostra uma parte por vez: nada se diz antes de a câmera chegar, e só o toque leva à seguinte", async () => {
   await abrir();
   expect(cena()).toBeNull();
-  await t.tocar(/^Revelar$/);
+  await t.tocar(/^Revelar meu Selo$/);
   await act(async () => vi.dynamicImportSettled());
   vi.useFakeTimers();
   for (const [i, r] of revelacoes.entries()) {
@@ -79,9 +78,9 @@ it("a pessoa confirma e a viagem mostra uma parte por vez: nada se diz antes de 
   expect(voo.parar).toHaveBeenCalled();
   expect(inteiro()).toBe("1");
 });
-it("quem acabou de confirmar nas perguntas entra direto na viagem, que não se pula", async () => {
-  pedirRevelacao();
+it("a viagem não se pula", async () => {
   await abrir();
+  await t.tocar(/^Revelar meu Selo$/);
   expect(cena()).not.toBeNull();
   await act(async () => vi.dynamicImportSettled());
   act(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));

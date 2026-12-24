@@ -1,4 +1,5 @@
 import { CORPOS, type Mapa, type Signo } from "@/lib/astro/tipos";
+import { luaAoSol } from "@/lib/desperto/porta";
 
 /** Uma parada da viagem pelo Selo (ver viagem.ts). */
 export type Parada = { tipo: "sol" | "lua" | "asc" | "nodo"; signos: Signo[] } | { tipo: "raio" | "capitulo"; n: number };
@@ -21,6 +22,6 @@ export function roteiroDoSelo(mapa: Mapa, revelacoes: { chave: string; signos?: 
       return { tipo: r.chave as "sol", signos: r.signos ?? [] };
     }),
     marcas: marcasDoMapa(mapa),
-    luaAoSol: (mapa.corpos.lua.lon - mapa.corpos.sol.lon + 360) % 360,
+    luaAoSol: luaAoSol(mapa),
   };
 }

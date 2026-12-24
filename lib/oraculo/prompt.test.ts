@@ -131,6 +131,26 @@ describe("a persona de Anúbis", () => {
     expect(s).not.toMatch(/fictíci/i);
   });
 
+  it("responde do espírito, e a ciência só entra quando pedida", () => {
+    const s = sistemaFixo();
+    expect(s).toContain("O espírito vem primeiro");
+    expect(s).toContain("A ciência fica em segundo plano");
+    expect(s.indexOf("O espírito vem primeiro")).toBeLessThan(s.indexOf("A ciência fica em segundo plano"));
+    expect(s).toMatch(/buscar_estudos só entra quando a pessoa pede ciência ou prova/);
+    expect(s).toMatch(/Não prometo cura, milagre nem resultado/);
+  });
+
+  it("fala das plantas sagradas pelo sentido, sem incentivar, sem receita e com cuidado quando é a vida da pessoa", () => {
+    const s = sistemaFixo();
+    expect(s).toContain("## As plantas e os cogumelos sagrados");
+    expect(s).toContain("Nunca incentivo o uso, nem por insinuação");
+    expect(s).toContain("Nunca ensino a preparar, cultivar, identificar, extrair, dosar, obter ou combinar");
+    expect(s).toContain("Não digo que cura doença, que substitui tratamento nem que é seguro");
+    expect(s).toMatch(/lítio/);
+    expect(s).toContain("SAMU, 192");
+    expect(s).not.toMatch(/Anvisa|Portaria/);
+  });
+
   it("não condena nem nomeia a referência de ensino", () => {
     const s = PERSONA_ANUBIS;
     expect(s).not.toMatch(/Jesus|Cristo/);

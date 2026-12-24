@@ -8,13 +8,10 @@ import { z } from "zod";
 import { calcularMapa } from "@/lib/astro/mapa";
 import { signoDe } from "@/lib/astro/signos";
 import type { Mapa } from "@/lib/astro/tipos";
-import { assinaturaDasPerguntas } from "@/lib/desperto/perguntas";
-import { lerPerguntas } from "@/lib/desperto/perguntas.servidor";
-import { pontuarCapitulo } from "@/lib/desperto/pontuar";
+import { portaDoCeu } from "@/lib/desperto/porta";
 import { conferirCodinome, conferirSenha, emailInterno, NOME_MAX, normalizarCodinome } from "@/lib/rito/credencial";
 import { aposLogin } from "@/lib/rito/aposLogin";
 import { AVISO_FRASE } from "@/lib/rito/fraseInicial.servidor";
-import { destinoPorEtapa } from "@/lib/rito/destino";
 import { portaAberta, SEM_CONVITE } from "@/lib/rito/porta";
 import { obterSessao } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
@@ -153,6 +150,7 @@ const esquemaNascimento = z.object({
 /** Dados que a página guarda em `charts.dados`: o mapa mais o signo do ascendente, para o perfil público. */
 export type DadosMapa = Mapa & { ascSigno: string | null };
 
+/** A última etapa do rito: o céu do nascimento, sozinho, dá o Selo e a porta por onde a pessoa entra no Caminho. */
 export async function salvarNascimento(_: EstadoForm, form: FormData): Promise<EstadoForm> {
   const s = await obterSessao();
   if (!s) redirect("/");
@@ -192,35 +190,15 @@ export async function salvarNascimento(_: EstadoForm, form: FormData): Promise<E
   const c = await supabase.from("charts").upsert({ user_id: user.id, dados, versao: 1, calculado_em: new Date().toISOString() });
   if (b.error || c.error) return falha("Não consegui guardar o seu nascimento. Tente de novo.", "cidade");
 
-  const proxima = perfil.rito_etapa === "nascimento" ? "perguntas" : perfil.rito_etapa;
-  await supabase.from("profiles").update({ nome_exibicao: d.nome, rito_etapa: proxima }).eq("id", user.id);
-
-  redirect(perfil.rito_etapa === "completo" ? "/selo" : "/rito/perguntas");
-}
-
-/**
- * Última etapa do rito: as respostas dão o capítulo. `assinatura` é a das perguntas que a pessoa viu; se o admin as mudou
- * nesse meio-tempo, `mudaram` pede que responda às novas (respostas antigas dariam um capítulo sem sentido).
- */
-export async function salvarRespostas(respostas: number[], assinatura: string): Promise<EstadoForm & { mudaram?: boolean }> {
-  const s = await obterSessao();
-  if (!s) redirect("/");
-  if (s.perfil.rito_etapa !== "perguntas") redirect(destinoPorEtapa(s.perfil.rito_etapa));
-  const perguntas = await lerPerguntas();
-  if (assinatura !== assinaturaDasPerguntas(perguntas)) return { mudaram: true, erro: "As perguntas mudaram agora há pouco. Responda às novas." };
-  if (!Array.isArray(respostas) || respostas.length !== perguntas.length || respostas.some((r, i) => !Number.isInteger(r) || !perguntas[i]!.opcoes[r])) {
-    return { erro: "Responda a todas as perguntas." };
-  }
-  const { data: chart } = await s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>();
-  if (!chart) redirect("/rito/nascimento");
-
-  const capitulo = pontuarCapitulo(respostas, chart.dados, perguntas);
-  const { error } = await s.supabase
+  // Quem corrige os dados continua na porta em que está: ela já andou desde o rito.
+  const membro = perfil.rito_etapa === "completo";
+  const p = await supabase
     .from("profiles")
-    .update({ capitulo, respostas_desperto: respostas, rito_etapa: "completo" })
-    .eq("id", s.user.id);
-  if (error) return { erro: "Não consegui guardar as respostas. Tente de novo." };
-  await lembrarDaFrase(s.user.id, s.perfil.codinome);
+    .update({ nome_exibicao: d.nome, ...(membro ? {} : { capitulo: portaDoCeu(mapa), rito_etapa: "completo" }) })
+    .eq("id", user.id);
+  if (p.error) return falha("Não consegui guardar o seu nascimento. Tente de novo.", "cidade");
+  if (membro) redirect("/selo");
+  await lembrarDaFrase(user.id, perfil.codinome);
   redirect("/rito/selo");
 }
 

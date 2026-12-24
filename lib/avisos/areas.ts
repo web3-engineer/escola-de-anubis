@@ -2,6 +2,11 @@
 export type Area = "/ritual" | "/balanca" | "/caminho" | "/forum" | "/mensagens" | "/loja" | "/biblioteca" | "/afiliados" | "/convites" | "/perfil" | "/igreja";
 const AREAS: readonly Area[] = ["/ritual", "/balanca", "/caminho", "/forum", "/mensagens", "/loja", "/biblioteca", "/afiliados", "/convites", "/perfil", "/igreja"];
 
+/** O que é da pessoa mora no perfil dela: estas páginas não têm item próprio na barra nem no menu ☰. */
+export const DO_PERFIL = ["/selo", "/caminho", "/balanca"];
+/** Destas, as que recebem avisos: a novidade acende o item do perfil. */
+export const DO_PERFIL_COM_AVISO: Area[] = ["/caminho", "/balanca"];
+
 /** Tudo o que a pessoa ainda não viu: o total do sino, quanto há em cada área e as páginas que apagam um aviso ao abrir. */
 export type Pendencias = { total: number; areas: Partial<Record<Area, number>>; paginas: string[] };
 export const SEM_PENDENCIAS: Pendencias = { total: 0, areas: {}, paginas: [] };

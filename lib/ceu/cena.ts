@@ -3,11 +3,12 @@ import { criarFundo } from "./gl";
 import { ceuDe, estrelas, type Momento } from "./momento";
 import { aplicar, camera, escolherOlhar, meiaAltura, multiplicar } from "./projecao";
 import { PARADA, quadroDoCeu } from "./roteiro";
+import { entre, sonsDoNascimento, type Soar } from "./sons";
 
-type Opcoes = { fundo: HTMLCanvasElement; tracos: HTMLCanvasElement; momento: Momento; fonte: string; /** Mais que 1 apressa a cena. */ ritmo?: number; /** Segundos até ela começar. */ atraso?: number; aoParar: () => void; aoFim: () => void };
+type Opcoes = { fundo: HTMLCanvasElement; tracos: HTMLCanvasElement; momento: Momento; fonte: string; /** Mais que 1 apressa a cena. */ ritmo?: number; /** Segundos até ela começar. */ atraso?: number; aoParar: () => void; aoFim: () => void; /** A energia que corre pelas linhas, para quem quiser ouvi-la. */ soar?: Soar };
 
 /** Põe a cena para andar e devolve como pará-la. Depois do fim o céu continua vivo, até a tela mudar. */
-export function iniciarCeu({ fundo, tracos, momento, fonte, ritmo = 1, atraso = 0, aoParar, aoFim }: Opcoes) {
+export function iniciarCeu({ fundo, tracos, momento, fonte, ritmo = 1, atraso = 0, aoParar, aoFim, soar }: Opcoes) {
   const ceu = ceuDe(momento);
   const todas = estrelas();
   const gl = criarFundo(fundo, todas);
@@ -33,6 +34,8 @@ export function iniciarCeu({ fundo, tracos, momento, fonte, ritmo = 1, atraso = 
   };
   window.addEventListener("resize", redimensionar);
 
+  const sons = soar ? sonsDoNascimento(vista.figuras.filter((f) => f.principal).map((f) => f.vez)) : [];
+
   let quadro = 0;
   let anterior: number | undefined;
   let s = -atraso * ritmo;
@@ -41,7 +44,9 @@ export function iniciarCeu({ fundo, tracos, momento, fonte, ritmo = 1, atraso = 
   let acabou = false;
   const passo = (agora: number) => {
     const passou = (agora - (anterior ?? agora)) / 1000;
+    const antes = s;
     s += Math.min(0.1, passou) * (acabou ? 1 : ritmo);
+    for (const som of entre(sons, antes, s)) soar!(som);
     lentos = Math.max(0, lentos + (passou > 0.034 ? 1 : -1));
     if (lentos > 12) {
       lentos = 0;

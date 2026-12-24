@@ -3,28 +3,25 @@ import { act, createElement as h } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { abrirTela } from "@/test/tela";
 
-const acoes = { validarConvite: vi.fn(), criarCredencial: vi.fn(), salvarNascimento: vi.fn(), salvarRespostas: vi.fn() };
+const acoes = { validarConvite: vi.fn(), criarCredencial: vi.fn(), salvarNascimento: vi.fn() };
 vi.mock("@/app/rito/acoes", () => ({
   validarConvite: (...a: unknown[]) => acoes.validarConvite(...a),
   criarCredencial: (...a: unknown[]) => acoes.criarCredencial(...a),
   salvarNascimento: (...a: unknown[]) => acoes.salvarNascimento(...a),
-  salvarRespostas: (...a: unknown[]) => acoes.salvarRespostas(...a),
 }));
-const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn(), replace: vi.fn() }), usePathname: () => "/rito/nascimento", unstable_rethrow: () => {} }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/rito/nascimento", unstable_rethrow: () => {} }));
 const cena = vi.hoisted(() => ({ aoFim: () => {} }));
 vi.mock("@/lib/ceu/cena", () => ({ iniciarCeu: (o: { aoFim: () => void }) => { cena.aoFim = o.aoFim; return () => {}; } }));
 
 import { fecharCeu } from "@/lib/ceu/palco";
-import { PERGUNTAS_PADRAO } from "@/lib/desperto/perguntas";
-import { roda } from "@/lib/rito/cena";
+import { MARCO } from "@/lib/rito/cena";
 import { alvoAtual, TOTAL } from "@/lib/rito/mandala";
 import { cruzarLimiar } from "@/lib/rito/limiar";
+import { Cartao } from "./Cartao";
 import { PalcoCeu } from "./PalcoCeu";
 import { RitoConvite } from "./RitoConvite";
 import { RitoCredencial } from "./RitoCredencial";
 import { RitoNascimento } from "./RitoNascimento";
-import { RitoPerguntas } from "./RitoPerguntas";
 
 let t: ReturnType<typeof abrirTela>;
 beforeEach(() => Object.values(acoes).forEach((f) => f.mockReset().mockResolvedValue({})));
@@ -34,15 +31,18 @@ afterEach(() => {
 });
 
 describe("convite", () => {
-  it("quem chega num link vê o limiar; depois, só 18 anos e princípios, e o código vai junto", async () => {
+  const enviado = () => Object.fromEntries(acoes.validarConvite.mock.calls[0]![1]);
+  it("quem chega num link vê o limiar; depois, só a idade e os princípios, e o código vai junto", async () => {
     t = abrirTela(h(RitoConvite, { portaAberta: false, codigoInicial: "ANUBIS-X" }));
     expect(t.el.textContent).toContain("Alguém da casa abriu a porta");
     await t.tocar(/Iniciar meus estudos/);
-    expect(t.titulo()).toBe("Antes de atravessar");
-    expect(t.el.querySelector("#codigo")).toBeNull();
-    for (const c of t.el.querySelectorAll<HTMLInputElement>("input[type=checkbox]")) act(() => c.click());
-    await t.tocar(/Atravessar/);
-    expect(Object.fromEntries(acoes.validarConvite.mock.calls[0]![1])).toEqual({ codigo: "ANUBIS-X", maior18: "on", termos: "on" });
+    expect(t.titulo()).toBe("Você tem 18 anos ou mais?");
+    await t.tocar(/Sim, eu tenho/);
+    expect(t.titulo()).toBe("Os princípios da casa");
+    expect(t.el.textContent).toContain("Ninguém aqui promete cura");
+    expect(acoes.validarConvite).not.toHaveBeenCalled();
+    await t.tocar(/Eu aceito/);
+    expect(enviado()).toEqual({ codigo: "ANUBIS-X", maior18: "on", termos: "on" });
   });
   it("porta fechada e sem link: pede o código antes, e não segue sem ele", async () => {
     cruzarLimiar();
@@ -52,54 +52,45 @@ describe("convite", () => {
     expect(t.alerta()).toBe("Digite o código do convite.");
     t.escrever("#codigo", "ANUBIS-Y");
     await t.tocar(/Continuar/);
-    expect(t.titulo()).toBe("Antes de atravessar");
+    expect(t.titulo()).toBe("Você tem 18 anos ou mais?");
   });
-  it("código recusado pelo servidor: volta ao cartão do código com o motivo", async () => {
+  it("código recusado pelo servidor: volta à pergunta do código com o motivo", async () => {
     cruzarLimiar();
     acoes.validarConvite.mockResolvedValue({ erro: "Esse convite expirou.", campo: "codigo" });
     t = abrirTela(h(RitoConvite, { portaAberta: false, codigoInicial: "ANUBIS-VELHO" }));
-    await t.tocar(/Atravessar/);
+    await t.tocar(/Sim, eu tenho/);
+    await t.tocar(/Eu aceito/);
     expect(t.titulo()).toBe("Quem abriu a porta para você?");
     expect(t.alerta()).toBe("Esse convite expirou.");
     expect(t.el.querySelector<HTMLInputElement>("#codigo")!.value).toBe("ANUBIS-VELHO");
   });
-});
-
-describe("o termo chega aos poucos", () => {
-  const fechado = (texto: RegExp) => [...t.el.querySelectorAll("[inert]")].some((e) => texto.test(e.textContent ?? ""));
-  const caixas = () => [...t.el.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
-
-  it("primeiro a idade; depois os princípios; por fim a porta", async () => {
-    cruzarLimiar();
-    t = abrirTela(h(RitoConvite, { portaAberta: true, codigoInicial: "" }), { calmo: false });
-    expect(fechado(/Ninguém aqui promete cura/)).toBe(true);
-    expect(fechado(/Atravessar/)).toBe(true);
-    act(() => caixas()[0]!.click());
-    expect(fechado(/Ninguém aqui promete cura/)).toBe(false);
-    expect(fechado(/Atravessar/)).toBe(true);
-    act(() => caixas()[1]!.click());
-    expect(fechado(/Atravessar/)).toBe(false);
-    await t.tocar(/Atravessar/);
-    expect(Object.fromEntries(acoes.validarConvite.mock.calls[0]![1])).toEqual({ codigo: "", maior18: "on", termos: "on" });
-  });
-  it("o cartão já nasce com o título e a pergunta da idade, sem espera", () => {
-    cruzarLimiar();
-    t = abrirTela(h(RitoConvite, { portaAberta: true, codigoInicial: "" }), { calmo: false });
-    expect(t.el.querySelector(".cartao-nasce h1")?.textContent).toBe("Antes de atravessar");
-    expect(caixas()[0]!.closest(".brota")).toBeNull();
-  });
-  it("desmarcar não esconde o que já apareceu", () => {
-    cruzarLimiar();
-    t = abrirTela(h(RitoConvite, { portaAberta: true, codigoInicial: "" }), { calmo: false });
-    act(() => caixas()[0]!.click());
-    act(() => caixas()[0]!.click());
-    expect(fechado(/Ninguém aqui promete cura/)).toBe(false);
-  });
-  it("com menos movimento, tudo já está à vista; e com a porta aberta ninguém fala em código", () => {
+  it("com a porta aberta ninguém fala em código, e dá para voltar dos princípios à idade", async () => {
     cruzarLimiar();
     t = abrirTela(h(RitoConvite, { portaAberta: true, codigoInicial: "" }));
-    expect(t.el.querySelector("[inert]")).toBeNull();
     expect(t.el.textContent).not.toMatch(/código/i);
+    expect(t.botao(/Voltar/)).toBeUndefined();
+    await t.tocar(/Sim, eu tenho/);
+    await t.tocar(/Voltar/);
+    expect(t.titulo()).toBe("Você tem 18 anos ou mais?");
+    await t.tocar(/Sim, eu tenho/);
+    await t.tocar(/Eu aceito/);
+    expect(enviado()).toEqual({ codigo: "", maior18: "on", termos: "on" });
+  });
+  it("as engrenagens se montam uma vez só, no começo", async () => {
+    cruzarLimiar();
+    t = abrirTela(h(RitoConvite, { portaAberta: true, codigoInicial: "" }), { calmo: false });
+    const nasce = () => t.el.querySelector(".totens")!.getAttribute("data-nasce");
+    expect(nasce()).toBe("true");
+    await t.tocar(/Sim, eu tenho/);
+    expect(nasce()).toBe("false");
+    await act(() => new Promise((r) => setTimeout(r, 3000)));
+    await t.tocar(/Voltar/);
+    expect(nasce()).toBe("false");
+  });
+  it("com menos movimento, o totem já está inteiro", () => {
+    cruzarLimiar();
+    t = abrirTela(h(RitoConvite, { portaAberta: true, codigoInicial: "" }));
+    expect(t.el.querySelector(".totens")!.getAttribute("data-nasce")).toBe("false");
   });
 });
 
@@ -187,13 +178,13 @@ describe("nascimento", () => {
   });
 
   const totens = () => [...t.el.querySelectorAll(".totem")].map((e) => [e.getAttribute("data-estado"), e.querySelector(".totem-selado strong")?.textContent]);
-  it("são três totens: o que foi respondido fica embaixo com a resposta no centro; voltar desce e o destrava", async () => {
+  it("são quatro totens: o que foi respondido fica embaixo com a resposta no centro; voltar desce e o destrava", async () => {
     t = abrirTela(h(RitoNascimento, { inicial: { nome: "Iara Luz", data: "1990-03-02", cidade } }));
-    expect(totens()).toEqual([["selado", "Iara Luz"], ["ativo", undefined], ["trancado", undefined]]);
+    expect(totens()).toEqual([["selado", "Aberta"], ["selado", "Iara Luz"], ["ativo", undefined], ["trancado", undefined]]);
     await t.tocar(/Continuar/);
-    expect(totens()).toEqual([["selado", "Iara Luz"], ["selado", "2 de março de 1990"], ["ativo", undefined]]);
+    expect(totens()).toEqual([["selado", "Aberta"], ["selado", "Iara Luz"], ["selado", "2 de março de 1990"], ["ativo", undefined]]);
     await t.tocar(/Voltar/);
-    expect(totens()).toEqual([["selado", "Iara Luz"], ["ativo", undefined], ["trancado", undefined]]);
+    expect(totens()).toEqual([["selado", "Aberta"], ["selado", "Iara Luz"], ["ativo", undefined], ["trancado", undefined]]);
   });
   it("sem cidade escolhida na lista não se passa à hora", async () => {
     t = abrirTela(h(RitoNascimento, { inicial: { nome: "Iara Luz", data: "1990-03-02" } }));
@@ -252,60 +243,8 @@ describe("nascimento", () => {
   });
 });
 
-describe("perguntas", () => {
-  const responder = async (texto: RegExp) => {
-    await t.tocar(texto);
-    act(() => vi.advanceTimersByTime(500));
-  };
-  const responderTodas = async () => {
-    await responder(/Descobrir o que eu vim/);
-    await responder(/Solve et coagula/);
-    await responder(/Verdadeira Vontade/);
-  };
-  it("tocar na resposta leva à próxima, acende a roda e, no fim, revela", async () => {
-    vi.useFakeTimers();
-    t = abrirTela(h(RitoPerguntas, { perguntas: PERGUNTAS_PADRAO }));
-    const antes = roda.acesas;
-    expect(t.titulo()).toBe(PERGUNTAS_PADRAO[0]!.texto);
-    await responderTodas();
-    expect(t.titulo()).toBe("O seu céu está pronto");
-    expect(roda.acesas).toBeGreaterThan(antes);
-    expect(acoes.salvarRespostas).not.toHaveBeenCalled();
-    await t.tocar(/Revelar meu Selo/);
-    expect(acoes.salvarRespostas).toHaveBeenCalledWith([3, 2, 2], expect.any(String));
-  });
-  it("tocar duas vezes na mesma pergunta não pula a seguinte", async () => {
-    vi.useFakeTimers();
-    t = abrirTela(h(RitoPerguntas, { perguntas: PERGUNTAS_PADRAO }));
-    await t.tocar(/Entender os sinais/);
-    await t.tocar(/Encarar algo/);
-    act(() => vi.advanceTimersByTime(2000));
-    expect(t.titulo()).toBe(PERGUNTAS_PADRAO[1]!.texto);
-  });
-  it("perguntas mudaram no admin: recomeça nas novas e diz por quê", async () => {
-    vi.useFakeTimers();
-    acoes.salvarRespostas.mockResolvedValue({ mudaram: true, erro: "As perguntas mudaram agora há pouco. Responda às novas." });
-    t = abrirTela(h(RitoPerguntas, { perguntas: PERGUNTAS_PADRAO }));
-    await responderTodas();
-    await t.tocar(/Revelar meu Selo/);
-    expect(refresh).toHaveBeenCalled();
-    t.remontar(h(RitoPerguntas, { perguntas: [...PERGUNTAS_PADRAO].reverse() }));
-    expect(t.titulo()).toBe(PERGUNTAS_PADRAO[2]!.texto);
-    expect(t.el.textContent).toContain("As perguntas mudaram");
-  });
-  it("prévia do admin: não grava, só fecha", async () => {
-    vi.useFakeTimers();
-    const fechar = vi.fn();
-    t = abrirTela(h(RitoPerguntas, { perguntas: PERGUNTAS_PADRAO, previa: fechar }));
-    await responderTodas();
-    await t.tocar(/Fechar a prévia/);
-    expect(fechar).toHaveBeenCalled();
-    expect(acoes.salvarRespostas).not.toHaveBeenCalled();
-  });
-});
-
 describe("mandala", () => {
-  it("cada letra do nome desenha mais; apagar desfaz; responder tudo completa", async () => {
+  it("cada letra do nome desenha mais; apagar desfaz; o Selo completa", async () => {
     vi.useFakeTimers();
     t = abrirTela(h(RitoCredencial));
     const vazia = alvoAtual();
@@ -317,11 +256,7 @@ describe("mandala", () => {
     t.escrever("#nome", "");
     expect(alvoAtual()).toBe(vazia);
     t.fechar();
-    t = abrirTela(h(RitoPerguntas, { perguntas: PERGUNTAS_PADRAO }));
-    for (const r of [/Descobrir o que eu vim/, /Solve et coagula/, /Verdadeira Vontade/]) {
-      await t.tocar(r);
-      act(() => vi.advanceTimersByTime(500));
-    }
+    t = abrirTela(h(Cartao, { chave: "selo", titulo: "Selo", acesas: MARCO.selo }));
     expect(alvoAtual()).toBe(TOTAL);
   });
 });

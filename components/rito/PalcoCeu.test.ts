@@ -40,7 +40,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 const seguir = () => {
-  caminho = "/rito/perguntas";
+  caminho = "/rito/selo";
   t.remontar(pagina());
 };
 

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { usePalco } from "@/components/rito/usePalco";
 import type { CeuEmCena } from "@/lib/ceu/palco";
 import { abrirMundo, fecharMundo } from "@/lib/rito/portal";
+import { soarEnergia } from "@/lib/som/energia";
 
 const GARANTIA = 30_000;
 
@@ -33,7 +34,7 @@ export function CeuDoNascimento({ ceu, chegou, aoSair }: { ceu: CeuEmCena; chego
       .then(({ iniciarCeu }) => {
         if (!vivo) return;
         const fonte = getComputedStyle(titulo.current!).fontFamily;
-        parar = iniciarCeu({ fundo: fundo.current!, tracos: tracos.current!, momento, fonte, aoParar: () => vivo && setParou(true), aoFim: fim });
+        parar = iniciarCeu({ fundo: fundo.current!, tracos: tracos.current!, momento, fonte, aoParar: () => vivo && setParou(true), aoFim: fim, soar: soarEnergia });
       })
       .catch(fim); // sem a cena, o rito segue
     return () => {

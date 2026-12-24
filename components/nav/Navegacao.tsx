@@ -4,37 +4,34 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Bolinha } from "@/components/avisos/Bolinha";
-import { SEM_PENDENCIAS, type Area, type Pendencias } from "@/lib/avisos/areas";
+import { DO_PERFIL, DO_PERFIL_COM_AVISO, SEM_PENDENCIAS, type Area, type Pendencias } from "@/lib/avisos/areas";
 import { Logo } from "@/components/marca/Logo";
 import { FormSair } from "@/components/perfil/BotaoSair";
-import { IconeAfiliados, IconeBalanca, IconeBarra, IconeConvite, IconeForum, IconeIgreja, IconeLivro, IconeMensagens, IconeOraculo, IconePerfil, IconeSacola, IconeSair, IconeSelo, IconeSino, IconeTemplo } from "./icones";
+import { IconeAfiliados, IconeBarra, IconeConvite, IconeForum, IconeIgreja, IconeLivro, IconeMensagens, IconeOraculo, IconePerfil, IconeSacola, IconeSair, IconeSino, IconeTemplo } from "./icones";
 import { useBarra } from "./useBarra";
 
 /**
  * `tambem`: outros caminhos que também deixam o item ativo (o Oráculo cobre o ritual diário).
- * `acende`: as áreas cujas novidades acendem a bolinha do item (o Templo é a porta do Caminho e da Balança).
+ * `acende`: as áreas cujas novidades acendem a bolinha do item (o Templo mostra os estudos do Caminho).
  * `soDesktop`: no celular o item fica no menu ☰, não na barra inferior.
  */
 type Item = { href: string; nome: string; icone: ReactNode; tambem?: string[]; acende?: Area[]; soDesktop?: boolean };
 
 const ITENS: Item[] = [
-  { href: "/templo", nome: "Templo", acende: ["/caminho", "/balanca"], icone: <IconeTemplo /> },
+  { href: "/templo", nome: "Templo", acende: ["/caminho"], icone: <IconeTemplo /> },
   { href: "/oraculo", nome: "Oráculo", tambem: ["/ritual"], acende: ["/ritual"], icone: <IconeOraculo /> },
   { href: "/biblioteca", nome: "Biblioteca", acende: ["/biblioteca"], icone: <IconeLivro /> },
   { href: "/forum", nome: "Fórum", tambem: ["/membro"], acende: ["/forum"], icone: <IconeForum /> },
   { href: "/mensagens", nome: "Mensagens", acende: ["/mensagens"], icone: <IconeMensagens />, soDesktop: true },
   { href: "/loja", nome: "Loja", acende: ["/loja"], icone: <IconeSacola /> },
   { href: "/igreja", nome: "Igreja", acende: ["/igreja"], icone: <IconeIgreja />, soDesktop: true },
-  { href: "/selo", nome: "Selo", icone: <IconeSelo />, soDesktop: true },
 ];
 
 const AFILIADOS: Item = { href: "/afiliados", nome: "Afiliados", acende: ["/afiliados"], icone: <IconeAfiliados /> };
 
-/** Só no desktop: no celular estes ficam no menu ☰. */
-const DA_PESSOA: Item[] = [
-  { href: "/balanca", nome: "A Balança", acende: ["/balanca"], icone: <IconeBalanca /> },
-  { href: "/convites", nome: "Meus convites", acende: ["/convites"], icone: <IconeConvite /> },
-];
+/** Só no desktop: no celular estes ficam no menu ☰. O Selo, o Caminho e a Balança moram dentro do perfil. */
+const CONVITES: Item = { href: "/convites", nome: "Meus convites", acende: ["/convites"], icone: <IconeConvite /> };
+const PERFIL: Item = { href: "/perfil", nome: "Meu perfil", tambem: DO_PERFIL, acende: ["/perfil", ...DO_PERFIL_COM_AVISO], icone: <IconePerfil /> };
 const ESTILO_LADO = "relative flex w-full items-center gap-3 px-3 py-2.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] whitespace-nowrap transition-colors";
 
 /** Barra inferior no celular, barra lateral no desktop (que se recolhe e fica só com os ícones). */
@@ -48,6 +45,13 @@ export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false }: { 
   const dica = (nome: string) => (fina ? nome : undefined);
   const cor = (aceso: boolean) => (aceso ? "bg-sangue/30 text-ouro" : "text-cinza hover:text-pergaminho");
   const avisos = pendencias.total > 0 ? `Avisos, ${pendencias.total} ${pendencias.total === 1 ? "não lido" : "não lidos"}` : "Avisos";
+  const daPessoa = (i: Item) => (
+    <Link href={i.href} title={dica(i.nome)} aria-current={ativo(i.href, i.tambem) ? "page" : undefined} className={`${ESTILO_LADO} ${cor(ativo(i.href, i.tambem))}`}>
+      <span className="shrink-0">{i.icone}</span>
+      <span className="barra-rotulo titulo-chamas">{i.nome}</span>
+      <Bolinha quantos={novas(i.acende)} className="absolute top-2 left-[1.9rem]" />
+    </Link>
+  );
   return (
     <nav
       aria-label="Principal"
@@ -83,13 +87,7 @@ export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false }: { 
       </ul>
       <div aria-hidden className="mx-6 my-3 hidden h-px bg-bronze/25 md:block" />
       <div className="hidden flex-col gap-1 px-3 md:flex">
-        {DA_PESSOA.map((i) => (
-          <Link key={i.href} href={i.href} title={dica(i.nome)} aria-current={ativo(i.href) ? "page" : undefined} className={`${ESTILO_LADO} ${cor(ativo(i.href))}`}>
-            <span className="shrink-0">{i.icone}</span>
-            <span className="barra-rotulo titulo-chamas">{i.nome}</span>
-            <Bolinha quantos={novas(i.acende)} className="absolute top-2 left-[1.9rem]" />
-          </Link>
-        ))}
+        {daPessoa(CONVITES)}
         <Link href="/avisos" title={dica("Avisos")} aria-label={avisos} aria-current={ativo("/avisos") ? "page" : undefined} className={`${ESTILO_LADO} ${cor(ativo("/avisos"))}`}>
           <span className="shrink-0"><IconeSino /></span>
           <span className="barra-rotulo titulo-chamas">Avisos</span>
@@ -99,10 +97,7 @@ export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false }: { 
             </span>
           )}
         </Link>
-        <Link href="/perfil" title={dica("Perfil e privacidade")} aria-current={ativo("/perfil") ? "page" : undefined} className={`${ESTILO_LADO} ${cor(ativo("/perfil"))}`}>
-          <span className="shrink-0"><IconePerfil /></span>
-          <span className="barra-rotulo titulo-chamas">Perfil</span>
-        </Link>
+        {daPessoa(PERFIL)}
         <FormSair>
           <button type="submit" title={dica("Sair da conta")} className={`${ESTILO_LADO} ${cor(false)}`}>
             <span className="shrink-0"><IconeSair /></span>

@@ -10,7 +10,8 @@ export type Figura = { nome: string; trechos: Trecho[]; vez: number; principal: 
 
 const limitar = (v: number) => Math.max(0, Math.min(1, v));
 export const LILAS = "206 178 255";
-const DURA = 0.42;
+/** Que fração do tempo das linhas uma constelação leva para se riscar. */
+export const DURA = 0.42;
 
 /** As constelações que estavam no campo de visão, do centro para fora; as mais claras ganham destaque. */
 export function figurasNoCampo(ceu: Ceu, estrelas: Estrela[], olhar: M3, mx: number, my: number): Figura[] {

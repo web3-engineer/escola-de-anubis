@@ -114,14 +114,14 @@ const DEFINICOES: Record<string, Definicao> = {
   },
   buscar_sabedoria: {
     name: "buscar_sabedoria",
-    description: "Procura por tema no acervo de textos antigos sobre Anúbis e da sabedoria do Egito: Textos das Pirâmides, Livro dos Mortos, Ptahhotep, o Camponês Eloquente, o Canto do Harpista, Plutarco, Apuleio. Devolve o trecho, a época, o contexto e o link da edição. É a primeira fonte quando a pergunta é sobre a vida, a morte, o coração, a justiça, a palavra, o medo, o poder ou sobre mim.",
+    description: "Procura por tema no acervo de textos antigos sobre Anúbis e da sabedoria do Egito: Textos das Pirâmides, Livro dos Mortos, Ptahhotep, o Camponês Eloquente, o Canto do Harpista, Plutarco, Apuleio. Devolve o trecho, a época, o contexto e o link da edição. É a primeira fonte de uma resposta espiritual: a vida, a morte, o coração, a justiça, a palavra, o medo, o poder, ou quem eu sou.",
     input_schema: fechado({ tema: { type: "string", description: "Um ou mais temas, em português (ex.: 'luto saudade', 'raiva palavra')." } }),
     strict: true,
     eager_input_streaming: true,
   },
   buscar_estudos: {
     name: "buscar_estudos",
-    description: "Procura estudos publicados em revistas e livros acadêmicos (OpenAlex, Crossref, DOAJ e Europe PMC): história, arqueologia, antropologia, religião, psicologia, neurociência e qualquer ciência. Devolve título, autores, ano, revista, resumo e link. Use quando o que a pessoa traz pede conhecimento de verdade sobre o mundo, o corpo, a mente ou a história. Em inglês costuma achar mais.",
+    description: "Procura estudos publicados em revistas e livros acadêmicos (OpenAlex, Crossref, DOAJ e Europe PMC): história, arqueologia, antropologia, religião, psicologia, neurociência e qualquer ciência. Devolve título, autores, ano, revista, resumo e link. É fonte secundária: use só quando a pessoa pede ciência, prova, estudo ou arqueologia. Para perguntas de sentido, símbolo ou espírito, use buscar_sabedoria ou buscar_biblioteca. Em inglês costuma achar mais.",
     input_schema: fechado({ consulta: { type: "string", description: "De três a oito palavras específicas, de preferência em inglês (ex.: 'grief ritual anthropology continuing bonds')." } }),
     strict: true,
     eager_input_streaming: true,

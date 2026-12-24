@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
 import { Erro } from "@/components/ui/Campo";
 import { acender } from "@/lib/rito/cena";
@@ -10,8 +10,10 @@ import { soar } from "@/lib/som/efeitos";
 
 /** O que um totem já selado mostra, no centro, embaixo da engrenagem. */
 export type Selado = { rotulo: string; valor: string };
+/** O totem de baixo, já atravessado. */
+export const PORTA: Selado = { rotulo: "A porta", valor: "Aberta" };
 type Props = {
-  /** Em qual dos três totens a pessoa está (0 é o de baixo). */
+  /** Em qual dos quatro totens a pessoa está (0 é o de baixo). */
   lugar: number;
   /** A pergunta de agora e a ordem dela no rito: cada avanço destrava mais uma volta das engrenagens. */
   etapa: string;
@@ -27,21 +29,25 @@ type Props = {
   acesas: number;
   desenho: [camada: Camada, fracao: number];
   ocupado?: boolean;
-  /** Tudo respondido: os três se acendem antes de o portal se abrir. */
+  /** Tudo respondido: todos se acendem antes de o portal se abrir. */
   fechando?: boolean;
   rotulo?: string;
   aoSeguir: () => void;
   aoVoltar?: () => void;
   /** Veio de outra página do rito com o totem de baixo recém-selado: mostra a subida ao chegar. */
   chega?: boolean;
+  /** O primeiro totem do rito: as engrenagens nascem da luz que o Olho de Hórus deixou e se montam na frente da pessoa. */
+  nasce?: boolean;
 };
 
-const TOTENS = [0, 1, 2] as const;
-/** O símbolo gravado em cada totem: a vida, o dia e o céu. */
-const SIMBOLO = ["ankh", "sol", "olho de Hórus"].map((n) => (GLIFOS.find((g) => g.nome === n) ?? GLIFOS[0]!).d);
+const TOTENS = [0, 1, 2, 3] as const;
+/** Milissegundos até a última engrenagem assentar e a placa se mostrar (as mesmas contas em globals.css). */
+const MONTAR = 2900;
+/** O símbolo gravado em cada totem: Anúbis, que guarda a porta; a vida, o dia e o céu. */
+const SIMBOLO = ["chacal", "ankh", "sol", "olho de Hórus"].map((n) => (GLIFOS.find((g) => g.nome === n) ?? GLIFOS[0]!).d);
 
 /**
- * As perguntas do rito em três totens dourados, redondos como o portal do Oráculo, presos por cabos que atravessam a tela.
+ * As perguntas do rito em quatro totens dourados, redondos como o portal do Oráculo, presos por cabos que atravessam a tela.
  * Confirmar destrava as engrenagens; quando o totem se completa ele fica para baixo, com a resposta gravada, e a pessoa sobe
  * para o seguinte. Enter segue.
  */
@@ -53,6 +59,27 @@ export function Totens(p: Props) {
     const t = setTimeout(() => setSubindo(false), 450);
     return () => clearTimeout(t);
   }, []);
+  const [montando, setMontando] = useState(!!p.nasce);
+  const [primeira] = useState(p.etapa);
+  // Quem responde antes de a máquina acabar de se montar não a vê se montar de novo ao voltar.
+  if (montando && p.etapa !== primeira) setMontando(false);
+  const nascendo = montando && !calmo;
+  const montou = useRef(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!nascendo || !el) return;
+    // A engrenagem maior cresce de onde estava o Olho: o centro exato da tela, que não é o do totem.
+    const q = el.querySelector(".totem[data-ativo=true]")!.getBoundingClientRect();
+    el.style.setProperty("--do-olho", `${window.innerHeight / 2 - (q.top + q.height / 2)}px`);
+  }, [nascendo]);
+  useEffect(() => {
+    if (!nascendo) return;
+    if (!montou.current) soar("monta");
+    montou.current = true;
+    const t = setTimeout(() => setMontando(false), MONTAR);
+    return () => clearTimeout(t);
+  }, [nascendo]);
   const lugar = chegando ? p.lugar - 1 : p.lugar;
   const volta = chegando ? p.ordem - 1 : p.ordem;
   const [camada, fracao] = p.desenho;
@@ -71,7 +98,7 @@ export function Totens(p: Props) {
   }, [p.erro]);
 
   return (
-    <div className="totens" style={{ "--lugar": lugar } as CSSProperties} data-fechando={!!p.fechando}>
+    <div ref={ref} className="totens" data-nasce={nascendo} style={{ "--lugar": lugar } as CSSProperties} data-fechando={!!p.fechando}>
       <svg aria-hidden="true" width="0" height="0" className="absolute">
         <linearGradient id="ouro-gasto" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#7a571f" />
@@ -83,8 +110,8 @@ export function Totens(p: Props) {
       </svg>
       <div aria-hidden="true" className="totens-poeira" />
       <div aria-hidden="true" className="totens-cabos">
-        {[14, 21, 50, 79, 86].map((x) => (
-          <i key={x} style={{ left: `${x}%` }}>
+        {[14, 21, 50, 79, 86].map((x, n) => (
+          <i key={x} style={{ left: `${x}%`, "--n": n } as CSSProperties}>
             <b key={volta} />
           </i>
         ))}
@@ -99,7 +126,7 @@ export function Totens(p: Props) {
               <Pergunta key={p.etapa} {...p} />
             ) : (
               <div className="totem-face" aria-hidden={!selado}>
-                <svg aria-hidden="true" viewBox="-60 -60 120 120" className="totem-simbolo"><path d={SIMBOLO[i]} /></svg>
+                <Simbolo lugar={i} />
                 {selado && (
                   <p className="totem-selado">
                     <span>{selado.rotulo}</span> <strong>{selado.valor}</strong>
@@ -177,6 +204,11 @@ const RODAS: [x: number, y: number, r: number, n: number][] = [
 ];
 const GRAVADOS = Array.from({ length: 28 }, (_, i) => ({ d: GLIFOS[(i * 5) % GLIFOS.length]!.d, a: (i * 360) / 28 }));
 
+/** O símbolo de um totem, sozinho. */
+export function Simbolo({ lugar }: { lugar: number }) {
+  return <svg aria-hidden="true" viewBox="-60 -60 120 120" className="totem-simbolo"><path d={SIMBOLO[lugar]} /></svg>;
+}
+
 /** O aro dourado: dentes por fora, hieróglifos gravados, a linha de luz do portal por dentro e as engrenagens em volta. */
 function Moldura({ volta }: { volta: number }) {
   return (
@@ -194,12 +226,14 @@ function Moldura({ volta }: { volta: number }) {
         </g>
         {RODAS.map(([x, y, r, n], i) => (
           <g key={i} transform={`translate(${x} ${y})`}>
-            <g className="totem-gira" style={{ transform: `rotate(${(volta * 48 * DENTES * (i % 2 ? -1 : 1)) / n}deg)` }}>
-              <circle r={r * 0.7} className="totem-fundo" />
-              <path className="totem-ouro" d={engrenagem(n, r, r * 0.24, r * 0.46)} fillRule="evenodd" />
-              <path className="totem-raio" d={`M${-r * 0.46} 0H${r * 0.46}M0 ${-r * 0.46}V${r * 0.46}`} />
+            <g className="totem-roda" style={{ "--x": x, "--y": y, "--n": i } as CSSProperties}>
+              <g className="totem-gira" style={{ transform: `rotate(${(volta * 48 * DENTES * (i % 2 ? -1 : 1)) / n}deg)` }}>
+                <circle r={r * 0.7} className="totem-fundo" />
+                <path className="totem-ouro" d={engrenagem(n, r, r * 0.24, r * 0.46)} fillRule="evenodd" />
+                <path className="totem-raio" d={`M${-r * 0.46} 0H${r * 0.46}M0 ${-r * 0.46}V${r * 0.46}`} />
+              </g>
+              <circle r={r * 0.2} className="totem-eixo" />
             </g>
-            <circle r={r * 0.2} className="totem-eixo" />
           </g>
         ))}
       </svg>

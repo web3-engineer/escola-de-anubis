@@ -15,7 +15,7 @@ const SEM_MUSICA = ["/rito/entrar", "/rito/recuperar"];
 export function Musica() {
   const caminho = usePathname();
   const tocando = useMusica();
-  const noRito = caminho.startsWith("/rito") && !SEM_MUSICA.includes(caminho);
+  const noRito = /^\/(rito|dev\/(rito|selo))/.test(caminho) && !SEM_MUSICA.includes(caminho);
 
   useEffect(() => {
     if (!noRito) return silenciarMusica();

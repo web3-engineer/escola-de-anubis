@@ -29,7 +29,7 @@ export function usePalco(ativo: boolean, cena: RefObject<HTMLElement | null>) {
       pagina?.removeAttribute("data-ceu");
       pagina?.removeAttribute("inert");
       window.removeEventListener("keydown", tecla);
-      pagina?.querySelector<HTMLElement>("[data-foco], .rito-cartao h1")?.focus({ preventScroll: true });
+      pagina?.querySelector<HTMLElement>("[data-foco], :is(.rito-cartao, .totem-dentro) h1")?.focus({ preventScroll: true });
     };
   }, [ativo, cena]);
 }

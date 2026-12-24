@@ -77,4 +77,4 @@ if (error) {
   console.error(`A credencial existe, mas não consegui torná-la admin: ${error.message}`);
   process.exit(1);
 }
-console.log("Pronto: é admin. Entre no site com o codinome e a senha e faça o rito (nascimento + perguntas).");
+console.log("Pronto: é admin. Entre no site com o codinome e a senha e faça o rito (o céu do seu nascimento).");

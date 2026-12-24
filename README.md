@@ -62,12 +62,12 @@ Tudo em Markdown versionado, editável sem mexer em código:
 | `public/capas/` | Capas reais de edições antigas em domínio público (webp), uma por livro; o crédito vai em `capa_fonte` no `obra.md`. Livro sem capa real usa a capa desenhada pela Escola |
 | `content/alquimia/` | Termo, Sala A (5 fichas) e Sala B (3 fichas) |
 | `content/tarot/` | Tarô de Anúbis: 22 Arcanos Maiores (`maiores/`) e o dicionário do céu do ritual diário (`ceu.md`). Rascunho, `revisado: false` |
-| `lib/desperto/perguntas.ts` | As 7 perguntas do rito e a pontuação dos capítulos (rascunho) |
+| `lib/desperto/porta.ts` | Por qual das 7 portas a pessoa entra: a Lua do nascimento, da nova à minguante |
 
 ## O que falta do dono
 
 1. **Revisar a Sala B da Alquimia.** As 3 fichas (`content/alquimia/b/*.md`) estão com `revisado: false` e a sala mostra "em preparação". Depois de ler riscos e aviso legal, troque para `revisado: true`.
-2. **Revisão editorial** das leituras do Selo, dos verbetes (algumas fontes foram citadas de memória: Scholem 1941, Jung 1944, Mead 1906, Recinos 1947) e das 7 perguntas do rito.
+2. **Revisão editorial** das leituras do Selo e dos verbetes (algumas fontes foram citadas de memória: Scholem 1941, Jung 1944, Mead 1906, Recinos 1947).
 3. **Chave da Anthropic** (`ANTHROPIC_API_KEY`) no servidor. O Oráculo usa `claude-opus-5-5` com busca web; o custo estimado aparece no painel do admin.
 4. **Produção:** passo a passo em [`docs/DEPLOY.md`](docs/DEPLOY.md) (Supabase cloud, servidor com Docker, sua credencial de admin, teste de fumaça).
 5. **Domínio:** `escoladeanubis.com.br`, apontado para o servidor (seção 6 do [`docs/DEPLOY.md`](docs/DEPLOY.md)).

@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { criarCredencial } from "@/app/rito/acoes";
-import { Totens } from "@/components/rito/Totens";
+import { PORTA, Totens } from "@/components/rito/Totens";
 import { paraForm, useEnvio } from "@/components/rito/useEnvio";
 import { Entrada, Rotulo } from "@/components/ui/Campo";
 import { MARCO } from "@/lib/rito/cena";
 import { conferirCodinome, conferirSenha, NOME_MAX, normalizarCodinome } from "@/lib/rito/credencial";
 import { letras } from "@/lib/rito/mandala";
 
-/** O primeiro totem: o nome (um só: o que a tribo vê e com que se entra) e, no mesmo lugar, a senha. A conta nasce aqui, para haver onde guardar com segurança o que vem em seguida. */
+/** O segundo totem: o nome (um só: o que a tribo vê e com que se entra) e, no mesmo lugar, a senha. A conta nasce aqui, para haver onde guardar com segurança o que vem em seguida. */
 export function RitoCredencial() {
   const [nome, setNome] = useState("");
   const [senha, setSenha] = useState("");
@@ -20,10 +20,11 @@ export function RitoCredencial() {
   if (passo === "nome") {
     return (
       <Totens
-        lugar={0}
+        lugar={1}
         etapa="nome"
-        ordem={0}
-        selados={[]}
+        ordem={3}
+        selados={[PORTA]}
+        chega
         titulo="Como quer ser chamado na Escola?"
         ajuda="É o nome que a tribo vê, e é com ele que você entra."
         acesas={MARCO.nome}
@@ -42,10 +43,10 @@ export function RitoCredencial() {
   }
   return (
     <Totens
-      lugar={0}
+      lugar={1}
       etapa="senha"
-      ordem={1}
-      selados={[]}
+      ordem={4}
+      selados={[PORTA]}
       topo={nome.trim()}
       titulo="Crie a sua senha"
       ajuda="Pelo menos 8 caracteres. No fim do rito você guarda uma frase que devolve o acesso se a esquecer."

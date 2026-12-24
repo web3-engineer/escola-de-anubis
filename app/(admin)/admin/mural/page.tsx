@@ -28,7 +28,7 @@ export default async function Mural() {
           <details className="mt-6"><summary className="cursor-pointer py-2 text-cinza hover:text-pergaminho">Trocar a conta Anúbis</summary><div className="mt-4"><ContaAnubis euSou={s.perfil.codinome ?? s.perfil.nome_exibicao} existe /></div></details>
         </>
       )}
-      {souEu && !pronto && <Painel><p className="font-leitura text-lg text-pergaminho/95">Falta o rito desta conta (nascimento e perguntas) para Anúbis publicar.</p><Link href="/rito/nascimento" className="mt-3 inline-block text-ouro hover:underline">Fazer o rito agora</Link></Painel>}
+      {souEu && !pronto && <Painel><p className="font-leitura text-lg text-pergaminho/95">Falta o rito desta conta (o céu do nascimento) para Anúbis publicar.</p><Link href="/rito/nascimento" className="mt-3 inline-block text-ouro hover:underline">Fazer o rito agora</Link></Painel>}
       {pronto && eu && (
         <>
           <Publicar eu={eu} anubis />

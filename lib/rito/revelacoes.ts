@@ -2,6 +2,7 @@ import { signosPossiveis } from "@/lib/astro/certeza";
 import { GLIFO_CORPO, GLIFO_SIGNO, grauESigno, NOME_SIGNO, nomesDosSignos } from "@/lib/astro/nomes";
 import { signoDe } from "@/lib/astro/signos";
 import type { Mapa, Signo } from "@/lib/astro/tipos";
+import { luaDoNascimento, portaDoCeu } from "@/lib/desperto/porta";
 
 /** Um momento da revelação do Selo. `fase` é o que acende no céu da pessoa (ver ceuDoMapa). */
 export type Revelado = { chave: string; glifo: string; rotulo: string; valor: string; detalhe?: string; texto?: string; fase: number; /** Os signos que esta parte mostra no céu (dois, se a hora faltou e o astro mudava de signo). */ signos?: Signo[] };
@@ -35,6 +36,6 @@ export function montarRevelacoes(mapa: Mapa, capitulo: { n: number; nome: string
     ...(asc ? [{ chave: "asc", glifo: GLIFO_SIGNO[asc.signo], rotulo: "O seu Ascendente", valor: NOME_SIGNO[asc.signo], detalhe: grauESigno(asc.grau, asc.signo), texto: ler.signo(asc.signo)?.ascendente, fase: 3, signos: [asc.signo] }] : []),
     { chave: "nodo", glifo: "☊", rotulo: "A sua missão", valor: `Nodo Norte em ${NOME_SIGNO[nodo.signo]}`, detalhe: grauESigno(nodo.grau, nodo.signo) + casa(nodo.casa), texto: ler.nodo(nodo.signo)?.resumo.replace(/^Missão:\s*(\p{L})/u, (_, l: string) => l.toUpperCase()), fase: 4, signos: [nodo.signo] },
     { chave: "raio", glifo: "✶", rotulo: "O seu raio", valor: `${mapa.raios.dominante}º Raio`, detalhe: raio?.extra.nome || undefined, texto: raio?.resumo, fase: 5 },
-    { chave: "capitulo", glifo: "☥", rotulo: "O capítulo em que você está", valor: capitulo.nome, detalhe: `Capítulo ${capitulo.n} do despertar`, texto: capitulo.tema, fase: 5 },
+    { chave: "capitulo", glifo: "☥", rotulo: "A porta em que você está", valor: capitulo.nome, detalhe: capitulo.n === portaDoCeu(mapa) ? `A Lua ${luaDoNascimento(mapa)} do seu nascimento abre a porta ${capitulo.n} de 7` : `Porta ${capitulo.n} de 7`, texto: capitulo.tema, fase: 5 },
   ];
 }

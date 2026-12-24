@@ -7,7 +7,6 @@ vi.mock("next/navigation", () => ({
     throw new Error(`ir:${para}`);
   },
 }));
-vi.mock("@/lib/desperto/perguntas.servidor", () => ({ lerPerguntas: vi.fn() }));
 vi.mock("@/lib/rito/fraseInicial.servidor", () => ({ AVISO_FRASE: "" }));
 vi.mock("@/lib/rito/aposLogin", () => ({ aposLogin: vi.fn() }));
 vi.mock("@/lib/sessao", () => ({ obterSessao: vi.fn() }));

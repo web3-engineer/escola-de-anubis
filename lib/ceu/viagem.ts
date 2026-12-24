@@ -4,7 +4,8 @@ import { LINHAS } from "./catalogo";
 import { brilho, desenharEstrelas, LILAS, lua } from "./desenho";
 import { criarFundo } from "./gl";
 import { estrelas } from "./momento";
-import { aplicar, centroDe, direcao, entre, mirar, norma, projetar, somar, vetorial, type M3, type V3 } from "./projecao";
+import { entre as entreQuadros, sonsDaParada, TEMPO, type Soar } from "./sons";
+import { aplicar, centroDe, direcao, entre, mirar, norma, projetar, somar, vetorial, type V3 } from "./projecao";
 
 /**
  * A viagem pelo Selo: a câmera voa de um lugar a outro do céu e em cada um se anima uma parte da pessoa.
@@ -65,10 +66,10 @@ export function lugarNoAnel(lon: number): V3 {
 
 const COR_RAIO = ["255 92 70", "96 150 255", "92 224 150", "255 214 96", "255 158 72", "255 132 178", "184 120 255"];
 
-type Opcoes = { fundo: HTMLCanvasElement; tracos: HTMLCanvasElement; viagem: Viagem; /** Segundos até o portal se abrir: a câmera só parte ali. */ atraso?: number; /** Quanto dura a última cena. */ final?: number; aoPousar: (i: number) => void; aoFim: () => void };
+type Opcoes = { fundo: HTMLCanvasElement; tracos: HTMLCanvasElement; viagem: Viagem; /** Segundos até o portal se abrir: a câmera só parte ali. */ atraso?: number; /** Quanto dura a última cena. */ final?: number; aoPousar: (i: number) => void; aoFim: () => void; /** A energia que corre pelas linhas, para quem quiser ouvi-la. */ soar?: Soar };
 
 /** `ir(i)` leva à parada i; depois da última, o Selo inteiro se fecha no céu e a viagem termina. */
-export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL, aoPousar, aoFim }: Opcoes) {
+export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL, aoPousar, aoFim, soar }: Opcoes) {
   const todas = estrelas();
   const gl = criarFundo(fundo, todas);
   if (!gl) fundo.style.background = "radial-gradient(120% 45% at 30% 40%, #3b1468, transparent), radial-gradient(90% 40% at 85% 62%, #4a1a6e, transparent), #0a0418";
@@ -77,6 +78,7 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
   const anel = SIGNOS.map(tracosDe);
   const linhas = cenas.map((p) => (p !== "selo" && "signos" in p ? p.signos.flatMap(tracosDe) : []));
   const deHoje = (viagem.agora ?? []).map((m) => ({ ...m, v: lugarNoAnel(m.lon) }));
+  const sons = cenas.map((p, i) => (soar ? sonsDaParada(p, linhas[i]!.length, viagem.marcas.length) : []));
   const marcas = viagem.marcas.map((m) => ({ ...m, v: lugarNoAnel(m.lon) })).sort((a, b) => a.lon - b.lon);
   let w = 1;
   let h = 1;
@@ -118,6 +120,7 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
     ultimo = agora;
     const dt = Math.min(0.1, passou);
     s += dt;
+    const antesT = t;
     t += dt;
     tAnterior += dt;
     lentos = Math.max(0, lentos + (passou > 0.034 ? 1 : -1));
@@ -131,6 +134,10 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
       const p = projetar(aplicar(m, v));
       return p && ([w * (0.5 + (0.5 * p[0]) / mx), h * (0.5 - (0.5 * p[1]) / my)] as [number, number]);
     };
+    for (const som of entreQuadros(sons[atual]!, antesT, t)) {
+      const p = som.trecho === undefined ? null : tela(linhas[atual]![som.trecho]!.b);
+      soar!(p ? { ...som, lado: (p[0] / w) * 2 - 1 } : som);
+    }
     const cena = cenas[atual]!;
     const some = 1 - vez(t, 0, 0.7);
     const tipo = (i: number) => (cenas[i] === "selo" || !cenas[i] ? undefined : (cenas[i] as Parada).tipo);
@@ -172,7 +179,7 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
     function desenharParada(i: number, tc: number, alfa: number) {
       const p = cenas[i]!;
       if (p === "selo") return desenharSelo(tc);
-      if ("signos" in p) riscar(linhas[i]!, vez(tc, 1.3, 2.3), alfa * (p.tipo === "nodo" ? 0.6 : 1), chao > 0.5 && p.tipo === "asc" ? 1 : 0);
+      if ("signos" in p) riscar(linhas[i]!, vez(tc, ...TEMPO.risca), alfa * (p.tipo === "nodo" ? 0.6 : 1), chao > 0.5 && p.tipo === "asc" ? 1 : 0);
       if (astro && (p.tipo === "sol" || p.tipo === "lua")) {
         // O astro passa na frente das linhas da constelação.
         c!.save();
@@ -211,7 +218,7 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
     /** O nodo é onde o caminho da Lua corta o caminho do Sol: os dois arcos correm até se encontrar. */
     function cruzamento(alvo: V3, tc: number, alfa: number) {
       const lado = vetorial(alvo, POLO);
-      const k = suave(vez(tc, 2, 2));
+      const k = suave(vez(tc, ...TEMPO.arcos));
       const raio = 1.35 * 2 * Math.atan(mx);
       for (const [incl, cor] of [[-0.1, "255 206 120"], [0.32, "196 170 255"]] as const) {
         const rumo = somar(lado, POLO, Math.cos(incl), Math.sin(incl));
@@ -232,11 +239,11 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
         }
       }
       const p = tela(alvo);
-      const acende = vez(tc, 3.8, 0.9);
+      const acende = vez(tc, TEMPO.encontra, 0.9);
       if (!p || acende === 0) return;
       const pulso = 1 + 0.08 * Math.sin(s * 2.2);
       brilho(c!, p, 84 * suave(acende) * pulso, "255 168 84", 0.75 * alfa);
-      onda(p, tc - 3.8, alfa, "255 226 170");
+      onda(p, tc - TEMPO.encontra, alfa, "255 226 170");
       glifo("☊", p[0], p[1], 40, acende * alfa);
     }
     /** Da mesma luz saem sete raios; seis se recolhem e o da pessoa fica. */
@@ -244,8 +251,8 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
       const p = tela(alvo);
       if (!p) return;
       const nasce = suave(vez(tc, 1.6, 1));
-      const abre = suave(vez(tc, 2.2, 1.3));
-      const escolhe = suave(vez(tc, 3.8, 1.5));
+      const abre = suave(vez(tc, ...TEMPO.abre));
+      const escolhe = suave(vez(tc, ...TEMPO.escolhe));
       c!.save();
       c!.globalCompositeOperation = "lighter";
       c!.translate(...p);
@@ -279,7 +286,7 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
       const [lx, ly] = [Math.min(w * 0.76, 460), h * 0.34];
       const [x0, y0] = [w / 2 - lx / 2, h * 0.49];
       const em = (k: number): [number, number] => [x0 + lx * k, y0 - ly * (0.72 * k + 0.13 * Math.sin(k * Math.PI * 2.1))];
-      const anda = (suave(vez(tc, 2, 2.4)) * (n - 1)) / 6;
+      const anda = (suave(vez(tc, ...TEMPO.anda)) * (n - 1)) / 6;
       const surge = suave(vez(tc, 1.2, 0.9)) * alfa;
       const curva = (ate: number, larg: number, cor: string) => {
         c!.beginPath();
@@ -295,14 +302,14 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
         curva(anda, 8, `rgb(255 190 90 / ${0.16 * alfa})`);
         curva(anda, 1.8, `rgb(255 220 150 / ${0.95 * alfa})`);
       }
-      const chegou = vez(tc, 4.3, 0.8);
+      const chegou = vez(tc, TEMPO.chega, 0.8);
       for (let i = 0; i < 7; i++) {
         const p = em(i / 6);
         const passada = anda >= i / 6 - 0.001 && tc > 2;
         brilho(c!, p, passada ? 22 : 17, passada ? "255 214 140" : LILAS, 0.95 * surge);
         if (i === n - 1 && chegou > 0) {
           brilho(c!, p, (70 + 5 * Math.sin(s * 2)) * suave(chegou), "255 176 88", 0.85 * alfa);
-          onda(p, tc - 4.3, alfa, "255 226 170");
+          onda(p, tc - TEMPO.chega, alfa, "255 226 170");
           glifo("☥", p[0], p[1] - 40, 36, chegou * alfa);
         }
       }
@@ -310,9 +317,9 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
     }
     /** O Selo inteiro, escrito no próprio céu: o anel das doze constelações e, ligadas entre si, as marcas da pessoa. */
     function desenharSelo(tc: number) {
-      anel.forEach((ts, i) => riscar(ts, vez(tc, 1.6 + i * 0.13, 1.5), 0.62));
+      anel.forEach((ts, i) => riscar(ts, vez(tc, TEMPO.anel.de + i * TEMPO.anel.passo, TEMPO.anel.dura), 0.62));
       const pts = marcas.map((x) => tela(x.v));
-      const liga = suave(vez(tc, 3.6, 1.7)) * pts.length;
+      const liga = suave(vez(tc, ...TEMPO.liga)) * pts.length;
       pts.forEach((a, i) => {
         const b = pts[(i + 1) % pts.length];
         const f = limitar(liga - i);
@@ -329,7 +336,7 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
       const postos: [number, number][] = [];
       marcas.forEach((x, i) => {
         const p = pts[i];
-        const k = suave(vez(tc, 2.6 + i * 0.25, 0.7));
+        const k = suave(vez(tc, TEMPO.marca.de + i * TEMPO.marca.passo, 0.7));
         if (!p || k === 0) return;
         brilho(c!, p, 32 * k, "255 184 96", 0.95);
         const r = Math.hypot(p[0] - w / 2, p[1] - h / 2) || 1;
@@ -360,10 +367,10 @@ export function iniciarViagem({ fundo, tracos, viagem, atraso = 0, final = FINAL
         brilho(c!, q, 26 * k, "196 170 255", 0.7);
         glifo(x.glifo, q[0], q[1], 23, k, "#f0e8ff", "rgb(160 110 255 / .95)");
       });
-      const fecha = vez(tc, 5.2, 1);
+      const fecha = vez(tc, TEMPO.fecha, 1);
       if (fecha > 0) {
         brilho(c!, [w / 2, h / 2], Math.min(w, h) * 0.5 * suave(fecha), "180 110 255", 0.5);
-        onda([w / 2, h / 2], tc - 5.2, 1, "255 226 170", Math.min(w, h) * 0.6);
+        onda([w / 2, h / 2], tc - TEMPO.fecha, 1, "255 226 170", Math.min(w, h) * 0.6);
       }
     }
     function onda(p: [number, number], tc: number, alfa: number, cor: string, max = 130) {

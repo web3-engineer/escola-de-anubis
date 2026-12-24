@@ -195,7 +195,7 @@ export function desfazerCartao(cartao: HTMLElement | null, legenda?: string) {
     const campos = cartao.querySelectorAll("input");
     retrato.querySelectorAll("input").forEach((i, n) => (i.value = campos[n]!.value));
     [retrato, ...retrato.querySelectorAll<HTMLElement>("[id]")].forEach((e) => e.removeAttribute("id"));
-    retrato.classList.remove("rito-cartao", "cartao-nasce");
+    retrato.classList.remove("rito-cartao");
     retrato.inert = true;
     Object.assign(retrato.style, { position: "fixed", left: `${q.left}px`, top: `${q.top}px`, width: `${q.width}px`, height: `${q.height}px`, maxWidth: "none", margin: "0", opacity: "1", filter: "none", transform: "none" });
     caixa.prepend(retrato);

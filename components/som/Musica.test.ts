@@ -54,7 +54,7 @@ it("a entrada é silenciosa; o clique que abre a conta começa a música, e ela 
   expect(pause).toHaveBeenCalledTimes(1);
 });
 it("quem recarrega no meio do rito a ouve no primeiro toque; desligada, ela não volta sozinha", async () => {
-  abrirEm("/rito/perguntas");
+  abrirEm("/rito/selo");
   expect(botao()).toBe("Ligar o som");
   await t.tocar(/Continuar/);
   expect(play).toHaveBeenCalledTimes(1);
@@ -73,7 +73,7 @@ it("quem já é aluno entra em silêncio", async () => {
 });
 it("se o navegador recusa, o botão não mente e o toque seguinte tenta de novo", async () => {
   play.mockImplementationOnce(() => Promise.reject(new Error("NotAllowedError")));
-  abrirEm("/rito/perguntas");
+  abrirEm("/rito/selo");
   await t.tocar(/Continuar/);
   expect(botao()).toBe("Ligar o som");
   await t.tocar(/Continuar/);

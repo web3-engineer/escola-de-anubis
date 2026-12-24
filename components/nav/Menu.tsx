@@ -5,12 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useCaderno } from "@/components/caderno/CadernoProvider";
 import { Logo } from "@/components/marca/Logo";
-import { Porta } from "@/components/ornamentos/Porta";
 import { FormSair } from "@/components/perfil/BotaoSair";
 import { Bolinha } from "@/components/avisos/Bolinha";
-import type { Area, Pendencias } from "@/lib/avisos/areas";
+import { DO_PERFIL, DO_PERFIL_COM_AVISO, type Area, type Pendencias } from "@/lib/avisos/areas";
 import { useTema } from "@/components/tema/AlternarTema";
-import { IconeAlquimia, IconeBalanca, IconeConvite, IconeIgreja, IconeLapis, IconeLua, IconeMensagens, IconePerfil, IconeSair, IconeSelo, IconeSino, IconeSol } from "./icones";
+import { IconeAlquimia, IconeConvite, IconeIgreja, IconeLapis, IconeLua, IconeMensagens, IconePerfil, IconeSair, IconeSino, IconeSol } from "./icones";
 
 const ESTILO_ITEM = "flex w-full items-center gap-4 px-6 py-3.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] transition-colors";
 
@@ -29,7 +28,8 @@ export function Menu({ aberto, aoFechar, pendencias, alquimia }: { aberto: boole
     if (!aberto && d.open) d.close();
   }, [aberto]);
 
-  const ativo = (href: string) => caminho === href || caminho.startsWith(`${href}/`);
+  // O perfil fica marcado também nas páginas que moram nele.
+  const ativo = (href: string) => [href, ...(href === "/perfil" ? DO_PERFIL : [])].some((h) => caminho === h || caminho.startsWith(`${h}/`));
   const contador = naoLidas > 99 ? "99+" : String(naoLidas);
 
   const item = (href: string, nome: string, icone: ReactNode, extra?: ReactNode, rotulo?: string) => (
@@ -79,11 +79,9 @@ export function Menu({ aberto, aoFechar, pendencias, alquimia }: { aberto: boole
         </div>
         <div aria-hidden className="mx-6 mb-2 h-px bg-gradient-to-r from-ouro/50 to-transparent" />
         <ul>
+          {item("/perfil", "Meu perfil", <IconePerfil />, <Bolinha quantos={(["/perfil", ...DO_PERFIL_COM_AVISO] as Area[]).reduce((n, a) => n + (pendencias.areas[a] ?? 0), 0)} className="ml-auto" />)}
           {item("/mensagens", "Mensagens", <IconeMensagens />)}
           {item("/igreja", "Igreja", <IconeIgreja />)}
-          {item("/selo", "Meu Selo", <IconeSelo />)}
-          {item("/caminho", "O Caminho", <Porta tamanho={24} />)}
-          {item("/balanca", "A Balança", <IconeBalanca />)}
           <li>
             <button
               type="button"
@@ -110,7 +108,6 @@ export function Menu({ aberto, aoFechar, pendencias, alquimia }: { aberto: boole
             naoLidas > 0 ? `Avisos, ${naoLidas} ${naoLidas === 1 ? "não lido" : "não lidos"}` : undefined,
           )}
           {alquimia && item("/alquimia", "Alquimia Real", <IconeAlquimia />)}
-          {item("/perfil", "Perfil e privacidade", <IconePerfil />)}
           <li>
             <button type="button" onClick={alternar} className={`${ESTILO_ITEM} text-pergaminho hover:text-ouro`}>
               <span className="text-ouro">{tema === "escuro" ? <IconeSol /> : <IconeLua />}</span>

@@ -8,13 +8,13 @@ import { ViagemDoSelo } from "@/components/rito/ViagemDoSelo";
 import type { Mapa } from "@/lib/astro/tipos";
 import { MARCO } from "@/lib/rito/cena";
 import { desfazerCartao } from "@/lib/rito/portal";
-import { esquecerPedido, revelacaoPedida } from "@/lib/rito/revelar";
 import type { Revelado } from "@/lib/rito/revelacoes";
 import type { Viagem } from "@/lib/ceu/viagem";
+import { soar } from "@/lib/som/efeitos";
 import { ceuDoMapa, FASES_CEU } from "@/lib/tracos/figuras";
 
 /**
- * A pessoa confirma e o Selo se revela no céu, uma parte por toque (ver ViagemDoSelo). No fim, o Selo inteiro, no cartão.
+ * Chega-se aqui com o céu do nascimento ainda na tela: ele se recolhe neste cartão. A pessoa confirma e o Selo se revela no céu, uma parte por toque (ver ViagemDoSelo). No fim, o Selo inteiro, no cartão.
  * Quem pede menos movimento vê as mesmas partes em cartões, com o céu acendendo acima deles.
  * `proximo` é para onde o rito segue (frase de recuperação ou instalar o app).
  */
@@ -23,9 +23,8 @@ export function Revelacao({ nome, mapa, revelacoes, viagem, proximo }: { nome: s
   const [passo, setPasso] = useState(0); // 0: antes de revelar; 1..n: cada momento; n+1: o Selo inteiro
   const [indo, setIndo] = useState(false);
   const calmo = useMenosMovimento();
-  const [viajando, setViajando] = useState(revelacaoPedida);
+  const [viajando, setViajando] = useState(false);
   useEffect(() => {
-    esquecerPedido();
     if (!calmo) void import("@/lib/ceu/viagem").catch(() => {});
   }, [calmo]);
   const ceu = useMemo(
@@ -47,7 +46,8 @@ export function Revelacao({ nome, mapa, revelacoes, viagem, proximo }: { nome: s
       </div>
       <div>
         {noCeu && !inteiro ? null : passo === 0 ? (
-          <Cartao chave="antes" titulo={`${nome}, este é o céu da sua chegada`} ajuda="Ele vai se abrir aos poucos. Vá no seu tempo." acesas={MARCO.selo} rotulo="Revelar" aoSeguir={() => {
+          <Cartao chave="antes" titulo={`${nome}, este é o céu da sua chegada`} ajuda="Agora ele se revela, uma parte por vez. Vá no seu tempo." acesas={MARCO.selo} rotulo="Revelar meu Selo" aoSeguir={() => {
+              soar("portal");
               if (calmo) return seguir();
               desfazerCartao(document.querySelector("main .rito-cartao"));
               setViajando(true);

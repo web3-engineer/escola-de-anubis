@@ -6,6 +6,7 @@ import { OuvirLives } from "@/components/live/AoVivo";
 import { Denunciar } from "@/components/forum/Denunciar";
 import { Grade } from "@/components/forum/Grade";
 import { LinksPerfil } from "@/components/perfil/LinksPerfil";
+import { MeuPercurso } from "@/components/perfil/MeuPercurso";
 import { Louro, Moldura, OlhoRaiado } from "@/components/perfil/Moldura";
 import { NOME_SIGNO } from "@/lib/astro/nomes";
 import type { Signo } from "@/lib/astro/tipos";
@@ -89,6 +90,7 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
             <AcoesMembro alvo={id} sigo={!!sigo} bloqueei={!!bloqueei}><Denunciar alvoTipo="membro" alvoId={id} /></AcoesMembro>
           )}
         </div>
+        {eu && <MeuPercurso s={s} className="mt-6" />}
       </header>
       <h2 className="sr-only">Publicações</h2>
       <Grade posts={posts} autor={id} vazio={eu ? "Seu mural está esperando a primeira foto." : bloqueei ? "Você bloqueou esta pessoa." : "Nada publicado ainda."} />

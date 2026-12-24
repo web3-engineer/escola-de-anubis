@@ -4,9 +4,8 @@ export type EtapaRito = "convite" | "nascimento" | "perguntas" | "completo";
 export function destinoPorEtapa(etapa: EtapaRito | null | undefined): string {
   switch (etapa) {
     case "nascimento":
+    case "perguntas": // etapa que não existe mais: quem parou nela confirma o nascimento, já preenchido
       return "/rito/nascimento";
-    case "perguntas":
-      return "/rito/perguntas";
     case "completo":
       return "/templo";
     default:

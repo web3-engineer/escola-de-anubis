@@ -6,6 +6,7 @@ import { usePalco } from "@/components/rito/usePalco";
 import type { Viagem, Voo } from "@/lib/ceu/viagem";
 import { marcarCeuVisto } from "@/lib/ceu/visto";
 import { abrirMundo, fecharMundo } from "@/lib/rito/portal";
+import { soarEnergia } from "@/lib/som/energia";
 import type { Revelado } from "@/lib/rito/revelacoes";
 
 /** Quanto a fala leva para se desfazer (o mesmo de .selo-fala em globals.css). */
@@ -40,7 +41,7 @@ export function ViagemDoSelo({ nome, revelacoes, viagem, aoFim, aoSair }: { nome
     const fim = () => vivo && setSaindo(true);
     import("@/lib/ceu/viagem")
       .then(({ iniciarViagem }) => {
-        if (vivo) voo.current = iniciarViagem({ fundo: fundo.current!, tracos: tracos.current!, viagem, atraso: Math.max(0, (abre - Date.now()) / 1000), aoPousar: (n) => vivo && setPousou(n), aoFim: fim });
+        if (vivo) voo.current = iniciarViagem({ fundo: fundo.current!, tracos: tracos.current!, viagem, atraso: Math.max(0, (abre - Date.now()) / 1000), aoPousar: (n) => vivo && setPousou(n), aoFim: fim, soar: soarEnergia });
       })
       .catch(fim); // sem a cena, o Selo aparece inteiro no cartão
     return () => {

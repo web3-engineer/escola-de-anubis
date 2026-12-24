@@ -4,12 +4,13 @@ import { AvisosForum } from "@/components/avisos/AvisosForum";
 import { AjustesAvisos } from "@/components/avisos/AjustesAvisos";
 import { ApagarConta } from "@/components/perfil/ApagarConta";
 import { BotaoSair } from "@/components/perfil/BotaoSair";
+import { MeuPercurso } from "@/components/perfil/MeuPercurso";
 import { Botao } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
 import { atualizarVisibilidade } from "@/lib/perfil/acoes";
 import { exigirMembro } from "@/lib/sessao";
 
-export const metadata = { title: "Perfil e privacidade" };
+export const metadata = { title: "Meu perfil" };
 
 const OPCOES: [string, string][] = [
   ["sol", "Signo do Sol"],
@@ -33,6 +34,8 @@ export default async function Perfil() {
         <h1 className="font-titulo text-[2rem] tracking-[0.04em] wrap-anywhere text-ouro">{s.perfil.nome_exibicao}</h1>
         {s.perfil.codinome && <p className="text-sm text-cinza">Entra com {s.perfil.codinome} · <Link href="/conta" className="underline-offset-4 hover:underline">trocar senha</Link></p>}
       </header>
+
+      <MeuPercurso s={s} />
 
       <Painel>
         <h2 className="mb-2 font-titulo text-[1.1rem] text-ouro">Seu perfil na tribo</h2>

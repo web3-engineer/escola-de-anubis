@@ -49,7 +49,7 @@ it("abre com o ☰ e mostra os itens na ordem, sem Alquimia para quem não tem a
   abrirMenu();
   expect(dialogo().open).toBe(true);
   expect(botaoMenu().getAttribute("aria-expanded")).toBe("true");
-  expect(rotulos()).toEqual(["Mensagens", "Igreja", "Meu Selo", "O Caminho", "A Balança", "Caderno", "Meus convites", "Avisos", "Perfil e privacidade", expect.stringMatching(/^Modo (claro|escuro)$/)]);
+  expect(rotulos()).toEqual(["Meu perfil", "Mensagens", "Igreja", "Caderno", "Meus convites", "Avisos", expect.stringMatching(/^Modo (claro|escuro)$/)]);
 });
 
 it("mostra Alquimia Real para quem tem acesso", () => {
@@ -59,11 +59,11 @@ it("mostra Alquimia Real para quem tem acesso", () => {
   expect(dialogo().querySelector('a[href="/alquimia"]')).not.toBeNull();
 });
 
-it("marca o item da página atual", () => {
+it("o Selo, o Caminho e a Balança moram no perfil: ele fica marcado e eles não têm item", () => {
   montar();
   abrirMenu();
-  expect(dialogo().querySelector('a[href="/selo"]')!.getAttribute("aria-current")).toBe("page");
-  expect(dialogo().querySelector('a[href="/caminho"]')!.getAttribute("aria-current")).toBeNull();
+  for (const h of ["/selo", "/caminho", "/balanca"]) expect(dialogo().querySelector(`a[href="${h}"]`), h).toBeNull();
+  expect(dialogo().querySelector('a[href="/perfil"]')!.getAttribute("aria-current")).toBe("page");
   expect(dialogo().querySelector('a[href="/convites"]')!.getAttribute("aria-current")).toBeNull();
 });
 
@@ -103,7 +103,7 @@ it("Esc fecha o menu", () => {
 it("tocar num link fecha o menu", () => {
   montar();
   abrirMenu();
-  act(() => dialogo().querySelector<HTMLAnchorElement>('a[href="/caminho"]')!.click());
+  act(() => dialogo().querySelector<HTMLAnchorElement>('a[href="/igreja"]')!.click());
   expect(dialogo().open).toBe(false);
 });
 
@@ -133,8 +133,8 @@ it("a lupa leva à busca da Biblioteca", () => {
 });
 
 it("acende a bolinha só na área que tem novidade", () => {
-  montar({ naoLidas: 2, areas: { "/caminho": 2 } });
+  montar({ naoLidas: 3, areas: { "/caminho": 2, "/balanca": 1 } });
   abrirMenu();
-  expect(dialogo().querySelector('a[href="/caminho"]')!.textContent).toBe("O Caminho, 2 novidades");
+  expect(dialogo().querySelector('a[href="/perfil"]')!.textContent).toBe("Meu perfil, 3 novidades");
   expect(dialogo().querySelectorAll("[data-bolinha]")).toHaveLength(1);
 });

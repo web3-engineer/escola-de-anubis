@@ -117,13 +117,8 @@ body::before {
 .palco[data-pronto="true"] .palco-aviso { animation: surgir 1.4s 3.8s ease-out forwards; }
 @keyframes palco-arte { from { opacity: 0; transform: scale(1.06); } 45% { opacity: .4; } to { opacity: 1; transform: none; } }
 @keyframes palco-letra { from { opacity: 0; filter: blur(7px); transform: translateY(6px); } to { opacity: 1; filter: none; transform: none; } }
-/* O termo que chega aos poucos (RitoConvite): cada trecho se abre, e cada linha brota na sua --vez. */
-.desdobra { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .9s var(--ease-rito), opacity .9s ease-out, visibility .9s; }
-.desdobra > div { min-height: 0; overflow: hidden; }
-.desdobra[data-aberto="true"] { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
-.desdobra[data-aberto="true"] > div { overflow: visible; }
+/* Cada linha brota na sua --vez. */
 .brota { animation: brota 1.3s var(--vez, 0s) ease-out both; }
-.desdobra[data-aberto="false"] .brota { animation: none; opacity: 0; }
 @keyframes brota { from { opacity: 0; filter: blur(7px); translate: 0 8px; } to { opacity: 1; filter: none; translate: 0 0; } }
 /* O céu do nascimento (CeuDoNascimento): escuro nos dois temas. O cartão de baixo se dissolve e volta quando ele se despede. */
 .ceu-cena { background: #05020d; color: #f3e6ff; transition: opacity 1.4s ease-in-out; outline: none; }
@@ -161,7 +156,7 @@ main:has(.totens) > a[href="/conta"] { position: absolute; z-index: 5; top: 1.1r
 .totem[data-ativo="true"] { z-index: 2; }
 .totem[data-estado="trancado"] { filter: brightness(.5) saturate(.7); }
 .totem-moldura, .totem-moldura > * { position: absolute; inset: 0; }
-.totem-moldura > svg { inset: -11%; width: 122%; height: 122%; }
+.totem-moldura > svg { overflow: visible; inset: -11%; width: 122%; height: 122%; }
 .totem-ouro { fill: url(#ouro-gasto); stroke: #4d3510; stroke-width: .7; stroke-linejoin: round; }
 .totem-fundo { fill: #140d05; }
 .totem-raio { fill: none; stroke: #c89a4c; stroke-width: 2.4; }
@@ -192,7 +187,7 @@ main:has(.totens) > a[href="/conta"] { position: absolute; z-index: 5; top: 1.1r
 .totem-dentro input[type="password"] { padding-block: .1rem; }
 .totem-dentro:has(input[type="password"]) { gap: .45rem; padding-top: 12%; }
 .totem-dentro:has(input[type="password"]) > div:last-child { width: 84%; }
-@media (max-width: 359px) { .totem-dentro h1 { font-size: 1.08rem; } .totem-dentro { gap: .4rem; } .totem-dentro:has(input[type="password"]) { gap: .15rem; } .totem-dentro:has(input[type="password"]) label { font-size: .92rem; } }
+@media (max-width: 359px) { .totem-dentro h1 { font-size: 1.08rem; } .totem-principios { font-size: .96rem; gap: .25rem; } .totem-dentro:has(.totem-principios) { padding: 9% 7%; } .totem-dentro { gap: .4rem; } .totem-dentro:has(input[type="password"]) { gap: .15rem; } .totem-dentro:has(input[type="password"]) label { font-size: .92rem; } }
 .totem-link { display: inline-flex; min-height: 2.75rem; align-items: center; font-family: var(--font-leitura); font-size: 1.15rem; text-decoration: underline; text-underline-offset: 4px; }
 .totem-link:is(:hover, [aria-pressed="true"]) { color: var(--color-ouro); }
 .totem-lista { position: absolute; z-index: 20; inset-inline: -.75rem; margin-top: .35rem; max-height: min(15rem, 35dvh); overflow: auto; overscroll-behavior: contain; border: 1px solid #c8aa72; border-radius: .9rem; background: #0d0a12; text-align: left; box-shadow: 0 18px 40px rgb(0 0 0 / .7); }
@@ -206,7 +201,7 @@ main:has(.totens) > a[href="/conta"] { position: absolute; z-index: 5; top: 1.1r
 .totem-placa:not(:disabled):hover { filter: brightness(1.1); }
 .totem-placa:not(:disabled):active { translate: -50% 2px; filter: brightness(.94); }
 .totem-placa:disabled { filter: brightness(.7) saturate(.7); }
-.totem-pe { position: absolute; inset-inline: -4rem; top: calc(100% + 1.95rem); margin-inline: auto; width: fit-content; max-width: min(20rem, 88vw); padding: .55rem 1.1rem; border-radius: .9rem; border: 1px solid rgb(200 154 76 / .45); background: rgb(14 11 16 / .92); text-align: center; font-family: var(--font-leitura); font-size: 1.06rem; line-height: 1.25; color: #f4ead4; animation: brota .7s ease-out both; }
+.totem-pe { position: absolute; inset-inline: -4rem; top: calc(100% + 1.95rem); margin-inline: auto; width: fit-content; max-width: min(20rem, 88vw); padding: .55rem 1.1rem; border-radius: .9rem; border: 1px solid rgb(200 154 76 / .45); background: rgb(14 11 16 / .92); text-align: center; font-family: var(--font-leitura); font-size: 1.06rem; line-height: 1.25; color: #f4ead4; animation: brota .7s ease-out both; text-wrap: balance; }
 .totem-pe [role="alert"] { margin: 0; padding: 0; border: 0; font-size: 1.06rem; color: #f3b3a6 !important; }
 .totem-pe button { min-height: 2.4rem; padding-inline: 1rem; color: #ecd08c; text-underline-offset: 4px; }
 .totem-pe button:hover { text-decoration: underline; }
@@ -215,34 +210,51 @@ main:has(.totens) > a[href="/conta"] { position: absolute; z-index: 5; top: 1.1r
 .totem-face { display: grid; place-items: center; }
 .totem-simbolo { width: 27%; fill: none; stroke: none; }
 .totem-simbolo path { fill: #6d4c1b; transition: fill .8s; }
-.totem[data-estado="selado"] .totem-simbolo path { fill: #ffe3a0; }
-.totem[data-estado="selado"] .totem-simbolo { filter: drop-shadow(0 0 10px rgb(255 200 95 / .8)); }
+.totem:is([data-estado="selado"], [data-ativo="true"]) .totem-simbolo path { fill: #ffe3a0; }
+.totem:is([data-estado="selado"], [data-ativo="true"]) .totem-simbolo { filter: drop-shadow(0 0 10px rgb(255 200 95 / .8)); }
 .totem-selado { position: absolute; top: 13%; inset-inline: 21%; text-align: center; color: #f4ead4; animation: brota .7s .15s ease-out both; }
 .totem-selado span { display: block; font-size: .85rem; color: #d3bf97; }
 .totem-selado strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--font-leitura); font-weight: 500; font-size: 1.4rem; line-height: 1.15; text-wrap: balance; }
 
 /* Os cabos trançados atravessam a tela de cima a baixo; a cada confirmação uma centelha corre por eles para o alto. */
-.totens-cabos, .totens-poeira { position: absolute; left: 0; width: 100%; top: calc(var(--d) / 2 - 2 * var(--passo) - 60dvh); height: calc(3 * var(--passo) + 120dvh); transform: translateY(calc(var(--lugar) * var(--passo))); transition: transform var(--subir); pointer-events: none; }
+.totens-cabos, .totens-poeira { position: absolute; left: 0; width: 100%; top: calc(var(--d) / 2 - 3 * var(--passo) - 60dvh); height: calc(3 * var(--passo) + 120dvh); transform: translateY(calc(var(--lugar) * var(--passo))); transition: transform var(--subir); pointer-events: none; }
 .totens-cabos i { position: absolute; inset-block: 0; width: 6px; margin-left: -3px; border-radius: 3px; background: linear-gradient(90deg, rgb(30 18 4 / .75), transparent 35% 60%, rgb(30 18 4 / .7)), repeating-linear-gradient(152deg, #f0d596 0 3px, #a3762f 3px 6px, #5d4115 6px 8px); box-shadow: 0 0 9px rgb(0 0 0 / .45); overflow: hidden; }
 .totens-cabos i:is(:first-child, :last-child) { width: 4px; margin-left: -2px; }
 .totens-cabos b { position: absolute; inset-inline: 0; bottom: 0; height: 9rem; opacity: 0; background: linear-gradient(transparent, #fffbe9 30%, #ffcf6b 60%, transparent); animation: centelha 1.5s .3s ease-in; }
 @keyframes centelha { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(calc(-3 * var(--passo) - 120dvh)); opacity: 1; } }
 .totens-poeira { left: -60vw; width: calc(100% + 120vw); transform: translateY(calc(var(--lugar) * var(--passo) * .45)); background: radial-gradient(1.6px 1.6px at 12% 20%, #ffe0a0, transparent) 0 0 / 260px 330px, radial-gradient(1.2px 1.2px at 64% 71%, #d9b36a, transparent) 40px 90px / 310px 270px, radial-gradient(2px 2px at 82% 38%, #f3d48e, transparent) 0 40px / 420px 520px; opacity: .6; }
 
+.totem-dentro .totem-simbolo { width: 32%; }
+.totem-principios { display: grid; gap: .5rem; font-family: var(--font-leitura); font-size: 1.1rem; line-height: 1.16; text-wrap: balance; }
+
+/* O começo: a luz do Olho de Hórus vira a engrenagem maior, que cresce girando; os cabos chegam de cima e de baixo, as menores
+   voam das bordas e se encaixam uma a uma, a janela se acende e só então vem a pergunta (MONTAR, em Totens.tsx). */
+.totens[data-nasce="true"] .totem[data-ativo="true"] .totem-moldura { animation: totem-cresce 1.25s cubic-bezier(.25, .8, .3, 1) both, totem-clarao 2.4s ease-out both; }
+@keyframes totem-cresce { from { transform: translateY(var(--do-olho, 0px)) scale(.05) rotate(-250deg); } }
+@keyframes totem-clarao { from { filter: brightness(2.6) drop-shadow(0 0 40px rgb(255 210 120 / .95)); } 55% { filter: brightness(1.5) drop-shadow(0 0 26px rgb(255 205 110 / .7)); } to { filter: none; } }
+.totens[data-nasce="true"] .totem-roda { animation: totem-roda .62s calc(.85s + var(--n) * 85ms) cubic-bezier(.3, 1.25, .5, 1) both; }
+@keyframes totem-roda { from { opacity: 0; translate: calc(var(--x) * 1.3px) calc(var(--y) * 1.3px); rotate: -300deg; } 35% { opacity: 1; } }
+.totens[data-nasce="true"] .totem[data-estado="trancado"] { animation: surgir .9s 1.5s ease-out both; }
+.totens[data-nasce="true"] .totens-poeira { animation: poeira-chega 1.6s .4s ease-out both; }
+@keyframes poeira-chega { from { opacity: 0; } }
+.totens[data-nasce="true"] .totens-cabos i { animation: cabo-desce .95s calc(.45s + var(--n) * 70ms) cubic-bezier(.4, 0, .2, 1) both; }
+.totens[data-nasce="true"] .totens-cabos i:nth-child(even) { animation-name: cabo-sobe; }
+@keyframes cabo-desce { from { clip-path: inset(0 0 120dvh 0); } to { clip-path: inset(0); } }
+@keyframes cabo-sobe { from { clip-path: inset(calc(100% - 1px) 0 0 0); } to { clip-path: inset(calc(100% - 120dvh) 0 0 0); } }
+.totens[data-nasce="true"] .totens-cabos b { animation: none; }
+.totens[data-nasce="true"] .totem-dentro { animation-delay: 1.95s; }
+.totens[data-nasce="true"] .totem-placa { pointer-events: none; animation: placa-fecha .5s 2.2s cubic-bezier(.3, 1.3, .5, 1) both; }
+@keyframes placa-fecha { from { opacity: 0; transform: translateY(1.6rem) scale(.9); } }
+.totens[data-nasce="true"] .totem-pe { animation-delay: 2.5s; }
+
 /* Tudo respondido: a luz sobe de um totem ao outro, e o último vira o anel do portal (lib/rito/portal.ts). */
-.totens[data-fechando="true"] .totem { animation: totem-acende 1s calc(var(--i) * .22s) ease-out both; }
+.totens[data-fechando="true"] .totem { animation: totem-acende 1s calc(var(--i) * .17s) ease-out both; }
 @keyframes totem-acende { 40% { filter: brightness(1.7) drop-shadow(0 0 26px rgb(255 205 110 / .9)); } to { filter: brightness(1.22) drop-shadow(0 0 14px rgb(255 205 110 / .6)); } }
 .portal-rito .totem, .portal-rito .totem * { animation-delay: -9s !important; transition: none; }
 main[data-ceu] .totens { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .totem, .totem-gira, .totens-cabos, .totens-poeira, .totem-janela { transition: none; } .totens *, .totem { animation: none !important; } }
 
-/* O cartão que nasce no lugar do Olho de Hórus: o clarão dourado se recolhe na borda. */
-.cartao-nasce { animation: cartao-nasce 2.2s ease-out; }
-@keyframes cartao-nasce { from { border-color: #ffdf9a; box-shadow: 0 0 90px 12px rgb(255 200 95 / .6), 0 0 22px rgb(255 226 160 / .7); } }
-@media (prefers-reduced-motion: reduce) { .cartao-nasce { animation: none; } }
-.selo-caixa { appearance: none; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 1.5px solid var(--color-ouro); background: radial-gradient(circle, #fff3cf, #e7bd68 45%, #b98428) center / 0% 0% no-repeat; transition: background-size .5s var(--ease-rito), box-shadow .6s; cursor: pointer; }
-.selo-caixa:checked { background-size: 100% 100%; box-shadow: 0 0 0 4px rgb(231 189 104 / .18), 0 0 22px rgb(231 189 104 / .6); }
-@media (prefers-reduced-motion: reduce) { .desdobra, .selo-caixa { transition: none; } .brota { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .brota { animation: none; } }
 .tela-apaga { animation: surgir .65s ease-in both; }
 .tela-acende { animation: surgir 1.5s ease-in reverse both; }
 .entrada-saudacao { animation: entrada-saudacao 3.1s .3s ease-in-out both; }
