@@ -20,7 +20,7 @@ const mudar = (t: boolean) => {
 };
 
 /** Quem desligou uma vez não é surpreendido de novo. */
-function querMusica() {
+export function querMusica() {
   try {
     return localStorage.getItem(CHAVE) !== "nao";
   } catch {

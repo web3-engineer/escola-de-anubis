@@ -66,7 +66,7 @@ describe("motor do Oráculo", () => {
       { content: [{ type: "text", text: "## Antiga\nA Lei." }], stop_reason: "end_turn" },
     ]);
     const { eventos, r } = await rodar(cliente);
-    expect(eventos.every((e) => e.tipo !== "status")).toBe(true);
+    expect(eventos.filter((e) => e.tipo === "status").map((e) => e.t)).toEqual(["Procurando na Biblioteca"]);
     expect(r.texto).toBe("Vou consultar.\n\n## Antiga\nA Lei.");
     expect(r.turno.map((m) => m.role)).toEqual(["assistant", "user", "assistant"]);
     const resultado = (r.turno[1]!.content as { type: string; content: string; is_error: boolean }[])[0]!;
@@ -83,7 +83,7 @@ describe("motor do Oráculo", () => {
       { content: [{ type: "text", text: "Pronto." }], stop_reason: "end_turn" },
     ]);
     const { eventos, r } = await rodar(cliente);
-    expect(eventos.every((e) => e.tipo !== "status")).toBe(true);
+    expect(eventos).toEqual([{ tipo: "status", t: "Vendo o que se sabe hoje" }, { tipo: "texto", t: "Pronto." }]);
     expect(pedidos).toHaveLength(2);
     expect(r.texto).toBe("Pronto.");
   });

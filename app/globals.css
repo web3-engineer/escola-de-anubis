@@ -152,6 +152,90 @@ body::before {
 .rito-cartao { transition: opacity .9s ease-out, scale .9s var(--ease-rito); }
 main[data-ceu] .rito-cartao { opacity: 0 !important; scale: .94; }
 
+/* ── Os totens do rito (components/rito/Totens.tsx): a forma do portal do Oráculo em ouro, numa coluna que desce enquanto a pessoa sobe ── */
+.totens, .portal-rito .totem { --d: max(17.5rem, min(88vw, 26rem, 51dvh)); --vao: 9.5rem; --passo: calc(var(--d) + var(--vao)); --subir: 1.2s .5s cubic-bezier(.62, 0, .18, 1); }
+.totens { position: relative; display: grid; justify-items: center; width: var(--d); margin-inline: calc(50% - var(--d) / 2); padding: 1rem 0 var(--vao); transition: opacity .9s ease-out; }
+main:has(.totens) > div:has(.totens) { max-width: none; }
+main:has(.totens) > a[href="/conta"] { position: absolute; z-index: 5; top: 1.1rem; margin: 0; border-radius: 99px; background: var(--color-noite); }
+.totem { grid-area: 1 / 1; position: relative; width: var(--d); height: var(--d); transform: translateY(calc((var(--lugar) - var(--i)) * var(--passo))); transition: transform var(--subir), filter .9s .3s; }
+.totem[data-ativo="true"] { z-index: 2; }
+.totem[data-estado="trancado"] { filter: brightness(.5) saturate(.7); }
+.totem-moldura, .totem-moldura > * { position: absolute; inset: 0; }
+.totem-moldura > svg { inset: -11%; width: 122%; height: 122%; }
+.totem-ouro { fill: url(#ouro-gasto); stroke: #4d3510; stroke-width: .7; stroke-linejoin: round; }
+.totem-fundo { fill: #140d05; }
+.totem-raio { fill: none; stroke: #c89a4c; stroke-width: 2.4; }
+.totem-eixo { fill: #fbe6b0; stroke: #4d3510; stroke-width: .7; }
+.totem-gravados { fill: #3d2808; opacity: .82; }
+.totem-gira { transition: transform 1.7s cubic-bezier(.45, 0, .15, 1); }
+.totem-aro { border-radius: 50%; background: conic-gradient(from 15deg, #7d5a22, #f7e3ae 9%, #c1934a 19%, #80591f 32%, #e9c983 46%, #fff2c9 53%, #b08139 66%, #7a551d 80%, #dcb66a 92%, #7d5a22); box-shadow: inset 0 0 0 1px #573c12, inset 0 2px 5px rgb(255 246 214 / .7), 0 0 60px -6px rgb(255 190 90 / .5), 0 24px 50px -18px rgb(0 0 0 / .8); }
+.totem-moldura > .totem-janela { inset: 8%; border-radius: 50%; background: radial-gradient(1.3px 1.3px at 24% 30%, #ffe9bd, transparent), radial-gradient(1px 1px at 70% 22%, #fff, transparent), radial-gradient(1.2px 1.2px at 82% 58%, #ffe2a6, transparent), radial-gradient(1px 1px at 16% 66%, #fff, transparent), radial-gradient(1.2px 1.2px at 58% 84%, #ffe9bd, transparent), radial-gradient(1px 1px at 38% 78%, #fff, transparent), conic-gradient(from 40deg, transparent, rgb(170 110 40 / .2) 14%, transparent 30%, rgb(110 60 160 / .22) 48%, transparent 64%, rgb(190 130 50 / .16) 82%, transparent), radial-gradient(circle, #191021 0, #0d0a12 55%, #060408 82%); box-shadow: 0 0 0 1.5px #ffe7ae, 0 0 12px 1px rgb(255 205 115 / .75), inset 0 0 26px 3px rgb(255 185 85 / .3), inset 0 0 0 5px rgb(0 0 0 / .5); transition: box-shadow .8s; }
+.totem[data-estado="trancado"] .totem-janela { box-shadow: 0 0 0 1.5px #6d4c1b, inset 0 0 0 5px rgb(0 0 0 / .5); }
+.totem[data-estado="selado"] .totem-janela { box-shadow: 0 0 0 2px #fff0c4, 0 0 24px 4px rgb(255 205 115 / .9), inset 0 0 54px 8px rgb(255 185 85 / .42), inset 0 0 0 5px rgb(0 0 0 / .4); }
+.totem[data-ocupado="true"] .totem-gira { animation: totem-gira 3.4s linear infinite; }
+.totem[data-ocupado="true"] .totem-moldura g > g:nth-child(1).totem-gira { animation-duration: 2.2s; }
+@keyframes totem-gira { to { rotate: 1turn; } }
+
+/* Dentro do totem é sempre noite, nos dois temas. */
+.totem-form, .totem-face { --color-pergaminho: #f4ead4; --color-ouro: #ecd08c; --color-cinza: #b9ad98; --color-bronze: #c8aa72; position: absolute; inset: 0; }
+.totem-dentro { position: absolute; inset: 8%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; padding: 12% 11% 13%; text-align: center; color: var(--color-pergaminho); animation: brota .8s ease-out both; }
+.totem-dentro h1 { max-width: 13em; font-family: var(--font-titulo); font-size: 1.3rem; line-height: 1.25; letter-spacing: .03em; text-wrap: balance; color: var(--color-ouro); outline: none !important; }
+.totem-dentro:has(.totem-topo) { padding-top: 19%; }
+.totem-dentro:has(.totem-lista) { z-index: 5; }
+.totem-topo { position: absolute; top: 8.5%; max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-leitura); font-size: 1.15rem; }
+.totem-dentro input { text-align: center; }
+.totem-dentro input:focus { outline: none !important; border-bottom-color: #fff0c4; box-shadow: 0 1px 0 #fff0c4, 0 14px 18px -14px rgb(255 205 115 / .95); }
+.totem-dentro input:is([type="date"], [type="time"]) { width: auto; min-width: 11rem; color-scheme: dark; }
+.totem-dentro input::-webkit-date-and-time-value { text-align: center; }
+.totem-dentro input::-webkit-datetime-edit-fields-wrapper { display: flex; justify-content: center; padding-left: 1.6rem; }
+.totem-dentro label:not(.sr-only) { margin: 0; font-size: 1rem; line-height: 1.2; }
+.totem-dentro input[type="password"] { padding-block: .1rem; }
+.totem-dentro:has(input[type="password"]) { gap: .45rem; padding-top: 12%; }
+.totem-dentro:has(input[type="password"]) > div:last-child { width: 84%; }
+@media (max-width: 359px) { .totem-dentro h1 { font-size: 1.08rem; } .totem-dentro { gap: .4rem; } .totem-dentro:has(input[type="password"]) { gap: .15rem; } .totem-dentro:has(input[type="password"]) label { font-size: .92rem; } }
+.totem-link { display: inline-flex; min-height: 2.75rem; align-items: center; font-family: var(--font-leitura); font-size: 1.15rem; text-decoration: underline; text-underline-offset: 4px; }
+.totem-link:is(:hover, [aria-pressed="true"]) { color: var(--color-ouro); }
+.totem-lista { position: absolute; z-index: 20; inset-inline: -.75rem; margin-top: .35rem; max-height: min(15rem, 35dvh); overflow: auto; overscroll-behavior: contain; border: 1px solid #c8aa72; border-radius: .9rem; background: #0d0a12; text-align: left; box-shadow: 0 18px 40px rgb(0 0 0 / .7); }
+.totem-lista button { width: 100%; padding: .65rem .9rem; text-align: left; }
+.totem-lista button:is(:hover, :focus) { background: rgb(200 154 76 / .24); }
+/* No celular: espaço para a página rolar até a lista ficar acima do teclado. */
+@media (max-width: 767px) { main:has(.totem-lista) { padding-bottom: 55dvh; } }
+
+/* A placa de confirmar, parafusada no aro. */
+.totem-placa { position: absolute; left: 50%; bottom: -1.35rem; z-index: 3; min-width: 11rem; min-height: 3.1rem; translate: -50% 0; padding: .5rem 1.9rem; border: 1px solid #573c12; border-radius: .6rem; font-family: var(--font-titulo); font-weight: 600; font-size: 1rem; letter-spacing: .07em; white-space: nowrap; color: #2b1c06; background: radial-gradient(circle at .8rem 50%, #4d3510 0 2.5px, #fff0c4 2.6px 3.6px, transparent 3.7px), radial-gradient(circle at calc(100% - .8rem) 50%, #4d3510 0 2.5px, #fff0c4 2.6px 3.6px, transparent 3.7px), linear-gradient(170deg, #fbe9b9, #d5a854 45%, #a87a33 75%, #e3c078); box-shadow: 0 0 0 2px #1a1206, 0 10px 24px -6px rgb(0 0 0 / .8), inset 0 1px 0 rgb(255 255 255 / .7); transition: filter .25s, translate .15s; }
+.totem-placa:not(:disabled):hover { filter: brightness(1.1); }
+.totem-placa:not(:disabled):active { translate: -50% 2px; filter: brightness(.94); }
+.totem-placa:disabled { filter: brightness(.7) saturate(.7); }
+.totem-pe { position: absolute; inset-inline: -4rem; top: calc(100% + 1.95rem); margin-inline: auto; width: fit-content; max-width: min(20rem, 88vw); padding: .55rem 1.1rem; border-radius: .9rem; border: 1px solid rgb(200 154 76 / .45); background: rgb(14 11 16 / .92); text-align: center; font-family: var(--font-leitura); font-size: 1.06rem; line-height: 1.25; color: #f4ead4; animation: brota .7s ease-out both; }
+.totem-pe [role="alert"] { margin: 0; padding: 0; border: 0; font-size: 1.06rem; color: #f3b3a6 !important; }
+.totem-pe button { min-height: 2.4rem; padding-inline: 1rem; color: #ecd08c; text-underline-offset: 4px; }
+.totem-pe button:hover { text-decoration: underline; }
+
+/* O totem que ficou para baixo: a resposta no centro, logo embaixo da engrenagem. */
+.totem-face { display: grid; place-items: center; }
+.totem-simbolo { width: 27%; fill: none; stroke: none; }
+.totem-simbolo path { fill: #6d4c1b; transition: fill .8s; }
+.totem[data-estado="selado"] .totem-simbolo path { fill: #ffe3a0; }
+.totem[data-estado="selado"] .totem-simbolo { filter: drop-shadow(0 0 10px rgb(255 200 95 / .8)); }
+.totem-selado { position: absolute; top: 13%; inset-inline: 21%; text-align: center; color: #f4ead4; animation: brota .7s .15s ease-out both; }
+.totem-selado span { display: block; font-size: .85rem; color: #d3bf97; }
+.totem-selado strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--font-leitura); font-weight: 500; font-size: 1.4rem; line-height: 1.15; text-wrap: balance; }
+
+/* Os cabos trançados atravessam a tela de cima a baixo; a cada confirmação uma centelha corre por eles para o alto. */
+.totens-cabos, .totens-poeira { position: absolute; left: 0; width: 100%; top: calc(var(--d) / 2 - 2 * var(--passo) - 60dvh); height: calc(3 * var(--passo) + 120dvh); transform: translateY(calc(var(--lugar) * var(--passo))); transition: transform var(--subir); pointer-events: none; }
+.totens-cabos i { position: absolute; inset-block: 0; width: 6px; margin-left: -3px; border-radius: 3px; background: linear-gradient(90deg, rgb(30 18 4 / .75), transparent 35% 60%, rgb(30 18 4 / .7)), repeating-linear-gradient(152deg, #f0d596 0 3px, #a3762f 3px 6px, #5d4115 6px 8px); box-shadow: 0 0 9px rgb(0 0 0 / .45); overflow: hidden; }
+.totens-cabos i:is(:first-child, :last-child) { width: 4px; margin-left: -2px; }
+.totens-cabos b { position: absolute; inset-inline: 0; bottom: 0; height: 9rem; opacity: 0; background: linear-gradient(transparent, #fffbe9 30%, #ffcf6b 60%, transparent); animation: centelha 1.5s .3s ease-in; }
+@keyframes centelha { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(calc(-3 * var(--passo) - 120dvh)); opacity: 1; } }
+.totens-poeira { left: -60vw; width: calc(100% + 120vw); transform: translateY(calc(var(--lugar) * var(--passo) * .45)); background: radial-gradient(1.6px 1.6px at 12% 20%, #ffe0a0, transparent) 0 0 / 260px 330px, radial-gradient(1.2px 1.2px at 64% 71%, #d9b36a, transparent) 40px 90px / 310px 270px, radial-gradient(2px 2px at 82% 38%, #f3d48e, transparent) 0 40px / 420px 520px; opacity: .6; }
+
+/* Tudo respondido: a luz sobe de um totem ao outro, e o último vira o anel do portal (lib/rito/portal.ts). */
+.totens[data-fechando="true"] .totem { animation: totem-acende 1s calc(var(--i) * .22s) ease-out both; }
+@keyframes totem-acende { 40% { filter: brightness(1.7) drop-shadow(0 0 26px rgb(255 205 110 / .9)); } to { filter: brightness(1.22) drop-shadow(0 0 14px rgb(255 205 110 / .6)); } }
+.portal-rito .totem, .portal-rito .totem * { animation-delay: -9s !important; transition: none; }
+main[data-ceu] .totens { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .totem, .totem-gira, .totens-cabos, .totens-poeira, .totem-janela { transition: none; } .totens *, .totem { animation: none !important; } }
+
 /* O cartão que nasce no lugar do Olho de Hórus: o clarão dourado se recolhe na borda. */
 .cartao-nasce { animation: cartao-nasce 2.2s ease-out; }
 @keyframes cartao-nasce { from { border-color: #ffdf9a; box-shadow: 0 0 90px 12px rgb(255 200 95 / .6), 0 0 22px rgb(255 226 160 / .7); } }
@@ -358,45 +442,100 @@ html[data-tema="claro"] :is(.text-\[\#e9a297\], .text-red-300) { color: #9a2f20;
 @keyframes gaveta-entra { from { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) { .menu-gaveta[open] { animation: none; } }
 
-/* O olho é o foco do Oráculo; os anéis e a luz permanecem discretos em repouso. */
-.oraculo-portal { padding-top: .5rem; }
-.oraculo-visao { position: relative; display: grid; place-items: center; width: min(100%, 20rem); /* a auréola tem 77% de 20rem: a altura a contém, e nada encosta nela */ height: clamp(15.75rem, 42vw, 17rem); margin: 0 auto; color: var(--color-ouro); }
-.oraculo-visao::before { content: ""; position: absolute; inset: 16% 4%; background: radial-gradient(ellipse, rgb(201 164 92 / .2), transparent 68%); filter: blur(24px); animation: oraculo-luz 5s ease-in-out infinite; }
-.oraculo-aureola { position: absolute; border: 1px solid color-mix(in srgb, var(--color-ouro) 26%, transparent); border-radius: 50%; aspect-ratio: 1; }
-.oraculo-aureola-externa { width: 77%; border-style: dashed; animation: oraculo-girar 90s linear infinite; }
-.oraculo-aureola-interna { width: 64%; border-color: color-mix(in srgb, var(--color-ouro) 18%, transparent); box-shadow: 0 0 32px color-mix(in srgb, var(--color-ouro) 12%, transparent), inset 0 0 28px color-mix(in srgb, var(--color-ouro) 8%, transparent); }
-.oraculo-simbolo { position: relative; width: 100%; overflow: visible; filter: drop-shadow(0 0 10px rgb(207 163 82 / .32)); }
-.oraculo-olho { transform-origin: 140px 90px; animation: oraculo-piscar 8s ease-in-out infinite; }
-.oraculo-raios { transform-origin: 140px 90px; animation: oraculo-girar 65s linear infinite reverse; }
-.oraculo-campo { border-color: color-mix(in srgb, var(--color-ouro) 42%, transparent); box-shadow: var(--vidro-sombra), 0 0 34px color-mix(in srgb, var(--color-ouro) 11%, transparent); }
-.oraculo-campo:focus-within { border-color: var(--color-ouro); box-shadow: var(--vidro-sombra), 0 0 36px color-mix(in srgb, var(--color-ouro) 20%, transparent); }
+/* ── O Oráculo: um portal cósmico na mesma forma do céu do Templo (.ceu-medalhao), só mudam as cores e a luz ── */
+.ceu-medalhao.oraculo-portal { width: 100%; display: grid; place-items: center; background: radial-gradient(circle, #cfeaff 0 4%, #1d5fa8 16%, #3a1f86 38%, #060818 64%, #04040c 72%, #6f7cff 88%, #ffd9a8 93%, #10102a); box-shadow: 0 0 0 1px rgb(170 205 255 / .4), 0 0 70px -4px rgb(70 120 255 / .6), 0 0 130px 14px rgb(150 80 255 / .24); }
+html[data-tema="claro"] .ceu-medalhao.oraculo-portal { box-shadow: 0 0 0 5px rgb(255 255 255 / .8), 0 0 0 6px rgb(60 80 150 / .35), 0 24px 60px -16px rgb(40 60 160 / .6); }
+/* A luz do anel escapa para a página e respira; pensando, ela cresce. */
+.oraculo-portal::before { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 46px 4px rgb(120 165 255 / .55), 0 0 110px 26px rgb(120 80 255 / .3); animation: portal-respira 7s ease-in-out infinite; }
+.oraculo-portal[data-pensando="true"]::before { animation-duration: 2.6s; }
+@keyframes portal-respira { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.oraculo-lugar { position: relative; z-index: 1; margin-inline: auto; border-radius: 50%; }
+.oraculo-inteiro { width: min(86vw, 21rem); }
+.oraculo-medio { width: 11.5rem; margin-top: 2rem; }
+.oraculo-pequeno { width: 3.5rem; }
+.oraculo-pequeno .oraculo-portal::before { box-shadow: 0 0 16px 2px rgb(120 165 255 / .5); }
+.oraculo-simbolo { position: relative; width: 45%; overflow: visible; filter: drop-shadow(0 0 7px rgb(190 225 255 / .85)) drop-shadow(0 0 22px rgb(90 140 255 / .6)); }
+.oraculo-pequeno .oraculo-simbolo { width: 58%; filter: drop-shadow(0 0 3px rgb(190 225 255 / .9)); }
+.oraculo-olho { transform-origin: 110px 50px; animation: oraculo-piscar 8s ease-in-out infinite; }
+.oraculo-iris { transform-origin: 110px 50px; animation: oraculo-girar 40s linear infinite; }
+.oraculo-portal[data-pensando="true"] .oraculo-olho { animation: oraculo-abrir 3.4s ease-in-out infinite; }
+.oraculo-portal[data-pensando="true"] .oraculo-iris { animation-duration: 7s; }
+@keyframes oraculo-girar { to { transform: rotate(360deg); } }
+@keyframes oraculo-piscar { 0%, 45%, 48%, 100% { transform: scaleY(1); } 46.5% { transform: scaleY(.08); } }
+@keyframes oraculo-abrir { 0%, 100% { transform: scale(.94, .5); opacity: .8; } 45%, 65% { transform: scale(1.06); opacity: 1; } }
+
+/* O fundo da página acompanha: o cosmos aparece quando se entra no Oráculo e se recolhe quando se sai. */
+.area-membro::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s ease-in-out;
+  background:
+    radial-gradient(1.2px 1.2px at 18% 22%, #dcebff, transparent), radial-gradient(1px 1px at 72% 14%, #fff, transparent), radial-gradient(1.4px 1.4px at 41% 63%, #cfe0ff, transparent), radial-gradient(1px 1px at 88% 58%, #fff, transparent), radial-gradient(1.1px 1.1px at 9% 81%, #e8d9ff, transparent), radial-gradient(1px 1px at 58% 88%, #fff, transparent), radial-gradient(1.3px 1.3px at 30% 41%, #fff, transparent), radial-gradient(1px 1px at 80% 34%, #d5e6ff, transparent),
+    radial-gradient(60% 46% at 74% 8%, rgb(38 92 190 / .34), transparent 70%), radial-gradient(56% 50% at 12% 38%, rgb(98 44 170 / .32), transparent 72%), radial-gradient(70% 44% at 62% 96%, rgb(20 92 120 / .28), transparent 72%), #060712; }
+.area-membro:has(.oraculo-tela)::before { opacity: 1; }
+html[data-tema="claro"] .area-membro::before { background: radial-gradient(60% 46% at 74% 8%, rgb(120 160 245 / .34), transparent 70%), radial-gradient(56% 50% at 12% 38%, rgb(176 140 240 / .28), transparent 72%), radial-gradient(70% 44% at 62% 96%, rgb(130 200 220 / .28), transparent 72%); }
+
+/* A conversa toma a página: o topo e o campo de escrever ficam sempre à mão, e o texto passa por baixo dos dois. */
+.oraculo-topo { position: sticky; top: calc(4.8rem + env(safe-area-inset-top)); z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: -1.75rem -1.25rem 0; padding: .6rem 1.25rem .9rem; }
+.oraculo-topo::before { content: ""; position: absolute; inset: 0 0 -.9rem; z-index: -1; background: color-mix(in srgb, #060712 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); mask-image: linear-gradient(#000 68%, transparent); -webkit-mask-image: linear-gradient(#000 68%, transparent); }
+html[data-tema="claro"] .oraculo-topo::before { background: color-mix(in srgb, var(--color-noite) 82%, transparent); }
+.oraculo-topo-lugar { width: 3.5rem; height: 3.5rem; }
+.oraculo-topo-link { display: inline-flex; min-height: 2.75rem; align-items: center; cursor: pointer; font-family: var(--font-leitura); font-size: 1.1rem; color: var(--color-ouro); list-style: none; text-underline-offset: 4px; }
+.oraculo-topo-link::-webkit-details-marker { display: none; }
+.oraculo-topo-link:hover { text-decoration: underline; }
+.oraculo-lista { position: relative; justify-self: start; }
+.oraculo-lista-itens { position: absolute; top: 100%; left: 0; width: min(80vw, 22rem); max-height: 60dvh; overflow-y: auto; padding: .75rem 1rem; background: color-mix(in srgb, var(--color-noite) 94%, transparent); }
+.oraculo-troca { scroll-margin-top: calc(10.5rem + env(safe-area-inset-top)); }
+.oraculo-troca + .oraculo-troca { margin-top: 3rem; }
+.oraculo-conversa { padding-top: 1.75rem; }
+.oraculo-troca-atual { min-height: calc(100dvh - 22rem); }
+.oraculo-pergunta { margin-left: auto; width: fit-content; max-width: 88%; padding: .7rem 1rem; border: 1px solid var(--vidro-borda); border-radius: 1.2rem 1.2rem .25rem 1.2rem; background: var(--vidro); font-family: var(--font-leitura); font-size: 1.15rem; line-height: 1.35; color: var(--color-pergaminho); overflow-wrap: anywhere; }
+.oraculo-compositor { position: sticky; bottom: calc(4.75rem + env(safe-area-inset-bottom)); z-index: 15; }
+.oraculo-conversando .oraculo-compositor { margin-top: 1.75rem; }
+.oraculo-campo { border-color: color-mix(in srgb, var(--color-ouro) 42%, transparent); border-radius: 1.6rem; }
+.oraculo-conversando .oraculo-campo { background: color-mix(in srgb, var(--color-noite) 88%, transparent); }
+.oraculo-campo:focus-within { border-color: var(--color-ouro); }
+.oraculo-campo textarea:focus-visible { outline: none; }
+.oraculo-campo:has([readonly]) { border-color: var(--vidro-borda); }
 .oraculo-enviar { border: 1px solid color-mix(in srgb, var(--color-ouro) 45%, transparent); background: color-mix(in srgb, var(--color-ouro) 12%, transparent); }
 .oraculo-enviar:not(:disabled):hover { background: color-mix(in srgb, var(--color-ouro) 25%, transparent); }
-html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) drop-shadow(0 0 8px rgb(164 130 66 / .18)); }
-@keyframes oraculo-girar { to { transform: rotate(360deg); } }
-@keyframes oraculo-luz { 0%, 100% { opacity: .5; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
-@keyframes oraculo-piscar { 0%, 45%, 48%, 100% { transform: scaleY(1); } 46.5% { transform: scaleY(.08); } }
-@media (prefers-reduced-motion: reduce) { .oraculo-visao::before, .oraculo-aureola-externa, .oraculo-olho, .oraculo-raios { animation: none; } }
-
-/* O olho reúne luz e se recompõe enquanto o Oráculo prepara a resposta. */
-.oraculo-materia { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; opacity: 0; transform: scale(.7); pointer-events: none; transition: opacity .8s ease, transform 1.2s var(--ease-rito); }
-.oraculo-materia-um { background: radial-gradient(circle, transparent 26%, color-mix(in srgb, var(--color-ouro) 28%, transparent) 28%, transparent 30%, transparent 44%, color-mix(in srgb, var(--color-ouro) 25%, transparent) 45%, transparent 47%); filter: blur(2px); }
-.oraculo-materia-dois { background: repeating-conic-gradient(from 0deg, transparent 0deg 22deg, color-mix(in srgb, var(--color-ouro) 35%, transparent) 23deg, transparent 25deg 45deg); mask-image: radial-gradient(circle, transparent 35%, #000 55%, transparent 72%); }
-.oraculo-visao[data-pensando="true"]::before { animation: oraculo-pensar-luz 2.8s ease-in-out infinite; }
-.oraculo-visao[data-pensando="true"] .oraculo-materia { opacity: .85; transform: scale(1.15); }
-.oraculo-visao[data-pensando="true"] .oraculo-materia-um { animation: oraculo-materializar 3.8s ease-in-out infinite; }
-.oraculo-visao[data-pensando="true"] .oraculo-materia-dois { animation: oraculo-girar 14s linear infinite; }
-.oraculo-visao[data-pensando="true"] .oraculo-aureola-externa { animation-duration: 18s; }
-.oraculo-visao[data-pensando="true"] .oraculo-raios { animation-duration: 12s; }
-.oraculo-visao[data-pensando="true"] .oraculo-olho { animation: oraculo-materializar-olho 3.8s ease-in-out infinite; }
-@keyframes oraculo-pensar-luz { 0%, 100% { opacity: .5; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.24); } }
-@keyframes oraculo-materializar { 0%, 100% { transform: scale(.85) rotate(0); opacity: .35; } 50% { transform: scale(1.25) rotate(35deg); opacity: .95; } }
-@keyframes oraculo-materializar-olho { 0%, 100% { opacity: .65; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.035); } }
-@media (prefers-reduced-motion: reduce) {
-  .oraculo-visao[data-pensando="true"] .oraculo-materia-um, .oraculo-visao[data-pensando="true"] .oraculo-materia-dois, .oraculo-visao[data-pensando="true"] .oraculo-olho, .oraculo-visao[data-pensando="true"] .oraculo-raios, .oraculo-visao[data-pensando="true"] .oraculo-aureola-externa, .oraculo-visao[data-pensando="true"]::before { animation: none; transition: none; }
-  .oraculo-visao[data-pensando="true"] .oraculo-materia-um { opacity: .6; transform: scale(1); }
-  .oraculo-visao[data-pensando="true"] .oraculo-materia-dois { opacity: 0; }
+@media (min-width: 768px) {
+  .oraculo-topo { top: 0; margin: -3rem 0 0; padding-inline: 0; }
+  /* No computador não há borda onde parar: o véu se apaga também para os lados. */
+  .oraculo-topo::before { inset: 0 -5rem -.9rem; mask-image: linear-gradient(#000 68%, transparent), linear-gradient(90deg, transparent, #000 5rem calc(100% - 5rem), transparent); -webkit-mask-image: linear-gradient(#000 68%, transparent), linear-gradient(90deg, transparent, #000 5rem calc(100% - 5rem), transparent); mask-composite: intersect; -webkit-mask-composite: source-in; }
+  .oraculo-compositor { bottom: 1.25rem; }
+  .oraculo-troca { scroll-margin-top: 6.5rem; }
+  .oraculo-troca-atual { min-height: calc(100dvh - 14rem); }
 }
+
+/* A espera é uma cena: o portal no lugar da resposta e, embaixo, o que ele está fazendo agora. */
+.oraculo-fazendo { margin-top: 1.75rem; text-align: center; font-family: var(--font-leitura); }
+.oraculo-fazendo[data-falando="true"] { margin-top: .9rem; }
+.oraculo-agora { font-size: 1.4rem; font-style: italic; line-height: 1.3; text-wrap: balance; color: transparent; background: linear-gradient(100deg, var(--color-pergaminho) 40%, #8fb4ff 50%, var(--color-pergaminho) 60%) 100% 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; animation: brota .9s ease-out both, oraculo-luzir 3.2s 1s linear infinite; }
+.oraculo-fazendo[data-falando="true"] .oraculo-agora { font-size: 1.05rem; }
+.oraculo-antes { margin-top: .3rem; font-size: 1.05rem; color: var(--color-cinza); }
+.oraculo-antes + .oraculo-antes { opacity: .6; }
+@keyframes oraculo-luzir { to { background-position: 0 0; } }
+
+.oraculo-pergaminho { position: relative; margin-top: 1.25rem; padding: clamp(1.4rem, 5vw, 2.4rem); border: 1px solid #b99961; border-radius: .25rem .25rem .7rem .7rem; background: linear-gradient(100deg, #d9c49d, #f4e8c9 12%, #f8efd7 80%, #e3cda4); box-shadow: 0 16px 34px rgb(0 0 0 / .22), inset 0 2px 0 rgb(255 255 255 / .6); }
+.oraculo-pergaminho::before { content: ""; position: absolute; left: -.35rem; right: -.35rem; top: -.25rem; height: .5rem; border: 1px solid #9b794a; border-radius: 1rem; background: linear-gradient(#f3dfb7, #b18d56); }
+.oraculo-pergaminho .text-pergaminho\/95 { color: #34291e; }
+.oraculo-pergaminho .text-ouro, .oraculo-pergaminho .text-ouro\/90 { color: #78531f; }
+.oraculo-pergaminho .text-cinza { color: #6f5c42; }
+.oraculo-pergaminho .text-brasa { color: #865225; }
+
+/* De onde veio: cartões baixos, que rolam de lado quando são muitos. */
+.oraculo-fontes { display: flex; gap: .6rem; margin-top: .9rem; padding-bottom: .35rem; overflow-x: auto; scrollbar-width: thin; }
+.oraculo-fontes li { flex: 0 1 auto; min-width: 9.5rem; max-width: 15rem; }
+.oraculo-fonte { display: block; height: 100%; padding: .6rem .85rem; border: 1px solid var(--vidro-borda); border-radius: .8rem; background: var(--vidro); transition: border-color .25s; }
+.oraculo-fonte:hover { border-color: var(--color-ouro); }
+.oraculo-fonte span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--font-leitura); font-size: 1.05rem; line-height: 1.2; color: var(--color-pergaminho); }
+.oraculo-fonte small { display: block; margin-top: .2rem; font-size: .8rem; color: var(--color-cinza); }
+
+/* A pergunta que ele deixa: fora do pergaminho, grande, logo acima do campo de resposta. */
+.oraculo-final { margin-inline: auto; max-width: 30ch; font-family: var(--font-leitura); font-size: 1.6rem; line-height: 1.25; text-align: center; text-wrap: balance; color: var(--color-pergaminho); }
+.oraculo-final-viva { margin-top: 2.25rem; font-size: clamp(1.65rem, 6vw, 2.05rem); color: var(--color-ouro); }
+.oraculo-final-antiga { margin-top: 1.1rem; font-family: var(--font-leitura); font-size: 1.3rem; line-height: 1.3; font-style: italic; text-align: center; text-wrap: balance; color: var(--color-ouro); }
+.oraculo-revelacao .oraculo-final-viva { animation: brota 1.6s .25s ease-out both; }
+.oraculo-revelacao .oraculo-fontes { animation: brota 1.2s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .oraculo-portal::before, .oraculo-olho, .oraculo-iris, .oraculo-portal[data-pensando="true"] .oraculo-olho, .oraculo-revelacao .oraculo-final-viva, .oraculo-revelacao .oraculo-fontes { animation: none; } .oraculo-agora { animation: none; color: var(--color-pergaminho); background: none; } .area-membro::before { transition: none; } }
 
 /* Loja: uma vitrine de vidro e ouro, com a foto real em primeiro plano. */
 .loja-card { transition: transform .3s var(--ease-rito), border-color .3s; }
@@ -410,23 +549,6 @@ html[data-tema="claro"] .oraculo-simbolo { filter: brightness(.67) saturate(.8) 
 
 .loja-dialogo::backdrop { background: rgb(0 0 0 / .68); backdrop-filter: blur(5px); }
 .loja-dialogo[open] { margin: auto; }
-
-/* O pergaminho desliza para fora do portal; o progresso é indeterminado. */
-.oraculo-campo-pensando { min-height: 6rem; border-color: color-mix(in srgb, var(--color-ouro) 65%, transparent); }
-.oraculo-progresso { height: 3px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--color-ouro) 16%, transparent); }
-.oraculo-progresso span { display: block; width: 40%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, transparent, var(--color-ouro), #fff0bc, transparent); animation: oraculo-progresso 1.8s ease-in-out infinite; }
-.oraculo-conversa:not(:empty) { margin-top: 1.5rem; }
-.oraculo-pergunta { margin-left: auto; width: fit-content; max-width: 90%; padding: .75rem 1rem; border: 1px solid var(--vidro-borda); border-radius: 1.2rem 1.2rem .25rem 1.2rem; background: var(--vidro); }
-.oraculo-pergaminho { position: relative; padding: clamp(1.4rem, 5vw, 2.4rem); border: 1px solid #b99961; border-radius: .25rem .25rem .7rem .7rem; background: linear-gradient(100deg, #d9c49d, #f4e8c9 12%, #f8efd7 80%, #e3cda4); box-shadow: 0 16px 34px rgb(0 0 0 / .22), inset 0 2px 0 rgb(255 255 255 / .6); transform-origin: top center; }
-.oraculo-pergaminho::before { content: ""; position: absolute; left: -.35rem; right: -.35rem; top: -.25rem; height: .5rem; border: 1px solid #9b794a; border-radius: 1rem; background: linear-gradient(#f3dfb7, #b18d56); }
-.oraculo-pergaminho .text-pergaminho\/95 { color: #34291e; }
-.oraculo-pergaminho .text-ouro, .oraculo-pergaminho .text-ouro\/90 { color: #78531f; }
-.oraculo-pergaminho .text-cinza { color: #6f5c42; }
-.oraculo-pergaminho .text-brasa { color: #865225; }
-.oraculo-revelacao .oraculo-pergaminho { animation: oraculo-imprimir .9s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes oraculo-progresso { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
-@keyframes oraculo-imprimir { from { opacity: 0; transform: translateY(-1.5rem) scaleY(.12); clip-path: inset(0 0 90%); } to { opacity: 1; transform: translateY(0) scaleY(1); clip-path: inset(-.5rem -.5rem -2rem); } }
-@media (prefers-reduced-motion: reduce) { .oraculo-progresso span, .oraculo-revelacao .oraculo-pergaminho { animation: none; } .oraculo-progresso span { width: 100%; } }
 
 /* ───────── Traços místicos do rito (components/rito/Tracos.tsx) ───────── */
 .tracos {
@@ -725,6 +847,7 @@ html[data-barra="fina"] { --barra: 4.5rem; }
 /* ── O céu de hoje no Templo: um medalhão sempre noturno, nos dois temas; o resto chega na sua --vez ── */
 .ceu-medalhao { position: relative; width: min(86vw, 21rem); aspect-ratio: 1; margin-inline: auto; border-radius: 50%; background: #070312; font-family: var(--font-leitura); box-shadow: 0 0 0 1px rgb(240 206 132 / .35), 0 0 60px -6px rgb(130 80 230 / .55), 0 0 110px 10px rgb(224 142 44 / .16); }
 html[data-tema="claro"] .ceu-medalhao { box-shadow: 0 0 0 5px rgb(255 255 255 / .8), 0 0 0 6px rgb(119 88 30 / .4), 0 24px 50px -18px rgb(60 36 110 / .55); }
+.circulo-de-passagem { position: fixed; z-index: 30; border-radius: 50%; pointer-events: none; transform-origin: 0 0; transition: opacity 1.1s ease-in-out, transform .8s var(--ease-rito); }
 .hoje-chega { animation: brota 1.2s var(--vez, 0s) ease-out both; }
 @media (prefers-reduced-motion: reduce) { .hoje-chega { animation: none; } }
 

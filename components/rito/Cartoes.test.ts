@@ -148,7 +148,7 @@ describe("credencial", () => {
 
 describe("nascimento", () => {
   const cidade = { rotulo: "Recife, Pernambuco, Brasil", lat: -8.05, lon: -34.9, fuso: "America/Recife" };
-  it("nome, dia, hora e cidade em cartões separados; sem a hora, avisa o servidor", async () => {
+  it("nome, dia, cidade e hora, uma por vez; sem a hora, avisa o servidor e abre o céu sem outro toque", async () => {
     t = abrirTela(h(RitoNascimento, { inicial: { nome: "", cidade } }));
     await t.tocar(/Continuar/);
     expect(t.alerta()).toMatch(/como quer ser chamado/);
@@ -161,16 +161,21 @@ describe("nascimento", () => {
     expect(t.alerta()).toMatch(/Confira a data/);
     t.escrever("#data", "1990-03-02");
     await t.tocar(/Continuar/);
-    await t.tocar(/Não sei a hora/);
     expect(t.titulo()).toBe("Em que cidade você nasceu?");
     await t.tocar(/Continuar/);
+    expect(t.titulo()).toBe("A que horas você nasceu?");
+    await t.tocar(/Abrir o meu céu/);
+    expect(t.alerta()).toMatch(/Informe a hora/);
+    await t.tocar(/Não sei a hora/);
     expect(Object.fromEntries(acoes.salvarNascimento.mock.calls[0]![1])).toEqual({ nome: "Iara", data: "1990-03-02", hora: "", semHora: "on", cidade: cidade.rotulo, lat: "-8.05", lon: "-34.9", fuso: "America/Recife" });
   });
   it("quem já disse o nome não o diz de novo: começa pelo dia, sem voltar, e o nome segue junto", async () => {
     t = abrirTela(h(RitoNascimento, { inicial: { nome: "Iara Luz", data: "1990-03-02", hora: "14:30", cidade } }));
     expect(t.titulo()).toBe("Em que dia você nasceu?");
     expect(t.botao(/Voltar/)).toBeUndefined();
-    for (let i = 0; i < 3; i++) await t.tocar(/Continuar/);
+    await t.tocar(/Continuar/);
+    await t.tocar(/Continuar/);
+    await t.tocar(/Abrir o meu céu/);
     expect((acoes.salvarNascimento.mock.calls[0]![1] as FormData).get("nome")).toBe("Iara Luz");
   });
   it("quem já tem hora guardada não a perde ao corrigir outro dado", async () => {
@@ -181,32 +186,62 @@ describe("nascimento", () => {
     expect([f.get("hora"), f.get("semHora")]).toEqual(["14:30", null]);
   });
 
+  const totens = () => [...t.el.querySelectorAll(".totem")].map((e) => [e.getAttribute("data-estado"), e.querySelector(".totem-selado strong")?.textContent]);
+  it("são três totens: o que foi respondido fica embaixo com a resposta no centro; voltar desce e o destrava", async () => {
+    t = abrirTela(h(RitoNascimento, { inicial: { nome: "Iara Luz", data: "1990-03-02", cidade } }));
+    expect(totens()).toEqual([["selado", "Iara Luz"], ["ativo", undefined], ["trancado", undefined]]);
+    await t.tocar(/Continuar/);
+    expect(totens()).toEqual([["selado", "Iara Luz"], ["selado", "2 de março de 1990"], ["ativo", undefined]]);
+    await t.tocar(/Voltar/);
+    expect(totens()).toEqual([["selado", "Iara Luz"], ["ativo", undefined], ["trancado", undefined]]);
+  });
+  it("sem cidade escolhida na lista não se passa à hora", async () => {
+    t = abrirTela(h(RitoNascimento, { inicial: { nome: "Iara Luz", data: "1990-03-02" } }));
+    await t.tocar(/Continuar/);
+    await t.tocar(/Continuar/);
+    expect(t.alerta()).toBe("Escolha a cidade na lista.");
+    expect(t.el.querySelector("#hora")).toBeNull();
+  });
+
   describe("com o céu em cena", () => {
     const inicial = { nome: "Iara", data: "1990-03-02", hora: "14:30", cidade };
     const ceu = () => document.querySelector(".ceu-cena");
-    const ateACidade = async (refazer: boolean) => {
+    const ateAHora = async (refazer: boolean) => {
       t = abrirTela(h("main", null, h(RitoNascimento, { refazer, inicial }), h(PalcoCeu)), { calmo: false });
-      while (t.titulo() !== "Em que cidade você nasceu?") await t.tocar(/Continuar/);
+      // Chega com o totem do nome recém-selado e sobe ao seguinte.
+      if (!refazer) expect(t.titulo()).toBeUndefined();
+      await act(() => new Promise((r) => setTimeout(r, 500)));
+      while (t.titulo() !== "A que horas você nasceu?") {
+        await t.tocar(/Continuar/);
+        await act(() => new Promise((r) => setTimeout(r, 900)));
+      }
     };
+    /** Os totens se acendem de baixo para cima antes de o portal abrir. */
+    const selar = () => act(() => new Promise((r) => setTimeout(r, 1300)));
     afterEach(() => act(() => fecharCeu()));
     it("a cidade abre o céu e já envia; o botão não fala em desenhar nada", async () => {
       acoes.salvarNascimento.mockReturnValue(new Promise(() => {}));
-      await ateACidade(false);
-      await t.tocar(/Continuar/);
+      await ateAHora(false);
+      await t.tocar(/Abrir o meu céu/);
+      expect(t.el.querySelector(".totens")!.getAttribute("data-fechando")).toBe("true");
+      await selar();
       expect(ceu()!.textContent).toContain("O céu de Recife");
       expect(t.el.textContent).not.toContain("Desenhando");
       expect(acoes.salvarNascimento).toHaveBeenCalledTimes(1);
     });
     it("se o servidor recusa, o céu sai e o cartão volta com o motivo", async () => {
       acoes.salvarNascimento.mockResolvedValue({ erro: "Confira a cidade." });
-      await ateACidade(false);
-      await t.tocar(/Continuar/);
+      await ateAHora(false);
+      await t.tocar(/Abrir o meu céu/);
+      expect(t.el.querySelector(".totens")!.getAttribute("data-fechando")).toBe("true");
+      await selar();
       expect(ceu()).toBeNull();
       expect(t.alerta()).toBe("Confira a cidade.");
     });
     it("quem refaz os dados vê a cena inteira antes de sair do rito", async () => {
-      await ateACidade(true);
+      await ateAHora(true);
       await t.tocar(/Redesenhar meu Selo/);
+      await selar();
       expect(acoes.salvarNascimento).not.toHaveBeenCalled();
       await act(async () => {
         await vi.dynamicImportSettled();

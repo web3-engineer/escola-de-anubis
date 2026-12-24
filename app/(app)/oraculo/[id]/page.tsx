@@ -1,7 +1,5 @@
 import { notFound } from "next/navigation";
 import { Chat, type Troca } from "@/components/oraculo/Chat";
-import { ListaConversas } from "@/components/oraculo/ListaConversas";
-import { separarCamadas } from "@/lib/oraculo/camadas";
 import { selosDoTurno } from "@/lib/oraculo/selos";
 import { exigirMembro } from "@/lib/sessao";
 import { listarConversas, mapaVerbetes, restantesHoje } from "../dados";
@@ -24,20 +22,13 @@ export default async function Conversa({ params }: PageProps<"/oraculo/[id]">) {
   const linhas = (msgs ?? []) as { papel: string; texto: string | null; links_validos: string[] | null; conteudo: unknown }[];
 
   for (const m of linhas) {
-    if (m.papel === "user") trocas.push({ pergunta: m.texto ?? "", camadas: null, texto: "", links: [], selos: [] });
+    if (m.papel === "user") trocas.push({ pergunta: m.texto ?? "", texto: "", links: [], selos: [] });
     else if (trocas.length) {
       const t = trocas[trocas.length - 1]!;
       t.texto = m.texto ?? "";
-      t.camadas = separarCamadas(t.texto);
       t.links = linhas.flatMap((mensagem) => mensagem.links_validos ?? []);
       t.selos = Array.isArray(m.conteudo) ? selosDoTurno(m.conteudo) : [];
     }
   }
-  return (
-    <div>
-      <h1 className="sr-only">Oráculo</h1>
-      <Chat key={id} threadId={id} trocas={trocas} verbetes={mapaVerbetes()} restantes={restantes} />
-      <div className="mt-10"><ListaConversas conversas={conversas} atual={id} /></div>
-    </div>
-  );
+  return <Chat key={id} threadId={id} trocas={trocas} verbetes={mapaVerbetes()} restantes={restantes} conversas={conversas} />;
 }

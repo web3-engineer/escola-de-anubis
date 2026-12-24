@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { Ajuda, Entrada, Rotulo } from "@/components/ui/Campo";
+import { Ajuda, Entrada } from "@/components/ui/Campo";
 import type { Cidade } from "@/lib/geo/buscarCidade";
 
 export type CidadeEscolhida = { rotulo: string; lat: number; lon: number; fuso: string };
@@ -35,8 +35,8 @@ export function CampoCidade({ cidade, aoEscolher, aoDigitar }: { cidade: CidadeE
       setBuscando(true);
       try {
         const r = await fetch(`/api/cidades?q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
-        const j = (await r.json()) as { cidades: Cidade[]; erro?: string };
-        setOpcoes(j.cidades);
+        const j = (await r.json()) as { cidades?: Cidade[]; erro?: string };
+        setOpcoes(j.cidades ?? []);
         setErroBusca(j.erro);
       } catch {
         if (!ctrl.signal.aborted) setErroBusca("A busca de cidades não respondeu. Tente de novo.");
@@ -57,12 +57,12 @@ export function CampoCidade({ cidade, aoEscolher, aoDigitar }: { cidade: CidadeE
   }
 
   return (
-    <div className="relative">
-      <Rotulo htmlFor="cidade-busca">Cidade onde nasceu</Rotulo>
+    <div className="relative w-full">
+      <label htmlFor="cidade-busca" className="sr-only">Cidade onde nasceu</label>
       <Entrada
         id="cidade-busca"
         data-foco
-        className="scroll-mt-[calc(1rem+env(safe-area-inset-top))]"
+        className="scroll-mt-[calc(4.5rem+env(safe-area-inset-top))]"
         role="combobox"
         aria-expanded={visiveis.length > 0}
         aria-controls={lista}
@@ -79,10 +79,10 @@ export function CampoCidade({ cidade, aoEscolher, aoDigitar }: { cidade: CidadeE
       {buscar && buscando && <Ajuda>Procurando…</Ajuda>}
       {erroBusca && <Ajuda>{erroBusca}</Ajuda>}
       {visiveis.length > 0 && (
-        <ul id={lista} role="listbox" className="absolute z-20 mt-1 max-h-[min(16rem,35dvh)] w-full overflow-auto overscroll-contain border border-bronze/50 bg-noite">
+        <ul id={lista} role="listbox" className="totem-lista">
           {visiveis.map((c) => (
             <li key={`${c.lat},${c.lon}`} role="option" aria-selected={false}>
-              <button type="button" onClick={() => escolher(c)} className="w-full px-3 py-2.5 text-left hover:bg-sangue/40 focus:bg-sangue/40">
+              <button type="button" onClick={() => escolher(c)}>
                 <span className="text-pergaminho">{c.nome}</span>
                 <span className="text-cinza">{[c.regiao, c.pais].filter(Boolean).map((x) => `, ${x}`).join("")}</span>
               </button>
@@ -90,8 +90,6 @@ export function CampoCidade({ cidade, aoEscolher, aoDigitar }: { cidade: CidadeE
           ))}
         </ul>
       )}
-      {/* No celular: espaço para a página rolar até a lista ficar acima do teclado. */}
-      {temOpcoes && <div aria-hidden className="h-[60dvh] md:hidden" />}
     </div>
   );
 }

@@ -43,7 +43,7 @@ it("a entrada é silenciosa; o clique que abre a conta começa a música, e ela 
   expect(play).not.toHaveBeenCalled();
   expect(botao()).toBeUndefined();
   act(() => som.tocarMusica());
-  expect(botao()).toBe("Desligar a música");
+  expect(botao()).toBe("Desligar o som");
   irPara("/rito/convite");
   irPara("/rito/nascimento");
   await t.tocar(/Continuar/);
@@ -55,11 +55,11 @@ it("a entrada é silenciosa; o clique que abre a conta começa a música, e ela 
 });
 it("quem recarrega no meio do rito a ouve no primeiro toque; desligada, ela não volta sozinha", async () => {
   abrirEm("/rito/perguntas");
-  expect(botao()).toBe("Ligar a música");
+  expect(botao()).toBe("Ligar o som");
   await t.tocar(/Continuar/);
   expect(play).toHaveBeenCalledTimes(1);
   await act(async () => t.el.querySelector<HTMLElement>("#som")!.click());
-  expect(botao()).toBe("Ligar a música");
+  expect(botao()).toBe("Ligar o som");
   await t.tocar(/Continuar/);
   expect(play).toHaveBeenCalledTimes(1);
   await act(async () => t.el.querySelector<HTMLElement>("#som")!.click());
@@ -75,9 +75,9 @@ it("se o navegador recusa, o botão não mente e o toque seguinte tenta de novo"
   play.mockImplementationOnce(() => Promise.reject(new Error("NotAllowedError")));
   abrirEm("/rito/perguntas");
   await t.tocar(/Continuar/);
-  expect(botao()).toBe("Ligar a música");
+  expect(botao()).toBe("Ligar o som");
   await t.tocar(/Continuar/);
-  expect(botao()).toBe("Desligar a música");
+  expect(botao()).toBe("Desligar o som");
 });
 it("o arquivo da música abre sem conta: a porta de login não pode ficar na frente dele", async () => {
   const { readFileSync, existsSync } = await import("node:fs");

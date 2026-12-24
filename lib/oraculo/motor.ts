@@ -1,5 +1,6 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import { oQueComeca, oQueLeu } from "./espera";
 import type { ResultadoFerramenta } from "./ferramentas";
 import { ehCuidado, terminaPerguntando } from "./pergunta";
 import { ehEscrita } from "./selos";
@@ -129,6 +130,10 @@ export async function* responder(opts: {
 
     let escreveuNestaVolta = false;
     for await (const ev of stream) {
+      if (ev.type === "content_block_start" && (ev.content_block.type === "tool_use" || ev.content_block.type === "server_tool_use")) {
+        const t = oQueComeca(ev.content_block.name);
+        if (t) yield { tipo: "status", t };
+      }
       if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") {
         if (!escreveuNestaVolta && textos.length > 0) yield { tipo: "texto", t: "\n\n" };
         escreveuNestaVolta = true;
@@ -181,6 +186,8 @@ export async function* responder(opts: {
         if (!r.erro) {
           lido.push(r.prova ?? r.conteudo);
           links.push(...(r.links ?? []));
+          const t = oQueLeu(c.name, r.conteudo);
+          if (t) yield { tipo: "status", t };
         }
         if (r.acao && !r.erro) {
           acoes.push(r.acao);

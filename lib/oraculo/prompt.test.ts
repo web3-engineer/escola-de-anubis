@@ -35,7 +35,7 @@ describe("respostas úteis e transparentes", () => {
     expect(s).toMatch(/responda diretamente/i);
     expect(s).toMatch(/não invent/i);
     expect(s).toMatch(/sem anunciar.*busca/i);
-    expect(s).toMatch(/quando forem relevantes/i);
+    expect(s).toMatch(/prosa corrida e curta/i);
   });
 });
 

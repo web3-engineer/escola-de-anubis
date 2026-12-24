@@ -4,7 +4,7 @@ import type { Cores } from "./cena";
  * A mandala do rito: cada campo preenchido desenha a sua camada em volta da roda. Letra a letra nos campos escritos,
  * de uma vez (em varredura) no dia e na hora. Apagar desfaz; seguir para o próximo cartão fecha a camada.
  */
-export const CAMADAS = ["principios", "nome", "senha", "data", "hora", "cidade", "perguntas"] as const;
+export const CAMADAS = ["principios", "nome", "senha", "data", "cidade", "hora", "perguntas"] as const;
 export type Camada = (typeof CAMADAS)[number];
 
 /** Linha de (x1,y1) a (x2,y2) ou arco de centro (x,y); medidas em raios da roda. */

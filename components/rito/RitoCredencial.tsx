@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { criarCredencial } from "@/app/rito/acoes";
-import { Cartao } from "@/components/rito/Cartao";
+import { Totens } from "@/components/rito/Totens";
 import { paraForm, useEnvio } from "@/components/rito/useEnvio";
 import { Entrada, Rotulo } from "@/components/ui/Campo";
 import { MARCO } from "@/lib/rito/cena";
 import { conferirCodinome, conferirSenha, NOME_MAX, normalizarCodinome } from "@/lib/rito/credencial";
 import { letras } from "@/lib/rito/mandala";
 
-/** Nome (um só: o que a tribo vê e com que se entra) e, depois, senha: a conta nasce aqui, para haver onde guardar com segurança o que vem em seguida. */
+/** O primeiro totem: o nome (um só: o que a tribo vê e com que se entra) e, no mesmo lugar, a senha. A conta nasce aqui, para haver onde guardar com segurança o que vem em seguida. */
 export function RitoCredencial() {
   const [nome, setNome] = useState("");
   const [senha, setSenha] = useState("");
@@ -19,8 +19,11 @@ export function RitoCredencial() {
 
   if (passo === "nome") {
     return (
-      <Cartao
-        chave="nome"
+      <Totens
+        lugar={0}
+        etapa="nome"
+        ordem={0}
+        selados={[]}
         titulo="Como quer ser chamado na Escola?"
         ajuda="É o nome que a tribo vê, e é com ele que você entra."
         acesas={MARCO.nome}
@@ -32,16 +35,20 @@ export function RitoCredencial() {
           if (!e) setPasso("senha");
         }}
       >
-        <Rotulo htmlFor="nome">Seu nome aqui dentro</Rotulo>
+        <label htmlFor="nome" className="sr-only">Seu nome aqui dentro</label>
         <Entrada id="nome" name="nome" data-foco value={nome} onChange={(e) => setNome(e.target.value)} maxLength={NOME_MAX} autoComplete="username" autoCapitalize="words" spellCheck={false} placeholder="ex.: Iara Luz" />
-      </Cartao>
+      </Totens>
     );
   }
   return (
-    <Cartao
-      chave="senha"
-      titulo="Agora, uma senha só sua"
-      ajuda="Pelo menos 8 caracteres. Não pedimos e‑mail: no fim do rito você guarda uma frase que devolve o acesso se a esquecer."
+    <Totens
+      lugar={0}
+      etapa="senha"
+      ordem={1}
+      selados={[]}
+      topo={nome.trim()}
+      titulo="Crie a sua senha"
+      ajuda="Pelo menos 8 caracteres. No fim do rito você guarda uma frase que devolve o acesso se a esquecer."
       acesas={MARCO.senha}
       desenho={["senha", senha && senha === repetir ? 1 : (letras(senha, 10) + letras(repetir, 10)) * 0.45]}
       erro={erro}
@@ -59,16 +66,14 @@ export function RitoCredencial() {
     >
       {/* O gerenciador de senhas do aparelho guarda o par completo. */}
       <input type="text" name="username" autoComplete="username" value={nome} readOnly tabIndex={-1} aria-hidden className="sr-only" />
-      <div className="space-y-6">
-        <div>
-          <Rotulo htmlFor="senha">Senha</Rotulo>
-          <Entrada id="senha" name="senha" data-foco type="password" value={senha} onChange={(e) => setSenha(e.target.value)} maxLength={72} autoComplete="new-password" />
-        </div>
-        <div>
-          <Rotulo htmlFor="repetir">Repita a senha</Rotulo>
-          <Entrada id="repetir" name="repetir" type="password" value={repetir} onChange={(e) => setRepetir(e.target.value)} maxLength={72} autoComplete="new-password" />
-        </div>
+      <div className="w-full">
+        <Rotulo htmlFor="senha">Senha</Rotulo>
+        <Entrada id="senha" name="senha" data-foco type="password" value={senha} onChange={(e) => setSenha(e.target.value)} maxLength={72} autoComplete="new-password" />
       </div>
-    </Cartao>
+      <div className="w-full">
+        <Rotulo htmlFor="repetir">Repita a senha</Rotulo>
+        <Entrada id="repetir" name="repetir" type="password" value={repetir} onChange={(e) => setRepetir(e.target.value)} maxLength={72} autoComplete="new-password" />
+      </div>
+    </Totens>
   );
 }

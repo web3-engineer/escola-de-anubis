@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { acordarSom } from "@/lib/som/efeitos";
 import { alternarMusica, silenciarMusica, tocarMusica, useMusica } from "@/lib/som/musica";
 
 /** Quem já é da casa entra em silêncio. */
@@ -22,11 +23,17 @@ export function Musica() {
       if (!(e.target as Element).closest?.("#som")) tocarMusica();
     };
     document.addEventListener("click", primeiro, { capture: true });
-    return () => document.removeEventListener("click", primeiro, { capture: true });
+    // Os sons dos totens também só nascem de um toque ou de uma tecla.
+    const toques = ["pointerup", "click", "keydown"] as const;
+    toques.forEach((t) => document.addEventListener(t, acordarSom, { capture: true }));
+    return () => {
+      document.removeEventListener("click", primeiro, { capture: true });
+      toques.forEach((t) => document.removeEventListener(t, acordarSom, { capture: true }));
+    };
   }, [noRito]);
 
   if (!noRito && !tocando) return null;
-  const rotulo = tocando ? "Desligar a música" : "Ligar a música";
+  const rotulo = tocando ? "Desligar o som" : "Ligar o som";
   return (
     <button id="som" type="button" onClick={alternarMusica} aria-label={rotulo} title={rotulo} className="som-botao fixed top-[calc(.5rem+env(safe-area-inset-top))] left-[calc(3.5rem+env(safe-area-inset-left))] z-[110] flex h-9 w-9 items-center justify-center rounded-full md:top-[calc(1rem+env(safe-area-inset-top))] md:right-[calc(7.5rem+env(safe-area-inset-right))] md:left-auto md:h-10 md:w-10">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">

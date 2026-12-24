@@ -9,6 +9,7 @@ import { assinaturaDasPerguntas, type Pergunta } from "@/lib/desperto/perguntas"
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
 import { desfazerCartao, recuar } from "@/lib/rito/portal";
 import { pedirRevelacao } from "@/lib/rito/revelar";
+import { soar } from "@/lib/som/efeitos";
 import { MARCO } from "@/lib/rito/cena";
 
 /** Pontas acesas na pergunta `i` de `total`: vão das do nascimento às sete, repartidas pelas perguntas. */
@@ -51,6 +52,7 @@ function Sequencia({ perguntas, assinatura, aviso, aoMudarem, previa }: { pergun
         rotulo={previa ? "Fechar a prévia" : ocupado ? "Pesando o coração…" : "Revelar meu Selo"}
         aoSeguir={() => {
           if (previa) return previa();
+          soar("portal");
           pedirRevelacao();
           // O pó do cartão fica girando no anel até o Selo chegar do servidor (ver ViagemDoSelo).
           if (!calmo) desfazerCartao(document.querySelector("main .rito-cartao"), "Pesando o coração…");
@@ -71,6 +73,7 @@ function Sequencia({ perguntas, assinatura, aviso, aoMudarem, previa }: { pergun
 
   function responder(i: number) {
     clearTimeout(espera.current);
+    soar("toque");
     setRespostas((r) => r.map((x, j) => (j === atual ? i : x)));
     // Um respiro para a pessoa ver a resposta acender antes de o próximo cartão surgir.
     espera.current = setTimeout(() => {
