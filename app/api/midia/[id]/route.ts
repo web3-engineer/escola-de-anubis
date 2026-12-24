@@ -62,8 +62,8 @@ export async function DELETE(_: Request, ctx: Ctx) {
   const { m, resposta } = await minha(ctx);
   if (!m) return resposta;
   const admin = criarClienteAdmin();
-  const { count, error } = await admin.from("post_images").select("id", { count: "exact", head: true }).eq("midia_id", m.id);
-  if (error || count) return Response.json({ erro: "Esta mídia já foi publicada." }, { status: 409 });
+  const usos = await Promise.all((["post_images", "stories"] as const).map((t) => admin.from(t).select("id", { count: "exact", head: true }).eq("midia_id", m.id)));
+  if (usos.some((u) => u.error || u.count)) return Response.json({ erro: "Esta mídia já foi publicada." }, { status: 409 });
   await admin.from("midias").delete().eq("id", m.id);
   await apagarMidia(m.dono, m.id);
   return new Response(null, { status: 204 });

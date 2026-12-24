@@ -12,7 +12,7 @@ export default async function Editar() {
     <div className="mx-auto max-w-[34rem]">
       <Link href={`/membro/${eu.id}`} className="text-sm text-cinza hover:text-pergaminho">← Meu perfil</Link>
       <h1 className="mt-3 mb-6 font-titulo text-[1.9rem] text-ouro">Editar perfil</h1>
-      <EditarPerfil eu={eu} bio={s.perfil.bio ?? ""} interesses={s.perfil.interesses ?? []} />
+      <EditarPerfil eu={eu} bio={s.perfil.bio ?? ""} interesses={s.perfil.interesses ?? []} links={s.perfil.links ?? []} />
     </div>
   );
 }

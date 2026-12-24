@@ -62,6 +62,12 @@ async function montar(s: Sessao, linhas: Linha[]): Promise<PostVisto[]> {
   }));
 }
 
+/** A conta Anúbis, a voz do feed principal. Null enquanto ela não existe. */
+export async function contaAnubis(s: Sessao): Promise<string | null> {
+  const { data } = await s.supabase.rpc("conta_anubis");
+  return (data as string | null) ?? null;
+}
+
 /** Uma leva do feed, da mais nova à mais antiga; `antes` é a data da última que a pessoa já tem na tela. */
 export async function carregarFeed(s: Sessao, opts: FiltroFeed & { antes?: string }): Promise<PostVisto[]> {
   let q = s.supabase.from("posts").select(CAMPOS).eq("espaco", opts.espaco).order("criado_em", { ascending: false }).limit(LEVA);

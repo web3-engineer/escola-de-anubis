@@ -7,7 +7,7 @@ rtc:
   # O gravador, na mesma rede, chega pelo endereço de dentro.
   advertise_internal_ip: true
 redis:
-  address: redis:6379
+  address: escola-fila:6379
 room:
   # Só o site abre salas.
   auto_create: false

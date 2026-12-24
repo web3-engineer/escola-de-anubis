@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import type { LinkPerfil } from "@/lib/forum/links";
 import { destinoPorEtapa, type EtapaRito } from "@/lib/rito/destino";
 import { criarClienteServidor } from "@/lib/supabase/servidor";
 
@@ -17,6 +18,9 @@ export type Perfil = {
   capitulo: number | null;
   visibilidade: Record<string, boolean>;
   suspenso: boolean;
+  /** A conta Anúbis: a única que publica no feed principal. */
+  voz: boolean;
+  links: LinkPerfil[];
 };
 
 /** Usuário logado + perfil, ou null. */

@@ -57,9 +57,15 @@ export async function moderar(reportId: string, acao: "ocultar" | "remover" | "s
     // Se a live ainda está no ar, some da tela de todos na hora.
     if (c && liveLigada()) await avisarSala(c.live_id, { t: "apagado", id: r.alvo_id });
   }
+  if (acao === "remover" && r.alvo_tipo === "story") {
+    const admin = criarClienteAdmin();
+    const { data: st } = await admin.from("stories").delete().eq("id", r.alvo_id).select("autor, foto, midia_id").maybeSingle<{ autor: string; foto: string | null; midia_id: string | null }>();
+    if (st?.foto) await admin.storage.from("fotos").remove([st.foto]);
+    if (st?.midia_id) await apagarMidia(st.autor, st.midia_id);
+  }
   if (acao === "remover" && r.alvo_tipo === "live") await encerrarLive(r.alvo_id);
   if (acao === "suspender") {
-    let alvo = ["mensagem", "live", "live_comentario"].includes(r.alvo_tipo) ? (r.alvo_autor ?? "") : r.alvo_id;
+    let alvo = ["mensagem", "live", "live_comentario", "story"].includes(r.alvo_tipo) ? (r.alvo_autor ?? "") : r.alvo_id;
     if (tabela) {
       const { data } = await s.supabase.from(tabela).select("autor").eq("id", r.alvo_id).maybeSingle<{ autor: string }>();
       alvo = data?.autor ?? "";

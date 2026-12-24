@@ -25,6 +25,7 @@ import { fraseDoDia, listarFrases } from "@/lib/pergaminho/frases";
 import { recomendarVerbete } from "@/lib/recomendar";
 import { ultimaTiragem } from "@/lib/ritual/consultas";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
+import { contaAnubis } from "@/lib/forum/consultas";
 import { TIPOS_POST, type TipoPost } from "@/lib/forum/tipos";
 import { exigirMembro } from "@/lib/sessao";
 import { dataEmSaoPaulo, faseDoCiclo, TEXTO_FASE } from "@/lib/templo/dia";
@@ -45,9 +46,10 @@ export default async function Templo() {
   const s = await exigirMembro();
   const agora = new Date();
   const atual = normalizarCapitulo(s.perfil.capitulo);
+  const anubis = await contaAnubis(s);
   const [{ data: chart }, { data: posts }, tiragem, feitas, ts, estudos, novos, passo, cuidados] = await Promise.all([
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>(),
-    s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").order("criado_em", { ascending: false }).limit(3),
+    anubis ? s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").eq("autor", anubis).order("criado_em", { ascending: false }).limit(3) : { data: [] },
     ultimaTiragem(s.supabase),
     provasMarcadas(s.supabase, s.user.id, atual),
     travessias(s.supabase, s.user.id),
@@ -119,7 +121,7 @@ export default async function Templo() {
 
       <section>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Da tribo</h2>
+          <h2 className="font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Palavras de Anúbis</h2>
           <Link href="/forum" className="text-sm text-cinza hover:text-pergaminho">Ver o fórum</Link>
         </div>
         {posts && posts.length > 0 ? (
@@ -127,14 +129,14 @@ export default async function Templo() {
             {posts.map((p) => (
               <li key={p.id}>
                 <Link href={`/forum/p/${p.id}`} className="block py-3 hover:bg-carvao/60">
-                  <span className="font-titulo text-[0.75rem] tracking-[0.18em] text-bronze uppercase">{TIPOS_POST[p.tipo as TipoPost] ?? p.tipo}</span>
-                  <p className="line-clamp-2 font-leitura text-lg wrap-anywhere text-pergaminho/95">{p.texto || "Uma foto nova"}</p>
+                  <span className="font-titulo text-[0.75rem] tracking-[0.18em] text-bronze uppercase">{p.tipo === "momento" ? "Palavra" : (TIPOS_POST[p.tipo as TipoPost] ?? p.tipo)}</span>
+                  <p className="line-clamp-2 font-leitura text-lg wrap-anywhere text-pergaminho/95">{p.texto || "Uma imagem nova"}</p>
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="font-leitura text-lg text-cinza italic">Ninguém publicou ainda. A primeira foto pode ser a sua.</p>
+          <p className="font-leitura text-lg text-cinza italic">Anúbis ainda não falou. Quando falar, aparece aqui.</p>
         )}
       </section>
 

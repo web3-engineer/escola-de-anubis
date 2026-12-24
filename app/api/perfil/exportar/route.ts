@@ -8,7 +8,7 @@ export async function GET() {
   if (!s) return NextResponse.json({ erro: "Entre na Escola." }, { status: 401 });
   const uid = s.user.id;
   const sb = s.supabase;
-  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, diretas, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias, pesagens, etapas, cuidados, cadastro, midias, lives, comentariosLive] = await Promise.all([
+  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, diretas, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias, pesagens, etapas, cuidados, cadastro, midias, lives, comentariosLive, stories, storiesVistos] = await Promise.all([
     sb.from("profiles").select("*").eq("id", uid).maybeSingle(),
     sb.from("birth_data").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("charts").select("*").eq("user_id", uid).maybeSingle(),
@@ -34,6 +34,8 @@ export async function GET() {
     sb.from("midias").select("id, dono, tipo, origem, estado, tamanho, duracao, criada_em").eq("dono", uid).order("criada_em"),
     sb.from("lives").select("id, dono, titulo, estado, comecou_em, terminou_em").eq("dono", uid).order("criada_em"),
     sb.from("live_comentarios").select("*").eq("autor", uid).order("criado_em"),
+    sb.from("stories").select("id, autor, foto, midia_id, legenda, criado_em, expira_em").eq("autor", uid).order("criado_em"),
+    sb.from("story_vistos").select("*").eq("user_id", uid).order("visto_em"),
   ]);
   const afiliadoId = cadastro.data ? String(cadastro.data.id) : null;
   const doAfiliado = async (tabela: string, ordem: string) => {
@@ -60,6 +62,8 @@ export async function GET() {
       midias: midias.data ?? [],
       lives: lives.data ?? [],
       comentariosLive: comentariosLive.data ?? [],
+      stories: stories.data ?? [],
+      storiesVistos: storiesVistos.data ?? [],
       candidatura: candidatura.data,
       ritual: ritual.data ?? [],
       preferencias: preferencias.data,

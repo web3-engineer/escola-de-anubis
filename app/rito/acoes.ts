@@ -1,5 +1,6 @@
 "use server";
 
+import { ehNomeDaCasa, NOME_RESERVADO } from "@/lib/forum/casa";
 import { DateTime } from "luxon";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -87,6 +88,7 @@ export async function criarCredencial(_: EstadoForm, form: FormData): Promise<Es
   const senha = String(form.get("senha") ?? "");
   const erroCodinome = conferirCodinome(codinome);
   if (erroCodinome) return falha(erroCodinome, "nome");
+  if (ehNomeDaCasa(nome)) return falha(NOME_RESERVADO, "nome");
   const erroSenha = conferirSenha(senha, String(form.get("repetir") ?? ""));
   if (erroSenha) return falha(erroSenha, "senha");
 
@@ -171,6 +173,7 @@ export async function salvarNascimento(_: EstadoForm, form: FormData): Promise<E
     return falha(r.error.issues[0]?.message ?? "Confira os dados.", ["nome", "data", "hora"].includes(campo) ? campo : "cidade");
   }
   const d = r.data;
+  if (ehNomeDaCasa(d.nome) && !s.perfil.voz) return falha(NOME_RESERVADO, "nome");
   if (!semHora && !d.hora) return falha("Informe a hora ou toque em “Não sei a hora”.", "hora");
   if (d.data > new Date().toISOString().slice(0, 10) || d.data < "1900-01-01") return falha("Confira a data de nascimento.", "data");
 

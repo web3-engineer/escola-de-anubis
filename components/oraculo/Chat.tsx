@@ -126,7 +126,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
               {t.camadas ? <Resposta camadas={t.camadas} verbetes={verbetes} links={t.links} /> : <MarkdownOraculo texto={t.texto} verbetes={verbetes} links={t.links} />}
             </div>
             <Selos selos={t.selos} />
-            <Link href={`/forum/novo?tipo=relato3h&texto=${encodeURIComponent(t.pergunta)}`} className="mt-3 inline-block text-sm text-cinza underline-offset-4 hover:text-pergaminho hover:underline">Publicar como relato no Fórum</Link>
+            <Link href={`/forum/novo?tipo=relato3h&texto=${encodeURIComponent(t.pergunta)}`} className="mt-3 inline-block text-sm text-cinza underline-offset-4 hover:text-pergaminho hover:underline">Publicar como relato no meu perfil</Link>
           </li>
         ))}
         {pendente && <li><p className="oraculo-pergunta font-leitura text-lg wrap-anywhere text-pergaminho">{pendente}</p><Selos selos={selosPendentes} /></li>}

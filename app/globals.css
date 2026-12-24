@@ -950,3 +950,102 @@ body:has(.live-fundo) { overflow: hidden; }
 .ao-vivo { position: relative; display: inline-flex; }
 .ao-vivo > .avatar-anel { background: #d8402f; }
 .ao-vivo > b { position: absolute; left: 50%; bottom: -.3rem; transform: translateX(-50%); border-radius: 6px; border: 2px solid var(--color-noite); background: #c2382a; padding: 0 .4rem; color: #fff; font: 700 .72rem/1.35 var(--font-sans); white-space: nowrap; }
+
+/* ── Stories ── Como as lives: tela inteira e sempre no escuro (dentro de .live-fundo). */
+.story { position: absolute; inset: 0; display: grid; place-items: center; background: #000; }
+/* clip, e não hidden: com hidden o foco no campo de resposta rolava a tela e cortava o topo. */
+.story-palco { position: relative; width: 100%; height: 100%; overflow: clip; background: radial-gradient(30rem 26rem at 50% 30%, #3b2a14, #0d0b0a 75%); }
+.story-quadro { position: absolute; inset: 0; display: grid; place-items: center; }
+.story-quadro > :is(img, video) { position: relative; width: 100%; height: 100%; min-height: 0; object-fit: contain; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.story-fundo { position: absolute; inset: -2.5rem; background-size: cover; background-position: center; filter: blur(34px) brightness(.45); }
+.story-recado { position: relative; max-width: 16rem; text-align: center; font-size: 1.05rem; }
+.story-toque { position: absolute; inset: 0; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; }
+.story-topo, .story-pe { position: absolute; inset-inline: 0; z-index: 3; padding-inline: .8rem; transition: opacity .2s; pointer-events: none; }
+.story-topo > *, .story-pe > * { pointer-events: auto; }
+.story-topo { top: 0; padding-top: calc(.7rem + env(safe-area-inset-top)); padding-bottom: 2.2rem; background: linear-gradient(rgb(0 0 0 / .62), transparent); }
+.story-pe { bottom: 0; display: flex; flex-direction: column; gap: .7rem; padding-top: 3.5rem; padding-bottom: calc(.9rem + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(0 0 0 / .72) 55%); }
+.story-pe > .story-legenda, .story-pe > .story-aviso { pointer-events: none; }
+.story :is(.story-topo, .story-pe)[data-some="true"] { opacity: 0; }
+.story-barras { display: flex; gap: 4px; margin-bottom: .75rem; }
+.story-barras i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 3px; background: rgb(255 255 255 / .34); }
+.story-barras i::after { content: ""; position: absolute; inset: 0; border-radius: 3px; background: #ffd884; transform: scaleX(0); transform-origin: left; }
+.story-barras i[data-vez="foi"]::after { transform: none; }
+.story-barras i[data-vez="agora"]::after { transform: scaleX(var(--parte, 0)); }
+.story-botao { display: grid; flex: none; place-items: center; width: 2.6rem; height: 2.75rem; color: #fff; }
+.story-botao svg { filter: drop-shadow(0 1px 3px rgb(0 0 0 / .6)); }
+.story-legenda { max-height: 9rem; overflow-y: auto; text-align: center; font-family: var(--font-leitura); font-size: 1.35rem; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 1px 4px rgb(0 0 0 / .85); }
+.story-aviso { width: fit-content; margin-inline: auto; border-radius: 12px; background: rgb(0 0 0 / .72); padding: .5rem .95rem; text-align: center; text-wrap: balance; }
+.story-lado { position: absolute; top: calc(50% - 1.4rem); z-index: 3; display: none; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: 50%; background: rgb(0 0 0 / .5); color: #fff; }
+.story-lado[data-lado="antes"] { left: .7rem; }
+.story-lado[data-lado="depois"] { right: .7rem; }
+.story-lado:focus-visible { display: grid; }
+.story-escolha { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; }
+.story-porta { display: flex; width: min(100%, 20rem); min-height: 17rem; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; cursor: pointer; border-radius: 24px; border: 1px dashed rgb(255 216 132 / .7); padding: 1.5rem; text-align: center; text-wrap: balance; color: #ffd884; transition: background .2s; }
+.story-porta svg { width: 2.6rem; height: 2.6rem; }
+.story-porta:hover, .peer:focus-visible ~ .story-porta { background: rgb(255 216 132 / .1); }
+.story-andamento { display: flex; flex-direction: column; gap: .4rem; font-size: .92rem; }
+.story :focus-visible { outline: 2px solid #ffd884; outline-offset: 2px; }
+.story .live-campo input:focus-visible { outline: none; }
+@media (min-width: 700px) {
+  .story-palco { width: min(27rem, calc((100dvh - 3rem) * .5625)); height: min(48rem, calc(100dvh - 3rem)); border-radius: 22px; overflow: visible; }
+  .story-quadro { overflow: clip; border-radius: 22px; }
+  .story-topo { border-radius: 22px 22px 0 0; }
+  .story-pe { border-radius: 0 0 22px 22px; }
+  .story-lado { display: grid; }
+  .story-lado[data-lado="antes"] { left: -4rem; }
+  .story-lado[data-lado="depois"] { right: -4rem; }
+}
+/* Na roda da tribo: aro de ouro para o que falta ver, fio apagado para o que já foi visto. */
+.avatar-visto { display: inline-flex; flex: none; height: fit-content; border-radius: 50%; padding: 5px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-bronze) 60%, transparent); }
+.meu-story { position: relative; }
+.meu-story > a:last-child { position: absolute; right: -.35rem; bottom: -.35rem; display: grid; place-items: center; width: 2rem; height: 2rem; }
+.meu-story > a:last-child span { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 2px solid var(--color-noite); background: var(--color-ouro); color: var(--color-noite); }
+.meu-story > a:last-child svg { width: 1rem; height: 1rem; stroke-width: 2.6; }
+
+/* ── O perfil ── A foto entre dois aros de ouro e louros, os números em três colunas, o nome em ouro. Igual para todos. */
+.perfil-topo { margin-bottom: 1.75rem; }
+.perfil-alto { display: flex; align-items: center; gap: .35rem; margin-inline: -.75rem -.25rem; }
+.moldura { position: relative; flex: none; width: 10.6rem; aspect-ratio: 1; }
+.moldura::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; background: radial-gradient(circle at 82% 38%, rgb(150 92 200 / .42), transparent 34%), radial-gradient(circle, rgb(223 158 66 / .5) 52%, transparent 71%); filter: blur(9px); }
+.moldura > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 1; pointer-events: none; }
+.moldura-pe { fill: var(--color-noite); }
+/* O centro do desenho fica 4/220 acima do meio da caixa; a foto preenche o aro de dentro (raio 74 de 110). */
+.moldura-foto { position: absolute; left: 50%; top: 48.2%; width: 66.4%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.moldura-foto > a, .moldura-foto .avatar-fio, .moldura-foto .avatar-fio > * { display: flex; width: 100% !important; height: 100% !important; box-shadow: none; }
+.moldura-foto .avatar-fio { border-radius: 50%; background: var(--color-noite); }
+.moldura-foto > a { border-radius: 50%; }
+.moldura-foto .ao-vivo > b { bottom: 10%; z-index: 2; }
+.moldura-story::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 4px solid transparent; background: conic-gradient(from 210deg, #a8482a, #f0c774 28%, #fff0c6 40%, #dfa24a 58%, #7a3f7d 80%, #a8482a) border-box; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); animation: girar-aro 9s linear infinite; }
+@keyframes girar-aro { to { transform: rotate(1turn); } }
+.perfil-numeros { display: grid; flex: 1; min-width: 0; grid-template-columns: 1fr 1fr 1fr; align-items: stretch; text-align: center; }
+.perfil-numeros > li { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: flex-end; padding-block: .5rem; }
+.perfil-numeros > li + li { border-left: 1px solid; border-image: linear-gradient(transparent, var(--color-bronze) 25% 75%, transparent) 1; }
+.perfil-numero { display: inline-flex; align-items: center; justify-content: center; gap: .1rem; font-family: var(--font-titulo); font-size: 1.3rem; line-height: 1.15; color: var(--color-ouro); white-space: nowrap; }
+[data-centro="true"] .perfil-numero { font-size: 1.6rem; }
+.perfil-rotulo { display: block; font-size: .72rem; line-height: 1.3; white-space: nowrap; color: var(--color-pergaminho); }
+.louro { flex: none; width: .95rem; color: var(--color-ouro); }
+.perfil-nome { flex: 1; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; font-family: var(--font-titulo); font-size: clamp(1.7rem, 8vw, 2.6rem); line-height: 1.08; letter-spacing: .02em; text-transform: uppercase; color: var(--color-ouro); }
+.perfil-nome[data-longo="true"] { font-size: clamp(1.3rem, 5.8vw, 2rem); }
+@supports (background-clip: text) { html:not([data-tema="claro"]) .perfil-nome { background: linear-gradient(178deg, #fff0c6 8%, #eec376 42%, #b9792f 78%, #f0cb85); -webkit-background-clip: text; background-clip: text; color: transparent; } }
+.perfil-ficha { border-color: color-mix(in srgb, var(--color-ouro) 62%, transparent); }
+.links-perfil { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1.1rem; margin-block: 1.4rem 1.6rem; }
+.links-perfil[data-poucos="true"] { grid-template-columns: repeat(auto-fit, minmax(5.4rem, 1fr)); }
+.links-perfil > li { min-width: 0; border-left: 1px solid; border-image: linear-gradient(transparent, color-mix(in srgb, var(--color-bronze) 60%, transparent) 20% 80%, transparent) 1; }
+.links-perfil:not([data-poucos="true"]) > li:nth-child(4n + 1), .links-perfil[data-poucos="true"] > li:first-child { border-left-width: 0; }
+.links-perfil a { display: flex; flex-direction: column; align-items: center; padding-block: .1rem; text-align: center; }
+.links-aro { display: grid; flex: none; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 1.5px solid var(--color-ouro); color: var(--color-ouro); box-shadow: 0 0 14px -3px color-mix(in srgb, var(--color-ouro) 55%, transparent), inset 0 0 10px -4px color-mix(in srgb, var(--color-ouro) 55%, transparent); transition: background .2s, color .2s, transform .2s var(--ease-rito); }
+.links-perfil a:hover .links-aro { background: var(--color-ouro); color: var(--color-noite); }
+.links-perfil a:active .links-aro { transform: scale(.93); }
+.links-nome { width: 100%; margin-top: .5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; line-height: 1.25; color: var(--color-ouro); }
+.links-legenda { display: -webkit-box; width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .75rem; line-height: 1.25; overflow-wrap: anywhere; color: var(--color-pergaminho); }
+/* Tela estreita: os números descem para baixo da foto e os links ficam de dois em dois, sem quebrar palavra. */
+@media (max-width: 374px) {
+  .perfil-alto { flex-direction: column; margin-inline: 0; }
+  .perfil-numeros { width: 100%; }
+  .perfil-rotulo { font-size: .85rem; }
+  .links-perfil:not([data-poucos="true"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .links-perfil:not([data-poucos="true"]) > li:nth-child(odd) { border-left-width: 0; }
+}
+html[data-tema="claro"] .moldura > svg :is(circle, path) { filter: brightness(.74) saturate(1.3); }
+@media (min-width: 640px) { .perfil-alto { gap: 1.5rem; } .moldura { width: 13.5rem; } .perfil-numero { font-size: 1.8rem; } [data-centro="true"] .perfil-numero { font-size: 2.3rem; } .perfil-rotulo { font-size: .95rem; } .louro { width: 1.5rem; } .links-perfil { max-width: 34rem; } }
+@media (prefers-reduced-motion: reduce) { .moldura-story::after { animation: none; } }

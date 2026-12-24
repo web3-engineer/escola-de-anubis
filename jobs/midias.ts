@@ -1,4 +1,5 @@
 import { cuidarDasLives, faxinaGravacoes, prepararPastaGravacoes } from "../lib/live/cuidar.ts";
+import { faxinaStories } from "../lib/stories/faxina.ts";
 import { faxina, prepararFila } from "../lib/midia/preparar.ts";
 
 /** Processo que converte vídeos e áudios (serviço `midias` do docker-compose), longe do site para nunca o deixar lento. */
@@ -16,7 +17,7 @@ void (async () => {
     await prepararFila().catch(async (e) => { avisar("Fila de mídia")(e); await esperar(10_000); });
     if (Date.now() >= proxima) {
       proxima = Date.now() + 3600_000;
-      const n = (await faxina().catch((e) => { avisar("Faxina de mídias")(e); return 0; })) + (await faxinaGravacoes().catch((e) => { avisar("Faxina de gravações")(e); return 0; }));
+      const n = (await faxinaStories().catch((e) => { avisar("Faxina de stories")(e); return 0; })) + (await faxina().catch((e) => { avisar("Faxina de mídias")(e); return 0; })) + (await faxinaGravacoes().catch((e) => { avisar("Faxina de gravações")(e); return 0; }));
       if (n) console.info("Faxina de mídias", { apagadas: n });
     }
   }

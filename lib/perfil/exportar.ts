@@ -11,6 +11,8 @@ export type DadosExportacao = {
   midias: Linha[];
   lives: Linha[];
   comentariosLive: Linha[];
+  stories: Linha[];
+  storiesVistos: Linha[];
   candidatura: Linha | null;
   ritual: Linha[];
   preferencias: Linha | null;
@@ -62,6 +64,8 @@ export function montarExportacao(d: DadosExportacao, uid: string, agora = new Da
     // Os arquivos estão nas publicações; aqui, o registro de cada envio.
     videos_e_audios: d.midias.filter(doDono(uid, "dono")),
     lives: { transmissoes: d.lives.filter(doDono(uid, "dono")), comentarios: d.comentariosLive.filter(doDono(uid, "autor")) },
+    // Só os que ainda estão no ar: depois de 24 horas eles são apagados.
+    stories: { publicados: d.stories.filter(doDono(uid, "autor")), vistos: d.storiesVistos.filter(doDono(uid, "user_id")) },
     // Só o que a própria pessoa escreveu: o que recebeu é de quem enviou.
     mensagens_enviadas: d.diretas.filter(doDono(uid, "autor")),
     alquimia: { candidatura: doDono(uid, "user_id")(d.candidatura) ? d.candidatura : null },

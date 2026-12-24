@@ -4,6 +4,8 @@ import { useActionState, useState } from "react";
 import { Botao } from "@/components/ui/Botao";
 import { AreaTexto, Ajuda, Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { salvarPerfil, type EstadoPerfil } from "@/lib/forum/acoes";
+import { EditarLinks } from "@/components/perfil/EditarLinks";
+import type { LinkPerfil } from "@/lib/forum/links";
 import { reencodarSemExif } from "@/lib/forum/imagem";
 import { INTERESSES, MAX_BIO, MAX_INTERESSES } from "@/lib/forum/interesses";
 import type { Autor } from "@/lib/forum/tipos";
@@ -11,7 +13,7 @@ import { criarClienteNavegador } from "@/lib/supabase/navegador";
 import { Avatar } from "./Avatar";
 
 /** Como a tribo vê a pessoa: foto, nome, bio e os assuntos que ela ama. */
-export function EditarPerfil({ eu, bio, interesses }: { eu: Autor; bio: string; interesses: string[] }) {
+export function EditarPerfil({ eu, bio, interesses, links }: { eu: Autor; bio: string; interesses: string[]; links: LinkPerfil[] }) {
   const [estado, agir, salvando] = useActionState<EstadoPerfil, FormData>(salvarPerfil, {});
   const [nome, setNome] = useState(eu.nome_exibicao);
   const [texto, setTexto] = useState(bio);
@@ -61,9 +63,11 @@ export function EditarPerfil({ eu, bio, interesses }: { eu: Autor; bio: string; 
 
       <div>
         <Rotulo htmlFor="bio">Sobre você</Rotulo>
-        <AreaTexto id="bio" name="bio" maxLength={MAX_BIO} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="O que te trouxe até aqui?" className="min-h-24! rounded-lg" />
+        <AreaTexto id="bio" name="bio" maxLength={MAX_BIO} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Taróloga e mestra de Reiki. O que te trouxe até aqui?" className="min-h-24! rounded-lg" />
         <Ajuda>{texto.length} de {MAX_BIO} letras</Ajuda>
       </div>
+
+      <EditarLinks iniciais={links} />
 
       <fieldset>
         <legend className="mb-1.5 font-leitura text-lg text-pergaminho/95">O que você ama estudar</legend>

@@ -90,9 +90,10 @@ const DIA = 24 * 3600_000;
 /** Some com o que ninguém publicou em um dia e com o que o banco já esqueceu (publicação ou conta apagada). */
 export async function faxina(agora = new Date()): Promise<number> {
   const sb = criarClienteAdmin();
-  const { data: soltas, error } = await sb.from("midias").select("id, dono, post_images(id), lives(id)").lt("criada_em", new Date(agora.getTime() - DIA).toISOString()).neq("estado", "preparando").limit(1000);
+  const { data: soltas, error } = await sb.from("midias").select("id, dono, post_images(id), lives(id), stories(id)").lt("criada_em", new Date(agora.getTime() - DIA).toISOString()).neq("estado", "preparando").limit(1000);
   if (error) throw error;
-  const sobram = ((soltas ?? []) as unknown as { id: string; post_images: unknown; lives: unknown[] }[]).filter((m) => (Array.isArray(m.post_images) ? m.post_images.length === 0 : !m.post_images) && m.lives.length === 0).map((m) => m.id);
+  const nada = (v: unknown) => (Array.isArray(v) ? v.length === 0 : !v);
+  const sobram = ((soltas ?? []) as unknown as { id: string; post_images: unknown; lives: unknown; stories: unknown }[]).filter((m) => nada(m.post_images) && nada(m.lives) && nada(m.stories)).map((m) => m.id);
   if (sobram.length) await sb.from("midias").delete().in("id", sobram);
   // O servidor caiu entre receber o arquivo e pôr na fila: volta para a fila.
   const { data: paradas } = await sb.from("midias").select("id, dono").eq("estado", "preparando").lt("criada_em", new Date(agora.getTime() - 3600_000).toISOString()).limit(200);

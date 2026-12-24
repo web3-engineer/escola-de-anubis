@@ -7,6 +7,7 @@ export const TIPOS_POST = {
   avistamento: "Avistamento",
   reflexao: "Reflexão",
   caderno: "Caderno de pesquisa",
+  pergunta: "Pergunta",
 } as const;
 export type TipoPost = keyof typeof TIPOS_POST;
 export type Espaco = "forum" | "alquimia_a" | "alquimia_b";
@@ -37,6 +38,6 @@ export type PostVisto = {
 };
 export type Comentario = { id: string; autor: Autor; texto: string; criado_em: string; meu: boolean };
 export type Pessoa = Autor & { interesses: string[]; em_comum: number };
-export type FiltroFeed = { espaco: Espaco; aba?: "todos" | "seguindo"; autor?: string };
+export type FiltroFeed = { espaco: Espaco; aba?: "seguindo"; autor?: string };
 /** Quantas publicações chegam de cada vez. */
 export const LEVA = 12;

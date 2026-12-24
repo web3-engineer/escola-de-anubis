@@ -56,7 +56,7 @@ export const PORTAS: Porta[] = [
     provas: [
       { id: "popol-vuh", texto: "Leia o Popol Vuh: os gêmeos que descem ao submundo e voltam.", onde: link("/biblioteca/v/popol-vuh", "Ler o verbete") },
       { id: "pagina-antiga", texto: "Abra uma página antiga do caderno e escreva o que mudou desde então.", onde: link("/selo/caderno", "Abrir meu caderno") },
-      { id: "relato", texto: "Conte à tribo, no Fórum, um sonho ou um relato desde que você chegou.", onde: link("/forum/novo", "Escrever no Fórum") },
+      { id: "relato", texto: "Conte à tribo, no seu perfil, um sonho ou um relato desde que você chegou.", onde: link("/forum/novo", "Contar à tribo") },
     ],
     pesagem: [
       "O que voltou diferente em você?",
@@ -94,7 +94,7 @@ export const PORTAS: Porta[] = [
     capitulo: 7,
     provas: [
       { id: "atman", texto: "Leia sobre Atman e Brahman.", onde: link("/biblioteca/v/atman-e-brahman", "Ler o verbete") },
-      { id: "acolher", texto: "Responda, no Fórum, ao relato de alguém que está começando.", onde: link("/forum", "Abrir o Fórum") },
+      { id: "acolher", texto: "Responda ao relato de alguém que está começando.", onde: link("/forum/pessoas", "Encontrar a tribo") },
       { id: "carta", texto: "Escreva no caderno uma carta para quem você era na primeira porta.", onde: caderno() },
     ],
     pesagem: [

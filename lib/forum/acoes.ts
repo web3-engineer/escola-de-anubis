@@ -7,6 +7,9 @@ import { after } from "next/server";
 import { enviarAvisosPendentes } from "@/lib/avisos/pendentes";
 import { exigirMembro } from "@/lib/sessao";
 import { carregarFeed, comentariosDe, meuAutor, pessoasDaTribo } from "./consultas";
+import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { ehNomeDaCasa, NOME_RESERVADO } from "./casa";
+import { lerLinks } from "./links";
 import { limparInteresses, MAX_BIO } from "./interesses";
 import { apagarMidia } from "@/lib/midia/disco";
 import { MAX_PECAS, TIPOS_POST, type Comentario, type FiltroFeed, type Pessoa, type PostVisto } from "./tipos";
@@ -48,6 +51,8 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
   if (!r.success) return { erro: r.error.issues[0]?.message ?? "Confira a publicação.", valores: valoresDe(form) };
   const d = r.data;
   if (d.tipo === "caderno" && d.espaco === "forum") return { erro: "Caderno de pesquisa é só da Alquimia.", valores: valoresDe(form) };
+  // O feed principal é de Anúbis: quem pergunta à tribo é só essa conta.
+  if (d.tipo === "pergunta" && !s.perfil.voz) return { erro: "Só Anúbis faz perguntas à tribo.", valores: valoresDe(form) };
   if (d.anexos.some((a) => "foto" in a && !a.foto.startsWith(`${s.user.id}/`))) return { erro: "Foto inválida.", valores: valoresDe(form) };
 
   const { data: post, error } = await s.supabase
@@ -74,8 +79,20 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
       return { erro: "Um dos anexos não foi aceito. Tire e ponha de novo.", valores: valoresDe(form) };
     }
   }
-  revalidatePath(d.espaco === "forum" ? "/forum" : "/alquimia");
-  redirect(d.espaco === "forum" ? "/forum" : `/alquimia/${d.espaco === "alquimia_a" ? "a" : "b"}`);
+  if (d.espaco !== "forum") {
+    revalidatePath("/alquimia");
+    redirect(`/alquimia/${d.espaco === "alquimia_a" ? "a" : "b"}`);
+  }
+  if (s.perfil.voz) after(() => avisarDoAnubis(post.id));
+  revalidatePath("/", "layout");
+  redirect(s.perfil.voz ? "/forum" : `/membro/${s.user.id}`);
+}
+
+/** Avisa a tribo do que Anúbis publicou (o banco deixa passar um aviso por dia) e chama os aparelhos. */
+async function avisarDoAnubis(postId: string) {
+  const { data, error } = await criarClienteAdmin().rpc("avisar_do_anubis", { p_post: postId });
+  if (error) return console.error("Aviso de Anúbis:", error.message);
+  if (data) await enviarAvisosPendentes(new Date()).catch((e) => console.error("Aviso de Anúbis:", e instanceof Error ? e.message : "falha no envio"));
 }
 
 const Id = z.uuid();
@@ -114,7 +131,7 @@ export async function ressoar(postId: string, ligar: boolean): Promise<{ ok: boo
   return { ok: !error };
 }
 
-const Filtro = z.object({ espaco: z.enum(["forum", "alquimia_a", "alquimia_b"]), aba: z.enum(["todos", "seguindo"]).optional(), autor: z.uuid().optional() });
+const Filtro = z.object({ espaco: z.enum(["forum", "alquimia_a", "alquimia_b"]), aba: z.enum(["seguindo"]).optional(), autor: z.uuid().optional() });
 
 /** A próxima leva do feed, para quem rola até o fim. */
 export async function maisPosts(filtro: FiltroFeed, antes: string): Promise<PostVisto[]> {
@@ -141,13 +158,16 @@ export async function salvarPerfil(_: EstadoPerfil, form: FormData): Promise<Est
   const s = await exigirMembro();
   const v = PerfilTribo.safeParse({ nome: form.get("nome"), bio: form.get("bio") ?? "" });
   if (!v.success) return { erro: v.error.issues[0]!.message };
+  if (ehNomeDaCasa(v.data.nome) && !s.perfil.voz) return { erro: NOME_RESERVADO };
+  const links = lerLinks(lerJson(String(form.get("links") || "[]")));
+  if ("erro" in links) return links;
   const avatar = String(form.get("avatar") ?? "");
   const minha = `${s.user.id}/avatar-`;
   if (avatar && avatar !== "remover" && !avatar.startsWith(minha)) return { erro: "Foto inválida." };
   const troca = avatar === "" ? {} : { avatar_url: avatar === "remover" ? null : `fotos/${avatar}` };
   const { error } = await s.supabase
     .from("profiles")
-    .update({ nome_exibicao: v.data.nome, bio: v.data.bio || null, interesses: limparInteresses(form.getAll("interesses").map(String)), ...troca })
+    .update({ nome_exibicao: v.data.nome, bio: v.data.bio || null, interesses: limparInteresses(form.getAll("interesses").map(String)), links: links.links, ...troca })
     .eq("id", s.user.id);
   if (error) return { erro: "Não consegui salvar agora. Tente de novo." };
   const antiga = s.perfil.avatar_url;
@@ -176,7 +196,7 @@ export async function bloquear(alvo: string, ligar: boolean) {
   revalidatePath(`/membro/${alvo}`);
 }
 
-export async function denunciar(alvoTipo: "post" | "comment" | "membro" | "mensagem" | "live" | "live_comentario", alvoId: string, motivo: string): Promise<{ erro?: string }> {
+export async function denunciar(alvoTipo: "post" | "comment" | "membro" | "mensagem" | "live" | "live_comentario" | "story", alvoId: string, motivo: string): Promise<{ erro?: string }> {
   const s = await exigirMembro();
   const m = motivo.trim();
   if (!m) return { erro: "Conte em poucas palavras o que aconteceu." };
@@ -193,6 +213,6 @@ export async function apagarPost(postId: string): Promise<{ erro?: string }> {
   const paths = minhas.filter((i) => !i.midia_id).map((i) => i.path);
   if (paths.length) await s.supabase.storage.from("fotos").remove(paths);
   await Promise.all(minhas.map((i) => i.midia_id && apagarMidia(s.user.id, i.midia_id)));
-  revalidatePath("/forum");
+  revalidatePath("/", "layout");
   return {};
 }

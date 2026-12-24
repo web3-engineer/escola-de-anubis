@@ -281,7 +281,7 @@ export function PainelCaderno({ dono, alvo, aoFechar, registrar }: Props) {
               <button type="button" disabled={!proxima} onClick={() => proxima && ir(deServidor(proxima))} className="py-2 disabled:opacity-30">próxima ›</button>
             </div>
             <div className={`flex-wrap items-center gap-x-4 md:flex ${teclado ? "hidden" : "flex"}`}>
-              <button type="button" onClick={levarAoForum} disabled={!atual?.salva || vazia} className="py-1.5 underline-offset-2 hover:underline disabled:opacity-40">Levar ao Fórum</button>
+              <button type="button" onClick={levarAoForum} disabled={!atual?.salva || vazia} className="py-1.5 underline-offset-2 hover:underline disabled:opacity-40">Publicar no meu perfil</button>
               <button type="button" onClick={arrancar} disabled={!atual} className="py-1.5 underline-offset-2 hover:underline disabled:opacity-40">Arrancar página</button>
               <Link href="/selo/caderno" onClick={fechar} className="py-1.5 underline-offset-2 hover:underline">Todas as páginas</Link>
               <span role="status" className="ml-auto text-xs italic">

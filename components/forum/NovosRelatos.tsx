@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/navegador";
 
 /** Avisa quando chegam publicações novas (Supabase Realtime, filtrado pelo RLS); não reordena o feed sozinho. */
-export function NovosRelatos({ espaco }: { espaco: string }) {
+export function NovosRelatos({ espaco, autor }: { espaco: string; /** Só as desta pessoa. */ autor?: string }) {
   const router = useRouter();
   const [novos, setNovos] = useState(0);
   useEffect(() => {
@@ -18,14 +18,14 @@ export function NovosRelatos({ espaco }: { espaco: string }) {
       sb.realtime.setAuth(data.session.access_token);
       canal = sb
         .channel(`posts-${espaco}`)
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts", filter: `espaco=eq.${espaco}` }, (e: { new: { autor?: string } }) => { if (e.new.autor !== data.session!.user.id) setNovos((n) => n + 1); })
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts", filter: autor ? `autor=eq.${autor}` : `espaco=eq.${espaco}` }, (e: { new: { autor?: string; espaco?: string } }) => { if (e.new.autor !== data.session!.user.id && e.new.espaco === espaco) setNovos((n) => n + 1); })
         .subscribe();
     });
     return () => {
       ativo = false;
       if (canal) sb.removeChannel(canal);
     };
-  }, [espaco]);
+  }, [espaco, autor]);
   if (!novos) return null;
   return (
     <button

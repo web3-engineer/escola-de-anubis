@@ -18,7 +18,8 @@ export function Feed({ posts: iniciais, vazio, ...filtro }: FiltroFeed & { posts
   const { posts, tirar, ...resto } = useMaisPosts(iniciais, filtro);
   return (
     <div className="feed">
-      <NovosRelatos espaco={filtro.espaco} />
+      {/* Em "Seguindo" não dá para saber, sem perguntar, de quem é a publicação nova. */}
+      {filtro.aba !== "seguindo" && <NovosRelatos espaco={filtro.espaco} autor={filtro.autor} />}
       {posts.length ? (
         <ol className="space-y-6">
           {posts.map((p) => <li key={p.id}><Post p={p} aoApagar={() => tirar(p.id)} /></li>)}

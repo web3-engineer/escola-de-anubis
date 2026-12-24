@@ -16,7 +16,8 @@ remoto "docker volume inspect escola-de-anubis_midias >/dev/null" || { echo "✗
 
 echo "Enviando a configuração..."
 remoto "mkdir -p '$PASTA/live'"
-tar -c docker-compose.yml livekit.yaml | remoto "tar -x -C '$PASTA/live'"
+# Recria sempre: o contêiner aberto continuaria lendo a configuração antiga. Derruba quem estiver ao vivo por alguns segundos.
+COPYFILE_DISABLE=1 tar -c docker-compose.yml livekit.yaml | remoto "tar -x -C '$PASTA/live'"
 
 remoto "set -e; umask 077; cd '$PASTA'
   if ! grep -q '^LIVEKIT_API_SECRET=.' .env; then
@@ -26,5 +27,5 @@ remoto "set -e; umask 077; cd '$PASTA'
     echo '✓ Chaves criadas no servidor.'
   fi
   { grep -E '^(LIVEKIT_API_KEY|LIVEKIT_API_SECRET|REDE_CADDY)=' .env; echo 'IP_PUBLICO=$ip'; } > live/.env
-  cd live && docker compose pull --quiet && docker compose up -d --wait"
+  cd live && docker compose pull --quiet && docker compose up -d --wait --force-recreate --remove-orphans"
 echo "✓ Salas e gravador no ar. Falta o Caddy (docs/DEPLOY.md, 2.4) e reiniciar o site para ele ler as chaves."
