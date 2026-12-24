@@ -9,6 +9,8 @@ import { Cena } from "@/components/landing/Cena";
 import { Conversa } from "@/components/landing/Conversa";
 import { DUVIDA_CONVITE, DUVIDAS } from "@/components/landing/duvidas";
 import { LuzDoCristal } from "@/components/landing/LuzDoCristal";
+import { PASSOS } from "@/components/landing/passos";
+import { Sala } from "@/components/landing/Sala";
 import { Surgir } from "@/components/landing/Surgir";
 import { Testemunhas } from "@/components/landing/Testemunhas";
 import { Topo } from "@/components/landing/Topo";
@@ -21,12 +23,6 @@ import { NOME_IGREJA } from "@/lib/igreja/culto";
 import { listarDogmas } from "@/lib/igreja/dogmas";
 import { portaAberta } from "@/lib/rito/porta";
 import { romano } from "@/lib/ritual/romano";
-
-const PASSOS: { titulo: string; texto: string; peca: ReactNode }[] = [
-  { titulo: "Anúbis conduz", texto: "Você pergunta. Ele responde e devolve outra pergunta.", peca: <Image src="/arte/landing/cajado.webp" alt="" width={266} height={560} sizes="10rem" className="passo-cajado h-[19rem] w-auto" /> },
-  { titulo: "Você atravessa", texto: "Sete portas, no seu ritmo. Em cada uma, o coração na balança.", peca: <Image src="/arte/landing/julgamento.webp" alt="" width={857} height={901} sizes="20rem" className="h-[17.5rem] w-auto max-w-none" /> },
-  { titulo: "O Cristo acorda", texto: "O destino sempre esteve dentro de você.", peca: <CruzViva relevo className="h-[19.5rem] w-auto" /> },
-];
 
 /** Capas reais da Biblioteca que saltam do cartão. */
 const CAPAS = ["ecos-da-gnose-01", "kybalion", "numeros-westcott", "textos-taoistas", "ecos-da-gnose-02"];
@@ -164,18 +160,5 @@ function Secao({ id, titulo, children }: { id?: string; titulo: string; children
       <h2 data-surge="" className="max-w-[22ch] font-titulo text-[clamp(1.75rem,4.6vw,2.9rem)] leading-[1.12] text-balance">{titulo}</h2>
       {children}
     </section>
-  );
-}
-
-/** Um cartão de cristal: a peça em relevo em cima, o nome e uma frase embaixo. */
-function Sala({ titulo, texto, className = "", children }: { titulo: string; texto: string; className?: string; children: ReactNode }) {
-  return (
-    <article data-surge="" className={`cristal flex flex-col ${className}`}>
-      <div aria-hidden className="sala-palco">{children}</div>
-      <div className="px-7 pb-7">
-        <h3 className="font-titulo text-[1.4rem]">{titulo}</h3>
-        <p className="mt-1 font-leitura text-[1.25rem] leading-snug text-pergaminho/95">{texto}</p>
-      </div>
-    </article>
   );
 }

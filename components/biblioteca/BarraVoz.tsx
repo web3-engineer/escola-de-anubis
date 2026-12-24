@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { VELOCIDADES } from "@/lib/biblioteca/fila";
+import { TerraNaLeitura } from "@/components/ressonancia/TocadorDaTerra";
 import { EscolherVoz } from "./EscolherVoz";
 import { IconeAnterior, IconePausar, IconeProximo, IconeTocar } from "./icones";
 import type { useNarracao } from "./useNarracao";
@@ -26,6 +27,7 @@ export function BarraVoz({ n, idioma, proximoCapitulo }: { idioma: string; n: Re
             <button type="button" className={`${botao} font-titulo text-[0.85rem]`} onClick={() => n.setVelocidade(proximaVel)} aria-label={`Velocidade ${n.velocidade}×; trocar para ${proximaVel}×`}>{String(n.velocidade).replace(".", ",")}×</button>
           </>
         )}
+        <TerraNaLeitura className={botao} />
         <EscolherVoz voz={n.voz} idioma={idioma} aoEscolher={n.trocarVoz} narrando={n.tocando} />
         <p className="text-sm whitespace-nowrap text-cinza not-empty:pr-4 not-empty:pl-1" aria-live="polite">
           {n.fim && proximoCapitulo ? <Link href={proximoCapitulo} className="text-ouro underline-offset-4 hover:underline">Próximo capítulo</Link> : aviso}

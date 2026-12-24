@@ -1256,3 +1256,30 @@ body:has(.live-fundo) { overflow: hidden; }
 html[data-tema="claro"] .moldura > svg :is(circle, path) { filter: brightness(.74) saturate(1.3); }
 @media (min-width: 640px) { .perfil-alto { gap: 1.5rem; } .moldura { width: 13.5rem; } .perfil-numero { font-size: 1.8rem; } [data-centro="true"] .perfil-numero { font-size: 2.3rem; } .perfil-rotulo { font-size: .95rem; } .louro { width: 1.5rem; } .links-perfil { max-width: 34rem; } }
 @media (prefers-reduced-motion: reduce) { .moldura-story::after { animation: none; } }
+
+/* ── O coração da Terra (ressonância) e a página de boas-vindas ── */
+.terra-vivo { flex: none; width: .6rem; height: .6rem; border-radius: 50%; background: #58c98a; animation: terra-pulsa 2s ease-out infinite; }
+@keyframes terra-pulsa { from { box-shadow: 0 0 0 0 rgb(88 201 138 / .7); } 70%, to { box-shadow: 0 0 0 .6rem rgb(88 201 138 / 0); } }
+.terra-tocar { color: #2a1c06; background: linear-gradient(180deg, #ffeab8, #e7bd68 46%, #c8953c); box-shadow: 0 14px 26px -12px rgb(170 112 24 / .75), inset 0 1.5px 1px rgb(255 255 255 / .85), inset 0 -6px 10px -5px rgb(120 72 8 / .5); transition: transform .2s var(--ease-rito); }
+.terra-tocar:active { transform: scale(.94); }
+/* Um segundo por batida, como o tambor. */
+.terra-botao[data-tocando="true"] > svg { animation: terra-coracao 1.02s ease-out infinite; }
+@keyframes terra-coracao { 0%, 60%, 100% { scale: 1; } 8% { scale: 1.2; } 22% { scale: 1.02; } 32% { scale: 1.11; } }
+.terra-trilho { -webkit-appearance: none; appearance: none; height: 1.6rem; background: transparent; cursor: pointer; }
+.terra-trilho::-webkit-slider-runnable-track { height: .3rem; border-radius: 9px; background: linear-gradient(90deg, var(--color-ouro) var(--p), color-mix(in srgb, var(--color-bronze) 40%, transparent) var(--p)); }
+.terra-trilho::-moz-range-track { height: .3rem; border-radius: 9px; background: linear-gradient(90deg, var(--color-ouro) var(--p), color-mix(in srgb, var(--color-bronze) 40%, transparent) var(--p)); }
+.terra-trilho::-webkit-slider-thumb { -webkit-appearance: none; width: 1.1rem; height: 1.1rem; margin-top: -.4rem; border-radius: 50%; background: var(--color-ouro); }
+.terra-trilho::-moz-range-thumb { width: 1.1rem; height: 1.1rem; border: 0; border-radius: 50%; background: var(--color-ouro); }
+.terra-trilho:disabled { cursor: default; opacity: .6; }
+:root { --raio: #cfe6ff; }
+html[data-tema="claro"] { --raio: #2b62c4; }
+.terra-raio { animation: terra-clarao 3.4s linear infinite; }
+@keyframes terra-clarao { 0%, 6%, 12%, 100% { opacity: .28; } 3%, 9% { opacity: 1; } 40% { opacity: .5; } }
+.terra-volta { transform-origin: 160px 118px; animation: oraculo-girar 2.4s linear infinite; }
+.terra-onda > path { transform-origin: 160px 118px; animation: terra-soa 1.6s ease-in-out infinite alternate; }
+.terra-onda > path + path { animation-direction: alternate-reverse; }
+@keyframes terra-soa { from { opacity: .15; } to { opacity: 1; } }
+@media (min-width: 768px) { .guia .sala-falas { gap: 1.6rem .6rem; padding-inline: .5rem; } .guia .sala-falas > span { padding: .6rem 1rem; font-size: 1.1rem; } }
+.guia-anubis { filter: var(--peca-sombra); -webkit-mask-image: linear-gradient(#000 62%, transparent 94%); mask-image: linear-gradient(#000 62%, transparent 94%); }
+html[data-tema="claro"] .guia-topo .cristal { background: linear-gradient(180deg, rgb(255 255 255 / .74), rgb(255 255 255 / .82) 55%, rgb(255 255 255 / .62)); }
+@media (prefers-reduced-motion: reduce) { .terra-vivo, .terra-botao[data-tocando="true"] > svg, .terra-raio, .terra-volta, .terra-onda > path { animation: none; } .terra-raio { opacity: 1; } }

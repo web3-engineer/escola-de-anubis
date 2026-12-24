@@ -174,3 +174,20 @@ export const IconeBarra = ({ tamanho }: P) => (
     <path className="barra-ponta" d="m16 9.5-2.5 2.5 2.5 2.5" />
   </Traco>
 );
+
+/** A Terra com a onda que a envolve. */
+export const IconeTerra = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <circle cx="12" cy="12" r="5.2" />
+    <path d="M7 11.2c1.7 1.1 3.3-.9 5 0s3.3 1.1 5 0" />
+    <path d="M12.0 1.9L13.3 2.3L14.4 3.0L15.4 3.9L16.3 4.6L17.3 5.0L18.6 5.4L19.8 6.0L20.7 7.0L21.1 8.2L21.0 9.6L20.7 10.9L20.6 12.0L20.7 13.1L21.0 14.4L21.1 15.8L20.7 17.0L19.8 18.0L18.6 18.6L17.3 19.0L16.3 19.4L15.4 20.1L14.4 21.0L13.3 21.7L12.0 22.1L10.7 21.7L9.6 21.0L8.6 20.1L7.7 19.4L6.7 19.0L5.4 18.6L4.2 18.0L3.3 17.0L2.9 15.8L3.0 14.4L3.3 13.1L3.4 12.0L3.3 10.9L3.0 9.6L2.9 8.2L3.3 7.0L4.2 6.0L5.4 5.4L6.7 5.0L7.7 4.6L8.6 3.9L9.6 3.0L10.7 2.3L12.0 1.9" />
+  </Traco>
+);
+
+/** Uma bússola: como a Escola funciona. */
+export const IconeGuia = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <circle cx="12" cy="12" r="8.8" />
+    <path d="m15.4 8.6-2 4.8-4.8 2 2-4.8 4.8-2Z" />
+  </Traco>
+);

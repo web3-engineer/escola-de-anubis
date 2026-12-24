@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Logo } from "@/components/marca/Logo";
 import type { Pendencias } from "@/lib/avisos/areas";
+import { BotaoDaTerra } from "@/components/ressonancia/TocadorDaTerra";
 import { IconeBusca, IconeMenu } from "./icones";
 import { Menu } from "./Menu";
 
@@ -31,9 +32,12 @@ export function Cabecalho({ pendencias, alquimia, afiliados = false }: { pendenc
             <Logo pequena prioridade className="h-10 w-auto" />
             <span className="font-titulo text-[0.58rem] whitespace-nowrap tracking-[0.3em] text-pergaminho min-[360px]:text-[0.62rem]">ESCOLA DE ANÚBIS</span>
           </Link>
-          <Link href="/biblioteca?buscar=1" aria-label="Buscar na Biblioteca" className="flex h-11 w-11 items-center justify-center justify-self-end text-ouro">
-            <IconeBusca tamanho={24} />
-          </Link>
+          <div className="relative justify-self-end">
+            <BotaoDaTerra className="absolute top-0 right-11 h-11 w-11" />
+            <Link href="/biblioteca?buscar=1" aria-label="Buscar na Biblioteca" className="flex h-11 w-11 items-center justify-center text-ouro">
+              <IconeBusca tamanho={24} />
+            </Link>
+          </div>
         </div>
       </header>
       <Menu aberto={aberto} aoFechar={() => setAberto(false)} pendencias={pendencias} alquimia={alquimia} afiliados={afiliados} />

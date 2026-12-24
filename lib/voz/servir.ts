@@ -40,8 +40,8 @@ async function falar(chave: string, fala: string, voz: VozId, idioma: string, de
       // Um pedaço por vez: o motor divide o processador com os outros sites do servidor.
       const partes = [];
       for (const t of dividirParaTts(fala, PEDACO)) partes.push(await m.falar(t, voz, idioma));
-      const taxa = partes[0]!.taxa;
-      const mp3 = pcmParaMp3(partes.map((p) => p.pcm), taxa, taxa > 24_000 ? 64 : 48);
+      const { taxa, canais } = partes[0]!;
+      const mp3 = pcmParaMp3(partes.map((p) => p.pcm), taxa, (taxa > 24_000 ? 64 : 48) * canais, canais);
       // Só fica guardado o que saiu na voz pedida: a de reserva não pode tomar o lugar dela para sempre.
       if (m.fiel) await dep.audios.guardar(chave, mp3).catch((e: unknown) => console.error("[voz] guardar:", e instanceof Error ? e.message : e));
       return mp3;

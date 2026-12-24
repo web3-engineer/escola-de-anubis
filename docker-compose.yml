@@ -53,6 +53,15 @@ services:
     stop_grace_period: 30s
     networks: [caddy]
 
+  # Escuta a Terra (raios da NOAA e o sensor da Califórnia) e compõe uma música a cada cinco minutos. Sem chaves e sem custo.
+  ressonancia:
+    <<: *comum
+    command: ["node", "ressonancia.cjs"]
+    volumes: [midias:/midias]
+    mem_limit: 1g
+    cpus: 1.5
+    stop_grace_period: 10s
+
   # Lê os livros em voz alta com modelos abertos (ver voz/). Sem chaves, sem porta aberta e sem gravar nada.
   voz:
     build: ./voz

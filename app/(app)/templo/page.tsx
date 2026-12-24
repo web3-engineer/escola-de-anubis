@@ -113,6 +113,9 @@ export default async function Templo() {
         <CartaoTemplo href="/igreja" arte="/arte/cartoes/igreja.webp" titulo="Igreja">
           O Cristo está vivo em você e na criação. Dogmas, ofícios e dias santos.
         </CartaoTemplo>
+        <CartaoTemplo href="/ressonancia" arte="/arte/cartoes/terra.webp" titulo="O coração da Terra">
+          A batida do planeta e a música que nasce dela.
+        </CartaoTemplo>
         <CartaoTemplo href="/selo" arte="/arte/cartoes/mapa.webp" titulo="Meu Mapa Astral">
           Descubra sua identidade cósmica, os ciclos da sua alma e seus potenciais.
         </CartaoTemplo>

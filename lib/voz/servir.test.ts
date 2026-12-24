@@ -4,7 +4,7 @@ import type { Motor } from "./motor";
 import { servirVoz, type DepVoz, type Reserva } from "./servir";
 
 const FRASE = "Ísis ensinou a Hórus os mistérios do céu.";
-const fala = () => ({ pcm: new Int16Array(2400), taxa: 24000 });
+const fala = () => ({ pcm: new Int16Array(2400), taxa: 24000, canais: 1 as const });
 const motor = (falar: Motor["falar"], m: Partial<Motor> = {}): Motor => ({ nome: "teste:", fiel: true, fala: () => true, falar, ...m });
 
 function falso(texto: string, motores: Motor[], { idioma = "pt", reserva = "ok" as Reserva } = {}) {

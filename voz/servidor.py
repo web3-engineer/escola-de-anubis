@@ -1,6 +1,6 @@
 """A voz da Escola: lê em voz alta, no nosso servidor, com modelos abertos. Só o site alcança este serviço.
 
-POST /synthesize {text, voice, lang} → {audio_base64, voice}   (WAV mono de 16 bits)
+POST /synthesize {text, voice, lang} → {audio_base64, voice}   (WAV de 16 bits; mono, ou estéreo na voz com sala)
 GET  /saude → as vozes
 """
 import base64
@@ -14,6 +14,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
 
+from efeito import quinta_dimensao
+
 MODELOS = os.environ.get("MODELOS", "/modelos")
 FIOS = int(os.environ.get("FIOS", "3"))
 MAX_TEXTO = 4000
@@ -23,6 +25,7 @@ VOZES = {
     "anubis": ("piper", "faber", "osiris"),
     "toth": ("kokoro", "pm_alex", "osiris"),
     "isis": ("kokoro", "pf_dora", "maat"),
+    "isis5d": ("kokoro", "pf_dora", "maat"),
     "osiris": ("supertonic", "M5", "osiris"),
     "maat": ("supertonic", "F5", "maat"),
 }
@@ -80,7 +83,9 @@ def falar(texto, voz, lingua):
         with wave.open(b) as w:
             return np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768, w.getframerate(), voz
     if motor == "kokoro":
-        som, taxa = kokoro().create(texto, voice=ref, speed=0.95, lang="pt-br")
+        som, taxa = kokoro().create(texto, voice=ref, speed=0.92 if voz == "isis5d" else 0.95, lang="pt-br")
+        if voz == "isis5d":
+            som, taxa = quinta_dimensao(som, taxa)
         return som, taxa, voz
     tts, linguas = supertonic()
     som, _ = tts.synthesize(texto, voice_style=tts.get_voice_style(ref), lang=lingua if lingua in linguas else "na", speed=0.98, total_steps=8)
@@ -88,16 +93,18 @@ def falar(texto, voz, lingua):
 
 
 def wav(som, taxa):
-    """Deixa todas as vozes no mesmo volume, sem estourar."""
-    som = np.asarray(som, np.float32).reshape(-1)
+    """Deixa todas as vozes no mesmo volume, sem estourar. O estéreo já vem pronto do efeito."""
+    som = np.asarray(som, np.float32)
+    canais = 2 if som.ndim == 2 and som.shape[1] == 2 else 1
+    som = som.reshape(-1)
     if not som.size:
         raise RuntimeError("sem áudio")
     fala = som[np.abs(som) > 0.01]
-    if fala.size:
+    if canais == 1 and fala.size:
         som = som * min(0.12 / float(np.sqrt(np.mean(fala**2))), 0.97 / float(np.max(np.abs(som))))
     b = io.BytesIO()
     with wave.open(b, "wb") as w:
-        w.setnchannels(1)
+        w.setnchannels(canais)
         w.setsampwidth(2)
         w.setframerate(int(taxa))
         w.writeframes((np.clip(som, -1, 1) * 32767).astype("<i2").tobytes())

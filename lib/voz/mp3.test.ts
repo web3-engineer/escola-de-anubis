@@ -13,4 +13,11 @@ describe("pcmParaMp3", () => {
     const dois = pcmParaMp3([new Int16Array(24000), new Int16Array(24000)], 24000).length;
     expect(dois).toBeGreaterThan(um);
   });
+  it("estéreo: o mesmo tempo de som, com os dois lados", () => {
+    // Cabeçalho do quadro MP3: os dois bits altos do 4º byte são 11 só em mono.
+    expect(pcmParaMp3([new Int16Array(48000 * 2)], 48000, 128, 2)[3]! >> 6).not.toBe(3);
+    expect(pcmParaMp3([new Int16Array(48000)], 48000, 64)[3]! >> 6).toBe(3);
+    const quadros = (b: Uint8Array, kbps: number) => b.length / ((144 * kbps * 1000) / 48000);
+    expect(quadros(pcmParaMp3([new Int16Array(48000 * 2)], 48000, 128, 2), 128)).toBeCloseTo(quadros(pcmParaMp3([new Int16Array(48000)], 48000, 64), 64), 0);
+  });
 });

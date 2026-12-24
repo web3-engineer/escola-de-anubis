@@ -27,13 +27,17 @@ it("lê o som e a taxa do WAV, pulando os blocos que não interessam", () => {
   expect(r.taxa).toBe(22050);
   expect([...r.pcm]).toEqual([1, -2, 300]);
 });
-it("recusa o que não é WAV mono de 16 bits", () => {
+it("lê o estéreo da voz com sala, sem partir um par ao meio", () => {
+  const r = lerWav(wav([1, -1, 2, -2, 9], 48000, 2));
+  expect([r.canais, r.taxa, [...r.pcm]]).toEqual([2, 48000, [1, -1, 2, -2]]);
+});
+it("recusa o que não é WAV de 16 bits", () => {
   expect(() => lerWav(Buffer.from("nada disso aqui serve"))).toThrow("motor_sem_audio");
-  expect(() => lerWav(wav([1, 2], 22050, 2))).toThrow("motor_sem_audio");
+  expect(() => lerWav(wav([1, 2, 3], 22050, 3))).toThrow("motor_sem_audio");
 });
 it("a voz da Escola vem primeiro, e a de reserva só fala português", async () => {
   expect(motoresDeVoz({})).toEqual([]);
-  const pedido = vi.fn(async () => Response.json({ audio_base64: wav([7], 22050).toString("base64") }));
+  const pedido = vi.fn(async () => Response.json({ audio_base64: wav([7], 22050).toString("base64"), voice: "toth" }));
   vi.stubGlobal("fetch", pedido);
   const [escola, zaeon] = motoresDeVoz({ VOZ_URL: "http://voz:8005/", VOZ_RESERVA_URL: "http://motor:8004" });
   expect([...(await escola!.falar("Olá.", "toth", "pt")).pcm]).toEqual([7]);
@@ -45,4 +49,8 @@ it("a voz da Escola vem primeiro, e a de reserva só fala português", async () 
 it("resposta ruim do motor vira erro", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
   await expect(motoresDeVoz({ VOZ_URL: "http://voz:8005" })[0]!.falar("Olá.", "isis", "pt")).rejects.toThrow("motor_http_503");
+});
+it("um motor que lê com outra voz não passa pela voz pedida", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ audio_base64: wav([7], 22050).toString("base64"), voice: "anubis" })));
+  await expect(motoresDeVoz({ VOZ_URL: "http://voz:8005" })[0]!.falar("Olá.", "isis5d", "pt")).rejects.toThrow("motor_outra_voz");
 });

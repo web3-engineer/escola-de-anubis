@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { proximaAncora } from "@/lib/biblioteca/fila";
 import { gravarVoz, lerVoz } from "@/lib/biblioteca/preferencias";
+import { abafarTerra } from "@/lib/ressonancia/tocador";
 import { textoParaFala } from "@/lib/voz/texto";
 import { VOZ_PADRAO, type VozId } from "@/lib/voz/vozes";
 
@@ -156,6 +157,9 @@ export function useNarracao(obra: string, trechos: Trecho[], idioma = "pt") {
     },
     [ativa, parar, tocando, tocar],
   );
+
+  // Enquanto a voz lê, a música da Terra (se estiver ligada) fica baixinha atrás dela.
+  useEffect(() => (tocando ? abafarTerra("baixo") : undefined), [tocando]);
 
   // A voz guardada no aparelho só se sabe depois de montar.
   useEffect(() => {
