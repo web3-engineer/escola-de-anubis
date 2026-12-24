@@ -23,11 +23,11 @@ const ITENS: Item[] = [
   { href: "/biblioteca", nome: "Biblioteca", acende: ["/biblioteca"], icone: <IconeLivro /> },
   { href: "/forum", nome: "Fórum", tambem: ["/membro"], acende: ["/forum"], icone: <IconeForum /> },
   { href: "/mensagens", nome: "Mensagens", acende: ["/mensagens"], icone: <IconeMensagens />, soDesktop: true },
-  { href: "/loja", nome: "Loja", acende: ["/loja"], icone: <IconeSacola /> },
+  { href: "/loja", nome: "Loja", acende: ["/loja"], icone: <IconeSacola />, soDesktop: true },
   { href: "/igreja", nome: "Igreja", acende: ["/igreja"], icone: <IconeIgreja />, soDesktop: true },
 ];
 
-const AFILIADOS: Item = { href: "/afiliados", nome: "Afiliados", acende: ["/afiliados"], icone: <IconeAfiliados /> };
+const AFILIADOS: Item = { href: "/afiliados", nome: "Afiliados", acende: ["/afiliados"], icone: <IconeAfiliados />, soDesktop: true };
 
 /** Só no desktop: no celular estes ficam no menu ☰. O Selo, o Caminho e a Balança moram dentro do perfil. */
 const CONVITES: Item = { href: "/convites", nome: "Meus convites", acende: ["/convites"], icone: <IconeConvite /> };
@@ -66,21 +66,21 @@ export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false }: { 
         <Logo className="barra-logo w-auto" />
         <span className="barra-nome font-titulo text-[0.7rem] tracking-[0.3em] whitespace-nowrap text-pergaminho">ESCOLA DE ANÚBIS</span>
       </Link>
-      {/* No celular, 5 (ou 6, com Afiliados) colunas iguais: cabem em 320px. */}
-      <ul className={`grid ${afiliados ? "grid-cols-6" : "grid-cols-5"} md:flex md:flex-col md:gap-1 md:px-3`}>
+      {/* No celular, só os quatro lugares do dia a dia; o resto mora no menu ☰. */}
+      <ul className={`grid grid-cols-4 md:flex md:flex-col md:gap-1 md:px-3`}>
         {itens.map((i) => (
           <li key={i.href} className={`min-w-0 ${i.soDesktop ? "hidden md:block" : ""}`}>
             <Link
               href={i.href}
               title={dica(i.nome)}
               aria-current={ativo(i.href, i.tambem) ? "page" : undefined}
-              className={`relative flex flex-col items-center gap-1 px-0.5 pt-2.5 pb-2 font-titulo ${afiliados ? "text-[0.5rem] tracking-normal min-[380px]:text-[0.56rem] min-[440px]:text-[0.62rem] min-[440px]:tracking-[0.06em]" : "text-[0.56rem] tracking-[0.04em] min-[380px]:text-[0.62rem] min-[380px]:tracking-[0.1em]"} whitespace-nowrap uppercase transition-colors md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-[0.95rem] md:tracking-[0.06em] md:normal-case ${
+              className={`relative flex flex-col items-center gap-0.5 px-0.5 pt-2 pb-1.5 font-titulo text-[0.6rem] tracking-[0.08em] min-[380px]:text-[0.64rem] whitespace-nowrap uppercase transition-colors [&_svg]:size-[1.35rem] md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-[0.95rem] md:[&_svg]:size-6 md:tracking-[0.06em] md:normal-case ${
                 ativo(i.href, i.tambem) ? "text-ouro md:bg-sangue/30" : "text-cinza hover:text-pergaminho"
               }`}
             >
               <span className="shrink-0">{i.icone}</span>
               <span className="barra-rotulo titulo-chamas">{i.nome}</span>
-              <Bolinha quantos={novas(i.acende)} className="absolute top-2 left-[calc(50%+.5rem)] md:left-[1.9rem]" />
+              <Bolinha quantos={novas(i.acende)} className="absolute top-1.5 left-[calc(50%+.5rem)] md:top-2 md:left-[1.9rem]" />
             </Link>
           </li>
         ))}

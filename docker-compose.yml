@@ -23,6 +23,9 @@ services:
         NEXT_PUBLIC_PASSKEY: ${NEXT_PUBLIC_PASSKEY:-}
     mem_limit: 1g
     volumes: [midias:/midias]
+    environment:
+      # A voz do nosso servidor (motor da Zaeon, na mesma rede): lê os livros quando a Leda, do Google, falha.
+      VOZ_MOTOR_URL: ${VOZ_MOTOR_URL:-http://voice-engine:8004}
     # O Next termina as respostas em andamento (o Oráculo pode demorar) antes de sair.
     stop_grace_period: 60s
     healthcheck:

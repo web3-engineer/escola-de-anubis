@@ -1,14 +1,20 @@
 import "server-only";
 import { GoogleAuth } from "google-auth-library";
 import { credenciaisVertex } from "./credenciais";
+import { LEDA_EM_PAUSA } from "./servir";
 
 /** Voz Leda (a mesma da Zaeon), Gemini-TTS no Vertex. Mesmo request de zaeon-os/lib/voice/gemini-tts.ts, devolvendo o PCM cru. */
 const VOZ = "Leda";
 const MODELO = process.env.GEMINI_TTS_MODEL || "gemini-2.5-flash-tts";
 
+/** Conta recusada (faturamento desligado, permissão): só tenta de novo depois deste tempo. */
+const PAUSA_MS = 10 * 60_000;
+
 let auth: GoogleAuth | null = null;
+let volta = 0;
 
 export async function sintetizarPcm(texto: string, timeoutMs = 45_000): Promise<{ pcm: Int16Array; taxa: number }> {
+  if (Date.now() < volta) throw new Error(LEDA_EM_PAUSA);
   const { project, client_email, private_key, location } = credenciaisVertex();
   if (!project || !client_email || !private_key) throw new Error("voz_sem_credenciais");
   auth ??= new GoogleAuth({ credentials: { client_email, private_key }, scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
@@ -29,6 +35,7 @@ export async function sintetizarPcm(texto: string, timeoutMs = 45_000): Promise<
       }),
       signal: controle.signal,
     });
+    if (res.status === 401 || res.status === 403) volta = Date.now() + PAUSA_MS;
     if (!res.ok) throw new Error(`voz_http_${res.status}:${(await res.text().catch(() => "")).slice(0, 200)}`);
     const dados = (await res.json()) as { candidates?: { content?: { parts?: { inlineData?: { data?: string; mimeType?: string } }[] } }[] };
     const inline = dados.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;

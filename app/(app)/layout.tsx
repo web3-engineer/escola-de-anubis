@@ -34,7 +34,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
       <OuvirMensagens dono={s.user.id} />
       <div className="area-membro barra-segue relative z-10 min-h-dvh md:pl-[calc(var(--barra)+env(safe-area-inset-left))]">
         {/* Celular: cabeçalho com ☰, logo e busca. O tema e o caderno ficam no menu ☰. */}
-        <Cabecalho pendencias={pendencias} alquimia={alquimia} />
+        <Cabecalho pendencias={pendencias} alquimia={alquimia} afiliados={afiliados} />
         {/* Computador: busca e lápis no canto de cima (o tema fica ao lado, ver .area-membro em globals.css). */}
         <div className="fixed top-[calc(1rem+env(safe-area-inset-top))] right-[calc(1.5rem+env(safe-area-inset-right))] z-30 hidden items-center gap-2 md:flex">
           <Link href="/biblioteca?buscar=1" aria-label="Buscar na Biblioteca" title="Buscar na Biblioteca" className="flex h-10 w-10 items-center justify-center rounded-full border border-bronze/40 bg-noite/80 text-ouro hover:bg-sangue/40">

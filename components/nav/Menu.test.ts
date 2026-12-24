@@ -49,7 +49,7 @@ it("abre com o ☰ e mostra os itens na ordem, sem Alquimia para quem não tem a
   abrirMenu();
   expect(dialogo().open).toBe(true);
   expect(botaoMenu().getAttribute("aria-expanded")).toBe("true");
-  expect(rotulos()).toEqual(["Meu perfil", "Mensagens", "Igreja", "Caderno", "Meus convites", "Avisos", expect.stringMatching(/^Modo (claro|escuro)$/)]);
+  expect(rotulos()).toEqual(["Meu perfil", "Mensagens", "Igreja", "Loja", "Caderno", "Meus convites", "Avisos", expect.stringMatching(/^Modo (claro|escuro)$/)]);
 });
 
 it("mostra Alquimia Real para quem tem acesso", () => {
@@ -57,6 +57,14 @@ it("mostra Alquimia Real para quem tem acesso", () => {
   abrirMenu();
   expect(rotulos()).toContain("Alquimia Real");
   expect(dialogo().querySelector('a[href="/alquimia"]')).not.toBeNull();
+});
+
+it("Afiliados aparece no menu só para quem pode ver o programa", () => {
+  montar();
+  abrirMenu();
+  expect(rotulos()).not.toContain("Afiliados");
+  act(() => root.render(createElement(Cabecalho, { pendencias: { total: 0, areas: {}, paginas: [] }, alquimia: false, afiliados: true })));
+  expect(rotulos()).toContain("Afiliados");
 });
 
 it("o Selo, o Caminho e a Balança moram no perfil: ele fica marcado e eles não têm item", () => {

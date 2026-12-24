@@ -4,6 +4,7 @@ import { obterSessao } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { limitesVoz } from "@/lib/voz/cota";
 import { sintetizarPcm } from "@/lib/voz/gemini-tts";
+import { motorDoServidor } from "@/lib/voz/motor";
 import { servirVoz, type DepVoz, type Reserva } from "@/lib/voz/servir";
 
 export const runtime = "nodejs";
@@ -13,7 +14,7 @@ export const maxDuration = 300;
 /** Acima disso a resposta passaria do limite de corpo da Vercel (4,5 MB): entrega por URL assinada. */
 const MAX_CORPO = 4_200_000;
 
-/** Narração (voz Leda) de um parágrafo de livro. 200 = MP3; 204 = nada a ler; erro → JSON com usarVozSimples. */
+/** Narração de um parágrafo de livro, na voz Leda ou na do nosso servidor. 200 = MP3; 204 = nada a ler; erro → JSON com usarVozSimples. */
 export async function GET(_: Request, ctx: RouteContext<"/api/voz/[obra]/[ancora]">) {
   const s = await obterSessao();
   if (!s || s.perfil.rito_etapa !== "completo" || s.perfil.suspenso) return NextResponse.json({ erro: "Entre na Escola para ouvir.", usarVozSimples: false }, { status: 401 });
@@ -32,6 +33,7 @@ export async function GET(_: Request, ctx: RouteContext<"/api/voz/[obra]/[ancora
     agora: () => new Date(),
     lerTraducao: (o, a) => lerTexto(o)?.secoes.find((x) => x.ancora === a)?.traducao ?? null,
     tts: (texto) => sintetizarPcm(texto),
+    ttsReserva: motorDoServidor(),
     db: {
       acharCache: async (chave) => ok(await admin.from("voz_cache").select("bytes").eq("chave", chave).maybeSingle<{ bytes: number }>()),
       tocarCache: async (chave) => void ok(await admin.from("voz_cache").update({ ultimo_uso: new Date().toISOString() }).eq("chave", chave)),

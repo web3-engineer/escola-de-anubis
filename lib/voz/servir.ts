@@ -1,4 +1,4 @@
-import { chaveVoz } from "./chave";
+import { chaveVoz, type Narrador } from "./chave";
 import { escolherDespejo, mesAtual, type LimitesVoz } from "./cota";
 import { pcmParaMp3 } from "./mp3";
 import { dividirParaTts, textoParaFala } from "./texto";
@@ -16,7 +16,10 @@ export type DepVoz = {
   agora: () => Date;
   /** Tradução da seção, lida do conteúdo (nunca do cliente); null se a obra/âncora não existe. */
   lerTraducao: (obra: string, ancora: string) => string | null;
+  /** A Leda. */
   tts: (texto: string) => Promise<{ pcm: Int16Array; taxa: number }>;
+  /** A voz do nosso servidor, para quando a Leda falha. */
+  ttsReserva?: (texto: string) => Promise<{ pcm: Int16Array; taxa: number }>;
   db: {
     acharCache: (chave: string) => Promise<{ bytes: number } | null>;
     tocarCache: (chave: string) => Promise<void>;
@@ -39,11 +42,20 @@ export type DepVoz = {
 
 const vozSimples = (status: 429 | 503, mensagem: string): RespostaVoz => ({ tipo: "erro", status, mensagem, usarVozSimples: true });
 
+/** O erro da Leda enquanto a conta do Google recusa: nem tenta, para a outra voz não demorar. */
+export const LEDA_EM_PAUSA = "voz_em_pausa";
+
 const RECUSA: Record<Exclude<Reserva, "ok">, string> = {
   total: "Muitos pedidos de uma vez. Em um minuto a voz volta.",
   minuto: "Muitos trechos novos de uma vez. Respire: em um minuto a voz volta.",
   dia: "Você ouviu muito hoje. Amanhã a voz volta; até lá, a voz simples.",
 };
+
+/** A Leda em pausa já foi registrada quando caiu: não repete a cada parágrafo. */
+function registrar(quem: string, e: unknown) {
+  const motivo = e instanceof Error ? e.message : String(e);
+  if (motivo !== LEDA_EM_PAUSA) console.error("[voz]", quem, motivo);
+}
 
 /** Mapeia com no máximo `n` promessas ao mesmo tempo, mantendo a ordem. */
 async function mapaLimitado<T, R>(itens: T[], n: number, f: (x: T) => Promise<R>): Promise<R[]> {
@@ -60,7 +72,7 @@ async function mapaLimitado<T, R>(itens: T[], n: number, f: (x: T) => Promise<R>
   return saida;
 }
 
-/** Narração de um parágrafo: do cache se já existe; senão sintetiza (Leda), guarda e limpa o que passar do teto. */
+/** Narração de um parágrafo: do cache se já existe; senão sintetiza (Leda e, se ela falhar, a voz do servidor), guarda e limpa o que passar do teto. */
 export async function servirVoz(p: { obra: string; ancora: string; userId: string }, dep: DepVoz): Promise<RespostaVoz> {
   const traducao = dep.lerTraducao(p.obra, p.ancora);
   if (traducao === null) return { tipo: "erro", status: 404, mensagem: "Esse trecho não existe.", usarVozSimples: false };
@@ -70,31 +82,52 @@ export async function servirVoz(p: { obra: string; ancora: string; userId: strin
   const mes = mesAtual(dep.agora());
   if ((await dep.db.trafegoDoMes(mes)) >= dep.limites.trafegoBytes) return vozSimples(503, "A voz da Escola descansa até o mês virar. Seguimos com a voz simples.");
 
-  const chave = chaveVoz(p.obra, p.ancora, fala);
+  const chaveDe = (n: Narrador) => chaveVoz(p.obra, p.ancora, fala, n);
+  /** O áudio guardado. Linha órfã (arquivo apagado) sai, e o trecho é gerado de novo. */
+  const doCache = async (chave: string): Promise<RespostaVoz | null> => {
+    const mp3 = await dep.storage.baixar(chave);
+    if (!mp3) {
+      await dep.db.apagarCache([chave]);
+      return null;
+    }
+    await dep.db.tocarCache(chave);
+    await dep.db.somarTrafego(mes, mp3.length);
+    return { tipo: "audio", chave, mp3 };
+  };
+  const gerar = async (tts: DepVoz["tts"], juntos: number) => {
+    const partes = await mapaLimitado(dividirParaTts(fala), juntos, tts);
+    return pcmParaMp3(partes.map((x) => x.pcm), partes[0]!.taxa);
+  };
+
+  let chave = chaveDe("leda");
   const guardado = await dep.db.acharCache(chave);
   let reserva = await dep.db.reservar(p.userId, !guardado);
   if (reserva !== "ok") return vozSimples(429, RECUSA[reserva]);
-
   if (guardado) {
-    const mp3 = await dep.storage.baixar(chave);
-    if (mp3) {
-      await dep.db.tocarCache(chave);
-      await dep.db.somarTrafego(mes, mp3.length);
-      return { tipo: "audio", chave, mp3 };
-    }
-    // A linha ficou órfã (arquivo apagado): tira a linha e gera de novo, agora como síntese nova.
-    await dep.db.apagarCache([chave]);
+    const pronto = await doCache(chave);
+    if (pronto) return pronto;
     reserva = await dep.db.reservar(p.userId, true);
     if (reserva !== "ok") return vozSimples(429, RECUSA[reserva]);
   }
 
-  let mp3: Uint8Array;
+  let mp3: Uint8Array | null = null;
   try {
-    const partes = await mapaLimitado(dividirParaTts(fala), 4, (pedaco) => dep.tts(pedaco));
-    mp3 = pcmParaMp3(partes.map((x) => x.pcm), partes[0]!.taxa);
-  } catch {
-    return vozSimples(503, "A voz da Escola não respondeu agora. Seguimos com a voz simples.");
+    mp3 = await gerar(dep.tts, 4);
+  } catch (e) {
+    registrar("Leda:", e);
   }
+  if (!mp3 && dep.ttsReserva) {
+    chave = chaveDe("servidor");
+    const pronto = (await dep.db.acharCache(chave)) && (await doCache(chave));
+    if (pronto) return pronto;
+    try {
+      // Um pedaço por vez: o motor divide o processador com os outros sites do servidor.
+      mp3 = await gerar(dep.ttsReserva, 1);
+    } catch (e) {
+      registrar("voz do servidor:", e);
+    }
+  }
+  if (!mp3) return vozSimples(503, "A voz da Escola não respondeu agora. Seguimos com a voz simples.");
 
   await dep.storage.enviar(chave, mp3);
   await dep.db.gravarCache({ chave, obra: p.obra, ancora: p.ancora, bytes: mp3.length });

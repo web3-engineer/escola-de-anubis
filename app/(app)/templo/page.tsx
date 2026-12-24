@@ -19,7 +19,7 @@ import { porta } from "@/lib/caminho/portas";
 import { lerCarta } from "@/lib/conteudo/tarot";
 import { capitulo } from "@/lib/desperto/capitulos";
 import { cuidadosRecentes } from "@/lib/cuidados/consultas";
-import { livroDoTrabalho } from "@/lib/estudos/trabalho";
+import { livroDoTrabalho, livroUnico } from "@/lib/estudos/trabalho";
 import { acervo, doCaminho, estudosDaPessoa, estudosNovos } from "@/lib/estudos/consultas";
 import { fraseDoDia, listarFrases } from "@/lib/pergaminho/frases";
 import { recomendarVerbete } from "@/lib/recomendar";
@@ -93,6 +93,8 @@ export default async function Templo() {
         cuidados={cuidados}
         novidade={pendentes.some((e) => novos.has(e.estudo.id))}
         missoes={pendentes.length ? <Missoes estudos={pendentes} novos={novos} acervo={livraria} /> : null}
+        livro={livroUnico(pendentes, livraria)}
+        obras={obras.map((o) => o.obra)}
       />
 
       <RetomarEstudos obras={nomesObras} verbetes={nomesVerbetes} trabalho={livroDoTrabalho(pendentes, novos, livraria)} />

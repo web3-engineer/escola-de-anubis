@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { LinkLeitura } from "@/components/biblioteca/LinkLeitura";
 import { IconeSeta } from "@/components/nav/icones";
 import { Painel } from "@/components/ui/Painel";
 import { lerUltimoVerbete, listarProgressos } from "@/lib/biblioteca/preferencias";
@@ -55,7 +56,7 @@ export function RetomarEstudos({ obras, verbetes, trabalho }: { obras: Record<st
 
 function Trabalho({ t }: { t: LivroDoTrabalho }) {
   return (
-    <Link href={t.href} className="livro-trabalho group mt-3 flex items-center gap-4 p-4">
+    <LinkLeitura href={t.href} className="livro-trabalho group mt-3 flex items-center gap-4 p-4">
       <span aria-hidden className="relative block h-32 w-[5.4rem] shrink-0 overflow-hidden rounded-[3px] border border-[#d6b46a]/60 shadow-lg" style={{ background: t.cor ?? "#3a2a2a" }}>
         {t.capa && <Image src={t.capa} alt="" fill sizes="88px" className="object-cover" />}
       </span>
@@ -66,14 +67,14 @@ function Trabalho({ t }: { t: LivroDoTrabalho }) {
         <span className="mt-1.5 line-clamp-2 block font-leitura text-[1.05rem] leading-snug text-pergaminho/90 italic">{t.texto}</span>
         <span className="mt-2 inline-flex items-center gap-1.5 font-titulo text-[0.95rem] text-ouro">Ler agora <span className="transition-transform group-hover:translate-x-1"><IconeSeta /></span></span>
       </span>
-    </Link>
+    </LinkLeitura>
   );
 }
 
 function Leitura({ o, href, texto, parte }: { o: Obra; href: string; texto: string; parte?: number }) {
   return (
     <li>
-      <Link href={href} className="group flex items-center gap-4 py-3">
+      <LinkLeitura href={href} className="group flex items-center gap-4 py-3">
         <span aria-hidden className="relative block h-16 w-11 shrink-0 overflow-hidden rounded-[2px] border border-[#d6b46a]/40 shadow-md" style={{ background: o.cor }}>
           {o.capa && <Image src={o.capa} alt="" fill sizes="44px" className="object-cover" />}
         </span>
@@ -83,7 +84,7 @@ function Leitura({ o, href, texto, parte }: { o: Obra; href: string; texto: stri
           {parte !== undefined && <span aria-hidden className="mt-1.5 block h-0.5 rounded-full bg-bronze/25"><span className="block h-full rounded-full bg-ouro" style={{ width: `${parte * 100}%` }} /></span>}
         </span>
         <span className="shrink-0 text-ouro transition-transform group-hover:translate-x-0.5"><IconeSeta /></span>
-      </Link>
+      </LinkLeitura>
     </li>
   );
 }

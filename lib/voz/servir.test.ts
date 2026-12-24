@@ -13,6 +13,7 @@ type Opcoes = Partial<{
   semObjeto: string[];
   ttsFalha: boolean;
   ttsDemora: number;
+  reservaVoz: boolean;
 }>;
 
 function falso(secoes: Record<string, string>, op: Opcoes = {}) {
@@ -31,7 +32,9 @@ function falso(secoes: Record<string, string>, op: Opcoes = {}) {
     simultaneos--;
     return { pcm: new Int16Array(2400 + t.length), taxa: 24000 };
   });
+  const segunda = vi.fn(async (t: string) => ({ pcm: new Int16Array(1200 + t.length), taxa: 22050 }));
   const dep: DepVoz = {
+    ...(op.reservaVoz ? { ttsReserva: segunda } : {}),
     limites: limitesVoz({}),
     agora: () => new Date("2026-11-18T12:00:00Z"),
     lerTraducao: (obra, ancora) => (obra === "livro" && ancora in secoes ? secoes[ancora]! : null),
@@ -64,7 +67,7 @@ function falso(secoes: Record<string, string>, op: Opcoes = {}) {
       baixar: async (k) => (objetos.has(k) ? new Uint8Array(cache.get(k)?.bytes ?? 10) : null),
     },
   };
-  return { dep, tts, cache, objetos, ordem, reservas, get trafego() { return trafego; }, get pico() { return picoSimultaneos; } };
+  return { dep, tts, segunda, cache, objetos, ordem, reservas, get trafego() { return trafego; }, get pico() { return picoSimultaneos; } };
 }
 
 const pedir = (dep: DepVoz, ancora = "I-1") => servirVoz({ obra: "livro", ancora, userId: "u1" }, dep);
@@ -151,5 +154,27 @@ describe("servirVoz", () => {
     const f = falso({ "I-1": FRASE }, { ttsFalha: true });
     expect(await pedir(f.dep)).toMatchObject({ tipo: "erro", status: 503, usarVozSimples: true });
     expect(f.objetos.size).toBe(0);
+  });
+
+  it("a Leda falhou → a voz do nosso servidor lê, e fica guardada à parte para a Leda poder voltar", async () => {
+    const calar = vi.spyOn(console, "error").mockImplementation(() => {});
+    const f = falso({ "I-1": FRASE }, { ttsFalha: true, reservaVoz: true });
+    expect((await pedir(f.dep)).tipo).toBe("audio");
+    expect((await pedir(f.dep)).tipo).toBe("audio");
+    expect(f.segunda).toHaveBeenCalledTimes(1);
+    const daLeda = chaveVoz("livro", "I-1", FRASE.trim());
+    expect([...f.cache.keys()]).toEqual([chaveVoz("livro", "I-1", FRASE.trim(), "servidor")]);
+    expect(f.cache.has(daLeda)).toBe(false);
+    f.tts.mockImplementation(async () => ({ pcm: new Int16Array(2400), taxa: 24000 }));
+    expect(await pedir(f.dep)).toMatchObject({ tipo: "audio", chave: daLeda });
+    calar.mockRestore();
+  });
+
+  it("a falha da Leda fica registrada, para ninguém descobrir só pelo ouvido", async () => {
+    const erro = vi.spyOn(console, "error").mockImplementation(() => {});
+    const f = falso({ "I-1": FRASE }, { ttsFalha: true });
+    expect(await pedir(f.dep)).toMatchObject({ tipo: "erro", status: 503, usarVozSimples: true });
+    expect(erro).toHaveBeenCalledWith("[voz]", "Leda:", "caiu");
+    erro.mockRestore();
   });
 });

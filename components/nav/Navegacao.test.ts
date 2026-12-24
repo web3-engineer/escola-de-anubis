@@ -9,15 +9,15 @@ const { Navegacao } = await import("./Navegacao");
 const barra = (html: string) => html.slice(html.indexOf("<ul"), html.indexOf("</ul>"));
 
 describe("Navegacao", () => {
-  it("sem a aba de afiliados tem cinco colunas", () => {
-    const html = barra(renderToStaticMarkup(createElement(Navegacao)));
-    expect(html).not.toContain("Afiliados");
-    expect(html).toContain("grid-cols-5");
+  /** Os itens que aparecem no celular: os que não levam "hidden". */
+  const noCelular = (html: string) => barra(html).split("<li").slice(1).filter((li) => !li.slice(0, li.indexOf(">")).includes("hidden")).map((li) => /href="([^"]+)"/.exec(li)![1]);
+  it("no celular são quatro lugares, com ou sem a aba de afiliados", () => {
+    for (const afiliados of [false, true])
+      expect(noCelular(renderToStaticMarkup(createElement(Navegacao, { afiliados })))).toEqual(["/templo", "/oraculo", "/biblioteca", "/forum"]);
   });
-  it("com a aba, Afiliados vem depois da Loja e a grade tem seis colunas", () => {
+  it("no computador, Afiliados vem depois da Loja só para quem pode ver", () => {
+    expect(renderToStaticMarkup(createElement(Navegacao))).not.toContain("Afiliados");
     const html = barra(renderToStaticMarkup(createElement(Navegacao, { afiliados: true })));
-    expect(html).toContain("grid-cols-6");
-    expect(html).toContain('href="/afiliados"');
     expect(html.indexOf("Loja")).toBeLessThan(html.indexOf("Afiliados"));
     expect(html.indexOf("Afiliados")).toBeLessThan(html.indexOf("Igreja"));
   });

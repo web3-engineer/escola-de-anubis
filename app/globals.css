@@ -318,6 +318,15 @@ main[data-ceu] .totens { opacity: 0; }
 .pergaminho ::selection { background: rgb(192 57 43 / 0.25); }
 .pergaminho [data-ativa="true"] { background: rgb(201 164 92 / 0.28); box-shadow: -6px 0 0 #a0522d; }
 
+/* Os botões da leitura: pequenos e bem visíveis. Nos trechos, a área de toque passa da borda. */
+.pilula-leitura { display: inline-flex; flex: none; align-items: center; height: 2.5rem; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-ouro) 65%, transparent); border-radius: 99px; background: color-mix(in srgb, var(--color-ouro) 9%, var(--color-noite)); color: var(--color-ouro); }
+.pilula-leitura[aria-pressed="true"] { border-color: var(--color-ouro); background: var(--color-ouro); color: var(--color-noite); }
+.pilula-voz { display: flex; align-items: center; gap: .15rem; padding: .2rem; border: 1px solid color-mix(in srgb, var(--color-ouro) 65%, transparent); border-radius: 99px; background: color-mix(in srgb, var(--color-noite) 95%, transparent); box-shadow: 0 8px 26px rgb(0 0 0 / .45); backdrop-filter: blur(10px); }
+.botao-trecho { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 2rem; border: 1px solid rgb(84 56 25 / .55); border-radius: 99px; background: rgb(255 250 235 / .55); font-family: var(--font-titulo); font-size: .75rem; font-weight: 600; transition: background-color .2s, color .2s; }
+.botao-trecho::after { content: ""; position: absolute; inset: -.4rem -.2rem; }
+.botao-trecho:hover { background: rgb(255 250 235 / .95); }
+.botao-trecho[aria-expanded="true"] { background: #543819; color: #f6ecd2; }
+
 /* O dourado marca a hierarquia sem comprometer a leitura. */
 :is(h1, h2, h3, h4, h5, h6, p.font-titulo, summary.font-titulo, .titulo-chamas) {
   color: var(--color-ouro);
@@ -944,7 +953,7 @@ html[data-tema="claro"] .ceu-medalhao { box-shadow: 0 0 0 5px rgb(255 255 255 / 
 /* A conversa ocupa a tela: no celular a barra de baixo sai, para o teclado ter lugar. */
 .conversa { display: flex; flex-direction: column; height: calc(100dvh - 4.75rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin: -1.5rem -1.25rem 0; }
 @media (max-width: 767px) {
-  body:has(.conversa) .barra-lateral { display: none; }
+  body:has(.conversa) .barra-lateral, body:has(.leitura-livro) .barra-lateral { display: none; }
   main:has(.conversa) { padding-bottom: env(safe-area-inset-bottom); }
 }
 @media (min-width: 768px) { .conversa { height: calc(100dvh - 7rem); margin: 0 auto; max-width: 40rem; border: 1px solid color-mix(in srgb, var(--color-bronze) 28%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--color-carvao) 40%, transparent); overflow: clip; } }

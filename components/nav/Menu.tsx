@@ -9,12 +9,12 @@ import { FormSair } from "@/components/perfil/BotaoSair";
 import { Bolinha } from "@/components/avisos/Bolinha";
 import { DO_PERFIL, DO_PERFIL_COM_AVISO, type Area, type Pendencias } from "@/lib/avisos/areas";
 import { useTema } from "@/components/tema/AlternarTema";
-import { IconeAlquimia, IconeConvite, IconeIgreja, IconeLapis, IconeLua, IconeMensagens, IconePerfil, IconeSair, IconeSino, IconeSol } from "./icones";
+import { IconeAfiliados, IconeAlquimia, IconeConvite, IconeIgreja, IconeLapis, IconeLua, IconeMensagens, IconePerfil, IconeSacola, IconeSair, IconeSino, IconeSol } from "./icones";
 
 const ESTILO_ITEM = "flex w-full items-center gap-4 px-6 py-3.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] transition-colors";
 
 /** A gaveta do ☰ (só no celular): o que não cabe na barra inferior. */
-export function Menu({ aberto, aoFechar, pendencias, alquimia }: { aberto: boolean; aoFechar: () => void; pendencias: Pendencias; alquimia: boolean }) {
+export function Menu({ aberto, aoFechar, pendencias, alquimia, afiliados }: { aberto: boolean; aoFechar: () => void; pendencias: Pendencias; alquimia: boolean; afiliados: boolean }) {
   const naoLidas = pendencias.total;
   const ref = useRef<HTMLDialogElement>(null);
   const caminho = usePathname();
@@ -82,6 +82,8 @@ export function Menu({ aberto, aoFechar, pendencias, alquimia }: { aberto: boole
           {item("/perfil", "Meu perfil", <IconePerfil />, <Bolinha quantos={(["/perfil", ...DO_PERFIL_COM_AVISO] as Area[]).reduce((n, a) => n + (pendencias.areas[a] ?? 0), 0)} className="ml-auto" />)}
           {item("/mensagens", "Mensagens", <IconeMensagens />)}
           {item("/igreja", "Igreja", <IconeIgreja />)}
+          {item("/loja", "Loja", <IconeSacola />)}
+          {afiliados && item("/afiliados", "Afiliados", <IconeAfiliados />)}
           <li>
             <button
               type="button"

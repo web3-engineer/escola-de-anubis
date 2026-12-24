@@ -19,12 +19,13 @@ beforeEach(() => {
   el = document.body.appendChild(document.createElement("div"));
   raiz = createRoot(el);
   marcarCuidado.mockClear();
+  localStorage.clear();
 });
 afterEach(() => {
   act(() => raiz.unmount());
   el.remove();
 });
-const montar = (p: Partial<Parameters<typeof PassosDeHoje>[0]> = {}) => act(() => raiz.render(createElement(PassosDeHoje, { carta: null, passo: null, cuidados: [], novidade: false, missoes: "MISSÕES", ...p })));
+const montar = (p: Partial<Parameters<typeof PassosDeHoje>[0]> = {}) => act(() => raiz.render(createElement(PassosDeHoje, { carta: null, passo: null, cuidados: [], novidade: false, missoes: "MISSÕES", livro: null, obras: ["kybalion", "genesis"], ...p })));
 const nos = () => [...el.querySelectorAll<HTMLButtonElement>("[aria-controls=passo-aberto]")];
 const frase = () => el.querySelector("h2")!.textContent;
 const alvo = () => el.querySelector("[data-alvo]")!.getAttribute("data-alvo");
@@ -60,11 +61,24 @@ it("tocar no losango grava o cuidado de hoje", async () => {
   expect(marcarCuidado).toHaveBeenCalledWith(hoje, ids[0], true);
 });
 
-it("sem estudo pedido, o primeiro passo é a leitura da pessoa e se marca ali mesmo", async () => {
+const estudo = () => el.querySelector<HTMLAnchorElement>("ol a");
+
+it("sem estudo pedido, o primeiro passo abre o livro da pessoa onde ela parou", () => {
   montar({ missoes: null });
-  expect(el.textContent).toContain("A leitura de hoje");
-  await act(async () => el.querySelector<HTMLButtonElement>('[aria-label*="Li algumas páginas"]')!.click());
-  expect(marcarCuidado).toHaveBeenCalledWith(hoje, "estudo", true);
+  expect(estudo()!.getAttribute("href")).toBe("/biblioteca/textos/kybalion/1");
+  localStorage.setItem("anubis:progresso:genesis", JSON.stringify({ cap: 4, ancora: "4-7", em: 5 }));
+  localStorage.setItem("anubis:progresso:saiu", JSON.stringify({ cap: 1, ancora: "1-1", em: 9 }));
+  montar({ missoes: null });
+  expect(estudo()!.getAttribute("href")).toBe("/biblioteca/textos/genesis/4#4-7");
   montar({ missoes: null, cuidados: [{ dia: hoje, cuidado: "estudo" }] });
   expect(frase()).toBe("Faltam dois passos no seu dia.");
+});
+
+it("o estudo de um livro só abre direto na leitura; com mais coisas, abre a lista", () => {
+  montar({ livro: "/biblioteca/textos/genesis" });
+  expect(estudo()!.getAttribute("href")).toBe("/biblioteca/textos/genesis/1");
+  expect(nos()).toHaveLength(2);
+  montar();
+  expect(estudo()).toBeNull();
+  expect(nos()).toHaveLength(3);
 });
