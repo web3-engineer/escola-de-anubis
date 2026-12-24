@@ -1,6 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import type { ResultadoFerramenta } from "./ferramentas";
+import { ehCuidado, terminaPerguntando } from "./pergunta";
 import { ehEscrita } from "./selos";
 
 type Msg = Anthropic.Beta.BetaMessageParam;
@@ -25,6 +26,10 @@ export type Resultado = {
   recusou: boolean;
   /** Escritas que deram certo neste turno (viram selos na conversa). */
   acoes: Acao[];
+  /** Endereços externos que as ferramentas trouxeram (além da busca web, que se lê nos blocos). */
+  links: string[];
+  /** O que foi lido neste turno: a prova das citações. */
+  lido: string[];
   tokensEntrada: number;
   tokensSaida: number;
 };
@@ -89,11 +94,15 @@ export async function* responder(opts: {
   historico: Msg[];
   pergunta: string;
   ferramentas: Ferramentas;
+  /** Chamada quando a resposta terminou sem pergunta: escreve a que falta (null: deixa como está). */
+  perguntar?: (pergunta: string, resposta: string) => Promise<{ texto: string; entrada: number; saida: number } | null>;
 }): AsyncGenerator<Evento, Resultado> {
   const turno: Msg[] = [];
   const blocos: Bloco[] = [];
   const textos: string[] = [];
   const acoes: Acao[] = [];
+  const links: string[] = [];
+  const lido: string[] = [];
   let escritas = 0;
   let tokensEntrada = 0;
   let tokensSaida = 0;
@@ -150,7 +159,7 @@ export async function* responder(opts: {
 
       if (msg.stop_reason === "refusal") {
         // Sem escrita, nada do turno fica; com escrita, o turno parcial fica para os selos.
-        return { turno: acoes.length > 0 ? turnoParcial(turno) : [], blocos, texto: RECUSA, recusou: true, acoes, tokensEntrada, tokensSaida };
+        return { turno: acoes.length > 0 ? turnoParcial(turno) : [], blocos, texto: RECUSA, recusou: true, acoes, links, lido, tokensEntrada, tokensSaida };
       }
 
       blocos.push(...msg.content);
@@ -169,6 +178,10 @@ export async function* responder(opts: {
       for (const c of chamadas) {
         const passou = ehEscrita(c.name) && ++escritas > LIMITE_ESCRITAS;
         const r: ResultadoFerramenta = passou ? { conteudo: AVISO_LIMITE, erro: true } : await opts.ferramentas.executar(c.name, c.input);
+        if (!r.erro) {
+          lido.push(r.prova ?? r.conteudo);
+          links.push(...(r.links ?? []));
+        }
         if (r.acao && !r.erro) {
           acoes.push(r.acao);
           yield { tipo: "acao", ...r.acao };
@@ -180,9 +193,23 @@ export async function* responder(opts: {
 
     if (!terminou) throw new Error("O Oráculo atingiu o limite de etapas antes de concluir.");
     if (!textos.join("").trim()) throw new Error("O Oráculo retornou uma resposta vazia.");
+
+    // Anúbis nunca encerra a conversa: sem pergunta no fim, escreve a que falta. Se falhar, a resposta vale assim mesmo.
+    const dito = textos.join("\n\n");
+    if (opts.perguntar && !terminaPerguntando(dito) && !ehCuidado(dito)) {
+      const q = await opts.perguntar(opts.pergunta, dito).catch((e) => void console.error("[oraculo] pergunta final", e instanceof Error ? e.message : e));
+      const ultima = turno.at(-1);
+      if (q && ultima?.role === "assistant" && Array.isArray(ultima.content)) {
+        turno[turno.length - 1] = { role: "assistant", content: [...ultima.content, { type: "text", text: `\n\n${q.texto}` }] };
+        textos.push(q.texto);
+        tokensEntrada += q.entrada;
+        tokensSaida += q.saida;
+        yield { tipo: "texto", t: `\n\n${q.texto}` };
+      }
+    }
   } catch (e) {
     if (acoes.length > 0) throw new ErroComTurno(e, turnoParcial(turno), acoes, tokensEntrada, tokensSaida);
     throw e;
   }
-  return { turno, blocos, texto: textos.join("\n\n"), recusou: false, acoes, tokensEntrada, tokensSaida };
+  return { turno, blocos, texto: textos.join("\n\n"), recusou: false, acoes, links, lido, tokensEntrada, tokensSaida };
 }

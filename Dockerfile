@@ -17,7 +17,8 @@ ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
 COPY . .
 RUN test -n "$NEXT_PUBLIC_SUPABASE_URL" -a -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" -a -n "$APP_VERSAO" \
     || (echo "Faltam NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY ou APP_VERSAO" && exit 1)
-RUN --mount=type=cache,target=/app/.next/cache npm run build && npm run build:agendador
+# Sem guardar o cache do Next entre publicações: com ele, o CSS já saiu uma edição atrás do código.
+RUN npm run build && npm run build:agendador
 
 FROM node:22-bookworm-slim
 # ffmpeg: converte os vídeos e áudios da tribo. /midias é o volume onde eles ficam.

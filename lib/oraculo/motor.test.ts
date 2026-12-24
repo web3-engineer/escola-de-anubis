@@ -256,3 +256,44 @@ describe("motor do Oráculo", () => {
     expect(r.turno.map((m) => m.role)).toEqual(["assistant", "user"]);
   });
 });
+
+describe("a pergunta que mantém a conversa aberta", () => {
+  const rodarCom = async (texto: string, perguntar: () => Promise<{ texto: string; entrada: number; saida: number } | null>) => {
+    const { cliente } = clienteFalso([{ content: [{ type: "text", text: texto }], stop_reason: "end_turn" }]);
+    const g = responder({ cliente, sistemaFixo: "S", pessoal: "P", historico: [], pergunta: "p", ferramentas: ferramentasFalsas(), perguntar });
+    let ao = "";
+    for (;;) { const p = await g.next(); if (p.done) return { ao, r: p.value as Resultado }; if (p.value.tipo === "texto") ao += p.value.t; }
+  };
+  const q = () => vi.fn(async () => ({ texto: "O que você deixou na margem?", entrada: 3, saida: 2 }));
+
+  it("sem pergunta no fim, escreve a que falta: na tela, no texto e no que fica guardado", async () => {
+    const perguntar = q();
+    const { ao, r } = await rodarCom("O rio passa.", perguntar);
+    expect(perguntar).toHaveBeenCalledWith("p", "O rio passa.");
+    expect(r.texto).toBe("O rio passa.\n\nO que você deixou na margem?");
+    expect(ao).toBe(r.texto);
+    expect(JSON.stringify(r.turno)).toContain("O que você deixou na margem?");
+    expect([r.tokensEntrada, r.tokensSaida]).toEqual([13, 7]);
+  });
+  it("não força pergunta quando já há uma nem numa resposta de cuidado", async () => {
+    for (const t of ["O rio passa. O que ficou?", "Fique comigo. O CVV atende no 188."]) {
+      const perguntar = q();
+      expect((await rodarCom(t, perguntar)).r.texto).toBe(t);
+      expect(perguntar).not.toHaveBeenCalled();
+    }
+  });
+  it("se a pergunta não sair, a resposta vale assim mesmo", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    expect((await rodarCom("O rio passa.", async () => { throw new Error("x"); })).r.texto).toBe("O rio passa.");
+    expect((await rodarCom("O rio passa.", async () => null)).r.texto).toBe("O rio passa.");
+  });
+  it("leva para a rota os links e o que foi lido; ferramenta que falhou não prova nada", async () => {
+    const { cliente } = clienteFalso([
+      { content: [{ type: "tool_use", id: "a", name: "buscar_estudos", input: {} }, { type: "tool_use", id: "b", name: "quebrada", input: {} }], stop_reason: "tool_use" },
+      { content: [{ type: "text", text: "E então?" }], stop_reason: "end_turn" },
+    ]);
+    const executar = async (nome: string): Promise<ResultadoFerramenta> => (nome === "buscar_estudos" ? { conteudo: "lido", erro: false, links: ["https://doi.org/10.1/x"] } : { conteudo: "falhou", erro: true, links: ["https://ruim.org"] });
+    const { r } = await rodar(cliente, { definicoes: [], executar });
+    expect([r.links, r.lido]).toEqual([["https://doi.org/10.1/x"], ["lido"]]);
+  });
+});

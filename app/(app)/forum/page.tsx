@@ -8,7 +8,7 @@ import { AvatarAoVivo, OuvirLives } from "@/components/live/AoVivo";
 import { IconeVideo } from "@/components/midia/Icones";
 import { IconeBusca, IconeMensagens } from "@/components/nav/icones";
 import { videosNaoLidos } from "@/lib/estudos/consultas";
-import { carregarFeed, contaAnubis, meuAutor, pessoasDaTribo } from "@/lib/forum/consultas";
+import { carregarFeed, meuAutor, pessoasDaTribo, vozesDoFeed } from "@/lib/forum/consultas";
 import { livesNoAr } from "@/lib/live/consultas";
 import { liveLigada } from "@/lib/live/servidor";
 import type { FiltroFeed } from "@/lib/forum/tipos";
@@ -24,12 +24,12 @@ export default async function Forum({ searchParams }: PageProps<"/forum">) {
   const params = await searchParams;
   // Avisos antigos apontam os vídeos para cá; hoje eles moram nas Aulas.
   if (typeof params.video === "string") redirect(`/forum/aulas?video=${encodeURIComponent(params.video)}#videos`);
-  const aba = params.aba === "seguindo" ? "seguindo" : undefined;
-  const anubis = await contaAnubis(s);
+  const seguindo = params.aba === "seguindo";
+  const vozes = await vozesDoFeed(s);
   const souAnubis = s.perfil.voz;
-  const filtro: FiltroFeed = aba ? { espaco: "forum", aba } : { espaco: "forum", autor: anubis ?? undefined };
+  const filtro: FiltroFeed = { espaco: "forum", aba: seguindo ? "seguindo" : "casa" };
   const [posts, eu, pessoas, { count: novas }, videos, lives, stories] = await Promise.all([
-    aba || anubis ? carregarFeed(s, filtro) : [],
+    carregarFeed(s, filtro),
     meuAutor(s),
     pessoasDaTribo(s, undefined, 14),
     s.supabase.from("notificacoes").select("id", { count: "exact", head: true }).eq("tipo", "mensagem").is("lida_em", null),
@@ -93,18 +93,18 @@ export default async function Forum({ searchParams }: PageProps<"/forum">) {
         ))}
       </nav>
 
-      {(aba || souAnubis) && <Link href={souAnubis ? "/admin/mural" : "/forum/novo"} className="mt-4 flex items-center gap-3 rounded-full border border-bronze/35 py-2 pr-4 pl-2 text-cinza transition-colors hover:border-ouro/70 hover:text-pergaminho">
+      {(seguindo || souAnubis || s.perfil.testemunha) && <Link href={souAnubis ? "/admin/mural" : "/forum/novo"} className="mt-4 flex items-center gap-3 rounded-full border border-bronze/35 py-2 pr-4 pl-2 text-cinza transition-colors hover:border-ouro/70 hover:text-pergaminho">
         <Avatar nome={eu.nome_exibicao} url={eu.avatar_url} tamanho={34} />
         <span className="min-w-0 flex-1 truncate font-leitura text-lg">{souAnubis ? "O que Anúbis diz à tribo hoje?" : "O que você viveu hoje?"}</span>
         <span className="text-ouro"><IconeFoto /></span>
       </Link>}
 
       <nav className="mt-4 mb-6 flex border-b border-bronze/25" aria-label="Partes do Fórum">
-        <Link href="/forum" className={abaCls(!aba)} aria-current={!aba ? "page" : undefined}>Anúbis</Link>
-        <Link href="/forum?aba=seguindo" className={abaCls(aba === "seguindo")} aria-current={aba === "seguindo" ? "page" : undefined}>Seguindo</Link>
+        <Link href="/forum" className={abaCls(!seguindo)} aria-current={!seguindo ? "page" : undefined}>A Escola</Link>
+        <Link href="/forum?aba=seguindo" className={abaCls(seguindo)} aria-current={seguindo ? "page" : undefined}>Seguindo</Link>
         <Link href="/forum/aulas" className={`relative ${abaCls(false)}`}>Aulas<Bolinha quantos={videos.length} className="absolute top-2.5 left-[calc(50%+1.9rem)]" /></Link>
       </nav>
-      <Feed key={aba ?? "anubis"} posts={posts} {...filtro} vazio={aba ? "Quando você seguir alguém, o que a pessoa publicar aparece aqui." : souAnubis ? "A tribo espera a sua primeira palavra." : "Anúbis ainda não falou. Quando falar, é aqui que você lê e responde."} />
+      <Feed key={filtro.aba} posts={posts} {...filtro} vozes={vozes} vazio={seguindo ? "Quando você seguir alguém, o que a pessoa publicar aparece aqui." : souAnubis ? "A tribo espera a sua primeira palavra." : "A Escola ainda não falou. Quando falar, é aqui que você lê e responde."} />
     </div>
   );
 }

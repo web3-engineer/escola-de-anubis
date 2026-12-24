@@ -86,6 +86,12 @@ export function Post({ p, comentarios, aoApagar }: { p: PostVisto; /** Na págin
             {dobrada && <button type="button" onClick={() => setInteira(true)} className="text-sm text-cinza hover:text-pergaminho">Ler tudo</button>}
           </div>
         )}
+        {p.fontes.length > 0 && (
+          <p className="mt-1.5 text-sm leading-relaxed text-cinza">
+            {p.fontes.length === 1 ? "Fonte: " : "Fontes: "}
+            {p.fontes.map((f, i) => <span key={f.url}>{i > 0 && ", "}<a href={f.url} target="_blank" rel="noopener noreferrer nofollow" title={f.titulo} className="text-pergaminho underline decoration-bronze/60 underline-offset-4 hover:text-ouro">{f.veiculo}</a></span>)}
+          </p>
+        )}
         {p.ocorrido_em && <p className="mt-1 text-xs text-cinza">Aconteceu em {quando(p.ocorrido_em)}</p>}
         {comentarios && p.caderno && (
           <dl className="mt-4 space-y-3">

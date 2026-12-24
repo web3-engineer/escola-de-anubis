@@ -4,18 +4,18 @@ import { lerCarta } from "@/lib/conteudo/tarot";
 import { tiragemDeHoje } from "@/lib/ritual/hoje";
 import { perguntaDoRitual } from "@/lib/ritual/leitura";
 import { exigirMembro } from "@/lib/sessao";
-import { listarConversas, mapaVerbetes, restantesHoje } from "../dados";
+import { abertura, listarConversas, mapaVerbetes, restantesHoje } from "../dados";
 
 export const metadata = { title: "Perguntar ao Oráculo" };
 
 export default async function Perguntar({ searchParams }: { searchParams: Promise<{ de?: string }> }) {
   const s = await exigirMembro();
   const { de } = await searchParams;
-  const [conversas, restantes, perguntaInicial] = await Promise.all([listarConversas(s), restantesHoje(s), de === "ritual" ? perguntaDoUltimoRitual(s) : undefined]);
+  const [conversas, restantes, perguntaInicial, fala] = await Promise.all([listarConversas(s), restantesHoje(s), de === "ritual" ? perguntaDoUltimoRitual(s) : undefined, abertura(s)]);
   return (
     <div>
       <h1 className="sr-only">Oráculo</h1>
-      <Chat trocas={[]} verbetes={mapaVerbetes()} restantes={restantes} perguntaInicial={perguntaInicial} />
+      <Chat trocas={[]} verbetes={mapaVerbetes()} restantes={restantes} perguntaInicial={perguntaInicial} abertura={perguntaInicial ? undefined : fala} />
       <div className="mt-10"><ListaConversas conversas={conversas} /></div>
     </div>
   );

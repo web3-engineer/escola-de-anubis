@@ -14,12 +14,12 @@ export function FimDoFeed({ fim, erro, acabou, tentar }: Pick<ReturnType<typeof 
   );
 }
 
-export function Feed({ posts: iniciais, vazio, ...filtro }: FiltroFeed & { posts: PostVisto[]; vazio: string }) {
+export function Feed({ posts: iniciais, vazio, vozes, ...filtro }: FiltroFeed & { posts: PostVisto[]; vazio: string; /** Com `aba="casa"`: de quem são as publicações. */ vozes?: string[] }) {
   const { posts, tirar, ...resto } = useMaisPosts(iniciais, filtro);
   return (
     <div className="feed">
       {/* Em "Seguindo" não dá para saber, sem perguntar, de quem é a publicação nova. */}
-      {filtro.aba !== "seguindo" && <NovosRelatos espaco={filtro.espaco} autor={filtro.autor} />}
+      {filtro.aba !== "seguindo" && <NovosRelatos espaco={filtro.espaco} autores={filtro.autor ? [filtro.autor] : vozes} />}
       {posts.length ? (
         <ol className="space-y-6">
           {posts.map((p) => <li key={p.id}><Post p={p} aoApagar={() => tirar(p.id)} /></li>)}

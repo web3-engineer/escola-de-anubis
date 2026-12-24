@@ -3,10 +3,14 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import type { Mapa } from "@/lib/astro/tipos";
 import { separarCamadas } from "@/lib/oraculo/camadas";
+import { citacoesDe, conferirCitacoes } from "@/lib/oraculo/citacoes";
 import { criarFerramentas, pedeCaderno } from "@/lib/oraculo/ferramentas";
-import { limparLinks, urlsPermitidas } from "@/lib/oraculo/links";
+import { linhasDaTroca, montarHistorico, type MensagemGuardada } from "@/lib/oraculo/historico";
+import { contextoFios, fiosSoltos, trocasAnteriores } from "@/lib/oraculo/lembranca";
+import { citadosNaBusca, limparLinks, urlsPermitidas } from "@/lib/oraculo/links";
 import { consumirTurno } from "@/lib/oraculo/fluxo";
-import { ErroComTurno, responder, type Resultado } from "@/lib/oraculo/motor";
+import { ErroComTurno, MODELO, responder, type Resultado } from "@/lib/oraculo/motor";
+import { escreverPergunta } from "@/lib/oraculo/pergunta";
 import { contextoCeuAtual, contextoPessoal, sistemaFixo } from "@/lib/oraculo/prompt";
 import type { CeuDoDia } from "@/lib/ritual/ceu";
 import { calcularCeu } from "@/lib/ritual/ceu";
@@ -77,7 +81,7 @@ export async function POST(req: NextRequest) {
   }
 
   const [{ data: anteriores, error: erroHistorico }, { data: chart }, { data: tiragens }] = await Promise.all([
-    s.supabase.from("oracle_messages").select("papel, conteudo, links_validos, no_historico").eq("thread_id", threadId).order("criado_em").order("papel", { ascending: false }),
+    s.supabase.from("oracle_messages").select("papel, conteudo, texto, links_validos, no_historico").eq("thread_id", threadId).order("criado_em").order("papel", { ascending: false }),
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).maybeSingle<{ dados: Mapa }>(),
     // Última tiragem do ritual; só conta como "de hoje" se o dia dela é o de hoje no fuso em que foi sorteada.
     s.supabase.from("ritual_tiragens").select("dia, fuso_iana, carta, invertida, ceu").order("dia", { ascending: false }).limit(1),
@@ -91,17 +95,15 @@ export async function POST(req: NextRequest) {
   const tiragem = deHoje ? tiragemParaContexto(mapa?.horaConhecida ? deHoje : { ...deHoje, ceu: { ...deHoje.ceu, transito: null } }) : null;
   const agora = new Date();
   const ceuAtual = contextoCeuAtual(calcularCeu(agora, mapa), agora);
-  type Anterior = { papel: string; conteudo: unknown; links_validos: string[] | null; no_historico: boolean };
-  const lista = (anteriores ?? []) as Anterior[];
-  // Perguntas recusadas ficam na tela, mas não voltam para o modelo.
-  const historico = lista
-    .filter((m) => m.no_historico)
-    .flatMap((m) => (m.papel === "user" ? [m.conteudo as Anthropic.Beta.BetaMessageParam] : (m.conteudo as Anthropic.Beta.BetaMessageParam[])));
+  const lista = (anteriores ?? []) as (MensagemGuardada & { links_validos: string[] | null })[];
+  const historico = montarHistorico(lista);
+  // Conversa nova: Anúbis lembra das perguntas que deixou nas últimas. Sem elas, a conversa começa do mesmo jeito.
+  const fios = lista.length === 0 ? contextoFios(fiosSoltos(await trocasAnteriores(s.supabase, threadId).catch(() => [])), new Date()) : "";
   const linksDaConversa = lista.flatMap((m) => m.links_validos ?? []);
 
   const cliente = new Anthropic();
   // Presas à sessão do membro (RLS); ler_caderno só existe se a pergunta fala do caderno.
-  const ferramentas = criarFerramentas({ supabase: s.supabase, userId: s.user.id, capitulo: s.perfil.capitulo ?? 1, fuso, leCaderno: pedeCaderno(pergunta) });
+  const ferramentas = criarFerramentas({ supabase: s.supabase, userId: s.user.id, capitulo: s.perfil.capitulo ?? 1, fuso, leCaderno: pedeCaderno(pergunta), conversa: threadId });
   const enc = new TextEncoder();
   // Falso quando a pessoa foi embora: o stream foi cancelado ou um enqueue falhou.
   let aberto = true;
@@ -133,11 +135,9 @@ export async function POST(req: NextRequest) {
      * Algo já foi escrito no app e o turno não terminou: guarda a pergunta e o turno parcial (que termina num
      * tool_result) para os selos voltarem ao recarregar. Um turno recusado continua fora do histórico do modelo.
      */
+    const dono = { conversa: threadId, membro: s.user.id };
     const guardarInterrompida = async (turno: Resultado["turno"], texto: string, tokensEntrada: number, tokensSaida: number, noHistorico: boolean) => {
-      const { error } = await s.supabase.from("oracle_messages").insert([
-        { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta, no_historico: noHistorico },
-        { thread_id: threadId, user_id: s.user.id, papel: "assistant", conteudo: turno, texto, links_validos: [], no_historico: noHistorico, tokens_entrada: tokensEntrada, tokens_saida: tokensSaida },
-      ]);
+      const { error } = await s.supabase.from("oracle_messages").insert(linhasDaTroca({ ...dono, pergunta, turno, texto, links: [], noHistorico, tokensEntrada, tokensSaida }));
       if (error) console.error("[oraculo] Falha ao salvar o turno interrompido", error);
       else await s.supabase.from("oracle_threads").update({ atualizado_em: new Date().toISOString() }).eq("id", threadId);
     };
@@ -145,10 +145,11 @@ export async function POST(req: NextRequest) {
       const gerador = responder({
         cliente,
         sistemaFixo: sistemaFixo(),
-        pessoal: `${contextoPessoal(s.perfil.nome_exibicao, mapa, s.perfil.capitulo ?? 1, tiragem)}\n\n${ceuAtual}`,
+        pessoal: `${contextoPessoal(s.perfil.nome_exibicao, mapa, s.perfil.capitulo ?? 1, tiragem)}\n\n${ceuAtual}${fios}`,
         historico,
         pergunta,
         ferramentas,
+        perguntar: (p, resposta) => escreverPergunta(cliente, MODELO, p, resposta),
       });
       const r = await consumirTurno(gerador, enviar, () => aberto);
       if (!r) return; // Saiu antes de qualquer escrita: nada a guardar.
@@ -158,23 +159,15 @@ export async function POST(req: NextRequest) {
         enviar({ tipo: "fim", texto: r.texto, camadas: separarCamadas(r.texto), recusou: true, links: [] });
         return;
       }
-      const permitidas = new Set([...linksDaConversa, ...urlsPermitidas(r.blocos), ...REFERENCIAS_ASTROLOGICAS.map((r) => r.fonte)]);
-      const texto = limparLinks(r.texto, permitidas);
+      const doTurno = [...new Set([...urlsPermitidas(r.blocos), ...r.links])];
+      const permitidas = new Set([...linksDaConversa, ...doTurno, ...REFERENCIAS_ASTROLOGICAS.map((r) => r.fonte)]);
+      // Aspas só no que foi lido neste turno, no que a busca citou, no prompt fixo no que a pessoa disse ou no que já foi citado e conferido na conversa.
+      const provas = [...r.lido, ...citadosNaBusca(r.blocos), sistemaFixo(), pergunta, ...lista.flatMap((m) => (m.papel === "user" ? [m.texto ?? ""] : citacoesDe(m.texto ?? "")))];
+      const texto = conferirCitacoes(limparLinks(r.texto, permitidas), provas);
 
-      const { error: erroAoSalvar } = await s.supabase.from("oracle_messages").insert([
-        { thread_id: threadId, user_id: s.user.id, papel: "user", conteudo: { role: "user", content: pergunta }, texto: pergunta, no_historico: !r.recusou },
-        {
-          thread_id: threadId,
-          user_id: s.user.id,
-          papel: "assistant",
-          conteudo: r.turno,
-          texto,
-          links_validos: [...urlsPermitidas(r.blocos)],
-          no_historico: !r.recusou,
-          tokens_entrada: r.tokensEntrada,
-          tokens_saida: r.tokensSaida,
-        },
-      ]);
+      const { error: erroAoSalvar } = await s.supabase.from("oracle_messages").insert(
+        linhasDaTroca({ ...dono, pergunta, turno: r.turno, texto, links: doTurno, noHistorico: !r.recusou, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida }),
+      );
       if (erroAoSalvar) {
         console.error("[oraculo] Falha ao salvar a conversa", erroAoSalvar);
         enviar({

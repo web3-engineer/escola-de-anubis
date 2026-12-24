@@ -23,7 +23,7 @@ export default async function Novo({ searchParams }: { searchParams: Promise<{ t
           <h1 className="font-titulo text-[1.9rem] text-ouro">Publicar</h1>
           {liveLigada() && !s.perfil.suspenso && <Link href="/live/nova" className="flex h-11 items-center rounded-full border border-bronze/50 px-4 font-titulo text-[0.95rem] text-pergaminho hover:border-ouro hover:text-ouro">Fazer uma live</Link>}
         </div>
-        <p className="-mt-2 mb-5 text-[0.95rem] text-cinza">Vai para o seu perfil e para quem te segue.</p>
+        <p className="-mt-2 mb-5 text-[0.95rem] text-cinza">{s.perfil.testemunha ? "Vai para o feed principal, que toda a tribo vê." : "Vai para o seu perfil e para quem te segue."}</p>
       </div>
       <Publicar eu={eu} inicial={inicial} />
     </div>

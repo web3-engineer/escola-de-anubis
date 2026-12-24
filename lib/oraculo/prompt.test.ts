@@ -122,6 +122,15 @@ describe("a persona de Anúbis", () => {
     expect(s).toMatch(/não respondo (às|as) declarações/i);
   });
 
+  it("ensina com estudo e imagem, e sempre termina perguntando, menos em crise", () => {
+    const s = sistemaFixo();
+    for (const nome of ["buscar_sabedoria", "buscar_estudos", "abrir_biblioteca", "lembrar_conversas"]) expect(s).toContain(nome);
+    expect(s).toContain("Termino sempre com uma pergunta, uma só, na última linha");
+    expect(s).toContain("Não uso o mistério para negar informação");
+    expect(s).toMatch(/Crise .*sem pergunta de sabedoria/);
+    expect(s).not.toMatch(/fictíci/i);
+  });
+
   it("não condena nem nomeia a referência de ensino", () => {
     const s = PERSONA_ANUBIS;
     expect(s).not.toMatch(/Jesus|Cristo/);

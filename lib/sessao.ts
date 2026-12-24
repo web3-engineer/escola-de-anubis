@@ -18,8 +18,10 @@ export type Perfil = {
   capitulo: number | null;
   visibilidade: Record<string, boolean>;
   suspenso: boolean;
-  /** A conta Anúbis: a única que publica no feed principal. */
+  /** A conta Anúbis, a voz do feed principal. */
   voz: boolean;
+  /** A conta A Testemunha, a segunda voz do feed: o que o mundo vive, com fonte. */
+  testemunha: boolean;
   links: LinkPerfil[];
 };
 

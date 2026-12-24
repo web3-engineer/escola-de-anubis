@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export function NavAdmin({ atual }: { atual: string }) {
-  const itens = [["/admin", "Painel"], ["/admin/convites", "Convites"], ["/admin/membros", "Membros"], ["/admin/candidaturas", "Candidaturas"], ["/admin/denuncias", "Denúncias"], ["/admin/perguntas", "Perguntas do rito"], ["/admin/estudos", "Estudos"], ["/admin/mural", "Mural do Anúbis"], ["/admin/comunicados", "Comunicados"], ["/admin/loja", "Loja"], ["/admin/afiliados", "Afiliados"]];
+  const itens = [["/admin", "Painel"], ["/admin/convites", "Convites"], ["/admin/membros", "Membros"], ["/admin/candidaturas", "Candidaturas"], ["/admin/denuncias", "Denúncias"], ["/admin/perguntas", "Perguntas do rito"], ["/admin/estudos", "Estudos"], ["/admin/mural", "Mural do Anúbis"], ["/admin/testemunha", "A Testemunha"], ["/admin/comunicados", "Comunicados"], ["/admin/loja", "Loja"], ["/admin/afiliados", "Afiliados"]];
   return (
     <nav className="mb-8 flex flex-wrap gap-5 border-b border-bronze/25" aria-label="Admin">
       {itens.map(([href, nome]) => (

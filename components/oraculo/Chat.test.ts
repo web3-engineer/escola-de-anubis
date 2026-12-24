@@ -6,7 +6,7 @@ import { Chat } from "./Chat";
 
 vi.mock("next/link", () => ({ default: ({ children, href, ...props }: { children: React.ReactNode; href: string }) => createElement("a", { href, ...props }, children) }));
 vi.mock("./Olho", () => ({ Olho: () => null }));
-vi.mock("./MarkdownOraculo", () => ({ MarkdownOraculo: ({ texto }: { texto: string }) => createElement("div", null, texto) }));
+vi.mock("./MarkdownOraculo", async (original) => ({ ...(await original<typeof import("./MarkdownOraculo")>()), MarkdownOraculo: ({ texto }: { texto: string }) => createElement("div", null, texto) }));
 vi.mock("./Resposta", () => ({ Resposta: ({ camadas }: { camadas: { antiga: string } }) => createElement("div", null, camadas.antiga) }));
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -32,15 +32,31 @@ describe("conversa com o Oráculo", () => {
     act(() => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
     expect(el.querySelector("textarea")).toBeNull();
     expect(el.querySelector('[role="progressbar"]')).not.toBeNull();
-    expect(el.textContent).toContain("O Oráculo está pensando");
+    expect(el.textContent).toContain("Anúbis está pensando");
     const events = [{ tipo: "inicio", threadId: "123e4567-e89b-12d3-a456-426614174000", restantes: null }, { tipo: "fim", texto: "Siga com calma.", camadas: { antiga: "Siga com calma.", recente: "", pessoal: "" }, links: [], recusou: false }];
     const body = new ReadableStream({ start(controller) { controller.enqueue(new TextEncoder().encode(events.map((e) => JSON.stringify(e)).join("\n") + "\n")); controller.close(); } });
     await act(async () => { responder(new Response(body, { status: 200 })); await pedido; });
     expect(el.querySelector('[role="progressbar"]')).toBeNull();
     expect(el.querySelector(".oraculo-pergaminho")?.textContent).toContain("Siga com calma.");
-    expect(el.querySelector("textarea")?.placeholder).toBe("Continue sua conversa…");
+    expect(el.querySelector("textarea")?.placeholder).toBe("Responda ou pergunte…");
     expect(el.querySelector("ol")!.compareDocumentPosition(el.querySelector("form")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(el.querySelector('a[href="/oraculo/perguntar"]')).not.toBeNull();
+  });
+
+  it("abre com a pergunta de Anúbis e mostra a fala dele enquanto ela chega", async () => {
+    let c!: ReadableStreamDefaultController<Uint8Array>;
+    const envia = (o: object) => c.enqueue(new TextEncoder().encode(`${JSON.stringify(o)}\n`));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(new ReadableStream({ start(x) { c = x; } }), { status: 200 })));
+    act(() => root.render(createElement(Chat, { trocas: [], verbetes: {}, restantes: null, perguntaInicial: "O medo", abertura: { pergunta: "O que pesa?", conversa: ID } })));
+    expect(el.textContent).toContain("Da última vez, eu te perguntei:O que pesa?");
+    expect(el.querySelector(`a[href="/oraculo/${ID}"]`)).not.toBeNull();
+    await act(async () => { el.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await Promise.resolve(); });
+    await act(async () => { envia({ tipo: "inicio", threadId: ID, restantes: null }); envia({ tipo: "texto", t: "O rio, diz [o estudo](https://doi.org/x), passa. [[anu" }); await new Promise((r) => setTimeout(r, 20)); });
+    expect(el.textContent).toContain("Anúbis está falando");
+    expect(el.querySelector(".oraculo-pergaminho")!.textContent!.trim()).toBe("O rio, diz o estudo, passa.");
+    await act(async () => { envia({ tipo: "fim", texto: "O rio passa. O que fica?", camadas: { antiga: "O rio passa. O que fica?", recente: "", pessoal: "" }, links: [], recusou: false }); c.close(); await new Promise((r) => setTimeout(r, 20)); });
+    expect(el.querySelectorAll(".oraculo-pergaminho")).toHaveLength(1);
+    expect(el.textContent).toContain("O que fica?");
   });
 
   it("restaura a pergunta quando a resposta falha", async () => {

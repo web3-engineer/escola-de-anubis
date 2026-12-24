@@ -53,6 +53,7 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
   if (d.tipo === "caderno" && d.espaco === "forum") return { erro: "Caderno de pesquisa é só da Alquimia.", valores: valoresDe(form) };
   // O feed principal é de Anúbis: quem pergunta à tribo é só essa conta.
   if (d.tipo === "pergunta" && !s.perfil.voz) return { erro: "Só Anúbis faz perguntas à tribo.", valores: valoresDe(form) };
+  if (d.tipo === "mundo") return { erro: "O mundo hoje sai do painel, com as fontes.", valores: valoresDe(form) };
   if (d.anexos.some((a) => "foto" in a && !a.foto.startsWith(`${s.user.id}/`))) return { erro: "Foto inválida.", valores: valoresDe(form) };
 
   const { data: post, error } = await s.supabase
@@ -85,7 +86,7 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
   }
   if (s.perfil.voz) after(() => avisarDoAnubis(post.id));
   revalidatePath("/", "layout");
-  redirect(s.perfil.voz ? "/forum" : `/membro/${s.user.id}`);
+  redirect(s.perfil.voz || s.perfil.testemunha ? "/forum" : `/membro/${s.user.id}`);
 }
 
 /** Avisa a tribo do que Anúbis publicou (o banco deixa passar um aviso por dia) e chama os aparelhos. */
@@ -131,7 +132,7 @@ export async function ressoar(postId: string, ligar: boolean): Promise<{ ok: boo
   return { ok: !error };
 }
 
-const Filtro = z.object({ espaco: z.enum(["forum", "alquimia_a", "alquimia_b"]), aba: z.enum(["seguindo"]).optional(), autor: z.uuid().optional() });
+const Filtro = z.object({ espaco: z.enum(["forum", "alquimia_a", "alquimia_b"]), aba: z.enum(["seguindo", "casa"]).optional(), autor: z.uuid().optional() });
 
 /** A próxima leva do feed, para quem rola até o fim. */
 export async function maisPosts(filtro: FiltroFeed, antes: string): Promise<PostVisto[]> {
@@ -158,7 +159,7 @@ export async function salvarPerfil(_: EstadoPerfil, form: FormData): Promise<Est
   const s = await exigirMembro();
   const v = PerfilTribo.safeParse({ nome: form.get("nome"), bio: form.get("bio") ?? "" });
   if (!v.success) return { erro: v.error.issues[0]!.message };
-  if (ehNomeDaCasa(v.data.nome) && !s.perfil.voz) return { erro: NOME_RESERVADO };
+  if (ehNomeDaCasa(v.data.nome) && !s.perfil.voz && !s.perfil.testemunha) return { erro: NOME_RESERVADO };
   const links = lerLinks(lerJson(String(form.get("links") || "[]")));
   if ("erro" in links) return links;
   const avatar = String(form.get("avatar") ?? "");

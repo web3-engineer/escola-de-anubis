@@ -6,9 +6,11 @@ import { Olho } from "./Olho";
 import { Erro } from "@/components/ui/Campo";
 import type { Camadas } from "@/lib/oraculo/camadas";
 import type { Selo } from "@/lib/oraculo/selos";
-import { MarkdownOraculo } from "./MarkdownOraculo";
+import { MarkdownOraculo, semLinks } from "./MarkdownOraculo";
 import { Resposta } from "./Resposta";
 
+/** A fala de Anúbis antes da primeira pergunta. Com `conversa`, é o fio que ficou solto na última. */
+export type Abertura = { pergunta: string; conversa?: string };
 export type Troca = { pergunta: string; camadas: Camadas | null; texto: string; links: string[]; selos: Selo[] };
 type Evento =
   | { tipo: "inicio"; threadId: string; restantes: number | null }
@@ -18,11 +20,12 @@ type Evento =
   | { tipo: "fim"; texto: string; camadas: Camadas; recusou: boolean; links: string[] }
   | { tipo: "erro"; mensagem: string };
 
-export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes: r0, perguntaInicial }: { threadId?: string; trocas: Troca[]; verbetes: Record<string, string>; restantes: number | null; perguntaInicial?: string }) {
+export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes: r0, perguntaInicial, abertura }: { threadId?: string; trocas: Troca[]; verbetes: Record<string, string>; restantes: number | null; perguntaInicial?: string; abertura?: Abertura }) {
   const [threadId, setThreadId] = useState(inicial);
   const [trocas, setTrocas] = useState(iniciais);
   const [pergunta, setPergunta] = useState(perguntaInicial ?? "");
   const [pendente, setPendente] = useState<string | null>(null);
+  const [aoVivo, setAoVivo] = useState("");
   const [selosPendentes, setSelosPendentes] = useState<Selo[]>([]);
   const [erro, setErro] = useState<string>();
   const [restantes, setRestantes] = useState(r0);
@@ -58,6 +61,8 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
           if (ev.tipo === "inicio") {
             novoId = ev.threadId;
             setRestantes(ev.restantes);
+          } else if (ev.tipo === "texto") {
+            setAoVivo((t) => t + ev.t);
           } else if (ev.tipo === "acao") {
             selos.push({ rotulo: ev.rotulo, href: ev.href });
             setSelosPendentes([...selos]);
@@ -84,6 +89,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
     } finally {
       enviando.current = false;
       setPendente(null);
+      setAoVivo("");
       setSelosPendentes([]);
     }
   }
@@ -93,16 +99,16 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
       <form onSubmit={perguntar} aria-busy={!!pendente} className={`oraculo-campo vidro relative flex items-end gap-3 p-3 sm:p-4 ${pendente ? "oraculo-campo-pensando" : ""}`}>
         {pendente ? (
           <div className="w-full px-2 py-2" role="status" aria-live="polite">
-            <div className="flex items-center gap-3 font-titulo text-sm tracking-wide text-ouro"><span aria-hidden="true">✧</span> O Oráculo está pensando</div>
+            <div className="flex items-center gap-3 font-titulo text-sm tracking-wide text-ouro"><span aria-hidden="true">✧</span> {aoVivo ? "Anúbis está falando" : "Anúbis está pensando"}</div>
             <div className="oraculo-progresso mt-3" role="progressbar" aria-label="Preparando resposta"><span /></div>
           </div>
         ) : (
           <>
-            <label htmlFor="pergunta" className="sr-only">Sua pergunta ao Oráculo</label>
+            <label htmlFor="pergunta" className="sr-only">Sua mensagem para Anúbis</label>
             <textarea id="pergunta" value={pergunta} onChange={(e) => setPergunta(e.target.value)} onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); }
-            }} rows={2} maxLength={2000} disabled={restantes === 0} placeholder={trocas.length ? "Continue sua conversa…" : "Escreva sua pergunta…"} className="min-h-12 w-full resize-y border-0 bg-transparent px-2 py-2 font-leitura text-xl text-pergaminho placeholder:text-cinza focus:ring-0 focus:outline-none" />
-            <button type="submit" aria-label="Enviar pergunta" disabled={pergunta.trim().length < 2 || restantes === 0} className="oraculo-enviar flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ouro transition-opacity disabled:cursor-not-allowed disabled:opacity-35">
+            }} rows={2} maxLength={2000} disabled={restantes === 0} placeholder={trocas.length ? "Responda ou pergunte…" : "Responda ou escreva a sua pergunta…"} className="min-h-12 w-full resize-y border-0 bg-transparent px-2 py-2 font-leitura text-xl text-pergaminho placeholder:text-cinza focus:ring-0 focus:outline-none" />
+            <button type="submit" aria-label="Enviar" disabled={pergunta.trim().length < 2 || restantes === 0} className="oraculo-enviar flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ouro transition-opacity disabled:cursor-not-allowed disabled:opacity-35">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
             </button>
           </>
@@ -117,6 +123,13 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
     <div className="oraculo-portal relative mx-auto max-w-2xl">
       <Olho pensando={!!pendente} />
       {(trocas.length > 0 || threadId) && <div className="mb-5 flex justify-end"><Link href="/oraculo/perguntar" className="font-titulo text-sm text-ouro underline-offset-4 hover:underline">+ Nova conversa</Link></div>}
+      {trocas.length === 0 && !pendente && abertura && (
+        <div className="mt-3 mb-6 text-center">
+          {abertura.conversa && <p className="text-sm text-cinza">Da última vez, eu te perguntei:</p>}
+          <p className="mx-auto mt-1 max-w-[30ch] font-leitura text-[1.6rem] leading-snug text-balance text-pergaminho">{abertura.pergunta}</p>
+          {abertura.conversa && <Link href={`/oraculo/${abertura.conversa}`} className="mt-2 inline-flex min-h-11 items-center text-ouro underline-offset-4 hover:underline">Continuar aquela conversa</Link>}
+        </div>
+      )}
       {trocas.length === 0 && campo}
       <ol className="oraculo-conversa space-y-7 empty:hidden" aria-label="Conversa com o Oráculo">
         {trocas.map((t, i) => (
@@ -129,7 +142,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
             <Link href={`/forum/novo?tipo=relato3h&texto=${encodeURIComponent(t.pergunta)}`} className="mt-3 inline-block text-sm text-cinza underline-offset-4 hover:text-pergaminho hover:underline">Publicar como relato no meu perfil</Link>
           </li>
         ))}
-        {pendente && <li><p className="oraculo-pergunta font-leitura text-lg wrap-anywhere text-pergaminho">{pendente}</p><Selos selos={selosPendentes} /></li>}
+        {pendente && <li><p className="oraculo-pergunta font-leitura text-lg wrap-anywhere text-pergaminho">{pendente}</p>{aoVivo.trim() && <div className="oraculo-pergaminho mt-3" aria-hidden="true"><MarkdownOraculo texto={semLinks(aoVivo).replace(/\[\[[^\]]*$/, "")} verbetes={verbetes} /></div>}<Selos selos={selosPendentes} /></li>}
       </ol>
       {trocas.length > 0 && <div className="mt-7">{campo}</div>}
     </div>

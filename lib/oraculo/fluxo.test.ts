@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { consumirTurno } from "./fluxo";
 import type { Evento, Resultado } from "./motor";
 
-const RESULTADO: Resultado = { turno: [], blocos: [], texto: "ok", recusou: false, acoes: [], tokensEntrada: 1, tokensSaida: 1 };
+const RESULTADO: Resultado = { turno: [], blocos: [], texto: "ok", recusou: false, acoes: [], links: [], lido: [], tokensEntrada: 1, tokensSaida: 1 };
 const ACAO: Evento = { tipo: "acao", nome: "guardar_no_caderno", rotulo: "Guardado no seu caderno", href: "/selo/caderno" };
 
 /** Gerador falso que registra até onde foi consumido e se foi encerrado. */

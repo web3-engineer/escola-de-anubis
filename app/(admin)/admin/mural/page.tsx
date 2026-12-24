@@ -20,7 +20,7 @@ export default async function Mural() {
     <div>
       <h1 className="mb-6 font-titulo text-[2rem] tracking-[0.04em] text-ouro">Mural do Anúbis</h1>
       <NavAdmin atual="/admin/mural" />
-      <p className="mb-8 max-w-[60ch] font-leitura text-xl text-pergaminho/95">O que Anúbis publica aqui é o feed principal do Fórum. A tribo lê, ressoa e comenta; só esta conta publica lá.</p>
+      <p className="mb-8 max-w-[60ch] font-leitura text-xl text-pergaminho/95">O que Anúbis publica aqui é o feed principal do Fórum. A tribo lê, ressoa e comenta. Além desta conta, só A Testemunha publica lá.</p>
       {!voz && <ContaAnubis euSou={s.perfil.codinome ?? s.perfil.nome_exibicao} existe={false} />}
       {voz && !souEu && (
         <>

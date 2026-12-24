@@ -24,7 +24,7 @@ function falso(tabelas: Record<string, unknown[]>, falha = false) {
           return cadeia;
         },
       };
-      for (const m of ["select", "eq", "gte", "order", "limit"]) cadeia[m] = () => cadeia;
+      for (const m of ["select", "eq", "neq", "gte", "order", "limit"]) cadeia[m] = () => cadeia;
       return cadeia;
     },
   };
@@ -43,7 +43,7 @@ describe("definições", () => {
     const sem = criarFerramentas(ctx(sb, { leCaderno: false })).definicoes.map((d) => d.name);
     const com = criarFerramentas(ctx(sb)).definicoes.map((d) => d.name);
     expect(sem).not.toContain("ler_caderno");
-    expect(com).toEqual(["buscar_biblioteca", "ler_balanca", "ler_diario", "ver_caminho", "ler_caderno", "guardar_no_caderno", "anotar_carta_do_dia"]);
+    expect(com).toEqual(["buscar_biblioteca", "abrir_biblioteca", "buscar_sabedoria", "buscar_estudos", "lembrar_conversas", "ler_balanca", "ler_diario", "ver_caminho", "ler_caderno", "guardar_no_caderno", "anotar_carta_do_dia"]);
   });
 
   it("toda definição é estrita, fechada e com streaming ansioso", () => {
@@ -83,6 +83,10 @@ describe("escritas e selos", () => {
     // Entradas válidas para cada ferramenta: uma ferramenta nova sem entrada aqui faz o teste falhar.
     const entradas: Record<string, unknown> = {
       buscar_biblioteca: { consulta: "vontade" },
+      abrir_biblioteca: { href: "/biblioteca/v/anubis" },
+      buscar_sabedoria: { tema: "coração" },
+      buscar_estudos: { consulta: "grief ritual" },
+      lembrar_conversas: { busca: null, limite: null },
       ler_balanca: { dias: null },
       ler_diario: { limite: null },
       ver_caminho: {},
@@ -96,7 +100,7 @@ describe("escritas e selos", () => {
       pesagens: [],
       caminho_provas: [],
     });
-    const f = criarFerramentas(ctx(sb));
+    const f = criarFerramentas(ctx(sb, { estudos: async () => [] }));
     const comAcao: string[] = [];
     for (const d of f.definicoes) {
       expect(Object.hasOwn(entradas, d.name), `falta entrada de teste para ${d.name}`).toBe(true);

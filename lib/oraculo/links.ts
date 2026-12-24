@@ -25,6 +25,13 @@ export function urlsPermitidas(blocos: readonly Bloco[]): Set<string> {
   return urls;
 }
 
+/** Trechos que a busca web citou, com os títulos das páginas: prova para as aspas da resposta. */
+export const citadosNaBusca = (blocos: readonly Bloco[]): string[] =>
+  blocos.flatMap((b) => {
+    const itens = b.type === "text" ? b.citations : b.type === "web_search_tool_result" ? b.content : null;
+    return Array.isArray(itens) ? (itens as { cited_text?: unknown; title?: unknown }[]).flatMap((i) => [i.cited_text, i.title]).filter((t): t is string => typeof t === "string") : [];
+  });
+
 /** Link interno da Escola: começa com uma barra só (não "//host" nem "/\\host", que o navegador leva para fora). */
 export const ehInterno = (url: string) => /^\/(?![\/\\])/.test(url) || url.startsWith("#");
 

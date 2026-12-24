@@ -2,7 +2,7 @@ import "server-only";
 import type { exigirMembro } from "@/lib/sessao";
 import { assinarFotos, comAvatar } from "./fotos";
 import { prontaParaTela, type LinhaMidia } from "@/lib/midia/consultas";
-import { LEVA, type Autor, type Comentario, type Espaco, type FiltroFeed, type Pessoa, type Peca, type PostVisto, type TipoPost } from "./tipos";
+import { LEVA, type Autor, type Comentario, type Espaco, type FiltroFeed, type Fonte, type Pessoa, type Peca, type PostVisto, type TipoPost } from "./tipos";
 
 type Sessao = Awaited<ReturnType<typeof exigirMembro>>;
 type Linha = {
@@ -15,12 +15,13 @@ type Linha = {
   ocorrido_em: string | null;
   local_texto: string | null;
   criado_em: string;
+  fontes: Fonte[];
   post_images: { path: string; ordem: number; proporcao: number | null; midias: LinhaMidia | null }[];
   reactions: { user_id: string }[];
   comments: { count: number }[];
 };
 
-const CAMPOS = "id, autor, espaco, tipo, texto, caderno, ocorrido_em, local_texto, criado_em, post_images(path, ordem, proporcao, midias(id, dono, tipo, estado, duracao, largura, altura, onda)), reactions(user_id), comments(count)";
+const CAMPOS = "id, autor, espaco, tipo, texto, caderno, ocorrido_em, local_texto, criado_em, fontes, post_images(path, ordem, proporcao, midias(id, dono, tipo, estado, duracao, largura, altura, onda)), reactions(user_id), comments(count)";
 
 /** Nome e foto de cada pessoa (via RPC pública: ninguém lê o perfil dos outros direto). */
 export async function autoresDe(s: Sessao, ids: string[]): Promise<(id: string) => Autor> {
@@ -55,6 +56,7 @@ async function montar(s: Sessao, linhas: Linha[]): Promise<PostVisto[]> {
     criado_em: l.criado_em,
     pecas: [...l.post_images].sort((a, b) => a.ordem - b.ordem).flatMap(pecaDe),
     audio: l.post_images.flatMap((i) => (i.midias?.tipo === "audio" ? [prontaParaTela(i.midias)] : []))[0] ?? null,
+    fontes: l.fontes ?? [],
     ressoa: l.reactions.length,
     euRessoei: l.reactions.some((r) => r.user_id === s.user.id),
     comentarios: l.comments[0]?.count ?? 0,
@@ -68,11 +70,22 @@ export async function contaAnubis(s: Sessao): Promise<string | null> {
   return (data as string | null) ?? null;
 }
 
+/** Quem fala no feed principal: Anúbis e A Testemunha. */
+export async function vozesDoFeed(s: Sessao): Promise<string[]> {
+  const { data } = await s.supabase.rpc("vozes_do_feed");
+  return (data as string[] | null) ?? [];
+}
+
 /** Uma leva do feed, da mais nova à mais antiga; `antes` é a data da última que a pessoa já tem na tela. */
 export async function carregarFeed(s: Sessao, opts: FiltroFeed & { antes?: string }): Promise<PostVisto[]> {
   let q = s.supabase.from("posts").select(CAMPOS).eq("espaco", opts.espaco).order("criado_em", { ascending: false }).limit(LEVA);
   if (opts.autor) q = q.eq("autor", opts.autor);
   if (opts.antes) q = q.lt("criado_em", opts.antes);
+  if (opts.aba === "casa") {
+    const vozes = await vozesDoFeed(s);
+    if (vozes.length === 0) return [];
+    q = q.in("autor", vozes);
+  }
   if (opts.aba === "seguindo") {
     const { data: segue } = await s.supabase.from("follows").select("seguido").eq("seguidor", s.user.id);
     const ids = (segue ?? []).map((f: { seguido: string }) => f.seguido);

@@ -8,6 +8,7 @@ export const TIPOS_POST = {
   reflexao: "Reflexão",
   caderno: "Caderno de pesquisa",
   pergunta: "Pergunta",
+  mundo: "O mundo hoje",
 } as const;
 export type TipoPost = keyof typeof TIPOS_POST;
 export type Espaco = "forum" | "alquimia_a" | "alquimia_b";
@@ -19,6 +20,8 @@ export type Peca = { tipo: "foto"; url: string; proporcao: number | null } | { t
 /** O que a tela de publicar manda: a foto que já subiu ou a mídia que o servidor já preparou. */
 export type Anexo = { foto: string; proporcao: number | null } | { midia: string };
 export const MAX_PECAS = 4;
+/** De onde veio o que A Testemunha contou. */
+export type Fonte = { titulo: string; veiculo: string; url: string };
 export type PostVisto = {
   id: string;
   autor: Autor;
@@ -31,6 +34,7 @@ export type PostVisto = {
   criado_em: string;
   pecas: Peca[];
   audio: MidiaPronta | null;
+  fontes: Fonte[];
   ressoa: number;
   euRessoei: boolean;
   comentarios: number;
@@ -38,6 +42,7 @@ export type PostVisto = {
 };
 export type Comentario = { id: string; autor: Autor; texto: string; criado_em: string; meu: boolean };
 export type Pessoa = Autor & { interesses: string[]; em_comum: number };
-export type FiltroFeed = { espaco: Espaco; aba?: "seguindo"; autor?: string };
+/** `casa`: o feed principal, com Anúbis e A Testemunha. */
+export type FiltroFeed = { espaco: Espaco; aba?: "seguindo" | "casa"; autor?: string };
 /** Quantas publicações chegam de cada vez. */
 export const LEVA = 12;
