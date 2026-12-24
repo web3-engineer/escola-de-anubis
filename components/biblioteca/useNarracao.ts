@@ -2,29 +2,33 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { proximaAncora } from "@/lib/biblioteca/fila";
+import { gravarVoz, lerVoz } from "@/lib/biblioteca/preferencias";
 import { textoParaFala } from "@/lib/voz/texto";
+import { VOZ_PADRAO, type VozId } from "@/lib/voz/vozes";
 
 type Trecho = { ancora: string; traducao: string };
 type Pronto = { tipo: "audio"; url: string } | { tipo: "vazio" } | { tipo: "simples" };
 
 /**
- * Motor da narração de um capítulo: pede o MP3 de cada parágrafo à rota da voz (Leda), toca em sequência e já busca o
+ * Motor da narração de um capítulo: pede o MP3 de cada parágrafo à voz da Escola, toca em sequência e já busca o
  * seguinte. Se a rota recusa (cota, tráfego, falha), lê com a voz do navegador. 204 = parágrafo sem fala: pula.
  */
-export function useNarracao(obra: string, trechos: Trecho[]) {
+export function useNarracao(obra: string, trechos: Trecho[], idioma = "pt") {
   const [ativa, setAtiva] = useState<string | null>(null);
   const [tocando, setTocando] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [vozSimples, setVozSimples] = useState(false);
   const [fim, setFim] = useState(false);
   const [velocidade, setVelocidadeEstado] = useState(1);
+  const [voz, setVoz] = useState<VozId>(VOZ_PADRAO);
+  const vozRef = useRef<VozId>(VOZ_PADRAO);
   const audio = useRef<HTMLAudioElement | null>(null);
   const pedidos = useRef(new Map<string, Promise<Pronto>>());
   const urls = useRef<string[]>([]);
   const geracao = useRef(0);
   const velRef = useRef(1);
   const tocarRef = useRef<(ancora: string) => Promise<void>>(async () => {});
-  /** Qual motor está com o parágrafo atual: o MP3 da Leda, a voz do navegador, ou nenhum (carregando/parado). */
+  /** Qual motor está com o parágrafo atual: o MP3 da Escola, a voz do navegador, ou nenhum (carregando/parado). */
   const modo = useRef<"audio" | "fala" | null>(null);
   const ancoras = trechos.map((t) => t.ancora);
 
@@ -34,7 +38,7 @@ export function useNarracao(obra: string, trechos: Trecho[]) {
       if (ja) return ja;
       const p = (async (): Promise<Pronto> => {
         try {
-          const res = await fetch(`/api/voz/${obra}/${encodeURIComponent(ancora)}`, { signal: AbortSignal.timeout(60_000) });
+          const res = await fetch(`/api/voz/${obra}/${encodeURIComponent(ancora)}?voz=${vozRef.current}`, { signal: AbortSignal.timeout(60_000) });
           if (res.status === 204) return { tipo: "vazio" };
           if (!res.ok || !(res.headers.get("content-type") ?? "").includes("audio")) return { tipo: "simples" };
           const url = URL.createObjectURL(await res.blob());
@@ -83,13 +87,14 @@ export function useNarracao(obra: string, trechos: Trecho[]) {
         const texto = textoParaFala(trechos.find((t) => t.ancora === ancora)?.traducao ?? "");
         if (!texto || typeof speechSynthesis === "undefined") return avancar();
         const fala = new SpeechSynthesisUtterance(texto);
-        fala.lang = "pt-BR";
+        fala.lang = idioma === "pt" ? "pt-BR" : idioma;
         fala.rate = velRef.current;
         fala.onend = avancar;
         modo.current = "fala";
         speechSynthesis.speak(fala);
         return;
       }
+      setVozSimples(false);
       audio.current ??= new Audio();
       const a = audio.current;
       a.src = r.url;
@@ -98,7 +103,7 @@ export function useNarracao(obra: string, trechos: Trecho[]) {
       modo.current = "audio";
       a.play().catch(() => setTocando(false));
     },
-    [ancoras, buscar, parar, trechos],
+    [ancoras, buscar, idioma, parar, trechos],
   );
   useEffect(() => {
     tocarRef.current = tocar;
@@ -136,6 +141,28 @@ export function useNarracao(obra: string, trechos: Trecho[]) {
     if (audio.current) audio.current.playbackRate = v;
   }, []);
 
+  /** Outra voz: o que já veio na voz antiga é esquecido, e o parágrafo em curso recomeça na nova. */
+  const trocarVoz = useCallback(
+    (v: VozId) => {
+      if (v === vozRef.current) return;
+      vozRef.current = v;
+      setVoz(v);
+      gravarVoz(v);
+      pedidos.current.clear();
+      if (!ativa) return;
+      if (tocando) return void tocar(ativa);
+      parar();
+      modo.current = null;
+    },
+    [ativa, parar, tocando, tocar],
+  );
+
+  // A voz guardada no aparelho só se sabe depois de montar.
+  useEffect(() => {
+    vozRef.current = lerVoz();
+    setVoz(vozRef.current);
+  }, []);
+
   useEffect(() => {
     const lista = urls.current;
     const ger = geracao;
@@ -147,5 +174,5 @@ export function useNarracao(obra: string, trechos: Trecho[]) {
     };
   }, []);
 
-  return { ativa, tocando, carregando, vozSimples, fim, velocidade, tocar, pausar, retomar, pular, setVelocidade };
+  return { ativa, tocando, carregando, vozSimples, fim, velocidade, tocar, pausar, retomar, pular, setVelocidade, voz, trocarVoz };
 }

@@ -27,8 +27,9 @@ describe("dividirParaTts", () => {
 
 describe("chaveVoz", () => {
   it("estável para o mesmo texto e muda quando o texto muda", () => {
-    expect(chaveVoz("liber-al", "I-1", "a")).toBe(chaveVoz("liber-al", "I-1", "a"));
-    expect(chaveVoz("liber-al", "I-1", "a")).not.toBe(chaveVoz("liber-al", "I-1", "b"));
-    expect(chaveVoz("liber-al", "I-1", "a")).toMatch(/^liber-al\/I-1-[0-9a-f]{12}\.mp3$/);
+    expect(chaveVoz("liber-al", "I-1", "a", "toth")).toBe(chaveVoz("liber-al", "I-1", "a", "toth"));
+    expect(chaveVoz("liber-al", "I-1", "a", "toth")).not.toBe(chaveVoz("liber-al", "I-1", "b", "toth"));
+    expect(chaveVoz("liber-al", "I-1", "a", "toth")).not.toBe(chaveVoz("liber-al", "I-1", "a", "isis"));
+    expect(chaveVoz("liber-al", "I-1", "a", "toth")).toMatch(/^liber-al\/I-1-[0-9a-f]{12}\.mp3$/);
   });
 });

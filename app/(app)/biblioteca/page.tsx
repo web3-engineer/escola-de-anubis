@@ -12,6 +12,8 @@ import { filtrosAtivos, lerFiltros } from "@/lib/biblioteca/filtros";
 import { ESTANTES } from "@/lib/biblioteca/estantes";
 import { TRADICOES } from "@/lib/biblioteca/tradicoes";
 import { modulos, videosCanal } from "@/lib/estudos/consultas";
+import { meusLivros } from "@/lib/livros/obra";
+import { naEstante } from "@/lib/livros/tipos";
 import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Biblioteca" };
@@ -35,9 +37,9 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
   const paraBuscar = sp.buscar === "1";
   // A página de entrada (sem busca nem filtro) tem o topo do mockup e o índice; Cursos e Vídeos só se existirem.
   const inicio = !comTermo && !filtrosAtivos(filtros) && !paraBuscar;
-  const [cursos, videos] = inicio
-    ? await exigirMembro().then((s) => Promise.all([modulos(s.supabase).then((m) => m.some((x) => x.tipo === "curso")), videosCanal().then((v) => v.length > 0)]))
-    : [false, false];
+  const [cursos, videos, meus] = inicio
+    ? await exigirMembro().then((s) => Promise.all([modulos(s.supabase).then((m) => m.some((x) => x.tipo === "curso")), videosCanal().then((v) => v.length > 0), meusLivros(s.supabase, s.user.id)]))
+    : [false, false, []];
 
   return (
     <div className="space-y-10">
@@ -106,6 +108,12 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
             <h2 className="mb-1 font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Livros</h2>
             <p className="mb-5 font-leitura text-lg text-pergaminho/95 italic">Obras raras em domínio público, traduzidas pela Escola. Leia em pergaminho ou ouça.</p>
             <div className="space-y-12">
+              {meus.length > 0 && (
+                <div>
+                  <Estante nome="Meus livros" livros={meus.slice(0, 5).map(naEstante)} />
+                  <Link href="/biblioteca/meus" className="mt-3 inline-block py-2 text-ouro underline-offset-4 hover:underline">{meus.length > 5 ? `Ver os ${meus.length} livros` : "Colocar outro livro"}</Link>
+                </div>
+              )}
               {estantes.filter((e) => !filtros.estante || e.slug === filtros.estante).map((e) => {
                 const livros = obras
                   .filter((o) => o.estante === e.slug)

@@ -2,18 +2,21 @@
 
 import { z } from "zod";
 import { exigirMembro } from "@/lib/sessao";
-import { resolverContexto } from "./contexto";
+import { lerObraDaPessoa } from "@/lib/livros/obra";
+import { idDaObra } from "@/lib/livros/tipos";
+import { notasDeCartas, todasAsPaginas } from "./consultas";
+import { contextoDoLivro, obraDoCaminho, resolverContexto } from "./contexto";
 import { decidirGravacao } from "./gravacao";
 import { LIMITE_PAGINA, PREFIXO_COPIA, type PaginaCaderno } from "./tipos";
 
 const COLUNAS = "id, texto, contexto, criado_em, atualizado_em";
 const ERRO = "Não consegui guardar a página.";
 
-/** Todas as páginas do membro, da primeira à última (o RLS garante que são só dele). */
-export async function listarPaginas(): Promise<PaginaCaderno[]> {
+/** Tudo o que a pessoa escreveu na Escola: as páginas do caderno e as notas das cartas do ritual. Só dela. */
+export async function listarNotas(): Promise<PaginaCaderno[]> {
   const s = await exigirMembro();
-  const { data } = await s.supabase.from("caderno_paginas").select(COLUNAS).eq("user_id", s.user.id).order("criado_em", { ascending: true });
-  return (data ?? []) as PaginaCaderno[];
+  const [paginas, cartas] = await Promise.all([todasAsPaginas(s.supabase, s.user.id), notasDeCartas(s.supabase, s.user.id)]);
+  return [...paginas, ...cartas];
 }
 
 const Entrada = z.object({
@@ -42,7 +45,9 @@ export async function salvarPagina(e: EntradaSalvar): Promise<ResultadoSalvar> {
     case "nada":
       return { ok: true, pagina: existente };
     case "inserir": {
-      const contexto = d.caminho ? resolverContexto(d.caminho, d.ancora) : null;
+      const obra = d.caminho ? obraDoCaminho(d.caminho) : null;
+      const meu = obra && idDaObra(obra) ? await lerObraDaPessoa(s.supabase, s.user.id, obra) : null;
+      const contexto = !d.caminho ? null : meu ? contextoDoLivro(meu, d.caminho, d.ancora) : resolverContexto(d.caminho, d.ancora);
       const { data, error } = await tabela().insert({ id: d.id, user_id: s.user.id, texto: d.texto, contexto }).select(COLUNAS).single<PaginaCaderno>();
       return error ? { ok: false, erro: ERRO } : { ok: true, pagina: data };
     }

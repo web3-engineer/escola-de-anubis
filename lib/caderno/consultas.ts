@@ -1,6 +1,8 @@
 import "server-only";
 import type { criarClienteServidor } from "@/lib/supabase/servidor";
-import type { PaginaCaderno } from "./tipos";
+import { lerCarta } from "@/lib/conteudo/tarot";
+import { tituloDaCarta } from "@/lib/ritual/titulo";
+import { idDaCarta, type PaginaCaderno } from "./tipos";
 
 type Sb = Awaited<ReturnType<typeof criarClienteServidor>>;
 const COLUNAS = "id, texto, contexto, criado_em, atualizado_em";
@@ -29,4 +31,16 @@ export async function lerPagina(sb: Sb, uid: string, id: string): Promise<Pagina
 export async function todasAsPaginas(sb: Sb, uid: string): Promise<PaginaCaderno[]> {
   const { data } = await sb.from("caderno_paginas").select(COLUNAS).eq("user_id", uid).order("criado_em", { ascending: false });
   return (data ?? []) as PaginaCaderno[];
+}
+
+/** O que a pessoa anotou nas cartas do ritual, no formato do caderno. Com `carta`, só as daquela carta. */
+export async function notasDeCartas(sb: Sb, uid: string, carta?: number): Promise<PaginaCaderno[]> {
+  let q = sb.from("ritual_tiragens").select("id, carta, invertida, nota, criado_em").eq("user_id", uid).not("nota", "is", null);
+  if (carta !== undefined) q = q.eq("carta", carta);
+  const { data } = await q.order("criado_em", { ascending: false });
+  return ((data ?? []) as { id: string; carta: number; invertida: boolean; nota: string; criado_em: string }[]).flatMap((t) => {
+    const c = lerCarta(t.carta);
+    if (!c) return [];
+    return [{ id: idDaCarta(t.id), texto: t.nota, contexto: { tipo: "carta" as const, slug: String(t.carta), titulo: tituloDaCarta(c.titulo, t.invertida), href: `/ritual/diario#${t.id}` }, criado_em: t.criado_em, atualizado_em: t.criado_em }];
+  });
 }

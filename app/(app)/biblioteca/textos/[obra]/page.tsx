@@ -8,20 +8,28 @@ import { NotasSobreIsto } from "@/components/caderno/NotasSobreIsto";
 import { notasSobreObra } from "@/lib/caderno/consultas";
 import { exigirMembro } from "@/lib/sessao";
 import { IrParaAncora } from "@/components/biblioteca/IrParaAncora";
+import { FichaDoMeuLivro } from "@/components/livros/FichaDoMeuLivro";
 import { lerTexto } from "@/lib/biblioteca/carregar";
+import { lerObraDaPessoa } from "@/lib/livros/obra";
+import { idDaObra } from "@/lib/livros/tipos";
 import { nomeEstante } from "@/lib/biblioteca/estantes";
 
 export async function generateMetadata({ params }: PageProps<"/biblioteca/textos/[obra]">) {
   const { obra } = await params;
-  return { title: lerTexto(obra)?.titulo ?? "Livro" };
+  return { title: lerTexto(obra)?.titulo ?? "Meu livro" };
 }
 
 /** Ficha do livro: quem escreveu, de que edição, por que está aqui, e o sumário. */
 export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[obra]">) {
   const { obra } = await params;
+  const s = await exigirMembro();
+  if (idDaObra(obra)) {
+    const [o, notas] = await Promise.all([lerObraDaPessoa(s.supabase, s.user.id, obra), notasSobreObra(s.supabase, s.user.id, obra)]);
+    if (!o?.meu) notFound();
+    return <FichaDoMeuLivro livro={o.meu} notas={notas} />;
+  }
   const t = lerTexto(obra);
   if (!t) notFound();
-  const s = await exigirMembro();
   const notas = await notasSobreObra(s.supabase, s.user.id, t.obra);
   const mapa = Object.fromEntries(t.capitulos.flatMap((c) => c.secoes.map((s) => [s.ancora, c.n])));
   return (
@@ -30,7 +38,7 @@ export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[o
       <Link href="/biblioteca" className="text-sm text-cinza hover:text-pergaminho">← Biblioteca · {nomeEstante(t.estante)}</Link>
       <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-end">
         <figure className="shrink-0">
-          <div className="relative aspect-[5/7] w-40 overflow-hidden rounded-[2px_4px_4px_2px] shadow-[8px_10px_18px_rgb(0_0_0/.6)] ring-1 ring-black/40" style={{ background: t.capaCor ?? "#3a2a2a" }}>
+          <div data-capa="ficha" className="relative aspect-[5/7] w-40 overflow-hidden rounded-[2px_4px_4px_2px] shadow-[8px_10px_18px_rgb(0_0_0/.6)] ring-1 ring-black/40" style={{ background: t.capaCor ?? "#3a2a2a" }}>
             {t.capa ? (
               <>
                 <Image src={t.capa} alt={`Capa de ${t.titulo}`} fill sizes="160px" priority className="object-cover" />
@@ -63,6 +71,7 @@ export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[o
             {t.paginasAprox ? ` · cerca de ${t.paginasAprox} páginas` : ""}
           </p>
           <SeloNatureza natureza={t.natureza} className="mt-3" />
+          <ContinuarLeitura obra={obra} total={t.capitulos.length} livro={{ titulo: t.titulo, autor: t.autor, capa: t.capa, cor: t.capaCor, capaTitulo: t.capaTitulo }} />
         </div>
       </div>
       {t.imagem && (
@@ -81,9 +90,8 @@ export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[o
           </>
         )}
       </p>
-      <ContinuarLeitura obra={obra} total={t.capitulos.length} />
       <section className="mt-9">
-        <h2 className="mb-3 font-titulo text-[0.85rem] tracking-[0.2em] text-brasa">SUMÁRIO</h2>
+        <h2 className="mb-3 font-titulo text-[1.15rem] text-ouro">Sumário</h2>
         <ol className="space-y-1">
           {t.capitulos.map((c) => (
             <li key={c.n}>

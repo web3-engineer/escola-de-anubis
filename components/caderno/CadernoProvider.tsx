@@ -3,7 +3,9 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { PainelCaderno } from "./PainelCaderno";
 
-type Caderno = { aberto: boolean; abrir: (idPagina?: string) => void; fechar: () => void };
+/** Onde o caderno abre: numa nota (`id`), nas notas de um trecho da página (`ancora`) ou na lista toda. */
+export type Alvo = { id?: string; ancora?: string; pedido: number };
+type Caderno = { aberto: boolean; abrir: (onde?: string | { ancora: string }) => void; fechar: () => void };
 const Contexto = createContext<Caderno | null>(null);
 
 export function useCaderno(): Caderno {
@@ -15,9 +17,9 @@ export function useCaderno(): Caderno {
 /** Guarda o estado do caderno no layout do membro: o painel continua aberto enquanto se navega. */
 export function CadernoProvider({ dono, children }: { dono: string; children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
-  const [alvo, setAlvo] = useState<{ id: string | null; pedido: number }>({ id: null, pedido: 0 });
-  const abrir = useCallback((idPagina?: string) => {
-    setAlvo((a) => ({ id: idPagina ?? null, pedido: a.pedido + 1 }));
+  const [alvo, setAlvo] = useState<Alvo>({ pedido: 0 });
+  const abrir = useCallback((onde?: string | { ancora: string }) => {
+    setAlvo((a) => ({ ...(typeof onde === "string" ? { id: onde } : onde), pedido: a.pedido + 1 }));
     setAberto(true);
   }, []);
   // O painel registra aqui o próprio fechamento (que grava o pendente antes de sumir).

@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { tituloCurto } from "@/lib/biblioteca/capa";
 import type { ObraResumo } from "@/lib/biblioteca/carregar";
-import { Livro } from "./Livro";
+import { Livro, type LivroNaEstante } from "./Livro";
 
-/** Uma estante: livros em pé sobre uma prateleira de madeira, cada um com uma legenda curta. */
-export function Estante({ nome, livros }: { nome: string; livros: ObraResumo[] }) {
+/** Uma estante: livros em pé sobre uma prateleira de madeira, cada um com o nome embaixo. O livro abre a leitura; o nome leva à ficha. */
+export function Estante({ nome, livros }: { nome: string; livros: (LivroNaEstante & Partial<Pick<ObraResumo, "serie" | "ordem">>)[] }) {
   return (
     <section aria-label={nome}>
       <h3 className="mb-4 font-titulo text-sm tracking-wide text-brasa">{nome}</h3>
@@ -13,9 +14,9 @@ export function Estante({ nome, livros }: { nome: string; livros: ObraResumo[] }
             <div className="livro-prateleira w-full">
               <Livro o={o} />
             </div>
-            <span className="mt-6 line-clamp-2 max-w-[8.5rem] text-center font-leitura text-[0.95rem] leading-tight text-pergaminho/90">
+            <Link href={`/biblioteca/textos/${o.obra}`} className="mt-5 line-clamp-3 max-w-[9rem] py-1 text-center font-leitura text-[1rem] leading-tight text-pergaminho/90 underline-offset-4 hover:text-ouro hover:underline">
               {o.serie ? `${tituloCurto(o.titulo)}${o.ordem ? ` · ${o.ordem}` : ""}` : tituloCurto(o.titulo)}
-            </span>
+            </Link>
           </li>
         ))}
       </ul>

@@ -9,7 +9,6 @@ PASTA=${PASTA:-/opt/escola-de-anubis}
 REF=${REF:-vwgvvimpzajnpxxjpawe}
 SUPABASE=https://$REF.supabase.co
 SITE=${SITE:-https://escoladeanubis.com.br}
-ZAEON_ENV=${ZAEON_ENV:-$HOME/Documents/Projects.nosync/zaeon-os/.env}
 remoto() { ssh ${CHAVE:+-i "$CHAVE"} "$SERVIDOR" "$@"; }
 falhar() { echo "✗ $*" >&2; exit 1; }
 cd "$(dirname "$0")/.."
@@ -49,10 +48,6 @@ rede=$(remoto 'c=$(docker ps --filter publish=443 --format "{{.Names}}" | head -
 [ -n "$rede" ] || falhar "Não achei o Caddy no servidor."
 echo "✓ Servidor e Caddy (rede $rede)"
 
-google=$(grep -E '^GOOGLE_(PROJECT_ID|CLIENT_EMAIL|PRIVATE_KEY|LOCATION)=.' "$ZAEON_ENV") || true
-[ "$(printf '%s\n' "$google" | grep -c .)" -eq 4 ] || falhar "Não achei as 4 variáveis do Google em $ZAEON_ENV."
-echo "✓ Google (copiado do Zaeon)"
-
 # O par das notificações se gera uma vez só: se já existe no servidor, fica o mesmo.
 vapid=$(remoto "grep -E '^(NEXT_PUBLIC_VAPID_PUBLIC_KEY|VAPID_PRIVATE_KEY)=.' '$PASTA/.env' 2>/dev/null | tail -2") || true
 if [ "$(printf '%s\n' "$vapid" | grep -c .)" -ne 2 ]; then
@@ -87,7 +82,7 @@ case $porta in [sS]*) porta=1 ;; *) porta= ;; esac
   printf 'NEXT_PUBLIC_SUPABASE_ANON_KEY=%s\n' "$anon"
   printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$servico"
   printf 'ANTHROPIC_API_KEY=%s\n' "$anthropic"
-  printf '%s\n%s\n' "$google" "$vapid"
+  printf '%s\n' "$vapid"
   [ -z "$shopee" ] || printf '%s\n' "$shopee"
   printf 'VAPID_SUBJECT=%s\nPORTA_ABERTA=%s\nREDE_CADDY=%s\n' "$SITE" "$porta" "$rede"
 } | remoto "umask 077; mkdir -p '$PASTA' && cd '$PASTA' && cat > .env.novo && { [ ! -f .env ] || cp -p .env .env.anterior; } && mv .env.novo .env"

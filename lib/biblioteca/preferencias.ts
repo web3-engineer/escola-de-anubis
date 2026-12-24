@@ -1,9 +1,12 @@
+import { ehVoz, VOZ_PADRAO, type VozId } from "@/lib/voz/vozes";
+
 /** Preferências do leitor guardadas no aparelho. Tudo tolera localStorage indisponível (aba anônima, bloqueio). */
 export const TAMANHOS_LETRA = [16, 18, 20, 23, 26] as const;
 export const NIVEL_PADRAO = 2;
 const CHAVE_LETRA = "anubis:letra";
 const PREFIXO_PROGRESSO = "anubis:progresso:";
 const chaveProgresso = (obra: string) => `${PREFIXO_PROGRESSO}${obra}`;
+const CHAVE_VOZ = "anubis:voz";
 const CHAVE_ULTIMO_VERBETE = "anubis:ultimo-verbete";
 
 function ler(chave: string): string | null {
@@ -27,6 +30,13 @@ export function lerNivelLetra(): number {
 }
 
 export const gravarNivelLetra = (n: number) => gravar(CHAVE_LETRA, String(n));
+
+/** A voz que lê os livros neste aparelho. */
+export function lerVoz(): VozId {
+  const v = ler(CHAVE_VOZ);
+  return ehVoz(v) ? v : VOZ_PADRAO;
+}
+export const gravarVoz = (v: VozId) => gravar(CHAVE_VOZ, v);
 
 type Progresso = { cap: number; ancora: string; em: number };
 

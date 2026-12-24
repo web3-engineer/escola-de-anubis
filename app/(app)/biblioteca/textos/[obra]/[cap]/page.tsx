@@ -1,46 +1,48 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 import { CapituloLivro } from "@/components/biblioteca/CapituloLivro";
 import { NotasSobreIsto } from "@/components/caderno/NotasSobreIsto";
 import { EstudoDoLivro } from "@/components/estudos/EstudoDoLivro";
+import type { Capitulo as CapituloDoLivro } from "@/lib/biblioteca/carregar";
 import { tituloCurto } from "@/lib/biblioteca/capa";
-import { lerTexto } from "@/lib/biblioteca/carregar";
 import { notasSobreObra } from "@/lib/caderno/consultas";
 import { acervo, estudosDaPessoa } from "@/lib/estudos/consultas";
 import { etapasDoLivro } from "@/lib/estudos/trabalho";
+import { lerObraDaPessoa } from "@/lib/livros/obra";
 import { exigirMembro } from "@/lib/sessao";
 
-async function carregar(params: PageProps<"/biblioteca/textos/[obra]/[cap]">["params"]) {
-  const { obra, cap } = await params;
-  const t = lerTexto(obra);
-  const n = Number(cap);
-  if (!t || !Number.isInteger(n) || n < 1 || n > t.capitulos.length) return null;
-  return { t, c: t.capitulos[n - 1]! };
-}
+/** O mesmo leitor serve aos livros da Escola e aos da própria pessoa. A conta e o livro são lidos uma vez por pedido. */
+const carregar = cache(async (obra: string) => {
+  const s = await exigirMembro();
+  return { s, t: await lerObraDaPessoa(s.supabase, s.user.id, obra) };
+});
+const capituloDe = (t: { capitulos: CapituloDoLivro[] }, cap: string) => (/^\d{1,4}$/.test(cap) ? t.capitulos[Number(cap) - 1] : undefined);
 
 export async function generateMetadata({ params }: PageProps<"/biblioteca/textos/[obra]/[cap]">) {
-  const r = await carregar(params);
-  return { title: r ? `${r.c.titulo} · ${r.t.titulo}` : "Capítulo" };
+  const { obra, cap } = await params;
+  const { t } = await carregar(obra);
+  const c = t && capituloDe(t, cap);
+  return { title: c ? `${c.titulo} · ${t.titulo}` : "Capítulo" };
 }
 
 export default async function Capitulo({ params }: PageProps<"/biblioteca/textos/[obra]/[cap]">) {
-  const r = await carregar(params);
-  if (!r) {
-    // Um lugar guardado no aparelho pode apontar para um capítulo que mudou: volta à ficha do livro.
-    const { obra } = await params;
-    if (lerTexto(obra)) redirect(`/biblioteca/textos/${obra}`);
-    notFound();
-  }
-  const { t, c } = r;
-  const s = await exigirMembro();
-  const [notas, estudos] = await Promise.all([notasSobreObra(s.supabase, s.user.id, t.obra, c.n), estudosDaPessoa(s.supabase)]);
+  const { obra, cap } = await params;
+  const { s, t } = await carregar(obra);
+  if (!t) notFound();
+  const c = capituloDe(t, cap);
+  // Um lugar guardado no aparelho pode apontar para um capítulo que mudou: volta à ficha do livro.
+  if (!c) redirect(`/biblioteca/textos/${t.obra}`);
+  const [notas, estudos] = await Promise.all([notasSobreObra(s.supabase, s.user.id, t.obra, c.n), t.daEscola ? estudosDaPessoa(s.supabase) : null]);
+  const porTrecho: Record<string, number> = {};
+  for (const n of notas) if (n.contexto?.ancora) porTrecho[n.contexto.ancora] = (porTrecho[n.contexto.ancora] ?? 0) + 1;
   const base = `/biblioteca/textos/${t.obra}`;
   return (
     // No celular, a leitura fica sozinha na tela: a barra de baixo sai (ver .leitura-livro em globals.css).
     <article className="leitura-livro md:pb-12">
       <h1 className="font-titulo text-[1.6rem] leading-tight tracking-[0.03em] text-ouro">{c.titulo}</h1>
-      <CapituloLivro obra={t.obra} cap={c.n} secoes={c.secoes} livro={{ titulo: tituloCurto(t.titulo), href: base }} proximoCapitulo={c.n < t.capitulos.length ? `${base}/${c.n + 1}` : undefined} />
-      <EstudoDoLivro etapas={etapasDoLivro(estudos, t.obra, acervo())} />
+      <CapituloLivro obra={t.obra} cap={c.n} secoes={c.secoes} idioma={t.idioma} notas={porTrecho} livro={{ titulo: tituloCurto(t.titulo), href: base }} proximoCapitulo={c.n < t.capitulos.length ? `${base}/${c.n + 1}` : undefined} />
+      {estudos && <EstudoDoLivro etapas={etapasDoLivro(estudos, t.obra, acervo())} />}
       <nav className="mt-10 flex items-center justify-between gap-4 border-t border-bronze/30 pt-6 font-titulo text-sm tracking-[0.08em]">
         {c.n > 1 ? <Link href={`${base}/${c.n - 1}`} className="text-pergaminho hover:text-ouro">← Capítulo anterior</Link> : <span />}
         <Link href={base} className="text-cinza hover:text-pergaminho">Sumário</Link>

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { lerWav, motorDoServidor } from "./motor";
+import { lerWav, motoresDeVoz } from "./motor";
 
 /** WAV mínimo, com um bloco extra antes do som, como alguns motores gravam. */
 function wav(amostras: number[], taxa: number, canais = 1) {
@@ -31,15 +31,18 @@ it("recusa o que não é WAV mono de 16 bits", () => {
   expect(() => lerWav(Buffer.from("nada disso aqui serve"))).toThrow("motor_sem_audio");
   expect(() => lerWav(wav([1, 2], 22050, 2))).toThrow("motor_sem_audio");
 });
-it("sem endereço não há motor; com endereço, pede a voz escolhida", async () => {
-  expect(motorDoServidor({})).toBeUndefined();
-  const pedido = vi.fn(async () => Response.json({ audio_base64: wav([7], 22050).toString("base64"), voice: "natural-br" }));
+it("a voz da Escola vem primeiro, e a de reserva só fala português", async () => {
+  expect(motoresDeVoz({})).toEqual([]);
+  const pedido = vi.fn(async () => Response.json({ audio_base64: wav([7], 22050).toString("base64") }));
   vi.stubGlobal("fetch", pedido);
-  const r = await motorDoServidor({ VOZ_MOTOR_URL: "http://motor:8004/" })!("Olá.");
-  expect([...r.pcm]).toEqual([7]);
-  expect(pedido).toHaveBeenCalledWith("http://motor:8004/synthesize", expect.objectContaining({ method: "POST", body: JSON.stringify({ text: "Olá.", voice: "natural-br" }) }));
+  const [escola, zaeon] = motoresDeVoz({ VOZ_URL: "http://voz:8005/", VOZ_RESERVA_URL: "http://motor:8004" });
+  expect([...(await escola!.falar("Olá.", "toth", "pt")).pcm]).toEqual([7]);
+  expect(pedido).toHaveBeenLastCalledWith("http://voz:8005/synthesize", expect.objectContaining({ method: "POST", body: JSON.stringify({ text: "Olá.", voice: "toth", lang: "pt" }) }));
+  await zaeon!.falar("Olá.", "toth", "pt");
+  expect(pedido).toHaveBeenLastCalledWith("http://motor:8004/synthesize", expect.objectContaining({ body: JSON.stringify({ text: "Olá.", voice: "natural-br" }) }));
+  expect([escola!.fala("toth", "en"), zaeon!.fala("toth", "en"), escola!.fiel, zaeon!.fiel]).toEqual([true, false, true, false]);
 });
 it("resposta ruim do motor vira erro", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
-  await expect(motorDoServidor({ VOZ_MOTOR_URL: "http://motor:8004" })!("Olá.")).rejects.toThrow("motor_http_503");
+  await expect(motoresDeVoz({ VOZ_URL: "http://voz:8005" })[0]!.falar("Olá.", "isis", "pt")).rejects.toThrow("motor_http_503");
 });

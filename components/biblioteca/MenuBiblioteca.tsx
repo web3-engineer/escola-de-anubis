@@ -15,6 +15,12 @@ const Pergaminho = () => (
   </Traco>
 );
 
+const Estante = () => (
+  <Traco>
+    <path d="M4 5h3.5v13H4zM7.5 7H11v11H7.5zM12.2 7.4l3.3-.9 3 11-3.3.9zM3 20.5h18" />
+  </Traco>
+);
+
 const Camadas = () => (
   <Traco>
     <path d="m12 4 9 4.5-9 4.5-9-4.5L12 4Z" />
@@ -34,6 +40,7 @@ const Filme = () => (
 export function MenuBiblioteca({ cursos, videos }: { cursos: boolean; videos: boolean }) {
   const linhas = [
     { href: "#livros", titulo: "Livros", texto: "Obras essenciais e raras.", icone: <IconeLivro tamanho={34} /> },
+    { href: "/biblioteca/meus", titulo: "Meus livros", texto: "Coloque os seus, ou escolha entre milhares livres.", icone: <Estante /> },
     { href: "#textos", titulo: "Textos", texto: "Artigos, ensaios e traduções.", icone: <Pergaminho /> },
     { href: "/igreja#dogmas", titulo: "Dogmas", texto: "O que a Igreja crê, com fórmula e oração.", icone: <IconeIgreja tamanho={34} /> },
     ...(cursos ? [{ href: "/forum/aulas#cursos", titulo: "Cursos", texto: "Aulas, ciclos e formações.", icone: <Camadas /> }] : []),

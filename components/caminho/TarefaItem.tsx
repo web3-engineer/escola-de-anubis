@@ -36,8 +36,8 @@ export function TarefaItem({ texto, onde, feita, marcar, livro }: { texto: strin
       </div>
       {livro && onde?.tipo === "link" && (
         // O link com texto já leva ao livro: para o leitor de tela e o teclado, a capa seria repetição.
-        <LinkLeitura href={onde.href} aria-hidden tabIndex={-1} className="relative mt-1.5 block h-20 w-14 shrink-0 overflow-hidden rounded-[2px_3px_3px_2px] border border-[#d6b46a]/40 shadow-md transition-transform hover:-translate-y-0.5" style={{ background: livro.cor ?? "#3a2a2a" }}>
-          {livro.capa && <Image src={livro.capa} alt="" fill sizes="56px" className="object-cover" />}
+        <LinkLeitura href={onde.href} livro={{ ...livro, titulo: "" }} aria-hidden tabIndex={-1} className="relative mt-1.5 block h-20 w-14 shrink-0 overflow-hidden rounded-[2px_3px_3px_2px] border border-[#d6b46a]/40 shadow-md transition-transform hover:-translate-y-0.5" style={{ background: livro.cor ?? "#3a2a2a" }}>
+          <span data-capa className="absolute inset-0 block" style={{ background: livro.cor ?? "#3a2a2a" }}>{livro.capa && <Image src={livro.capa} alt="" fill sizes="56px" className="object-cover" />}</span>
         </LinkLeitura>
       )}
     </li>

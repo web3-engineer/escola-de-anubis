@@ -8,7 +8,7 @@ export async function GET() {
   if (!s) return NextResponse.json({ erro: "Entre na Escola." }, { status: 401 });
   const uid = s.user.id;
   const sb = s.supabase;
-  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, diretas, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias, pesagens, etapas, cuidados, cadastro, midias, lives, comentariosLive, stories, storiesVistos] = await Promise.all([
+  const [perfil, nascimento, mapa, conversas, mensagens, posts, comentarios, diretas, candidatura, ritual, preferencias, inscricoes, avisos, caderno, provas, travessias, pesagens, etapas, cuidados, cadastro, midias, lives, comentariosLive, stories, storiesVistos, livros] = await Promise.all([
     sb.from("profiles").select("*").eq("id", uid).maybeSingle(),
     sb.from("birth_data").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("charts").select("*").eq("user_id", uid).maybeSingle(),
@@ -36,6 +36,7 @@ export async function GET() {
     sb.from("live_comentarios").select("*").eq("autor", uid).order("criado_em"),
     sb.from("stories").select("id, autor, foto, midia_id, legenda, criado_em, expira_em").eq("autor", uid).order("criado_em"),
     sb.from("story_vistos").select("*").eq("user_id", uid).order("visto_em"),
+    sb.from("livros_pessoais").select("*").eq("user_id", uid).order("criado_em"),
   ]);
   const afiliadoId = cadastro.data ? String(cadastro.data.id) : null;
   const doAfiliado = async (tabela: string, ordem: string) => {
@@ -70,6 +71,7 @@ export async function GET() {
       inscricoes: inscricoes.data ?? [],
       avisos: avisos.data ?? [],
       caderno: caderno.data ?? [],
+      livros: livros.data ?? [],
       provas: provas.data ?? [],
       travessias: travessias.data ?? [],
       pesagens: pesagens.data ?? [],

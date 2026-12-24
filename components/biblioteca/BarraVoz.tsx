@@ -2,19 +2,20 @@
 
 import Link from "next/link";
 import { VELOCIDADES } from "@/lib/biblioteca/fila";
+import { EscolherVoz } from "./EscolherVoz";
 import { IconeAnterior, IconePausar, IconeProximo, IconeTocar } from "./icones";
 import type { useNarracao } from "./useNarracao";
 
 /** A narração numa pílula: parada, só "Ouvir"; tocando, pausar, pular e a velocidade. */
-export function BarraVoz({ n, proximoCapitulo }: { n: ReturnType<typeof useNarracao>; proximoCapitulo?: string }) {
+export function BarraVoz({ n, idioma, proximoCapitulo }: { idioma: string; n: ReturnType<typeof useNarracao>; proximoCapitulo?: string }) {
   const botao = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ouro transition-colors hover:bg-ouro/15 disabled:opacity-35";
   const proximaVel = VELOCIDADES[(VELOCIDADES.indexOf(n.velocidade as (typeof VELOCIDADES)[number]) + 1) % VELOCIDADES.length]!;
   const aviso = n.fim ? (proximoCapitulo ? null : "Fim do livro") : n.carregando ? "Preparando…" : n.vozSimples && n.ativa ? "voz simples" : null;
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(.9rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-3 md:left-[calc(var(--barra)+env(safe-area-inset-left))]">
-      <div className="pilula-voz pointer-events-auto">
+      <div className="pilula-voz pointer-events-auto relative">
         {!n.ativa ? (
-          <button type="button" onClick={n.retomar} aria-label="Ouvir este capítulo" className="flex h-11 items-center gap-2 rounded-full pr-5 pl-4 font-titulo text-[0.95rem] text-ouro transition-colors hover:bg-ouro/15">
+          <button type="button" onClick={n.retomar} aria-label="Ouvir este capítulo" className="flex h-11 items-center gap-2 rounded-full pr-3 pl-4 font-titulo text-[0.95rem] text-ouro transition-colors hover:bg-ouro/15">
             <IconeTocar /> Ouvir
           </button>
         ) : (
@@ -25,6 +26,7 @@ export function BarraVoz({ n, proximoCapitulo }: { n: ReturnType<typeof useNarra
             <button type="button" className={`${botao} font-titulo text-[0.85rem]`} onClick={() => n.setVelocidade(proximaVel)} aria-label={`Velocidade ${n.velocidade}×; trocar para ${proximaVel}×`}>{String(n.velocidade).replace(".", ",")}×</button>
           </>
         )}
+        <EscolherVoz voz={n.voz} idioma={idioma} aoEscolher={n.trocarVoz} narrando={n.tocando} />
         <p className="text-sm whitespace-nowrap text-cinza not-empty:pr-4 not-empty:pl-1" aria-live="polite">
           {n.fim && proximoCapitulo ? <Link href={proximoCapitulo} className="text-ouro underline-offset-4 hover:underline">Próximo capítulo</Link> : aviso}
         </p>

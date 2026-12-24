@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DateTime } from "luxon";
 import ReactMarkdown from "react-markdown";
+import { NotasSobreIsto } from "@/components/caderno/NotasSobreIsto";
 import { Carta } from "@/components/mesa/Carta";
 import { Painel } from "@/components/ui/Painel";
+import { notasDeCartas } from "@/lib/caderno/consultas";
 import { lerCarta } from "@/lib/conteudo/tarot";
 import { cartasTiradas } from "@/lib/ritual/consultas";
 import { exigirMembro } from "@/lib/sessao";
@@ -17,7 +19,8 @@ export default async function CartaDoCodice({ params }: { params: Promise<{ n: s
   const n = /^\d{1,2}$/.test(bruto) ? Number(bruto) : -1;
   const carta = lerCarta(n);
   if (!carta) notFound();
-  const datas = (await cartasTiradas(s.supabase)).get(n);
+  const [tiradas, notas] = await Promise.all([cartasTiradas(s.supabase), notasDeCartas(s.supabase, s.user.id, n)]);
+  const datas = tiradas.get(n);
   if (!datas?.length) notFound();
 
   const quando = datas.map((d) => DateTime.fromISO(d).setLocale("pt-BR").toFormat("d 'de' LLLL 'de' yyyy"));
@@ -52,6 +55,7 @@ export default async function CartaDoCodice({ params }: { params: Promise<{ n: s
       </div>
 
       <p className="text-sm text-cinza">Saiu para você em: {quando.join(" · ")}.</p>
+      <NotasSobreIsto paginas={notas} />
     </article>
   );
 }

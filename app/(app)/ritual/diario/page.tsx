@@ -35,7 +35,7 @@ export default async function Diario() {
             const data = DateTime.fromISO(t.dia).setLocale("pt-BR").toFormat("d 'de' LLLL 'de' yyyy");
             const podeApagar = agora - new Date(t.criado_em).getTime() > UM_DIA;
             return (
-              <li key={t.id}>
+              <li key={t.id} id={t.id} className="scroll-mt-28 md:scroll-mt-20">
                 <Painel as="article" className="space-y-3">
                   <p className="font-titulo text-[0.78rem] tracking-[0.22em] text-brasa uppercase">{data}</p>
                   <h2 className="font-titulo text-[1.3rem] text-ouro">

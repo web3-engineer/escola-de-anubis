@@ -325,6 +325,10 @@ main[data-ceu] .totens { opacity: 0; }
 .botao-trecho { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 2rem; border: 1px solid rgb(84 56 25 / .55); border-radius: 99px; background: rgb(255 250 235 / .55); font-family: var(--font-titulo); font-size: .75rem; font-weight: 600; transition: background-color .2s, color .2s; }
 .botao-trecho::after { content: ""; position: absolute; inset: -.4rem -.2rem; }
 .botao-trecho:hover { background: rgb(255 250 235 / .95); }
+.botao-trecho[data-tem="true"] { border-color: #7a3b1d; background: #7a3b1d; color: #f6ecd2; }
+/* A lista de vozes abre acima da pílula. */
+.lista-vozes { position: absolute; left: 50%; bottom: calc(100% + .6rem); width: min(20rem, calc(100vw - 1.5rem)); padding: .5rem; border: 1px solid color-mix(in srgb, var(--color-ouro) 55%, transparent); border-radius: 1rem; background: var(--color-noite); box-shadow: 0 14px 40px rgb(0 0 0 / .5); transform: translateX(-50%); transform-origin: 50% 100%; animation: abrir-lista .22s var(--ease-rito); }
+@keyframes abrir-lista { from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.97); } }
 .botao-trecho[aria-expanded="true"] { background: #543819; color: #f6ecd2; }
 
 /* O dourado marca a hierarquia sem comprometer a leitura. */
@@ -406,6 +410,56 @@ html[data-tema="claro"] .arte-topo-lado { -webkit-mask-image: none; mask-image: 
   .livro-cena:hover .livro, .livro-cena:focus-visible .livro { transform: rotateY(26deg); }
 }
 @media (forced-colors: active) { .livro-cena { filter: none; } }
+
+/* ── O livro se abre: sai da estante, a capa gira, as folhas seguem e a página vira a leitura ── */
+.abertura { position: fixed; inset: 0; z-index: 70; overflow: hidden; perspective: 1500px; perspective-origin: 50% 42%; }
+.abertura-veu { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--color-noite) 86%, #6b4a1e), var(--color-noite) 75%); animation: surgir .18s ease-out; transition: opacity .42s .05s ease; }
+.abertura-volume { position: absolute; transform-style: preserve-3d; transform-origin: 0 0; }
+.abertura-fundo { position: absolute; inset: 0 -4px -4px 0; border-radius: 2px 5px 5px 2px; background: var(--cor); box-shadow: 0 30px 60px rgb(0 0 0 / .55); transform: translateZ(-6px); }
+.abertura-pagina { position: absolute !important; inset: 5px 5px 5px 0; box-shadow: inset 22px 0 30px -18px rgb(70 40 10 / .55), inset 0 0 40px rgb(120 80 30 / .3) !important; transition: opacity .32s .42s ease; }
+.abertura-folha, .abertura-capa { position: absolute; transform-style: preserve-3d; transform-origin: 0 50%; }
+.abertura-folha { inset: 6px 7px 6px 0; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #cdb384, #f1e4c6 12%, #ecdcb6); box-shadow: inset 0 0 18px rgb(120 80 30 / .28); transform: translateZ(calc((3 - var(--i)) * 1px)); animation: abertura-folha .8s calc(.52s + var(--i) * .1s) cubic-bezier(.4, .05, .3, 1) both; }
+.abertura-capa { inset: 0; transform: translateZ(5px); animation: abertura-capa .85s .36s cubic-bezier(.45, .05, .25, 1) both; }
+.abertura-frente, .abertura-guarda { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; border-radius: 2px 5px 5px 2px; }
+.abertura-frente { box-shadow: inset 7px 0 9px -4px rgb(0 0 0 / .55), inset -1px 0 1px rgb(255 255 255 / .1); }
+/* As letras da capa são do tamanho da estante: crescem com ela. */
+.abertura-letras { position: absolute; left: 0; top: 0; width: 50%; height: 50%; transform: scale(2); transform-origin: 0 0; }
+.abertura-guarda { transform: rotateY(180deg); background: repeating-linear-gradient(45deg, rgb(214 180 106 / .16) 0 1px, transparent 1px 14px), repeating-linear-gradient(-45deg, rgb(214 180 106 / .16) 0 1px, transparent 1px 14px), color-mix(in srgb, var(--cor) 70%, #1a0f08); box-shadow: inset 0 0 0 10px var(--cor), inset 0 0 40px rgb(0 0 0 / .5); }
+.abertura-capa, .abertura-folha, .abertura-fundo { transition: opacity .3s ease; }
+.abertura[data-saindo="true"] :is(.abertura-veu, .abertura-capa, .abertura-folha, .abertura-fundo, .abertura-pagina) { opacity: 0; }
+@keyframes abertura-capa { from { transform: translateZ(5px) rotateY(0); } to { transform: translateZ(5px) rotateY(-178deg); } }
+@keyframes abertura-folha { from { transform: translateZ(calc((3 - var(--i)) * 1px)) rotateY(0); } to { transform: translateZ(calc((3 - var(--i)) * 1px)) rotateY(calc(-172deg + var(--i) * 3deg)); } }
+
+/* ── Meus livros ── */
+.colocar-livro { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 2rem 1.25rem; text-align: center; border: 1px dashed color-mix(in srgb, var(--color-ouro) 55%, transparent); transition: background-color .2s, border-color .2s; }
+.colocar-livro[data-sobre="true"] { border-style: solid; border-color: var(--color-ouro); background: color-mix(in srgb, var(--color-ouro) 10%, transparent); }
+
+/* ── Notas: dobradas na lista, abrem no mesmo lugar ── */
+.nota-dobrada > summary { display: flex; align-items: center; gap: 1rem; padding: .85rem .1rem; cursor: pointer; list-style: none; }
+.nota-dobrada > summary::-webkit-details-marker { display: none; }
+.nota-dobrada > summary:hover { background: color-mix(in srgb, var(--color-ouro) 6%, transparent); }
+.nota-dobrada > .nota-corpo { padding: 0 .1rem 1rem; }
+.nota-corpo { animation: desdobrar .32s var(--ease-rito); transform-origin: 50% 0; }
+@keyframes desdobrar { from { opacity: 0; transform: perspective(700px) rotateX(-28deg); } }
+.nota-aberta .caderno-pauta { field-sizing: content; }
+.filtro-notas { display: flex; flex-direction: column; gap: .75rem; }
+.filtro-notas input { width: 100%; padding: .65rem .9rem; border: 1px solid color-mix(in srgb, var(--color-bronze) 55%, transparent); background: color-mix(in srgb, var(--color-noite) 60%, transparent); color: var(--color-pergaminho); font-family: var(--font-leitura); font-size: 1.1rem; }
+.filtro-notas button { padding: .45rem .95rem; border: 1px solid color-mix(in srgb, var(--color-bronze) 55%, transparent); border-radius: 99px; color: var(--color-pergaminho); font-size: .95rem; }
+.filtro-notas button[aria-pressed="true"] { border-color: var(--color-ouro); background: color-mix(in srgb, var(--color-ouro) 18%, transparent); color: var(--color-ouro); }
+.filtro-papel { padding-top: 1rem; }
+.filtro-papel input { border-color: rgb(122 59 29 / .4); background: rgb(255 250 235 / .5); color: #27180e; }
+.filtro-papel input::placeholder { color: #6d5136; }
+.filtro-papel button { border-color: rgb(122 59 29 / .45); color: #442309; }
+.filtro-papel button[aria-pressed="true"] { border-color: #543819; background: #543819; color: #f6ecd2; }
+/* O caderno chega como uma página que se vira: de baixo no celular, da direita no computador. */
+.caderno-painel { perspective: 1400px; }
+.caderno-folha { animation: caderno-sobe .38s var(--ease-rito); }
+@keyframes caderno-sobe { from { opacity: 0; transform: translateY(45%) rotateX(-14deg); } }
+@media (min-width: 768px) {
+  .caderno-folha { transform-origin: 100% 50%; animation-name: caderno-vira; animation-duration: .5s; }
+  @keyframes caderno-vira { from { opacity: 0; transform: rotateY(62deg); } }
+}
+@media (prefers-reduced-motion: reduce) { .nota-corpo, .caderno-folha, .lista-vozes { animation: none; } }
 
 /* ── Caderno do estudante: página pautada sobre o pergaminho ── */
 .caderno-pauta {

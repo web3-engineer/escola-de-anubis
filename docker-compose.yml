@@ -24,8 +24,9 @@ services:
     mem_limit: 1g
     volumes: [midias:/midias]
     environment:
-      # A voz do nosso servidor (motor da Zaeon, na mesma rede): lê os livros quando a Leda, do Google, falha.
-      VOZ_MOTOR_URL: ${VOZ_MOTOR_URL:-http://voice-engine:8004}
+      # A voz que lê os livros roda aqui mesmo (serviço "voz"). Se ela cair, a da Zaeon, no mesmo servidor, assume.
+      VOZ_URL: http://escola-voz:8005
+      VOZ_RESERVA_URL: ${VOZ_RESERVA_URL:-http://voice-engine:8004}
     # O Next termina as respostas em andamento (o Oráculo pode demorar) antes de sair.
     stop_grace_period: 60s
     healthcheck:
@@ -51,6 +52,27 @@ services:
     cpus: 3
     stop_grace_period: 30s
     networks: [caddy]
+
+  # Lê os livros em voz alta com modelos abertos (ver voz/). Sem chaves, sem porta aberta e sem gravar nada.
+  voz:
+    build: ./voz
+    image: escola-de-anubis-voz
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+    mem_limit: 3g
+    cpus: 3
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8005/saude', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+    networks:
+      caddy: { aliases: [escola-voz] }
 
 volumes:
   midias:

@@ -1,5 +1,13 @@
-/** A voz do nosso servidor: o motor de fala que já roda ao lado do site. Entra quando a Leda não responde. */
+import type { VozId } from "./vozes";
+
 type Fala = { pcm: Int16Array; taxa: number };
+export type Motor = {
+  nome: string;
+  /** A fala sai na voz pedida (e pode ficar guardada), ou é só uma substituta? */
+  fiel: boolean;
+  fala: (voz: VozId, idioma: string) => boolean;
+  falar: (texto: string, voz: VozId, idioma: string) => Promise<Fala>;
+};
 
 /** Som de um WAV mono de 16 bits. Os blocos que não são formato nem som são pulados. */
 export function lerWav(b: Buffer): Fala {
@@ -23,15 +31,18 @@ export function lerWav(b: Buffer): Fala {
   throw new Error("motor_sem_audio");
 }
 
-/** Sem VOZ_MOTOR_URL não há motor (no computador de quem desenvolve, por exemplo). */
-export function motorDoServidor(env: Record<string, string | undefined> = process.env): ((texto: string) => Promise<Fala>) | undefined {
-  const base = env.VOZ_MOTOR_URL?.replace(/\/+$/, "");
-  if (!base) return undefined;
-  const voice = env.VOZ_MOTOR_VOZ || "natural-br";
-  return async (text) => {
-    const res = await fetch(`${base}/synthesize`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, voice }), signal: AbortSignal.timeout(50_000) });
-    if (!res.ok) throw new Error(`motor_http_${res.status}`);
-    const { audio_base64 } = (await res.json()) as { audio_base64?: string };
-    return lerWav(Buffer.from(audio_base64 ?? "", "base64"));
-  };
+async function pedir(base: string, corpo: object): Promise<Fala> {
+  const res = await fetch(`${base.replace(/\/+$/, "")}/synthesize`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(90_000) });
+  if (!res.ok) throw new Error(`motor_http_${res.status}`);
+  const { audio_base64 } = (await res.json()) as { audio_base64?: string };
+  return lerWav(Buffer.from(audio_base64 ?? "", "base64"));
+}
+
+/** O motor da Escola (VOZ_URL) e, se ele cair, o da Zaeon, que mora no mesmo servidor e só fala português (VOZ_RESERVA_URL). */
+export function motoresDeVoz(env: Record<string, string | undefined> = process.env): Motor[] {
+  const { VOZ_URL: escola, VOZ_RESERVA_URL: zaeon } = env;
+  return [
+    ...(escola ? [{ nome: "motor da Escola:", fiel: true, fala: () => true, falar: (text: string, voice: VozId, lang: string) => pedir(escola, { text, voice, lang }) }] : []),
+    ...(zaeon ? [{ nome: "motor da Zaeon:", fiel: false, fala: (_: VozId, idioma: string) => idioma === "pt", falar: (text: string) => pedir(zaeon, { text, voice: "natural-br" }) }] : []),
+  ];
 }

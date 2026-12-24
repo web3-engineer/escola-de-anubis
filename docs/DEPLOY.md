@@ -54,8 +54,7 @@ Todas ficam num arquivo só, `/opt/escola-de-anubis/.env`, no servidor. Nunca no
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | chave `anon` (pública) |
 | `SUPABASE_SERVICE_ROLE_KEY` | chave `service_role` (**secreta**; é ela que cria as credenciais) |
 | `ANTHROPIC_API_KEY` | a chave do passo 0 |
-| `GOOGLE_PROJECT_ID`, `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GOOGLE_LOCATION` | conta do Google que narra os textos (**secreta**). A `GOOGLE_PRIVATE_KEY` vai numa linha só, entre aspas, com `\n` no lugar das quebras |
-| `VOZ_MOTOR_URL` | opcional. Motor de voz do próprio servidor, usado quando a voz do Google falha (padrão no `docker-compose.yml`: `http://voice-engine:8004`, o da Zaeon) |
+| `VOZ_URL`, `VOZ_RESERVA_URL` | já vêm do `docker-compose.yml`. A voz que lê os livros é o serviço `voz` (pasta `voz/`, modelos abertos, licenças em `voz/LICENCAS.md`); a reserva é o motor da Zaeon, no mesmo servidor |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | chave pública do push (lembretes do ritual) |
 | `VAPID_PRIVATE_KEY` | chave privada do push (**secreta**) |
 | `VAPID_SUBJECT` | `mailto:` com um contato seu |

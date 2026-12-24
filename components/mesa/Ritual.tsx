@@ -57,6 +57,8 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
     });
   }
 
+  // A nota pode ter mudado no caderno: a do servidor vale mais que a do momento em que a carta saiu.
+  const nota = atual && ultima?.tiragem.id === atual.tiragem.id ? ultima.tiragem.nota : (atual?.tiragem.nota ?? null);
   const mostrarLeitura = atual !== null && (resultado === null || leituraPronta);
   const mostrandoCarta = atual !== null && (resultado === null || cartaSelecionada);
 
@@ -120,14 +122,16 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
           </p>
 
           <div className="flex flex-wrap gap-3 pt-1">
-            <Botao type="button" variante="sutil" onClick={() => setAnotando((v) => !v)} aria-expanded={anotando}>
-              Anotar
-            </Botao>
+            {!nota && (
+              <Botao type="button" variante="sutil" onClick={() => setAnotando((v) => !v)} aria-expanded={anotando}>
+                Anotar
+              </Botao>
+            )}
             <BotaoLink href="/oraculo/perguntar?de=ritual" variante="sutil">
               Pedir ao Oráculo
             </BotaoLink>
           </div>
-          {anotando && <NotaDiario id={atual.tiragem.id} notaInicial={atual.tiragem.nota} />}
+          {(anotando || nota) && <NotaDiario id={atual.tiragem.id} notaInicial={nota} />}
 
           <div className="border-t border-bronze/25 pt-4">
             {lembreteAtivo ? (

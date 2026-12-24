@@ -54,7 +54,8 @@ export async function anotarTiragem(id: string, nota: string): Promise<{ ok: boo
   const texto = v.data.nota.trim();
   const { data, error } = await s.supabase.from("ritual_tiragens").update({ nota: texto || null }).eq("id", v.data.id).select("id");
   if (error || !data?.length) return { ok: false, erro: "Não consegui guardar a nota." };
-  revalidatePath("/ritual/diario");
+  // A nota aparece no diário, na carta do dia e no caderno.
+  for (const p of ["/ritual", "/ritual/diario", "/selo/caderno"]) revalidatePath(p);
   return { ok: true };
 }
 

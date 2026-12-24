@@ -9,7 +9,7 @@ import { Painel } from "@/components/ui/Painel";
 import { lerUltimoVerbete, listarProgressos } from "@/lib/biblioteca/preferencias";
 
 const semAssinatura = () => () => {};
-type Obra = { titulo: string; capitulos: number; capa: string | null; cor: string };
+type Obra = { titulo: string; capitulos: number; capa: string | null; cor: string; capaTitulo: boolean };
 type Retrato = { livros: { obra: string; cap: number; ancora: string }[]; verbete: string | null };
 /** O livro que a Escola pediu e a pessoa ainda não leu. */
 export type LivroDoTrabalho = { titulo: string; autor?: string; capa?: string; cor?: string; texto: string; href: string; estudo: string; novo: boolean };
@@ -56,8 +56,8 @@ export function RetomarEstudos({ obras, verbetes, trabalho }: { obras: Record<st
 
 function Trabalho({ t }: { t: LivroDoTrabalho }) {
   return (
-    <LinkLeitura href={t.href} className="livro-trabalho group mt-3 flex items-center gap-4 p-4">
-      <span aria-hidden className="relative block h-32 w-[5.4rem] shrink-0 overflow-hidden rounded-[3px] border border-[#d6b46a]/60 shadow-lg" style={{ background: t.cor ?? "#3a2a2a" }}>
+    <LinkLeitura href={t.href} livro={{ titulo: t.titulo, autor: t.autor, capa: t.capa, cor: t.cor }} className="livro-trabalho group mt-3 flex items-center gap-4 p-4">
+      <span aria-hidden data-capa className="relative block h-32 w-[5.4rem] shrink-0 overflow-hidden rounded-[3px] border border-[#d6b46a]/60 shadow-lg" style={{ background: t.cor ?? "#3a2a2a" }}>
         {t.capa && <Image src={t.capa} alt="" fill sizes="88px" className="object-cover" />}
       </span>
       <span className="min-w-0 flex-1">
@@ -74,8 +74,8 @@ function Trabalho({ t }: { t: LivroDoTrabalho }) {
 function Leitura({ o, href, texto, parte }: { o: Obra; href: string; texto: string; parte?: number }) {
   return (
     <li>
-      <LinkLeitura href={href} className="group flex items-center gap-4 py-3">
-        <span aria-hidden className="relative block h-16 w-11 shrink-0 overflow-hidden rounded-[2px] border border-[#d6b46a]/40 shadow-md" style={{ background: o.cor }}>
+      <LinkLeitura href={href} livro={o} className="group flex items-center gap-4 py-3">
+        <span aria-hidden data-capa className="relative block h-16 w-11 shrink-0 overflow-hidden rounded-[2px] border border-[#d6b46a]/40 shadow-md" style={{ background: o.cor }}>
           {o.capa && <Image src={o.capa} alt="" fill sizes="44px" className="object-cover" />}
         </span>
         <span className="min-w-0 flex-1">

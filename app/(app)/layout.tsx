@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AtualizarVideos } from "@/components/estudos/AtualizarVideos";
 import { InicializarAvisos } from "@/components/avisos/InicializarAvisos";
 import { CeuDeAgora } from "@/components/ceu/CeuDeAgora";
+import { AberturaProvider } from "@/components/biblioteca/AberturaLivro";
 import { CadernoProvider } from "@/components/caderno/CadernoProvider";
 import { Lapis } from "@/components/caderno/Lapis";
 import { OuvirMensagens } from "@/components/mensagens/OuvirMensagens";
@@ -25,6 +26,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
   return (
     <CadernoProvider dono={s.user.id}>
+      <AberturaProvider>
       <VeuDaChegada />
       <CeuDeAgora />
       <InicializarAvisos />
@@ -46,6 +48,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
         {/* Celular: o topo começa abaixo do cabeçalho fixo. Desktop: abaixo dos botões do canto, com folga à direita até a tela ser larga o bastante para eles não cobrirem o texto. */}
         <main className="mx-auto w-full max-w-3xl px-5 pt-[calc(6.25rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-10 md:pt-16 md:pr-20 md:pb-16 min-[1120px]:pr-10"><TransicaoPagina>{children}</TransicaoPagina></main>
       </div>
+      </AberturaProvider>
     </CadernoProvider>
   );
 }

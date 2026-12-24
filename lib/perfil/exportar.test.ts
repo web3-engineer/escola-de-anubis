@@ -25,6 +25,7 @@ const dados = {
   ],
   avisos: [{ id: "a1", user_id: EU, corpo: "x" }, { id: "a2", user_id: "outro", corpo: "y" }],
   caderno: [{ id: "k1", user_id: EU, texto: "meu" }, { id: "k2", user_id: "outro", texto: "alheio" }],
+  livros: [{ id: "b1", user_id: EU, titulo: "Meu" }, { id: "b2", user_id: "outro", titulo: "Alheio" }],
   provas: [{ user_id: EU, capitulo: 1, prova: "ritual" }, { user_id: "outro", capitulo: 1, prova: "ritual" }],
   travessias: [{ user_id: EU, capitulo: 1, respostas: ["a", "b", "c"] }, { user_id: "outro", capitulo: 1, respostas: ["x", "y", "z"] }],
   pesagens: [{ id: "w1", user_id: EU, dia: "2026-12-01" }, { id: "w2", user_id: "outro", dia: "2026-12-01" }],
@@ -42,8 +43,9 @@ const dados = {
 describe("montarExportacao", () => {
   it("traz as chaves esperadas, com os dados da pessoa", () => {
     const e = montarExportacao(dados, EU, new Date("2026-11-17T12:00:00Z"));
-    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "videos_e_audios", "lives", "stories", "mensagens_enviadas", "alquimia", "ritual", "caderno", "caminho", "cuidados", "pesagens", "afiliados"]);
+    expect(Object.keys(e)).toEqual(["gerado_em", "aviso", "perfil", "nascimento", "mapa", "oraculo", "forum", "videos_e_audios", "lives", "stories", "mensagens_enviadas", "alquimia", "ritual", "caderno", "livros_pessoais", "caminho", "cuidados", "pesagens", "afiliados"]);
     expect(e.caderno.map((p) => p.id)).toEqual(["k1"]);
+    expect(e.livros_pessoais.map((p) => p.id)).toEqual(["b1"]);
     expect(e.caminho.provas).toHaveLength(1);
     expect(e.caminho.travessias).toHaveLength(1);
     expect(e.gerado_em).toBe("2026-11-17T12:00:00.000Z");
