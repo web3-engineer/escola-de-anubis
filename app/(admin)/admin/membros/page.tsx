@@ -44,7 +44,7 @@ export default async function Membros() {
       <p className="mb-6 font-leitura text-lg text-pergaminho/95">
         Não há recuperação por e-mail. Quem esquecer a senha recupera pela frase de 6 palavras (ou pela digital, quando ativa). Quem não tem a frase deixa um pedido, que aparece abaixo. O contato do pedido não foi verificado: qualquer um pode digitar o codinome de outra pessoa. Antes de gerar uma “Nova senha”, confirme que é mesmo a pessoa (alguém que você conhece por aquele contato, ou detalhes que só ela saberia). Na dúvida, não gere. Confirmado, passe a senha provisória por esse contato; ela troca em “Minha conta”.
       </p>
-      <p className="mb-6 font-leitura text-lg text-pergaminho/95">Só ADM publica no feed do Fórum. Para deixar alguém publicar, toque em “Tornar ADM” ao lado do nome. Com “Tirar do feed”, a pessoa continua ADM, mas o que ela publica fica só no perfil dela e para quem a segue.</p>
+      <p className="mb-6 font-leitura text-lg text-pergaminho/95">Só ADM publica no feed do Fórum. Para deixar alguém publicar, toque em “Tornar ADM” ao lado do nome. Com “Tirar do feed”, a pessoa vira ADM interno: continua com o painel, mas na Escola aparece como um membro comum, sem o Olho, e o que ela publica fica só no perfil dela e para quem a segue.</p>
       <PedidosAcesso pedidos={pedidos} membros={membros} />
       <ul className="divide-y divide-bronze/20 border-y border-bronze/20">
         {membros.map((m) => (
@@ -52,7 +52,7 @@ export default async function Membros() {
             <code className="font-titulo tracking-[0.06em] text-ouro">{m.codinome ?? "—"}</code>
             <span className="text-pergaminho/95">{m.nome_exibicao}</span>
             <span className="text-sm text-cinza">
-              {m.nefertite ? "personagem da casa · " : m.papel === "admin" ? (m.fora_do_feed && !m.voz && !m.testemunha ? "ADM, fora do feed · " : "ADM · ") : ""}
+              {m.nefertite ? "personagem da casa · " : m.papel === "admin" ? (m.fora_do_feed && !m.voz && !m.testemunha ? "ADM interno, fora do feed · " : "ADM · ") : ""}
               {m.suspenso ? "suspenso · " : ""}
               {m.rito_etapa === "completo" ? `desde ${m.criado_em.slice(0, 10)}` : `no rito (${m.rito_etapa})`}
               {convidante.has(m.id) ? ` · convidado por ${convidante.get(m.id)}` : ""}

@@ -21,7 +21,7 @@ import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Perfil" };
 
-type Publico = { id: string; nome_exibicao: string; avatar_url: string | null; bio: string | null; interesses: string[]; links: LinkPerfil[]; sol: Signo | null; lua: Signo | null; asc_signo: Signo | null; capitulo: number | null; publicacoes: number; seguidores: number; seguindo: number; /** Quem fala no feed: os ADMs e as vozes da casa. */ casa: boolean; nefertite: boolean };
+type Publico = { id: string; nome_exibicao: string; avatar_url: string | null; bio: string | null; interesses: string[]; links: LinkPerfil[]; sol: Signo | null; lua: Signo | null; asc_signo: Signo | null; capitulo: number | null; publicacoes: number; seguidores: number; seguindo: number; /** Quem fala no feed da Escola: ADMs e vozes da casa. O ADM interno não entra. */ casa: boolean; nefertite: boolean };
 
 const CURTO = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
 const BOTAO = "flex h-11 flex-1 items-center justify-center rounded-lg px-4 font-titulo text-[0.95rem]";
@@ -47,7 +47,7 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
   const foto = <Avatar nome={p.nome_exibicao} url={p.avatar_url} tamanho={160} />;
   const interesses = mostrarInteresses(p.interesses, eu ? [] : (s.perfil.interesses ?? []));
   // Quem não publica não carrega um zero no perfil: ficam os seguidores e quem a pessoa segue.
-  const mural = p.casa || p.publicacoes > 0;
+  const mural = p.casa || p.publicacoes > 0 || (eu && podePublicar(s.perfil));
   const numeros: [number, string][] = [...(mural ? [[p.publicacoes, p.publicacoes === 1 ? "publicação" : "publicações"] as [number, string]] : []), [p.seguidores, p.seguidores === 1 ? "seguidor" : "seguidores"], [p.seguindo, "seguindo"]];
   return (
     <div>

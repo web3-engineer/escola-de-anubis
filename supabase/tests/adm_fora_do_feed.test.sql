@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(12);
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000f1', 'fa@t.dev', '{}'), ('00000000-0000-0000-0000-0000000000f2', 'fb@t.dev', '{}'), ('00000000-0000-0000-0000-0000000000f3', 'fc@t.dev', '{}');
 update public.profiles set voz = false, testemunha = false, nefertite = false, papel = 'membro';
@@ -21,11 +21,12 @@ select lives_ok($$ insert into public.posts (autor, tipo, texto) values (auth.ui
 update public.profiles set fora_do_feed = false where id = auth.uid();
 select is((select fora_do_feed from public.profiles where id = auth.uid()), true, 'e não muda isso por fora');
 select throws_ok($$ select public.definir_fora_do_feed(auth.uid(), false, pg_temp.id('f1')) $$, '42501', null, 'nem pela função');
-select is((select casa from public.perfil_publico(auth.uid())), true, 'continua com o Olho de ADM');
+select is((select casa from public.perfil_publico(auth.uid())), false, 'para a tribo é um membro comum, sem o Olho');
 reset role;
 select public.definir_fora_do_feed(pg_temp.id('f2'), false, pg_temp.id('f1'));
 select pg_temp.sou('f2');
 select is((select count(*)::int from public.vozes_do_feed()), 2, 'e pode voltar ao feed');
+select is((select casa from public.perfil_publico(pg_temp.id('f2'))), true, 'com o Olho de novo');
 update public.profiles set voz = true where id = pg_temp.id('f2');
 select throws_ok($$ select public.definir_fora_do_feed(pg_temp.id('f2'), true, pg_temp.id('f1')) $$, 'P0002', null, 'Anúbis sempre fala no feed');
 select * from finish();

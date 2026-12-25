@@ -32,6 +32,6 @@ export function BotaoAdmin({ userId, nome, ehAdmin }: { userId: string; nome: st
 /** O ADM continua ADM, mas o que publica fica só no perfil dele; ou volta ao feed da Escola. */
 export function BotaoFeed({ userId, nome, fora }: { userId: string; nome: string; fora: boolean }) {
   return <BotaoMudar rotulo={fora ? "Pôr no feed" : "Tirar do feed"} mudar={() => mudarFeedDoAdmin(userId, !fora)} pergunta={fora
-    ? `Pôr ${nome} no feed da Escola? Tudo o que a pessoa publicou, e o que publicar, passa a aparecer para toda a tribo.`
-    : `Tirar ${nome} do feed da Escola? A pessoa continua ADM, e o que ela publica fica só no perfil dela e para quem a segue.`} />;
+    ? `Pôr ${nome} no feed da Escola? Tudo o que a pessoa publicou, e o que publicar, passa a aparecer para toda a tribo, e o Olho volta ao perfil dela.`
+    : `Tirar ${nome} do feed da Escola? A pessoa continua ADM no painel, mas na Escola aparece como um membro comum, sem o Olho. O que ela publica fica só no perfil dela e para quem a segue.`} />;
 }
