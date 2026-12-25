@@ -65,7 +65,7 @@ export default async function Templo() {
   ]);
   const completo = caminhoCompleto(atual, ts);
   const daCarta = tiragem ? lerCarta(tiragem.carta) : null;
-  const carta = tiragem && daCarta ? { dia: tiragem.dia, titulo: tituloDaCarta(daCarta.titulo, tiragem.invertida), arte: arteDaCarta(daCarta), invertida: tiragem.invertida } : null;
+  const carta = tiragem && daCarta ? { dia: tiragem.dia, criadaEm: tiragem.criado_em, titulo: tituloDaCarta(daCarta.titulo, tiragem.invertida), arte: arteDaCarta(daCarta), invertida: tiragem.invertida } : null;
   const fase = faseDoCiclo(agora);
   const cap = capitulo(atual);
   const obras = listarObras();

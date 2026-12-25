@@ -25,7 +25,7 @@ export type ResultadoRitual = { tiragem: Tiragem; leitura: LeituraDoDia };
  * O ritual do dia: o baralho que se embaralha com um toque, a carta que vira e, em "Revelar significado", o outro lado
  * dela, com a leitura. Se a última tiragem é de hoje no fuso do aparelho, a carta já está na mesa. O sorteio é do banco.
  */
-export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: ResultadoRitual | null; vigilia: { dias: DiaVigilia[]; inicio: number }; temMapa: boolean; lembreteAtivo: boolean }) {
+export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo }: { /** Chegou pelo toque na carta: a mesa já abre. */ direto?: boolean; ultima: ResultadoRitual | null; vigilia: { dias: DiaVigilia[]; inicio: number }; temMapa: boolean; lembreteAtivo: boolean }) {
   const local = useDiaLocal();
   const [resultado, setResultado] = useState<ResultadoRitual | null>(null);
   const [revelada, setRevelada] = useState(false);
@@ -131,6 +131,7 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
           ) : (
             <div>
               <MesaDoRitual
+                direto={direto}
                 onCortar={cortar}
                 sorteada={resultado?.leitura ?? null}
                 pendente={pendente}

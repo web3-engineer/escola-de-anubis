@@ -1,3 +1,13 @@
+/** Um clique no meio do canvas, com o botão solto um instante depois: o jogo lê o mouse uma vez por quadro. */
+export function tocarNoMeio(canvas: HTMLCanvasElement) {
+  const { left, top, width, height } = canvas.getBoundingClientRect();
+  const manda = (tipo: string, buttons: number) =>
+    canvas.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, view: window, clientX: left + width / 2, clientY: top + height / 2, button: 0, buttons }));
+  manda("mousemove", 0);
+  manda("mousedown", 1);
+  window.setTimeout(() => manda("mouseup", 0), 80);
+}
+
 /**
  * O toque direto trava o motor do jogo (Unity) nos navegadores baseados em Chromium recente: ele tenta pausar no meio do
  * evento. O jogo só precisa de um dedo, então o toque vira mouse antes de chegar nele. Ligar antes de createUnityInstance.
