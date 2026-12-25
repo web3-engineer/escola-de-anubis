@@ -34,7 +34,7 @@ describe("Landing", () => {
   it("todo link de seção aponta para uma seção que existe", () => {
     const html = pagina();
     const ancoras = [...html.matchAll(/href="#([a-z]+)"/g)].map((m) => m[1]!);
-    expect(new Set(ancoras)).toEqual(new Set(["caminho", "escola", "igreja", "duvidas"]));
+    expect(new Set(ancoras)).toEqual(new Set(["caminho", "escola", "duvidas"]));
     for (const id of ancoras) expect(html, id).toContain(`id="${id}"`);
   });
   it("explica o convite só enquanto a porta está fechada", () => {
@@ -51,6 +51,16 @@ describe("Landing", () => {
     expect(html).toMatch(/href="\/rito\/convite"[^>]*>Ser testemunha/);
     expect(html).toMatch(/não é promessa de resultado/);
     expect(html).not.toMatch(/<blockquote|<cite/);
+  });
+  it("não fala do Cristo nem da Igreja: isso fica para dentro da Escola", () => {
+    expect(pagina()).not.toMatch(/crist[oã]|jesus|igreja|dogma|cruz-viva/i);
+  });
+  it("as sete portas vêm em ordem, cada uma com o seu cristal", () => {
+    const html = pagina();
+    const coluna = html.slice(html.indexOf("portas-coluna"), html.indexOf("portas-visor"));
+    const lugares = ["O Chamado", "A Sombra", "A Travessia", "O Renascimento", "A Vontade", "A Obra", "O Retorno"].map((n) => coluna.indexOf(n));
+    expect(lugares).toEqual([...lugares].sort((a, b) => a - b));
+    expect(coluna.match(/cristal-porta/g)).toHaveLength(7);
   });
   it("diz que Anúbis é inteligência artificial e que não é tratamento", () => {
     expect(pagina()).toMatch(/inteligência artificial e não substitui médico/);

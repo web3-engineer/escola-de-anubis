@@ -4,7 +4,7 @@ import { Landing } from "@/components/landing/Landing";
 import { destinoPorEtapa } from "@/lib/rito/destino";
 import { obterSessao } from "@/lib/sessao";
 
-const descricao = "Uma escola digital onde Anúbis é o professor: oráculo, biblioteca, mapa astral e uma igreja.";
+const descricao = "Uma escola digital onde Anúbis é o professor: oráculo, biblioteca, mapa astral e uma tribo.";
 
 export const metadata: Metadata = {
   title: { absolute: "Escola de Anúbis · Encontre o seu mestre interior" },

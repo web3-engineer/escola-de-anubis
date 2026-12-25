@@ -6,7 +6,6 @@ import { PAGINA_INICIAL, type Volta } from "@/lib/paginaInicial";
 const ANCORAS = [
   { href: "#caminho", nome: "O caminho" },
   { href: "#escola", nome: "A Escola" },
-  { href: "#igreja", nome: "A Igreja" },
   { href: "#duvidas", nome: "Dúvidas" },
 ];
 

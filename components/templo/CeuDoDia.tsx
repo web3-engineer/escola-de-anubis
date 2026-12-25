@@ -1,6 +1,5 @@
 "use client";
 
-import { useCirculo } from "@/lib/circulo";
 import { useEffect, useRef } from "react";
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
 import { GLIFO_SIGNO, NOME_SIGNO } from "@/lib/astro/nomes";
@@ -25,7 +24,6 @@ const ESTRELAS = Array.from({ length: 130 }, (_, i) => ({ a: sorte(i) * TAU, r: 
 export function CeuDoDia({ astros, encontros, regente, titulo }: Pick<Alinhamento, "astros" | "encontros" | "titulo"> & { regente: Planeta }) {
   const tela = useRef<HTMLCanvasElement>(null);
   const calmo = useMenosMovimento();
-  useCirculo(tela);
 
   useEffect(() => {
     const canvas = tela.current;

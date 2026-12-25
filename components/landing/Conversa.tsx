@@ -8,7 +8,7 @@ const FALAS = [
   { de: "voce", texto: "Tenho medo do que vem por aí. Como eu atravesso?" },
   { de: "anubis", texto: "O rio sobe e você olha para a outra margem. Olhe para a pedra onde está pisando. O que, hoje, depende de você?" },
   { de: "voce", texto: "Minha casa. Meus filhos." },
-  { de: "anubis", texto: "Então você já sabe onde o Cristo o espera hoje. Cuide deles antes de ler mais uma notícia." },
+  { de: "anubis", texto: "Então você já sabe por onde começar hoje. Cuide deles antes de ler mais uma notícia." },
 ] as const;
 
 const PAUSA = 1500;

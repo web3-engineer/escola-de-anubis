@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
-import { useCirculo } from "@/lib/circulo";
 import { criarBuraco } from "@/lib/oraculo/buraco";
 import { Rosto } from "./Rosto";
 import { usePresenca } from "./usePresenca";
@@ -20,7 +19,6 @@ export function Portal({ pensando = false, className = "" }: { pensando?: boolea
   const calmo = useMenosMovimento();
   const pensa = useRef(pensando);
   const visivel = usePresenca(pensando, calmo);
-  useCirculo(tela);
   useEffect(() => {
     pensa.current = pensando;
   }, [pensando]);
