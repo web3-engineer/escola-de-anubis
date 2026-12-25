@@ -9,12 +9,15 @@ import type { LeituraDoDia } from "@/lib/ritual/leitura";
 import { Baralho } from "./Baralho";
 
 /**
- * Onde a carta do dia é tirada: a mesa cósmica (o jogo em Unity, baixado só quando a pessoa abre) ou o baralho simples,
- * para quem prefere ou quando o jogo não abre no aparelho. Com `direto` (o toque na carta do Templo), a mesa já chega
- * aberta e sair dela volta para onde a pessoa estava. Nos dois, o sorteio é o do banco (onCortar).
+ * Onde a carta é tirada: a mesa cósmica (o jogo em Unity), que já chega aberta, ou o baralho simples, para quem prefere ou
+ * quando o jogo não abre no aparelho. Nos dois, o sorteio é o do banco (onCortar). A porta, com o botão "Abrir a mesa",
+ * só aparece para quem saiu sem escolher e ficou nesta página.
  */
-export function MesaDoRitual({ direto, onCortar, sorteada, pendente, erro, falhas, onSelecionada, onLer }: {
+export function MesaDoRitual({ direto, onDesistir, onCortar, sorteada, pendente, erro, falhas, onSelecionada, onLer }: {
+  /** Chegou pelo toque na carta do Templo: sair volta para onde a pessoa estava. */
   direto: boolean;
+  /** Saiu da mesa sem escolher: devolve a carta de antes. Sem isto, quem chegou direto volta à página de onde veio. */
+  onDesistir?: () => void;
   onCortar: (entropia: string) => void;
   sorteada: LeituraDoDia | null;
   pendente: boolean;
@@ -26,8 +29,8 @@ export function MesaDoRitual({ direto, onCortar, sorteada, pendente, erro, falha
   onLer: () => void;
 }) {
   const router = useRouter();
-  const [onde, setOnde] = useState<"porta" | "mesa" | "simples">(direto ? "mesa" : "porta");
-  // Recarregar ou voltar a esta página mostra a porta: o endereço que abre a mesa só vale para o toque que trouxe a pessoa.
+  const [onde, setOnde] = useState<"porta" | "mesa" | "simples">("mesa");
+  // O endereço que abre a mesa por cima da carta de hoje só vale para o toque que trouxe a pessoa: recarregar mostra a carta.
   useEffect(() => { if (direto) window.history.replaceState(null, "", "/ritual"); }, [direto]);
 
   // Saiu da mesa com o sorteio a caminho: quando a carta chega, a página termina o ritual com ela.
@@ -54,6 +57,7 @@ export function MesaDoRitual({ direto, onCortar, sorteada, pendente, erro, falha
           onLer={onLer}
           onSair={() => {
             if (sorteada) onSelecionada();
+            else if (onDesistir && !pendente) onDesistir();
             else if (direto && !pendente && window.history.length > 1) router.back();
             else setOnde("porta");
           }}

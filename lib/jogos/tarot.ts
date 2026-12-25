@@ -2,6 +2,11 @@ import type { LeituraDoDia } from "@/lib/ritual/leitura";
 
 /** Onde ficam os arquivos do jogo em /public. Versão nova do jogo = pasta nova: o navegador guarda cada uma por um ano. */
 export const PASTA_DO_JOGO = "/jogos/tarot/v2";
+/**
+ * Imagens e sons do jogo. Os sons são os nossos, postos no pacote por scripts/compor-sons-do-taro.py: ao trocar de novo,
+ * o arquivo ganha outro número. Uma versão nova do jogo vem com os sons antigos: passe o script nela antes de publicar.
+ */
+export const DADOS_DO_JOGO = `${PASTA_DO_JOGO}/jogo-2.data.br`;
 
 /**
  * A conversa entre a Escola e o jogo. O jogo é só o que se vê: quem sorteia é o banco (tirarCartaDoDia).

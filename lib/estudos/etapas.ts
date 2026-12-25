@@ -16,7 +16,7 @@ export const NOME_TIPO: Record<TipoEtapa, string> = {
 
 /** Os lugares da Escola aonde uma etapa pode levar. */
 export const LUGARES: { href: string; nome: string; frase: string; rotulo: string }[] = [
-  { href: "/ritual", nome: "Tirar a carta do dia", frase: "Tire a carta do dia e leia com calma.", rotulo: "Abrir o ritual" },
+  { href: "/ritual", nome: "Tirar uma carta", frase: "Escolha uma carta na mesa e leia com calma.", rotulo: "Abrir o ritual" },
   { href: "/balanca", nome: "Pesar o coração", frase: "Pese o coração na Balança.", rotulo: "Abrir a Balança" },
   { href: "/igreja", nome: "Visitar a Igreja", frase: "Leia os dogmas e os ofícios da Igreja.", rotulo: "Abrir a Igreja" },
   { href: "/oraculo/perguntar", nome: "Perguntar ao Oráculo", frase: "Leve uma pergunta ao Oráculo.", rotulo: "Perguntar ao Oráculo" },

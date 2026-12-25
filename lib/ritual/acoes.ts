@@ -32,7 +32,7 @@ export async function tirarCartaDoDia(entropia: string, fuso: string): Promise<R
   try {
     chamada = montarChamada({ agora: new Date(), fuso, entropia, mapa: chart?.dados ?? null });
   } catch (e) {
-    if (e instanceof RitualErro) return { ok: false, erro: e.codigo === "fuso_invalido" ? mensagemDoBanco("ritual_fuso_invalido") : "Corte o baralho para começar." };
+    if (e instanceof RitualErro) return { ok: false, erro: e.codigo === "fuso_invalido" ? mensagemDoBanco("ritual_fuso_invalido") : "Toque no baralho para começar." };
     throw e;
   }
 

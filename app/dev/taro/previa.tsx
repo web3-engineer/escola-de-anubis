@@ -32,7 +32,7 @@ export function PreviaTaro({ cartas }: { cartas: Arcano[] }) {
         <h1 className="mt-4 font-titulo text-4xl text-[#d8b873]">Ritual de tarô</h1>
         <p className="mt-3 font-leitura text-lg text-[#d7cbbc]">Toque no baralho e descubra sua carta.</p>
         <section className="relative mt-12 flex min-h-[430px] items-center justify-center">
-          {carta && selecionada ? <Carta key={rodada} carta={{ ...carta, resumo: "", luz: "", sombra: "", pratica: "" }} invertida={false} revelada={revelada} /> : <Baralho key={rodada} onCortar={tirar} cartaSorteada={carta?.n} onSelecionada={() => { setSelecionada(true); requestAnimationFrame(() => setRevelada(true)); }} />}
+          {carta && selecionada ? <Carta key={rodada} carta={{ ...carta, resumo: "", astro: "sol", regencia: "", luz: "", sombra: "", pratica: "" }} invertida={false} revelada={revelada} /> : <Baralho key={rodada} onCortar={tirar} cartaSorteada={carta?.n} onSelecionada={() => { setSelecionada(true); requestAnimationFrame(() => setRevelada(true)); }} />}
         </section>
         {carta && selecionada && <button type="button" onClick={recomecar} className="mt-8 rounded-full border border-[#b69a64] px-6 py-3 text-[#e4cc99] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4">Tirar outra carta</button>}
       </div>

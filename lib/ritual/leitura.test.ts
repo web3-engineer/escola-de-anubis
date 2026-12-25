@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DicionarioCeu } from "@/lib/conteudo/tarot";
-import { frasesDoCeu, montarLeitura, perguntaDoRitual, tiragemParaContexto, tituloDaCarta } from "./leitura";
+import { encontroDaCarta, frasesDoCeu, montarLeitura, perguntaDoRitual, tiragemParaContexto, tituloDaCarta } from "./leitura";
 
 // Dicionário mínimo, só com as chaves usadas nos testes.
 const dic = {
@@ -34,6 +34,22 @@ describe("montarLeitura", () => {
 
   it("carta fora do baralho é um erro claro", () => {
     expect(() => montarLeitura({ carta: 40, invertida: false, ceu: { lua: { signo: "touro", fase: "cheia" }, transito: null } })).toThrow(/carta/i);
+  });
+});
+
+describe("encontroDaCarta", () => {
+  const lua = { signo: "leao", fase: "crescente" } as const;
+  const transito = { corpo: "marte", aspecto: "quadratura", alvo: "sol", orbe: 1 } as const;
+  it("aparece quando a Lua está no signo da carta", () => expect(encontroDaCarta("leao", { lua, transito })).toContain("Leão"));
+  it("aparece quando o planeta da carta toca o mapa", () => expect(encontroDaCarta("marte", { lua, transito })).toContain("É Marte, regente"));
+  it("usa o artigo no Sol e na Lua", () => expect(encontroDaCarta("sol", { lua, transito: { ...transito, corpo: "sol" } })).toContain("É o Sol, regente"));
+  it("a carta da Lua se encontra com a Lua cheia", () => {
+    expect(encontroDaCarta("lua", { lua: { ...lua, fase: "cheia" }, transito })).toContain("está cheia");
+    expect(encontroDaCarta("lua", { lua, transito })).toBeNull();
+  });
+  it("não inventa encontro", () => {
+    expect(encontroDaCarta("saturno", { lua, transito })).toBeNull();
+    expect(encontroDaCarta("fogo", { lua, transito: null })).toBeNull();
   });
 });
 

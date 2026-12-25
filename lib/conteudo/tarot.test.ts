@@ -10,7 +10,7 @@ describe("cartas do Tarô de Anúbis", () => {
     for (const c of cartas) {
       expect(c.titulo.length).toBeGreaterThan(2);
       expect(c.slug).toMatch(/^[a-z-]+$/);
-      for (const k of ["resumo", "luz", "sombra", "pratica", "corpo"] as const) expect(c[k].length).toBeGreaterThan(10);
+      for (const k of ["resumo", "regencia", "luz", "sombra", "pratica", "corpo"] as const) expect(c[k].length).toBeGreaterThan(10);
     }
   });
 
@@ -33,9 +33,15 @@ describe("cartas do Tarô de Anúbis", () => {
     expect(lerCarta(-1)).toBeNull();
   });
 
+  it("cada carta tem o seu astro: os 12 signos, 7 planetas e 3 elementos, sem repetir", () => {
+    const astros = listarCartas().map((c) => c.astro);
+    expect(new Set(astros).size).toBe(22);
+    expect([astros[13], astros[16], astros[18], astros[19]]).toEqual(["escorpiao", "marte", "peixes", "sol"]);
+  });
+
   it("nenhuma leitura prevê o futuro nem incentiva a acordar de madrugada", () => {
     for (const c of listarCartas()) {
-      const texto = [c.resumo, c.luz, c.sombra, c.pratica, c.corpo].join(" ");
+      const texto = [c.resumo, c.regencia, c.luz, c.sombra, c.pratica, c.corpo].join(" ");
       expect(texto).not.toMatch(/vai acontecer|vai chegar|você vai (morrer|ganhar|perder)|acorde às|acorde de madrugada/i);
     }
   });

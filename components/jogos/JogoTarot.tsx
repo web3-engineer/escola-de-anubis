@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { cartaParaOJogo, COMECOU, ESCOLHEU, OBJETO, PASTA_DO_JOGO, REVELADA } from "@/lib/jogos/tarot";
+import { cartaParaOJogo, COMECOU, DADOS_DO_JOGO, ESCOLHEU, OBJETO, PASTA_DO_JOGO, REVELADA } from "@/lib/jogos/tarot";
 import { tocarNoMeio, toqueParaMouse } from "@/lib/jogos/toqueParaMouse";
 import { criarColetor } from "@/lib/ritual/entropia";
 import type { LeituraDoDia } from "@/lib/ritual/leitura";
@@ -86,7 +86,7 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
       return criar(
         canvas,
         {
-          dataUrl: `${PASTA_DO_JOGO}/jogo.data.br`,
+          dataUrl: DADOS_DO_JOGO,
           frameworkUrl: `${PASTA_DO_JOGO}/jogo.framework.js.br`,
           codeUrl: `${PASTA_DO_JOGO}/jogo.wasm.br`,
           companyName: "Estudio",
@@ -100,7 +100,7 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
     });
     abrindo.then(
       (u) => { if (u && !saiu) { setJogo(u); canvas.focus(); } },
-      (e) => { console.error("tarot:", e); if (!saiu) setQuebrou(true); },
+      (e) => { if (!saiu) { console.error("tarot:", e); setQuebrou(true); } },
     );
 
     return () => {

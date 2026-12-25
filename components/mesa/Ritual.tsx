@@ -10,6 +10,7 @@ import type { LeituraDoDia } from "@/lib/ritual/leitura";
 import { cartasRestantes, MENSAGEM_LIMITE } from "@/lib/ritual/limite";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
 import type { DiaVigilia } from "@/lib/ritual/vigilia";
+import { AstroGlifo } from "./AstroGlifo";
 import { Carta } from "./Carta";
 import { CartaArte } from "./CartaArte";
 import { DuasFaces } from "./DuasFaces";
@@ -46,7 +47,7 @@ export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo
   // O toque que trouxe a pessoa abre a mesa também depois da primeira carta do dia: a de hoje fica guardada. Decide uma vez,
   // quando o dia do aparelho chega; com as cartas do dia esgotadas, a página mostra a última, com o aviso, sem o jogo.
   const [chegando, setChegando] = useState(direto);
-  const [mesaAberta, setMesaAberta] = useState(direto);
+  const [outra, setOutra] = useState(false);
   if (chegando && local) {
     setChegando(false);
     if (deHoje && cartasRestantes(deHoje.feitas) > 0) setGuardada(deHoje);
@@ -82,7 +83,7 @@ export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo
   }
 
   function tirarOutra() {
-    setMesaAberta(false); // daqui em diante, sair da mesa volta para esta página, e não para o Templo
+    setOutra(true); // a mesa abre na hora e, daqui em diante, sair dela devolve a carta de antes, e não o Templo
     setGuardada(atual);
     setResultado(null);
     setCartaSelecionada(false);
@@ -112,7 +113,7 @@ export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo
       {!mostrandoCarta && (
         <header className="text-center">
           <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">Ritual de hoje</h1>
-          <p className="mt-1 font-leitura text-xl text-pergaminho/95">Uma carta, o céu do dia e uma prática.</p>
+          <p className="mt-1 font-leitura text-xl text-pergaminho/95">Respire, leve a sua pergunta em silêncio e escolha uma carta entre as estrelas.</p>
         </header>
       )}
 
@@ -126,7 +127,7 @@ export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo
         <Poeira />
         <div className="relative">
           {local === null ? (
-            <p className="py-24 text-center font-leitura text-lg text-cinza italic">Preparando o baralho…</p>
+            <p className="py-24 text-center font-leitura text-lg text-cinza italic">Alinhando as estrelas…</p>
           ) : mostrandoCarta ? (
             <>
               <DuasFaces
@@ -167,7 +168,8 @@ export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo
           ) : (
             <div>
               <MesaDoRitual
-                direto={mesaAberta}
+                direto={direto}
+                onDesistir={outra ? voltarParaGuardada : undefined}
                 onCortar={cortar}
                 sorteada={resultado?.leitura ?? null}
                 pendente={pendente}
@@ -216,22 +218,27 @@ export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo
   );
 }
 
-/** O outro lado da carta: o nome, o que ela diz, o céu e a prática. A miniatura guarda a posição em que a carta saiu. */
+/** O outro lado da carta, no mesmo céu da mesa: o nome, o astro que a rege, o que ela diz, o céu do dia e a prática. */
 function Significado({ leitura, children }: { leitura: LeituraDoDia; children: ReactNode }) {
-  const { carta, invertida, frases } = leitura;
+  const { carta, invertida, frases, encontro } = leitura;
   return (
     <article className="significado">
       <div aria-hidden className="significado-carta"><CartaArte carta={carta} className={invertida ? "rotate-180" : ""} /></div>
-      <h1 className="text-center font-titulo text-[clamp(1.8rem,8vw,2.4rem)] leading-tight text-ouro">{carta.titulo}{invertida && <span className="sr-only">, invertida</span>}</h1>
+      <h1 className="text-center font-titulo text-[clamp(1.8rem,8vw,2.4rem)] leading-tight text-ouro">
+        {carta.titulo}
+        {invertida && <span className="block font-leitura text-[1.3rem] italic"><span className="sr-only">, </span>invertida</span>}
+      </h1>
       <p className="text-center font-leitura text-[1.45rem] leading-snug text-balance text-pergaminho">{carta.resumo}</p>
+      <p className="regencia"><AstroGlifo astro={carta.astro} />{carta.regencia}</p>
       <p className="font-leitura text-xl leading-relaxed text-pergaminho/95">{invertida ? carta.sombra : carta.luz}</p>
       <div>
         <h2 className="font-titulo text-[1.05rem] text-ouro">O céu de hoje</h2>
         <p className="mt-1 font-leitura text-lg leading-relaxed text-pergaminho/95">{frases.lua}</p>
         {frases.transito && <p className="mt-1 font-leitura text-lg leading-relaxed text-pergaminho/95">{frases.transito}</p>}
+        {encontro && <p className="mt-2 font-leitura text-lg leading-relaxed text-ouro italic">{encontro}</p>}
       </div>
       <div>
-        <h2 className="font-titulo text-[1.05rem] text-ouro">Prática de hoje</h2>
+        <h2 className="font-titulo text-[1.05rem] text-ouro">Prática desta carta</h2>
         <p className="mt-1 font-leitura text-lg leading-relaxed text-pergaminho/95">{carta.pratica}</p>
       </div>
       {children}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DateTime } from "luxon";
 import ReactMarkdown from "react-markdown";
 import { NotasSobreIsto } from "@/components/caderno/NotasSobreIsto";
+import { AstroGlifo } from "@/components/mesa/AstroGlifo";
 import { Carta } from "@/components/mesa/Carta";
 import { Painel } from "@/components/ui/Painel";
 import { notasDeCartas } from "@/lib/caderno/consultas";
@@ -33,6 +34,7 @@ export default async function CartaDoCodice({ params }: { params: Promise<{ n: s
       <header className="text-center">
         <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">{carta.titulo}</h1>
         <p className="mt-1 font-leitura text-xl text-pergaminho italic">{carta.resumo}</p>
+        <p className="regencia mx-auto mt-4"><AstroGlifo astro={carta.astro} />{carta.regencia}</p>
       </header>
 
       <Painel className="space-y-4">

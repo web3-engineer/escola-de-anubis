@@ -15,7 +15,7 @@ export const PORTAS: Porta[] = [
   {
     capitulo: 1,
     provas: [
-      { id: "ritual", texto: "Corte o baralho no ritual diário e leia a carta com calma.", onde: link("/ritual", "Abrir o ritual") },
+      { id: "ritual", texto: "Escolha uma carta na mesa do ritual e leia com calma.", onde: link("/ritual", "Abrir o ritual") },
       { id: "tres-horas", texto: "Escreva no caderno sobre a última vez que você acordou perto das três.", onde: caderno() },
       { id: "caibalion", texto: "Leia o verbete sobre o Caibalion e os sete princípios.", onde: link("/biblioteca/v/o-caibalion", "Ler o verbete") },
     ],

@@ -3,12 +3,14 @@ titulo: "O Louco"
 n: 0
 capitulo_afim: 1
 resumo: "O primeiro passo, dado sem mapa."
-luz: "Um começo sem garantias. Você está diante de algo novo, e a coragem aqui é simples: dar o primeiro passo sem ter todas as respostas."
-sombra: "Imprudência vestida de liberdade. Pergunte se você caminha em direção a algo ou só foge do que já pede atenção."
+astro: ar
+regencia: "O Ar rege esta carta: o sopro que ainda não tomou forma."
+luz: "O caminho se abre antes do mapa. Você está na beira do novo, e o céu só pede uma coisa: o primeiro passo, dado com o coração leve e os olhos abertos."
+sombra: "O sopro virou vento sem rumo. Pergunte a si se você caminha em direção a algo ou se apenas foge do que já pede atenção."
 pratica: "Escolha um passo pequeno que você vem adiando por falta de certeza e faça só ele hoje."
 arte: false
 revisado: false
 ---
 O Louco é o número zero: o que vem antes do caminho e o que o recomeça a cada volta. Na tradição, é a figura que ainda não sabe o que não sabe, e por isso consegue partir.
 
-No Mapa do Desperto, esta carta ecoa o capítulo 1, O Chamado. Leia-a como espelho e como tema do dia, nunca como sentença: a carta não antecipa nada, aponta o que merece a sua atenção agora.
+No Mapa do Desperto, esta carta ecoa o capítulo 1, O Chamado. Quando ela vier até você na mesa, leia-a como espelho, nunca como sentença: ela mostra o que pede a sua atenção agora.

@@ -65,6 +65,16 @@ it("com as 12 usadas mostra o aviso, sem abrir o jogo", () => {
   expect(botao("Tirar outra carta")).toBeUndefined();
 });
 
+it("sem carta hoje, a mesa abre de qualquer entrada; sair sem escolher fica na página, com a porta", () => {
+  montar(null, false);
+  expect(mesa()).not.toBeNull();
+  act(() => mesa()!.onSair());
+  expect(back).not.toHaveBeenCalled();
+  expect(mesa()).toBeNull();
+  act(() => botao("Abrir a mesa").click());
+  expect(mesa()).not.toBeNull();
+});
+
 it("sem o toque, a carta de hoje continua na página", () => {
   montar(carta("a", "A Torre", 1), false);
   expect(mesa()).toBeNull();
@@ -107,17 +117,17 @@ it("sorteio recusado: o jogo recomeça e nada é sorteado sozinho; dá para volt
   expect(el.textContent).toContain("A Torre");
 });
 
-it("tirar outra carta pela página: sair da mesa volta para a página, não para o Templo", async () => {
+it("tirar outra carta abre a mesa na hora; sair sem escolher devolve a carta de antes, e não o Templo", async () => {
   tirarCartaDoDia.mockResolvedValue(sorteio(carta("b", "O Sol", 2)));
   montar(carta("a", "A Torre", 1));
   await act(async () => mesa()!.onCortar("x"));
   act(() => mesa()!.onLer());
   act(() => botao("Tirar outra carta").click());
-  expect(mesa()).toBeNull();
-  act(() => botao("Abrir a mesa").click());
+  expect(mesa()).not.toBeNull();
   act(() => mesa()!.onSair());
   expect(back).not.toHaveBeenCalled();
-  act(() => botao("Voltar à carta anterior").click());
+  expect(mesa()).toBeNull();
+  expect(botao("Abrir a mesa")).toBeUndefined();
   expect(el.textContent).toContain("O Sol");
   expect(tirarCartaDoDia).toHaveBeenCalledOnce();
 });

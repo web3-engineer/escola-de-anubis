@@ -2,10 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import type { FaseLua } from "@/lib/astro/luaDoDia";
-import type { Signo } from "@/lib/astro/tipos";
+import { CORPOS, SIGNOS, type Corpo, type Signo } from "@/lib/astro/tipos";
 import type { Aspecto } from "@/lib/ritual/ceu";
 
 const RAIZ = path.join(process.cwd(), "content", "tarot");
+
+/** O que rege cada carta, na correspondência da Golden Dawn: um planeta, um signo ou um elemento. */
+export type Astro = Corpo | Signo | "ar" | "agua" | "fogo";
+const ASTROS: readonly string[] = [...CORPOS, ...SIGNOS, "ar", "agua", "fogo"];
 
 export type CartaTarot = {
   n: number;
@@ -15,6 +19,9 @@ export type CartaTarot = {
   /** Qual dos 7 capítulos do Despertar a carta ecoa (1–7). */
   capituloAfim: number;
   resumo: string;
+  astro: Astro;
+  /** A frase do astro que rege a carta. */
+  regencia: string;
   luz: string;
   sombra: string;
   pratica: string;
@@ -33,6 +40,12 @@ export type DicionarioCeu = {
 
 const str = (x: unknown) => (x === undefined || x === null ? "" : String(x).trim());
 
+function astroDe(x: unknown, arquivo: string): Astro {
+  const a = str(x);
+  if (!ASTROS.includes(a)) throw new Error(`Astro desconhecido em ${arquivo}: ${a}`);
+  return a as Astro;
+}
+
 let cache: CartaTarot[] | null = null;
 
 /** As 22 cartas, em ordem de número. */
@@ -50,6 +63,8 @@ export function listarCartas(): CartaTarot[] {
         titulo: str(data.titulo),
         capituloAfim: Number(data.capitulo_afim),
         resumo: str(data.resumo),
+        astro: astroDe(data.astro, arquivo),
+        regencia: str(data.regencia),
         luz: str(data.luz),
         sombra: str(data.sombra),
         pratica: str(data.pratica),

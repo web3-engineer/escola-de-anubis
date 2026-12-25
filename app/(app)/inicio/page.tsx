@@ -22,7 +22,7 @@ import { exigirMembro } from "@/lib/sessao";
 export const metadata = { title: "Como funciona a Escola" };
 
 const DIA = [
-  { titulo: "Consulte o Oráculo", texto: "Tire a carta do dia e pergunte a Anúbis o que quiser. Ele responde e devolve outra pergunta.", href: "/oraculo", ir: "Abrir o Oráculo" },
+  { titulo: "Consulte o Oráculo", texto: "Escolha uma carta entre as estrelas e pergunte a Anúbis o que quiser. Ele responde e devolve outra pergunta.", href: "/oraculo", ir: "Abrir o Oráculo" },
   { titulo: "Leia um trecho", texto: "Escolha um livro e leia, ou peça para uma das vozes da Escola ler para você.", href: "/biblioteca", ir: "Abrir a Biblioteca" },
   { titulo: "Anote o que acendeu", texto: "O lápis abre o seu caderno. Só você o lê, e cada nota fica ligada ao trecho ou à carta de onde ela veio.", href: "/templo", ir: "Ver o seu dia no Templo" },
 ];
