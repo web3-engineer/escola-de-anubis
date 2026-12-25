@@ -39,8 +39,9 @@ export function Leitura({ inicial, livros, children }: { inicial: Ressonancia | 
 
   return (
     <div className="space-y-14">
-      <section aria-label="A leitura de agora" className="text-center">
+      <section aria-label="A leitura de agora" className="terra-agora text-center">
         <Globo className="mx-auto -mt-6 max-w-[34rem]" />
+        <div>
         <p className="-mt-3 font-titulo text-[clamp(3rem,15vw,5rem)] leading-none text-ouro tabular-nums">
           {f1 ? duas(f1) : "7,83"}<span className="ml-2 text-[.4em] text-pergaminho">Hz</span>
         </p>
@@ -48,6 +49,7 @@ export function Leitura({ inicial, livros, children }: { inicial: Ressonancia | 
         {!f1 && <p className="mt-1 text-cinza">Batida média. A leitura desta hora está chegando.</p>}
         <div className="mt-4 flex flex-wrap items-start justify-center gap-3"><BotaoOuvir /><Compartilhar {...TERRA} /></div>
         <p className="mt-4"><a href="#musica" className="inline-flex min-h-11 items-center text-ouro underline underline-offset-4">Ver todas as músicas</a></p>
+        </div>
         <dl className="mt-8 grid gap-x-8 gap-y-4 border-y border-bronze/25 py-5 text-left sm:grid-cols-2">
           <div>
             <dt className="flex items-center gap-2 font-titulo text-[1.15rem] text-pergaminho">{vivos && <span aria-hidden className="terra-vivo" />}{vivos ? `${raios.porMinuto.toLocaleString("pt-BR")} raios por minuto` : "Raios"}</dt>

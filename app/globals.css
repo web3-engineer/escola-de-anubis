@@ -526,7 +526,7 @@ html[data-tema="claro"] .ceu-medalhao.oraculo-portal { box-shadow: 0 0 0 5px rgb
 .oraculo-portal[data-pensando="true"]::before { animation-duration: 2.6s; }
 @keyframes portal-respira { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 .oraculo-lugar { position: relative; z-index: 1; margin-inline: auto; border-radius: 50%; }
-.oraculo-inteiro { width: min(86vw, 21rem); }
+.oraculo-inteiro { width: min(86vw, var(--medalhao)); }
 .oraculo-medio { width: 11.5rem; margin-top: 2rem; }
 .oraculo-pequeno { width: 3.5rem; }
 .oraculo-pequeno .oraculo-portal::before { box-shadow: 0 0 16px 2px rgb(120 165 255 / .5); }
@@ -1006,7 +1006,8 @@ html[data-tema="claro"] .bolinha { background: #d2391a; }
 html[data-tema="claro"] .nome-fogo-letra { background-image: linear-gradient(to top, #b8430f, #7a3a0c 60%, #5b2a08); }
 html[data-tema="claro"] .nome-fogo[data-aceso="true"] .nome-fogo-letra { background-image: none; }
 /* ── Barra lateral do computador: aberta, ou recolhida só com os ícones (html[data-barra="fina"], ver useBarra) ── */
-:root { --barra: 14rem; }
+:root { --barra: 14rem; --medalhao: 21rem; }
+@media (min-width: 768px) { :root { --medalhao: 25rem; } }
 html[data-barra="fina"] { --barra: 4.5rem; }
 .barra-topo { justify-content: flex-end; }
 .barra-lateral .barra-rotulo { white-space: nowrap; }
@@ -1023,11 +1024,72 @@ html[data-barra="fina"] { --barra: 4.5rem; }
   /* O nome continua na página para quem usa leitor de tela. */
   html[data-barra="fina"] .barra-rotulo { opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .barra-lateral, .barra-segue, .barra-logo, .barra-rotulo { transition: none; } }
+/* Tablet em pé e telas médias: uma coluna fina com o ícone e o nome embaixo. O dedo não tem dica ao passar por cima, então o nome fica sempre à vista, e não há o que recolher. */
+@media (min-width: 768px) and (max-width: 1179.98px) {
+  :root, html[data-barra="fina"] { --barra: 6.25rem; }
+  .barra-lateral .barra-topo { display: none; }
+  .barra-lateral .barra-marca { gap: 0; padding: calc(.9rem + env(safe-area-inset-top)) 0 .6rem; }
+  .barra-lateral .barra-logo { height: 2.9rem; }
+  .barra-lateral .barra-nome { display: none; }
+  .barra-lateral :is(ul, ul + .barra-filete + div) { padding-inline: .35rem; gap: .15rem; }
+  .barra-lateral .barra-item { flex-direction: column; gap: .2rem; min-height: 3.4rem; justify-content: center; padding: .4rem 0; border-radius: .7rem; font-family: var(--font-sans); font-size: .8rem; line-height: 1.15; letter-spacing: 0; text-align: center; }
+  .barra-lateral .barra-item svg { width: 1.4rem; height: 1.4rem; }
+  html .barra-lateral .barra-rotulo { opacity: 1; }
+  .barra-lateral .barra-sinal { top: .3rem; left: calc(50% + .45rem); }
+  .barra-lateral .barra-filete { margin: .4rem 1.4rem; }
+}
+/* Tablet deitado: a altura é curta. Tudo cabe sem rolar, com alvos de pelo menos 44px. */
+@media (min-width: 768px) and (max-height: 860px) {
+  .barra-lateral .barra-marca { padding-bottom: .5rem; }
+  .barra-lateral .barra-logo { height: 2.5rem; }
+  .barra-lateral .barra-item { min-height: 2.75rem; padding-block: .2rem; }
+  .barra-lateral .barra-filete { margin-block: .3rem; }
+}
+@media (min-width: 1180px) and (max-height: 860px) {
+  .barra-lateral .barra-topo { position: absolute; top: 0; right: 0; padding-top: .5rem; }
+  html[data-barra="fina"] .barra-topo { position: static; }
+  .barra-lateral .barra-marca { padding-top: .9rem; gap: .35rem; }
+  .barra-lateral :is(ul, .barra-filete + div) { gap: 0; }
+}
+/* iPad mini deitado e telas ainda mais baixas: a marca sai para o menu inteiro caber, também com o Painel ADM. */
+@media (min-width: 768px) and (max-width: 1179.98px) and (max-height: 860px) { .barra-lateral :is(ul, ul + .barra-filete + div) { gap: 0; } }
+@media (min-width: 768px) and (max-width: 1179.98px) and (max-height: 790px) {
+  .barra-lateral .barra-marca { padding: calc(.25rem + env(safe-area-inset-top)) 0 0; }
+  .barra-lateral .barra-logo { display: none; }
+  .barra-lateral .barra-filete { margin-block: .1rem; }
+}
+@media (min-width: 1180px) and (max-height: 770px) { .barra-lateral .barra-nome { display: none; } }
+/* Na tela larga, as páginas de escolher e de acompanhar usam a largura toda, em colunas; as de ler continuam estreitas. */
+@media (min-width: 1024px) {
+  main:has(.tela-larga) { max-width: 72rem; }
+  /* Cartões de alturas diferentes em duas colunas, na ordem de leitura. */
+  .colunas { columns: 2; column-gap: 1.5rem; }
+  .colunas > * { break-inside: avoid; margin-bottom: 1.5rem; }
+  /* O objeto (a Lua, o disco do mês, o mapa) fica parado à esquerda enquanto o texto corre à direita. */
+  .objeto-texto { display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); align-items: start; gap: 3rem; }
+  .objeto-texto > * { margin-block: 0; }
+  .objeto-texto > :first-child { position: sticky; top: 1.5rem; }
+  .objeto-texto .estande-objeto { max-width: min(27rem, 100dvh - 22rem); }
+  /* A Terra: o globo de um lado, a batida e a música do outro. O texto que se lê volta à medida de leitura. */
+  .terra-larga .terra-agora { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 0 2.5rem; }
+  .terra-larga .terra-agora > :first-child { width: 100%; margin: 0; }
+  .terra-larga .terra-agora > :nth-child(n + 3) { grid-column: 1 / -1; }
+  .terra-larga section:not(.terra-agora) { max-width: 46rem; margin-inline: auto; }
+  .mensagens { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .mensagens-lista { max-height: calc(100dvh - 8rem); overflow-y: auto; }
+  .mensagens .conversa { width: 100%; max-width: none; }
+}
+@media (max-width: 1023.98px) { .colunas > * + * { margin-top: 2rem; } }
+/* Os botões do canto (busca, lápis, Terra e tema) saem da frente quando a página desce (components/nav/CantoRecolhe.tsx). */
+@media (min-width: 768px) {
+  .canto, body:has(.area-membro) .alternar-tema { transition: opacity .25s, translate .25s var(--ease-rito); }
+  html[data-descendo] .canto:not(:focus-within, :has([aria-expanded="true"])), html[data-descendo] body:has(.area-membro) .alternar-tema:not(:focus-visible) { opacity: 0; translate: 0 -.6rem; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .barra-lateral, .barra-segue, .barra-logo, .barra-rotulo, .canto { transition: none; } }
 
 /* ── O céu de hoje no Templo: um medalhão sempre noturno, nos dois temas; o resto chega na sua --vez ── */
 /* Os quatro lugares do céu na borda do círculo do Templo (components/templo/RodaDosPortais.tsx): cada raio cobre o círculo inteiro e gira; o ícone gira ao contrário e fica em pé. */
-.roda-portais { position: relative; width: min(86vw, 21rem); margin-inline: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.roda-portais { position: relative; width: min(86vw, var(--medalhao)); margin-inline: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
 .roda-portais:active { cursor: grabbing; }
 .roda-raio { position: absolute; inset: 0 50%; pointer-events: none; transform: rotate(calc(var(--giro) + var(--lugar))); }
 .roda-portal { position: absolute; top: 0; left: 50%; width: 3.25rem; height: 3.25rem; margin: -1.625rem 0 0 -1.625rem; pointer-events: auto; transform: rotate(calc(-1 * (var(--giro) + var(--lugar)))); -webkit-touch-callout: none; }
@@ -1097,7 +1159,7 @@ a:hover > .portal-icone, a:focus-visible > .portal-icone { scale: 1.1; box-shado
 .mapa-escolha[aria-pressed="true"] { color: #2a1703; background: linear-gradient(135deg, #ffe9b8, #d9a34e); box-shadow: none; }
 .mapa-leitura { animation: surgir .45s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .roda-selo-disco, .roda-selo-astro[aria-pressed="true"] .roda-selo-aura, .mapa-leitura, .disco-astro { animation: none; } }
-.ceu-medalhao { position: relative; width: min(86vw, 21rem); aspect-ratio: 1; margin-inline: auto; border-radius: 50%; background: #070312; font-family: var(--font-leitura); box-shadow: 0 0 0 1px rgb(240 206 132 / .35), 0 0 60px -6px rgb(130 80 230 / .55), 0 0 110px 10px rgb(224 142 44 / .16); }
+.ceu-medalhao { position: relative; width: min(86vw, var(--medalhao)); aspect-ratio: 1; margin-inline: auto; border-radius: 50%; background: #070312; font-family: var(--font-leitura); box-shadow: 0 0 0 1px rgb(240 206 132 / .35), 0 0 60px -6px rgb(130 80 230 / .55), 0 0 110px 10px rgb(224 142 44 / .16); }
 html[data-tema="claro"] .ceu-medalhao { box-shadow: 0 0 0 5px rgb(255 255 255 / .8), 0 0 0 6px rgb(119 88 30 / .4), 0 24px 50px -18px rgb(60 36 110 / .55); }
 .hoje-chega { animation: brota 1.2s var(--vez, 0s) ease-out both; }
 @media (prefers-reduced-motion: reduce) { .hoje-chega { animation: none; } }
@@ -1199,7 +1261,7 @@ html[data-tema="claro"] .ceu-medalhao { box-shadow: 0 0 0 5px rgb(255 255 255 / 
   body:has(.conversa) .barra-lateral, body:has(.leitura-livro) .barra-lateral { display: none; }
   main:has(.conversa) { padding-bottom: env(safe-area-inset-bottom); }
 }
-@media (min-width: 768px) { .conversa { height: calc(100dvh - 7rem); margin: 0 auto; max-width: 40rem; border: 1px solid color-mix(in srgb, var(--color-bronze) 28%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--color-carvao) 40%, transparent); overflow: clip; } }
+@media (min-width: 768px) { .conversa { height: calc(100dvh - 8rem); margin: 0 auto; max-width: 40rem; border: 1px solid color-mix(in srgb, var(--color-bronze) 28%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--color-carvao) 40%, transparent); overflow: clip; } }
 .curadoria-painel { display: flex; flex-direction: column; height: min(62dvh, 40rem); min-height: 22rem; border: 1px solid color-mix(in srgb, var(--color-bronze) 28%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--color-carvao) 40%, transparent); overflow: clip; }
 .balao { max-width: 82%; padding: .55rem .95rem; border-radius: 20px; font-size: 1.05rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; cursor: default; background: color-mix(in srgb, var(--color-carvao) 88%, var(--color-ouro)); color: var(--color-pergaminho); }
 .balao[data-minha="true"] { background: color-mix(in srgb, var(--color-ouro) 34%, var(--color-noite)); }

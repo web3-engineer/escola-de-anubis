@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import { IconeSeta } from "@/components/nav/icones";
 
 /** Cartão horizontal do Templo: arte à esquerda, filete, título e texto, seta. O cartão inteiro é o link. */
-export function CartaoTemplo({ href, arte, titulo, children }: { href: string; arte: string; titulo: string; children: ReactNode }) {
+export function CartaoTemplo({ href, arte, titulo, largo = false, children }: { href: string; arte: string; titulo: string; /** Na tela larga, ocupa a linha toda. */ largo?: boolean; children: ReactNode }) {
   return (
-    <Link href={href} className="vidro group flex min-h-[7.5rem] items-stretch overflow-hidden transition-colors hover:border-ouro/50!">
-      <span className="arte-painel flex w-[38%] shrink-0 items-center">
+    <Link href={href} className={`vidro group flex min-h-[7.5rem] items-stretch overflow-hidden transition-colors hover:border-ouro/50! ${largo ? "lg:col-span-2" : ""}`}>
+      <span className="arte-painel flex w-[38%] shrink-0 md:w-52 lg:w-44 items-center">
         <span className="relative block aspect-[3/2] w-full">
           <Image src={arte} alt="" fill sizes="(min-width: 768px) 16rem, 38vw" className="arte-cartao object-cover" />
         </span>

@@ -24,7 +24,7 @@ export default async function Codice() {
         </p>
       </header>
 
-      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         {cartas.map((c) =>
           tiradas.has(c.n) ? (
             <li key={c.n}>

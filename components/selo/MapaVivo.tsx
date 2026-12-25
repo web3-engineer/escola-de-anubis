@@ -17,7 +17,7 @@ export function MapaVivo({ nome, resumo, mapa, leituras }: { nome: string; resum
   const abrir = (novo: string) => { if (leituras.some((l) => l.id === novo)) setId(novo); };
 
   return (
-    <article className="space-y-8">
+    <article className="objeto-texto tela-larga space-y-8">
       <Estande
         titulo="Meu Mapa Astral"
         placa={
@@ -30,6 +30,7 @@ export function MapaVivo({ nome, resumo, mapa, leituras }: { nome: string; resum
         <Roda mapa={mapa} escolhido={atual.id} aoEscolher={abrir} />
       </Estande>
 
+      <div className="space-y-8">
       <div className="text-center">
         <p className="font-titulo text-[1.25rem] wrap-anywhere text-ouro">{nome}</p>
         <p className="mt-1 font-leitura text-lg text-balance text-pergaminho/95">{resumo}</p>
@@ -57,6 +58,7 @@ export function MapaVivo({ nome, resumo, mapa, leituras }: { nome: string; resum
             Continuar: {seguinte.titulo}
           </button>
         )}
+      </div>
       </div>
     </article>
   );

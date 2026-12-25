@@ -90,7 +90,7 @@ export default async function Templo() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="tela-larga space-y-8">
       <Hoje saudacao={saudacao(s.perfil.nome_exibicao)} />
 
       <PassosDeHoje
@@ -103,15 +103,18 @@ export default async function Templo() {
         obras={[...obras.map((o) => o.obra), ...daEscola.map((l) => obraDoLivro(l.id))]}
       />
 
-      <RetomarEstudos obras={nomesObras} verbetes={nomesVerbetes} trabalho={livroDoTrabalho(pendentes, novos, livraria)} />
+      {/* Deitado e no computador, os cartões do dia ficam lado a lado. */}
+      <div className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+        <RetomarEstudos obras={nomesObras} verbetes={nomesVerbetes} trabalho={livroDoTrabalho(pendentes, novos, livraria)} />
+        <div className="space-y-8 lg:space-y-6">
+          <CartaoRitual ultima={carta} />
+          <PalavraDaVisita dia={`${ano}-${mes}-${dia}`} palavras={palavras} />
+        </div>
+      </div>
 
-      <CartaoRitual ultima={carta} />
-
-      <PalavraDaVisita dia={`${ano}-${mes}-${dia}`} palavras={palavras} />
-
-      <section className="space-y-3">
-        <h2 className="mb-4 font-titulo text-[1.3rem] text-ouro">Os salões do Templo</h2>
-        <CartaoTemplo href="/igreja" arte="/arte/cartoes/igreja.webp" titulo="Igreja">
+      <section className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
+        <h2 className="mb-4 font-titulo text-[1.3rem] text-ouro lg:col-span-2 lg:mb-0">Os salões do Templo</h2>
+        <CartaoTemplo href="/igreja" largo arte="/arte/cartoes/igreja.webp" titulo="Igreja">
           O Cristo está vivo em você e na criação. Dogmas, ofícios e dias santos.
         </CartaoTemplo>
         <CartaoTemplo href="/ressonancia" arte="/arte/cartoes/terra.webp" titulo="O coração da Terra">
@@ -129,6 +132,7 @@ export default async function Templo() {
         {alquimia && <BotaoLink href="/alquimia" variante="sutil">Alquimia Real</BotaoLink>}
       </section>
 
+      <div className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
       <section>
         <div className="mb-3 flex items-baseline justify-between">
           <h2 className="font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Palavras de Anúbis</h2>
@@ -151,6 +155,7 @@ export default async function Templo() {
       </section>
 
       <SuaPorta portas={montarCaminho(atual, ts)} atual={cap.n} feitas={provasFeitas(atual, feitas)} total={provas.length || 3} pesar={pesar} completo={completo} />
+      </div>
     </div>
   );
 }

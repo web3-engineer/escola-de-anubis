@@ -161,15 +161,15 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
 
   if (trocas.length === 0 && !pendente) {
     return (
-      <div className="oraculo-tela">
+      <div className="oraculo-tela tela-larga">
         {/* As mesmas linhas, medidas e colunas do topo do Templo (components/templo/Hoje.tsx): o círculo não sai do lugar. */}
         <div className="text-center">
           <h1 className="text-[0.9rem] font-normal! tracking-normal text-cinza!">Oráculo</h1>
           <p className="font-leitura text-[1.15rem] leading-snug text-pergaminho italic">Anúbis te escuta.</p>
         </div>
-        <div className="mt-4 items-center gap-8 md:grid md:grid-cols-[21rem_1fr]">
+        <div className="mt-4 items-center gap-8 lg:grid lg:grid-cols-[25rem_1fr]">
           {portal("oraculo-inteiro")}
-          <div className="mt-6 md:mt-0">
+          <div className="mx-auto mt-6 w-full max-w-[36rem] md:mt-9 lg:mt-0">
             {abertura && (
               <div className="hoje-chega mb-5 text-center">
                 {abertura.conversa && <p className="text-sm text-cinza">Da última vez, eu te perguntei:</p>}

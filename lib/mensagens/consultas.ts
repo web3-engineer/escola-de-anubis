@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { exigirMembro } from "@/lib/sessao";
 import { comAvatar } from "@/lib/forum/fotos";
 import { LEVA_MENSAGENS, type Conversa, type Mensagem } from "./tipos";
@@ -22,7 +23,8 @@ async function ler(s: Sessao, filtro: { p_conversa?: string; p_com?: string } = 
   }));
 }
 
-export const minhasConversas = (s: Sessao) => ler(s);
+/** Uma leitura por visita: a moldura e a página de Mensagens usam a mesma. */
+export const minhasConversas = cache((s: Sessao) => ler(s));
 export const lerConversa = async (s: Sessao, id: string) => (await ler(s, { p_conversa: id }))[0] ?? null;
 export const conversaCom = async (s: Sessao, pessoa: string) => (await ler(s, { p_com: pessoa }))[0] ?? null;
 

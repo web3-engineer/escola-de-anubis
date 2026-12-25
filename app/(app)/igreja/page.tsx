@@ -20,7 +20,7 @@ export default async function Igreja() {
   const hoje = dogmaDoDia(agora);
 
   return (
-    <div className="space-y-14">
+    <div className="tela-larga space-y-14">
       <TopoPagina titulo="Igreja" subtitulo={NOME_IGREJA}>
         <CruzViva nasce className="mx-auto mt-4 h-auto w-full max-w-[17rem] md:max-w-[19rem]" />
         <p className="mx-auto mt-4 max-w-[34ch] font-leitura text-[1.5rem] leading-snug text-balance text-pergaminho">
@@ -37,7 +37,7 @@ export default async function Igreja() {
       <section aria-labelledby="dogmas">
         <h2 id="dogmas" className="scroll-mt-28 font-titulo text-[1.4rem] text-ouro">Os sete dogmas</h2>
         <p className="mt-1 font-leitura text-lg text-pergaminho/90">O que esta Igreja crê, sem rodeio.</p>
-        <ol className="mt-4 divide-y divide-bronze/25 border-y border-bronze/25">
+        <ol className="mt-4 divide-y divide-bronze/25 border-y border-bronze/25 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:divide-y-0 lg:border-b-0 lg:[&>li]:border-b lg:[&>li]:border-bronze/25">
           {listarDogmas().map((d) => (
             <li key={d.slug}>
               <Link href={`/igreja/dogmas/${d.slug}`} className="group flex items-center gap-4 py-4">

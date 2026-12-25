@@ -22,7 +22,8 @@ export function DiscoDoMes({ mes, hoje, anterior, seguinte }: { mes: MesEsoteric
   const vizinho = (m: string) => MESES[Number(m.slice(5)) - 1];
 
   return (
-    <div className="space-y-10">
+    <div className="objeto-texto tela-larga space-y-10">
+      <div className="space-y-10">
       <Estande
         titulo="Calendário Esotérico"
         placa={
@@ -85,6 +86,8 @@ export function DiscoDoMes({ mes, hoje, anterior, seguinte }: { mes: MesEsoteric
         {seguinte ? <Link href={`?mes=${seguinte}`} scroll={false} className="flex min-h-11 items-center gap-2 text-ouro hover:underline">{vizinho(seguinte)}<Ponta depois /></Link> : <span />}
       </nav>
 
+      </div>
+      <div className="space-y-10">
       <section aria-labelledby="dia" className="vidro space-y-6 p-6">
         <h2 id="dia" className="font-titulo text-[1.4rem] leading-tight text-ouro">{lua.data}</h2>
         {d.marcos.map((m) => (
@@ -137,6 +140,7 @@ export function DiscoDoMes({ mes, hoje, anterior, seguinte }: { mes: MesEsoteric
           </ul>
         )}
       </section>
+      </div>
     </div>
   );
 }

@@ -22,7 +22,7 @@ export default async function Recomendacoes({ searchParams }: { searchParams: Pr
   const vende = cadastro?.estado === "aceito";
 
   return (
-    <div className="space-y-10">
+    <div className="tela-larga space-y-10">
       <TopoPagina
         titulo="Recomendações"
         subtitulo="O que a tribo faz e o que a Escola indica."

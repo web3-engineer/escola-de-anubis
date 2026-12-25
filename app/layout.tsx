@@ -5,6 +5,7 @@ import { Musica } from "@/components/som/Musica";
 import { AlternarTema } from "@/components/tema/AlternarTema";
 import { AtualizarApp } from "@/components/pwa/AtualizarApp";
 import { versaoDoServidor } from "@/lib/pwa/versao";
+import { GirarTela } from "@/components/pwa/GirarTela";
 import { RegistrarSW } from "@/components/pwa/RegistrarSW";
 import { ROTEIRO_INSTALAR } from "@/lib/pwa/roteiroInstalar";
 import { ROTEIRO_LETRA } from "@/lib/biblioteca/preferencias";
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AlternarTema />
         <Musica />
         <RegistrarSW />
+        <GirarTela />
         <AtualizarApp versaoAtual={versaoDoServidor()} />
         {children}
       </body>

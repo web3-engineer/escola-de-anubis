@@ -23,7 +23,7 @@ export function TopoPagina({ titulo, subtitulo, imagem, children }: { titulo: st
           height={imagem.altura}
           preload
           sizes="(min-width: 768px) 42rem, 100vw"
-          className="arte-topo -mx-5 mt-3 h-auto w-[calc(100%+2.5rem)] max-w-none md:mx-0 md:w-full"
+          className="arte-topo -mx-5 mt-3 h-auto w-[calc(100%+2.5rem)] max-w-none md:mx-auto md:w-full md:max-w-[43rem]"
         />
       )}
       {children}

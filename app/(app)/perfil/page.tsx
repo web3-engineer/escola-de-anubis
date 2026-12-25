@@ -30,12 +30,14 @@ export default async function Perfil() {
     s.supabase.from("afiliados").select("id", { count: "exact", head: true }).eq("user_id", s.user.id),
   ]);
   return (
-    <div className="space-y-8">
+    <div className="tela-larga space-y-8">
       <header>
         <h1 className="font-titulo text-[2rem] tracking-[0.04em] wrap-anywhere text-ouro">{s.perfil.nome_exibicao}</h1>
         {s.perfil.codinome && <p className="text-sm text-cinza">Entra com {s.perfil.codinome} · <Link href="/conta" className="underline-offset-4 hover:underline">trocar senha</Link></p>}
       </header>
 
+      {/* Tablet deitado e computador: os cartões correm em duas colunas. */}
+      <div className="colunas">
       <MeuPercurso s={s} />
 
       <Painel>
@@ -95,6 +97,8 @@ export default async function Perfil() {
       {s.perfil.papel === "admin" && (
         <Painel><Link href="/admin" className="font-titulo text-ouro hover:underline">Painel do cuidador (admin)</Link></Painel>
       )}
+
+      </div>
 
       <p className="text-center"><Link href={PAGINA_INICIAL} className="text-ouro underline-offset-4 hover:underline">Ver a página inicial da Escola</Link></p>
 

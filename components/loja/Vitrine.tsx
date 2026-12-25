@@ -52,7 +52,7 @@ export function Vitrine({ produtos, produtoInicial, categoria }: { produtos: Pro
   const alto = visiveis.some((p) => ehRecorte(p.imagem));
   return (
     <div>
-      <ul className={`grid gap-4 sm:grid-cols-2 ${alto && visiveis[0]?.vendedor ? "" : "lg:grid-cols-3"}`}>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visiveis.filter((p) => !imagensIndisponiveis.has(p.id)).map((p) => <li key={p.id} className="loja-card vidro overflow-hidden">
           <div className={`loja-imagem relative overflow-hidden ${alto ? "aspect-4/5" : "aspect-square"}`}>
             <button type="button" onClick={() => { setSelecionado(p); setFotoAtual(0); dialogo.current?.showModal(); }} aria-label={`Ver detalhes de ${p.nome}`} className="block h-full w-full text-left">

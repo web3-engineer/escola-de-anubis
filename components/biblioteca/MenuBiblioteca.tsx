@@ -49,7 +49,7 @@ export function MenuBiblioteca({ cursos, videos }: { cursos: boolean; videos: bo
   ];
   return (
     <nav aria-label="Conteúdos da Biblioteca">
-      <ul className="divide-y divide-ouro/30">
+      <ul className="divide-y divide-ouro/30 md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0 md:border-t md:border-ouro/30 md:[&>li]:border-b md:[&>li]:border-ouro/30">
         {linhas.map((l) => (
           <li key={l.href}>
             <Link href={l.href} className="group flex items-center gap-5 px-1 py-5 transition-colors hover:bg-carvao/40">

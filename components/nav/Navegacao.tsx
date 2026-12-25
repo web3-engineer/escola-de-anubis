@@ -37,9 +37,9 @@ const GUIA: Item = { href: "/inicio", nome: "Como funciona", icone: <IconeGuia /
 const CONVITES: Item = { href: "/convites", nome: "Meus convites", acende: ["/convites"], icone: <IconeConvite /> };
 const PAGINA: Item = { href: PAGINA_INICIAL, nome: "Página inicial", icone: <IconePortao /> };
 const PERFIL: Item = { href: "/perfil", nome: "Meu perfil", tambem: DO_PERFIL, acende: ["/perfil", ...DO_PERFIL_COM_AVISO], icone: <IconePerfil /> };
-const ESTILO_LADO = "relative flex w-full items-center gap-3 px-3 py-2.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] whitespace-nowrap transition-colors";
+const ESTILO_LADO = "barra-item relative flex w-full items-center gap-3 px-3 py-2.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] whitespace-nowrap transition-colors";
 
-/** Barra inferior no celular, barra lateral no desktop (que se recolhe e fica só com os ícones). */
+/** Barra inferior no celular; no tablet em pé, coluna fina com ícone e nome; na tela larga, barra lateral aberta (que se recolhe e fica só com os ícones). As medidas moram em globals.css. */
 export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false, admin = false }: { pendencias?: Pendencias; afiliados?: boolean; admin?: boolean }) {
   const caminho = usePathname();
   const { fina, alternar } = useBarra();
@@ -54,7 +54,7 @@ export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false, admi
     <Link href={i.href} title={dica(i.nome)} aria-current={ativo(i.href, i.tambem) ? "page" : undefined} className={`${ESTILO_LADO} ${cor(ativo(i.href, i.tambem))}`}>
       <span className="shrink-0">{i.icone}</span>
       <span className="barra-rotulo titulo-chamas">{i.nome}</span>
-      <Bolinha quantos={novas(i.acende)} className="absolute top-2 left-[1.9rem]" />
+      <Bolinha quantos={novas(i.acende)} className="absolute top-2 left-[1.9rem] barra-sinal" />
     </Link>
   );
   return (
@@ -79,18 +79,18 @@ export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false, admi
               href={i.href}
               title={dica(i.nome)}
               aria-current={ativo(i.href, i.tambem) ? "page" : undefined}
-              className={`relative flex flex-col items-center gap-0.5 px-0.5 pt-2 pb-1.5 font-titulo text-[0.6rem] tracking-[0.08em] min-[380px]:text-[0.64rem] whitespace-nowrap uppercase transition-colors [&_svg]:size-[1.35rem] md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-[0.95rem] md:[&_svg]:size-6 md:tracking-[0.06em] md:normal-case ${
+              className={`barra-item relative flex flex-col items-center gap-0.5 px-0.5 pt-2 pb-1.5 font-titulo text-[0.6rem] tracking-[0.08em] min-[380px]:text-[0.64rem] whitespace-nowrap uppercase transition-colors [&_svg]:size-[1.35rem] md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-[0.95rem] md:[&_svg]:size-6 md:tracking-[0.06em] md:normal-case ${
                 ativo(i.href, i.tambem) ? "text-ouro md:bg-sangue/30" : "text-cinza hover:text-pergaminho"
               }`}
             >
               <span className="shrink-0">{i.icone}</span>
               <span className="barra-rotulo titulo-chamas">{i.nome}</span>
-              <Bolinha quantos={novas(i.acende)} className="absolute top-1.5 left-[calc(50%+.5rem)] md:top-2 md:left-[1.9rem]" />
+              <Bolinha quantos={novas(i.acende)} className="absolute top-1.5 left-[calc(50%+.5rem)] md:top-2 md:left-[1.9rem] barra-sinal" />
             </Link>
           </li>
         ))}
       </ul>
-      <div aria-hidden className="mx-6 my-3 hidden h-px bg-bronze/25 md:block" />
+      <div aria-hidden className="barra-filete mx-6 my-3 hidden h-px bg-bronze/25 md:block" />
       <div className="hidden flex-col gap-1 px-3 md:flex">
         {admin && daPessoa(PAINEL)}
         {daPessoa(GUIA)}
@@ -99,7 +99,7 @@ export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false, admi
           <span className="shrink-0"><IconeSino /></span>
           <span className="barra-rotulo titulo-chamas">Avisos</span>
           {pendencias.total > 0 && (
-            <span aria-hidden className="absolute top-1.5 left-[1.7rem] flex h-4 min-w-4 items-center justify-center rounded-full bg-brasa px-1 font-leitura text-[0.7rem] leading-none tracking-normal text-noite">
+            <span aria-hidden className="barra-sinal absolute top-1.5 left-[1.7rem] flex h-4 min-w-4 items-center justify-center rounded-full bg-brasa px-1 font-leitura text-[0.7rem] leading-none tracking-normal text-noite">
               {pendencias.total > 99 ? "99+" : pendencias.total}
             </span>
           )}

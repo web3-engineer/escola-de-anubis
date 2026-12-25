@@ -23,12 +23,12 @@ export function Hoje({ saudacao }: { saudacao?: string }) {
         <h1 className="text-[0.9rem] font-normal! tracking-normal text-cinza! first-letter:uppercase">{diaDaSemana(agora)}, {dataPorExtenso(agora)}</h1>
         {saudacao && <p className="font-leitura text-[1.15rem] leading-snug wrap-anywhere text-pergaminho italic">{saudacao}</p>}
       </div>
-      <div className="mt-10 items-center gap-12 md:grid md:grid-cols-[21rem_1fr]">
+      <div className="mt-10 items-center gap-12 lg:grid lg:grid-cols-[25rem_1fr]">
         <RodaDosPortais angulo={MoonPhase(agora)} dia={dataEmSaoPaulo(agora).dia}>
           <CeuDoDia astros={astros} encontros={encontros} regente={regente.planeta} titulo={titulo} />
         </RodaDosPortais>
         <div className="text-center">
-          <div className="hoje-chega mt-14 md:mt-0" style={{ "--vez": "1.4s" } as CSSProperties}>
+          <div className="hoje-chega mt-14 lg:mt-0" style={{ "--vez": "1.4s" } as CSSProperties}>
             <p className="text-sm text-cinza">O céu de hoje</p>
             <h2 className="mt-0.5 font-titulo text-[1.35rem] leading-tight text-ouro">{titulo}</h2>
             <p className="mx-auto mt-1.5 max-w-[24rem] font-leitura text-[1.12rem] leading-snug text-balance text-pergaminho/90 italic">{frase}</p>

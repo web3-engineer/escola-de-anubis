@@ -10,7 +10,7 @@ export default async function Ressonancia() {
   await exigirMembro();
   const agora = new Date();
   return (
-    <div className="space-y-14">
+    <div className="terra-larga tela-larga space-y-14">
       <PaginaDaTerra livros="/biblioteca" />
       <OutrosPortais aqui="/ressonancia" angulo={MoonPhase(agora)} dia={dataEmSaoPaulo(agora).dia} />
     </div>

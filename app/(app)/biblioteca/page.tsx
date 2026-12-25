@@ -50,7 +50,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
     : [false, false, []];
 
   return (
-    <div className="space-y-10">
+    <div className="tela-larga space-y-10">
       {inicio ? (
         <>
           <TopoPagina
@@ -102,7 +102,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
           {!soEstante && tradicoes.length > 0 && <section id="textos" className="scroll-mt-28 md:scroll-mt-20">
             <h2 className="mb-1 font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Textos por tradição</h2>
             <p className="mb-4 font-leitura text-lg text-pergaminho/95 italic">Verbetes da Escola, com as fontes de cada afirmação.</p>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {tradicoes.map((t) => (
                 <li key={t.slug}>
                   <Link href={`/biblioteca/${t.slug}`} className="flex h-full flex-col justify-between vidro p-4 hover:border-ouro/60">

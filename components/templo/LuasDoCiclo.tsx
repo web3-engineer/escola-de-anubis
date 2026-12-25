@@ -19,7 +19,8 @@ export function LuasDoCiclo({ ciclo, textos }: { ciclo: NoiteDeLua[]; textos: Te
   const quando = n === 0 ? "Hoje" : n === 1 ? "Amanhã" : noite.semana;
 
   return (
-    <div className="space-y-10">
+    <div className="objeto-texto tela-larga space-y-10">
+      <div className="space-y-10">
       <Estande
         titulo="Fases da Lua"
         placa={
@@ -62,6 +63,8 @@ export function LuasDoCiclo({ ciclo, textos }: { ciclo: NoiteDeLua[]; textos: Te
         {n === 0 ? "Gire a roda para ver as próximas noites." : <button type="button" onClick={() => ir(0)} className="px-3 py-1 text-ouro underline-offset-4 hover:underline">Voltar para hoje</button>}
       </p>
 
+      </div>
+      <div className="space-y-10">
       <section aria-labelledby="pede" className="vidro p-6">
         <h2 id="pede" className="font-titulo text-[1.25rem] text-ouro">O que a {noite.nome} pede</h2>
         <p className="mt-1 font-leitura text-lg text-cinza first-letter:uppercase">{texto.palavras}</p>
@@ -75,7 +78,7 @@ export function LuasDoCiclo({ ciclo, textos }: { ciclo: NoiteDeLua[]; textos: Te
 
       <section aria-labelledby="viradas">
         <h2 id="viradas" className="font-titulo text-[1.25rem] text-ouro">Quando a Lua muda</h2>
-        <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
           {ciclo.map((l, i) => l.exata && (
             <li key={l.iso}>
               <button type="button" onClick={() => { ir(i); roda.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }} className="vidro flex h-full w-full flex-col items-center gap-2 px-3 py-5 text-center">
@@ -87,6 +90,7 @@ export function LuasDoCiclo({ ciclo, textos }: { ciclo: NoiteDeLua[]; textos: Te
           ))}
         </ul>
       </section>
+      </div>
     </div>
   );
 }
