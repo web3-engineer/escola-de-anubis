@@ -10,12 +10,12 @@ import { Bolinha } from "@/components/avisos/Bolinha";
 import { DO_PERFIL, DO_PERFIL_COM_AVISO, type Area, type Pendencias } from "@/lib/avisos/areas";
 import { PAGINA_INICIAL } from "@/lib/paginaInicial";
 import { useTema } from "@/components/tema/AlternarTema";
-import { IconeAfiliados, IconeAlquimia, IconeConvite, IconeGuia, IconeIgreja, IconeLapis, IconeLua, IconeMensagens, IconePerfil, IconePortao, IconeSacola, IconeSair, IconeSino, IconeSol, IconeTerra } from "./icones";
+import { IconeAfiliados, IconeAlquimia, IconeConvite, IconeGuia, IconeIgreja, IconeLapis, IconeLua, IconeMensagens, IconePainel, IconePerfil, IconePortao, IconeSacola, IconeSair, IconeSino, IconeSol, IconeTerra } from "./icones";
 
 const ESTILO_ITEM = "flex w-full items-center gap-4 px-6 py-3.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] transition-colors";
 
 /** A gaveta do ☰ (só no celular): o que não cabe na barra inferior. */
-export function Menu({ aberto, aoFechar, pendencias, alquimia, afiliados }: { aberto: boolean; aoFechar: () => void; pendencias: Pendencias; alquimia: boolean; afiliados: boolean }) {
+export function Menu({ aberto, aoFechar, pendencias, alquimia, afiliados, admin }: { aberto: boolean; aoFechar: () => void; pendencias: Pendencias; alquimia: boolean; afiliados: boolean; admin: boolean }) {
   const naoLidas = pendencias.total;
   const ref = useRef<HTMLDialogElement>(null);
   const caminho = usePathname();
@@ -78,8 +78,9 @@ export function Menu({ aberto, aoFechar, pendencias, alquimia, afiliados }: { ab
             </svg>
           </button>
         </div>
-        <div aria-hidden className="mx-6 mb-2 h-px bg-gradient-to-r from-ouro/50 to-transparent" />
+        <div aria-hidden className="mx-6 mb-2 h-px shrink-0 bg-gradient-to-r from-ouro/50 to-transparent" />
         <ul>
+          {admin && item("/admin", "Painel ADM", <IconePainel />)}
           {item("/inicio", "Como funciona", <IconeGuia />)}
           {item("/perfil", "Meu perfil", <IconePerfil />, <Bolinha quantos={(["/perfil", ...DO_PERFIL_COM_AVISO] as Area[]).reduce((n, a) => n + (pendencias.areas[a] ?? 0), 0)} className="ml-auto" />)}
           {item("/mensagens", "Mensagens", <IconeMensagens />)}

@@ -21,6 +21,14 @@ describe("Navegacao", () => {
     expect(html.indexOf("Loja")).toBeLessThan(html.indexOf("Afiliados"));
     expect(html.indexOf("Afiliados")).toBeLessThan(html.indexOf("Igreja"));
   });
+  it("no computador, o Painel ADM abre o grupo da pessoa, só para quem é ADM", () => {
+    expect(renderToStaticMarkup(createElement(Navegacao))).not.toContain('href="/admin"');
+    const html = renderToStaticMarkup(createElement(Navegacao, { admin: true }));
+    expect(html).toContain("Painel ADM");
+    expect(html.indexOf("</ul>")).toBeLessThan(html.indexOf('href="/admin"'));
+    expect(html.indexOf('href="/admin"')).toBeLessThan(html.indexOf('href="/inicio"'));
+    expect(noCelular(html)).toHaveLength(4);
+  });
   it("um estudo novo acende o Templo na barra, e só ele", () => {
     const html = barra(renderToStaticMarkup(createElement(Navegacao, { pendencias: { total: 1, areas: { "/caminho": 1 }, paginas: [] } })));
     expect(html.match(/data-bolinha/g)).toHaveLength(1);

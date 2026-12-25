@@ -200,3 +200,11 @@ export const IconeGuia = ({ tamanho }: P) => (
     <path d="m15.4 8.6-2 4.8-4.8 2 2-4.8 4.8-2Z" />
   </Traco>
 );
+
+/** Um escudo com a chave da vida: o painel de quem cuida da Escola. */
+export const IconePainel = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M12 2.8 19.5 5.6v5.6c0 4.8-3 8.2-7.5 10-4.5-1.8-7.5-5.2-7.5-10V5.6L12 2.8Z" />
+    <path d="M12 11.6c-1.5-1.3-2.2-2.4-2.2-3.3a2.2 2.2 0 0 1 4.4 0c0 .9-.7 2-2.2 3.3Zm0 0v5.2M9.2 12.6h5.6" />
+  </Traco>
+);

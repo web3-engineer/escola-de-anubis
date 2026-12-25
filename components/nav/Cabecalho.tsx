@@ -9,7 +9,7 @@ import { IconeBusca, IconeMenu } from "./icones";
 import { Menu } from "./Menu";
 
 /** Cabeçalho do celular: ☰ | logo e nome | 🔍. No computador quem faz esse papel é a barra lateral. */
-export function Cabecalho({ pendencias, alquimia, afiliados = false }: { pendencias: Pendencias; alquimia: boolean; afiliados?: boolean }) {
+export function Cabecalho({ pendencias, alquimia, afiliados = false, admin = false }: { pendencias: Pendencias; alquimia: boolean; afiliados?: boolean; admin?: boolean }) {
   const naoLidas = pendencias.total;
   const [aberto, setAberto] = useState(false);
   return (
@@ -40,7 +40,7 @@ export function Cabecalho({ pendencias, alquimia, afiliados = false }: { pendenc
           </div>
         </div>
       </header>
-      <Menu aberto={aberto} aoFechar={() => setAberto(false)} pendencias={pendencias} alquimia={alquimia} afiliados={afiliados} />
+      <Menu aberto={aberto} aoFechar={() => setAberto(false)} pendencias={pendencias} alquimia={alquimia} afiliados={afiliados} admin={admin} />
     </>
   );
 }

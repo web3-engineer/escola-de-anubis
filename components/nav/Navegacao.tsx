@@ -8,7 +8,7 @@ import { DO_PERFIL, DO_PERFIL_COM_AVISO, SEM_PENDENCIAS, type Area, type Pendenc
 import { PAGINA_INICIAL } from "@/lib/paginaInicial";
 import { Logo } from "@/components/marca/Logo";
 import { FormSair } from "@/components/perfil/BotaoSair";
-import { IconeAfiliados, IconeBarra, IconeConvite, IconeForum, IconeGuia, IconeIgreja, IconeLivro, IconeMensagens, IconeOraculo, IconePerfil, IconePortao, IconeSacola, IconeSair, IconeSino, IconeTemplo, IconeTerra } from "./icones";
+import { IconeAfiliados, IconeBarra, IconeConvite, IconeForum, IconeGuia, IconeIgreja, IconeLivro, IconeMensagens, IconeOraculo, IconePainel, IconePerfil, IconePortao, IconeSacola, IconeSair, IconeSino, IconeTemplo, IconeTerra } from "./icones";
 import { useBarra } from "./useBarra";
 
 /**
@@ -32,6 +32,7 @@ const ITENS: Item[] = [
 const AFILIADOS: Item = { href: "/afiliados", nome: "Afiliados", acende: ["/afiliados"], icone: <IconeAfiliados />, soDesktop: true };
 
 /** Só no desktop: no celular estes ficam no menu ☰. O Selo, o Caminho e a Balança moram dentro do perfil. */
+const PAINEL: Item = { href: "/admin", nome: "Painel ADM", icone: <IconePainel /> };
 const GUIA: Item = { href: "/inicio", nome: "Como funciona", icone: <IconeGuia /> };
 const CONVITES: Item = { href: "/convites", nome: "Meus convites", acende: ["/convites"], icone: <IconeConvite /> };
 const PAGINA: Item = { href: PAGINA_INICIAL, nome: "Página inicial", icone: <IconePortao /> };
@@ -39,7 +40,7 @@ const PERFIL: Item = { href: "/perfil", nome: "Meu perfil", tambem: DO_PERFIL, a
 const ESTILO_LADO = "relative flex w-full items-center gap-3 px-3 py-2.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] whitespace-nowrap transition-colors";
 
 /** Barra inferior no celular, barra lateral no desktop (que se recolhe e fica só com os ícones). */
-export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false }: { pendencias?: Pendencias; afiliados?: boolean }) {
+export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false, admin = false }: { pendencias?: Pendencias; afiliados?: boolean; admin?: boolean }) {
   const caminho = usePathname();
   const { fina, alternar } = useBarra();
   // A aba de afiliados entra depois da Loja só para quem pode ver o programa.
@@ -91,6 +92,7 @@ export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false }: { 
       </ul>
       <div aria-hidden className="mx-6 my-3 hidden h-px bg-bronze/25 md:block" />
       <div className="hidden flex-col gap-1 px-3 md:flex">
+        {admin && daPessoa(PAINEL)}
         {daPessoa(GUIA)}
         {daPessoa(CONVITES)}
         <Link href="/avisos" title={dica("Avisos")} aria-label={avisos} aria-current={ativo("/avisos") ? "page" : undefined} className={`${ESTILO_LADO} ${cor(ativo("/avisos"))}`}>

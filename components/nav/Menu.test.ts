@@ -67,6 +67,15 @@ it("Afiliados aparece no menu só para quem pode ver o programa", () => {
   expect(rotulos()).toContain("Afiliados");
 });
 
+it("o Painel ADM é o primeiro item, e só para quem é ADM", () => {
+  montar();
+  abrirMenu();
+  expect(dialogo().querySelector('a[href="/admin"]')).toBeNull();
+  act(() => root.render(createElement(Cabecalho, { pendencias: { total: 0, areas: {}, paginas: [] }, alquimia: true, admin: true })));
+  expect(rotulos()[0]).toBe("Painel ADM");
+  expect(dialogo().querySelector('a[href="/admin"]')).not.toBeNull();
+});
+
 it("o Selo, o Caminho e a Balança moram no perfil: ele fica marcado e eles não têm item", () => {
   montar();
   abrirMenu();

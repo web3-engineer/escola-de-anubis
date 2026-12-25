@@ -24,6 +24,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   const sb = await criarClienteServidor();
   const [s, pendencias, abaAberta] = await Promise.all([exigirMembro(), lerPendencias(sb), abaAfiliadosVisivel(sb, "membro")]);
   const afiliados = abaAberta || s.perfil.papel === "admin";
+  const admin = s.perfil.papel === "admin" && !s.perfil.suspenso;
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
   return (
     <CadernoProvider dono={s.user.id}>
@@ -38,7 +39,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
       <OuvirMensagens dono={s.user.id} />
       <div className="area-membro barra-segue relative z-10 min-h-dvh md:pl-[calc(var(--barra)+env(safe-area-inset-left))]">
         {/* Celular: cabeçalho com ☰, logo e busca. O tema e o caderno ficam no menu ☰. */}
-        <Cabecalho pendencias={pendencias} alquimia={alquimia} afiliados={afiliados} />
+        <Cabecalho pendencias={pendencias} alquimia={alquimia} afiliados={afiliados} admin={admin} />
         {/* Computador: busca e lápis no canto de cima (o tema fica ao lado, ver .area-membro em globals.css). */}
         <div className="fixed top-[calc(1rem+env(safe-area-inset-top))] right-[calc(1.5rem+env(safe-area-inset-right))] z-30 hidden items-center gap-2 md:flex">
           <Link href="/biblioteca?buscar=1" aria-label="Buscar na Biblioteca" title="Buscar na Biblioteca" className="flex h-10 w-10 items-center justify-center rounded-full border border-bronze/40 bg-noite/80 text-ouro hover:bg-sangue/40">
@@ -47,7 +48,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
           <BotaoDaTerra lugar="relative order-first mr-12" className="h-10 w-10 rounded-full border border-bronze/40 bg-noite/80" />
           <Lapis className="h-10 w-10 justify-center rounded-full border border-bronze/40 bg-noite/80" />
         </div>
-        <Navegacao pendencias={pendencias} afiliados={afiliados} />
+        <Navegacao pendencias={pendencias} afiliados={afiliados} admin={admin} />
         {/* Celular: o topo começa abaixo do cabeçalho fixo. Desktop: abaixo dos botões do canto, com folga à direita até a tela ser larga o bastante para eles não cobrirem o texto. */}
         <main className="mx-auto w-full max-w-3xl px-5 pt-[calc(6.25rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-10 md:pt-16 md:pr-20 md:pb-16 min-[1120px]:pr-10"><TransicaoPagina>{children}</TransicaoPagina></main>
       </div>
