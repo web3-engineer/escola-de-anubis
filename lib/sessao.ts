@@ -23,6 +23,8 @@ export type Perfil = {
   voz: boolean;
   /** A conta A Testemunha, a segunda voz do feed: o que o mundo vive, com fonte. */
   testemunha: boolean;
+  /** Nefertite, a voz que os ADMs conduzem pelo painel. Ninguém entra com ela. */
+  nefertite: boolean;
   links: LinkPerfil[];
 };
 

@@ -42,7 +42,7 @@ export type PostVisto = {
 };
 export type Comentario = { id: string; autor: Autor; texto: string; criado_em: string; meu: boolean };
 export type Pessoa = Autor & { interesses: string[]; em_comum: number };
-/** `casa`: o feed principal, com Anúbis e A Testemunha. */
+/** `casa`: o feed principal, dos ADMs e das vozes da casa. */
 export type FiltroFeed = { espaco: Espaco; aba?: "seguindo" | "casa"; autor?: string };
 /** Quantas publicações chegam de cada vez. */
 export const LEVA = 12;

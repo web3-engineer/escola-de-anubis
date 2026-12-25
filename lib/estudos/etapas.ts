@@ -20,7 +20,7 @@ export const LUGARES: { href: string; nome: string; frase: string; rotulo: strin
   { href: "/balanca", nome: "Pesar o coração", frase: "Pese o coração na Balança.", rotulo: "Abrir a Balança" },
   { href: "/igreja", nome: "Visitar a Igreja", frase: "Leia os dogmas e os ofícios da Igreja.", rotulo: "Abrir a Igreja" },
   { href: "/oraculo/perguntar", nome: "Perguntar ao Oráculo", frase: "Leve uma pergunta ao Oráculo.", rotulo: "Perguntar ao Oráculo" },
-  { href: "/forum/novo", nome: "Contar à tribo", frase: "Conte à tribo o que você aprendeu.", rotulo: "Contar à tribo" },
+  { href: "/forum", nome: "Conversar no Fórum", frase: "Comente no Fórum o que você aprendeu.", rotulo: "Abrir o Fórum" },
   { href: "/selo", nome: "Reler o Selo", frase: "Releia o seu Selo.", rotulo: "Abrir o Selo" },
 ];
 

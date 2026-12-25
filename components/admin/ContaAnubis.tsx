@@ -12,7 +12,7 @@ export function ContaAnubis({ euSou, existe }: { euSou: string; existe: boolean 
   const [codinome, setCodinome] = useState("anubis");
   const [erro, setErro] = useState<string>();
   const [trocando, iniciar] = useTransition();
-  const troca = existe ? " A conta de agora deixa de publicar no feed, e as publicações dela saem de lá." : "";
+  const troca = existe ? " A conta de agora volta a usar o próprio codinome, também no que ela já publicou." : "";
   if (estado.criada) return <Painel><h2 className="font-titulo text-xl text-ouro">Conta Anúbis criada</h2><p className="mt-2 font-leitura text-lg text-pergaminho/95">Saia desta conta e entre com o codinome <strong>{estado.criada}</strong> e a senha que você escolheu. Depois do rito, é aqui que Anúbis publica.</p></Painel>;
   return (
     <div className="grid gap-5 md:grid-cols-2">

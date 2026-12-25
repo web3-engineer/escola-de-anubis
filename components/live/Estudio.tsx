@@ -23,7 +23,7 @@ const porQue = (e: unknown) => {
 };
 
 /** Antes de ir ao ar: a pessoa se vê, escreve o título e escolhe se grava. `voltar`: a live já está no ar e a página recarregou. */
-export function Estudio({ eu, voltar, conversa, bloqueados }: { eu: Autor; voltar?: LiveVista; conversa?: ConversaLive; bloqueados: string[] }) {
+export function Estudio({ eu, publica = false, voltar, conversa, bloqueados }: { eu: Autor; /** Só de quem publica no feed a gravação vira publicação. */ publica?: boolean; voltar?: LiveVista; conversa?: ConversaLive; bloqueados: string[] }) {
   const video = useRef<HTMLVideoElement>(null);
   const faixas = useRef<LocalTrack[]>([]);
   const entregues = useRef(false);
@@ -31,7 +31,7 @@ export function Estudio({ eu, voltar, conversa, bloqueados }: { eu: Autor; volta
   const [erro, setErro] = useState("");
   const [vez, setVez] = useState(0);
   const [titulo, setTitulo] = useState("");
-  const [gravar, setGravar] = useState(true);
+  const [gravar, setGravar] = useState(publica);
   const [cam, setCam] = useState(false);
   const [mic, setMic] = useState(false);
   const [atras, setAtras] = useState(false);
@@ -123,10 +123,10 @@ export function Estudio({ eu, voltar, conversa, bloqueados }: { eu: Autor; volta
           <>
             <label htmlFor="live-titulo" className="sr-only">Título da live</label>
             <input id="live-titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={MAX_TITULO} autoComplete="off" placeholder="Sobre o que é a live?" className="live-titulo" />
-            <label className="flex cursor-pointer items-center gap-3 py-1">
+            {publica && <label className="flex cursor-pointer items-center gap-3 py-1">
               <input type="checkbox" checked={gravar} onChange={(e) => setGravar(e.target.checked)} className="h-5 w-5 accent-[#ffd884]" />
-              <span>Gravar e deixar no meu mural depois</span>
-            </label>
+              <span>Gravar e publicar no feed depois</span>
+            </label>}
           </>
         )}
         {erro && <p role="alert" className="text-[#ffb3a3]">{erro}</p>}

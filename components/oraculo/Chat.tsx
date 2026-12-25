@@ -25,7 +25,7 @@ type Evento =
   | { tipo: "fim"; texto: string; recusou: boolean; links: string[] }
   | { tipo: "erro"; mensagem: string };
 
-type Props = {
+type Props = { /** Quem publica no feed pode levar a pergunta para lá. */ publica?: boolean;
   threadId?: string;
   trocas: Troca[];
   verbetes: Record<string, string>;
@@ -42,7 +42,7 @@ type Props = {
  * começa ela toma a página: o portal desce para dentro da espera, onde se vê o que Anúbis está fazendo, e, quando ele
  * fala, sobe pequeno para o topo. O portal é sempre um só; o que muda é onde ele está.
  */
-export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes: r0, conversas = [], perguntaInicial, abertura, children }: Props) {
+export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes: r0, conversas = [], perguntaInicial, abertura, publica = false, children }: Props) {
   const [threadId, setThreadId] = useState(inicial);
   const [trocas, setTrocas] = useState(iniciais);
   const [pergunta, setPergunta] = useState(perguntaInicial ?? "");
@@ -202,7 +202,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
           return (
             <li key={i} ref={fim ? atual : undefined} className={`oraculo-troca ${fim && i >= iniciais.length ? "oraculo-troca-atual oraculo-revelacao" : ""}`}>
               <p className="oraculo-pergunta">{t.pergunta}</p>
-              <Fala troca={t} verbetes={verbetes} ultima={fim} />
+              <Fala troca={t} verbetes={verbetes} ultima={fim} publica={publica} />
             </li>
           );
         })}
@@ -228,7 +228,7 @@ export function Chat({ threadId: inicial, trocas: iniciais, verbetes, restantes:
 }
 
 /** Uma resposta de Anúbis: o que ele disse, de onde veio e, à parte, a pergunta que ele deixa. */
-function Fala({ troca: t, verbetes, ultima }: { troca: Troca; verbetes: Record<string, string>; ultima: boolean }) {
+function Fala({ troca: t, verbetes, ultima, publica }: { publica: boolean; troca: Troca; verbetes: Record<string, string>; ultima: boolean }) {
   if (!t.texto) return null;
   const { corpo, pergunta } = separarPergunta(t.texto);
   const fontes = fontesDoTexto(t.texto, t.links, verbetes);
@@ -245,7 +245,7 @@ function Fala({ troca: t, verbetes, ultima }: { troca: Troca; verbetes: Record<s
         </ul>
       )}
       <Selos selos={t.selos} />
-      <p className="mt-3 text-right"><Link href={`/forum/novo?tipo=relato3h&texto=${encodeURIComponent(t.pergunta)}`} className="text-sm text-cinza underline-offset-4 hover:text-pergaminho hover:underline">Publicar como relato no meu perfil</Link></p>
+      {publica && <p className="mt-3 text-right"><Link href={`/forum/novo?tipo=relato3h&texto=${encodeURIComponent(t.pergunta)}`} className="text-sm text-cinza underline-offset-4 hover:text-pergaminho hover:underline">Publicar como relato no feed</Link></p>}
       {pergunta && <p className={ultima ? "oraculo-final oraculo-final-viva" : "oraculo-final-antiga"}>{pergunta}</p>}
     </>
   );

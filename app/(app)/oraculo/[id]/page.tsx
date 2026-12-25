@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Chat, type Troca } from "@/components/oraculo/Chat";
 import { selosDoTurno } from "@/lib/oraculo/selos";
+import { podePublicar } from "@/lib/forum/casa";
 import { exigirMembro } from "@/lib/sessao";
 import { listarConversas, mapaVerbetes, restantesHoje } from "../dados";
 
@@ -30,5 +31,5 @@ export default async function Conversa({ params }: PageProps<"/oraculo/[id]">) {
       t.selos = Array.isArray(m.conteudo) ? selosDoTurno(m.conteudo) : [];
     }
   }
-  return <Chat key={id} threadId={id} trocas={trocas} verbetes={mapaVerbetes()} restantes={restantes} conversas={conversas} />;
+  return <Chat publica={podePublicar(s.perfil)} key={id} threadId={id} trocas={trocas} verbetes={mapaVerbetes()} restantes={restantes} conversas={conversas} />;
 }

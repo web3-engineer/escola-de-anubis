@@ -57,9 +57,9 @@ async function guardar(p: Pick<Atual, "id" | "caminho" | "ancora">, texto: strin
   return r.ok && r.valor.ok ? ({ ok: true, valor: { ok: true, pagina: null, copia: undefined } } as const) : r.ok ? ({ ok: true, valor: { ok: false } } as const) : r;
 }
 
-type Props = { dono: string; alvo: Alvo; aoFechar: () => void; registrar: (fechar: (() => Promise<void>) | null) => void };
+type Props = { dono: string; publica: boolean; alvo: Alvo; aoFechar: () => void; registrar: (fechar: (() => Promise<void>) | null) => void };
 
-export function PainelCaderno({ dono, alvo, aoFechar, registrar }: Props) {
+export function PainelCaderno({ dono, publica, alvo, aoFechar, registrar }: Props) {
   const caminho = usePathname();
   const router = useRouter();
   const [notas, setNotas] = useState<PaginaCaderno[] | null>(null);
@@ -253,7 +253,7 @@ export function PainelCaderno({ dono, alvo, aoFechar, registrar }: Props) {
   const todas = (notas ?? []).filter((n) => !(atual?.nova && n.id === atual.id));
   const grupos = organizarNotas(todas, { filtro, busca, caminho, endereco, manter: atual?.id });
   const editor = atual && (
-    <Editor nota={atual} status={AVISO[status]} aoEscrever={escrever} aoApagar={apagar} aoPublicar={tiragemDaNota(atual.id) ? undefined : levarAoForum} aoSair={() => window.matchMedia("(max-width: 767px)").matches && void fechar()} />
+    <Editor nota={atual} status={AVISO[status]} aoEscrever={escrever} aoApagar={apagar} aoPublicar={!publica || tiragemDaNota(atual.id) ? undefined : levarAoForum} aoSair={() => window.matchMedia("(max-width: 767px)").matches && void fechar()} />
   );
 
   return (
@@ -337,7 +337,7 @@ function Editor({ nota, status, aoEscrever, aoApagar, aoPublicar, aoSair }: { no
       />
       <div className="flex flex-wrap items-center gap-x-5 pb-2 text-[0.95rem] text-[#5a3a20]">
         {nota.contexto && <Link href={nota.contexto.href} onClick={aoSair} className={acao}>{nota.contexto.tipo === "carta" ? "Ver a carta" : "Ir à página"}</Link>}
-        {aoPublicar && <button type="button" onClick={aoPublicar} disabled={!nota.salva || vazia} className={acao}>Publicar no meu perfil</button>}
+        {aoPublicar && <button type="button" onClick={aoPublicar} disabled={!nota.salva || vazia} className={acao}>Publicar no feed</button>}
         <button type="button" onClick={aoApagar} className={acao}>Apagar</button>
         <span role="status" className="ml-auto text-sm italic">{status}</span>
       </div>

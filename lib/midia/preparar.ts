@@ -65,12 +65,14 @@ async function prepararUma(id: string) {
   await tirarDaFila(id);
 }
 
-/** A live vira uma publicação no mural de quem transmitiu, a não ser que a pessoa tenha desistido da gravação. */
+/** A live vira uma publicação no feed, se quem transmitiu publica lá e não desistiu da gravação. */
 async function publicarGravacao(m: Linha) {
   const sb = criarClienteAdmin();
   const { data: l, error } = await sb.from("lives").select("titulo, gravar").eq("midia_id", m.id).maybeSingle<{ titulo: string; gravar: boolean }>();
   if (error) throw error;
-  if (!l?.gravar) { await sb.from("midias").delete().eq("id", m.id); return; }
+  const { data: publica, error: e0 } = await sb.rpc("publica_no_feed", { p_id: m.dono });
+  if (e0) throw e0;
+  if (!l?.gravar || !publica) { await sb.from("midias").delete().eq("id", m.id); return; }
   const { data: post, error: e1 } = await sb.from("posts").insert({ autor: m.dono, espaco: "forum", tipo: "momento", texto: l.titulo }).select("id").single<{ id: string }>();
   if (e1) throw e1;
   const { error: e2 } = await sb.from("post_images").insert({ post_id: post.id, autor: m.dono, path: `${m.dono}/midia-${m.id}`, ordem: 0, midia_id: m.id });

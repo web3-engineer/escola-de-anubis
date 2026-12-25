@@ -15,7 +15,7 @@ export default async function Admin() {
   const s = await exigirAdmin();
   const desde = seteDiasAtras();
   const [membros, posts, abertas, pendentes, msgs, estudos] = await Promise.all([
-    s.supabase.from("profiles").select("id", { count: "exact", head: true }).eq("rito_etapa", "completo"),
+    s.supabase.from("profiles").select("id", { count: "exact", head: true }).eq("rito_etapa", "completo").eq("nefertite", false),
     s.supabase.from("posts").select("id", { count: "exact", head: true }),
     s.supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "aberta"),
     s.supabase.from("alquimia_applications").select("user_id", { count: "exact", head: true }).eq("status", "pendente"),

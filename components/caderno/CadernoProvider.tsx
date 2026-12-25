@@ -15,7 +15,7 @@ export function useCaderno(): Caderno {
 }
 
 /** Guarda o estado do caderno no layout do membro: o painel continua aberto enquanto se navega. */
-export function CadernoProvider({ dono, children }: { dono: string; children: ReactNode }) {
+export function CadernoProvider({ dono, publica = false, children }: { dono: string; /** Quem publica no feed pode levar uma nota para lá. */ publica?: boolean; children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   const [alvo, setAlvo] = useState<Alvo>({ pedido: 0 });
   const abrir = useCallback((onde?: string | { ancora: string }) => {
@@ -40,7 +40,7 @@ export function CadernoProvider({ dono, children }: { dono: string; children: Re
   return (
     <Contexto.Provider value={valor}>
       {children}
-      {aberto && <PainelCaderno dono={dono} alvo={alvo} aoFechar={finalizar} registrar={registrar} />}
+      {aberto && <PainelCaderno dono={dono} publica={publica} alvo={alvo} aoFechar={finalizar} registrar={registrar} />}
     </Contexto.Provider>
   );
 }

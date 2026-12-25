@@ -80,8 +80,22 @@ export async function moderar(reportId: string, acao: "ocultar" | "remover" | "s
 /** Quem perdeu a senha: o admin gera uma provisória (mostrada uma vez) e passa para a pessoa, que troca em /conta. */
 export async function novaSenha(userId: string): Promise<{ senha?: string; erro?: string }> {
   await exigirAdmin();
+  const admin = criarClienteAdmin();
+  // Ninguém entra como Nefertite: quem fala por ela é um ADM, pelo painel.
+  const { data: ela } = await admin.from("profiles").select("id").eq("nefertite", true).maybeSingle<{ id: string }>();
+  if (ela?.id === userId) return { erro: "Nefertite não usa senha: publique por ela no painel." };
   const senha = senhaProvisoria();
-  const { error } = await criarClienteAdmin().auth.admin.updateUserById(userId, { password: senha });
+  const { error } = await admin.auth.admin.updateUserById(userId, { password: senha });
   if (error) return { erro: "Não consegui gerar a senha agora. Tente de novo." };
   return { senha };
+}
+
+/** Torna uma pessoa ADM (ou deixa de ser). O banco confere quem pede, e ninguém tira a si mesmo. */
+export async function mudarAdmin(userId: string, ligar: boolean): Promise<{ erro?: string }> {
+  const s = await exigirAdmin();
+  const { error } = await criarClienteAdmin().rpc("definir_admin", { p_id: userId, p_ligar: ligar === true, p_quem: s.user.id });
+  if (error) return { erro: error.code === "P0001" ? "Você não pode tirar o seu próprio ADM. Peça a outro ADM." : error.code === "P0002" ? (ligar ? "Esta conta ainda não terminou o rito, está suspensa ou já é ADM." : "Esta conta não pode deixar de ser ADM por aqui.") : "Não consegui agora. Tente de novo." };
+  // Se a pessoa estava com o app aberto, o menu dela muda na próxima tela.
+  revalidatePath("/", "layout");
+  return {};
 }

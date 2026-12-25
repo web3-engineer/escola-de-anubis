@@ -18,9 +18,9 @@ insert into public.follows (seguidor, seguido) values (pg_temp.id('b2'), pg_temp
 insert into public.blocks (bloqueador, bloqueado) values (pg_temp.id('b3'), pg_temp.id('b1'));
 
 -- mídias
+insert into public.posts (id, autor, tipo, texto) values ('00000000-0000-0000-0000-00000000bb01', pg_temp.id('b1'), 'momento', '');
 set local role authenticated;
 select pg_temp.sou('b1');
-insert into public.posts (id, autor, tipo, texto) values ('00000000-0000-0000-0000-00000000bb01', auth.uid(), 'momento', '');
 select lives_ok($$ insert into public.post_images (post_id, autor, path, ordem, midia_id) values ('00000000-0000-0000-0000-00000000bb01', auth.uid(), 'x', 0, '00000000-0000-0000-0000-00000000aa01') $$, 'publica o próprio vídeo');
 select is((select path from public.post_images where midia_id = '00000000-0000-0000-0000-00000000aa01'), pg_temp.id('b1') || '/midia-00000000-0000-0000-0000-00000000aa01', 'o caminho é o banco que escreve');
 select is((select round(proporcao::numeric, 4) from public.post_images where midia_id = '00000000-0000-0000-0000-00000000aa01'), 0.5625, 'a proporção vem do vídeo');

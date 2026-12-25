@@ -89,9 +89,9 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","r
 update public.posts set texto = 'editado' where id = '20000000-0000-0000-0000-000000000002';
 reset role;
 select is((select texto from public.posts where id = '20000000-0000-0000-0000-000000000002'), 'vi uma luz em Baturité', 'suspenso não edita o relato');
+insert into public.posts (id, autor, espaco, tipo, texto) values ('20000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-00000000000a', 'forum', 'sonho', 'meu');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
-insert into public.posts (id, autor, espaco, tipo, texto) values ('20000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-00000000000a', 'forum', 'sonho', 'meu');
 select throws_ok(
   $$ insert into public.post_images (post_id, autor, path) values ('20000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b/foto.jpg') $$,
   '42501', null, 'foto de outra pasta não entra no relato'

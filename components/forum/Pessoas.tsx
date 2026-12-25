@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buscarPessoas } from "@/lib/forum/acoes";
+import { NEFERTITE } from "@/lib/forum/casa";
 import { mostrarInteresses } from "@/lib/forum/interesses";
 import type { Pessoa } from "@/lib/forum/tipos";
 import { chamarServidor } from "@/lib/ritual/chamar";
@@ -45,7 +46,8 @@ export function Pessoas({ sugestoes, meus }: { sugestoes: Pessoa[]; meus: string
                     {comuns.length > 0 && <span className="block truncate text-sm text-cinza">{comuns.slice(0, 3).map((i) => i.nome).join(", ")}</span>}
                   </span>
                 </Link>
-                <Link href={`/mensagens/com/${p.id}`} aria-label={`Escrever para ${p.nome_exibicao}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-bronze/40 text-ouro hover:border-ouro"><IconeMensagens tamanho={20} /></Link>
+                {/* O nome é só dela, e ninguém lê a caixa dessa conta. */}
+                {p.nome_exibicao !== NEFERTITE && <Link href={`/mensagens/com/${p.id}`} aria-label={`Escrever para ${p.nome_exibicao}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-bronze/40 text-ouro hover:border-ouro"><IconeMensagens tamanho={20} /></Link>}
               </li>
             );
           })}

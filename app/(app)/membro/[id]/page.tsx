@@ -11,6 +11,7 @@ import { Louro, Moldura, OlhoRaiado } from "@/components/perfil/Moldura";
 import { NOME_SIGNO } from "@/lib/astro/nomes";
 import type { Signo } from "@/lib/astro/tipos";
 import { capitulo } from "@/lib/desperto/capitulos";
+import { podePublicar } from "@/lib/forum/casa";
 import { carregarFeed } from "@/lib/forum/consultas";
 import { comAvatar } from "@/lib/forum/fotos";
 import { mostrarInteresses } from "@/lib/forum/interesses";
@@ -20,7 +21,7 @@ import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Perfil" };
 
-type Publico = { id: string; nome_exibicao: string; avatar_url: string | null; bio: string | null; interesses: string[]; links: LinkPerfil[]; sol: Signo | null; lua: Signo | null; asc_signo: Signo | null; capitulo: number | null; publicacoes: number; seguidores: number; seguindo: number };
+type Publico = { id: string; nome_exibicao: string; avatar_url: string | null; bio: string | null; interesses: string[]; links: LinkPerfil[]; sol: Signo | null; lua: Signo | null; asc_signo: Signo | null; capitulo: number | null; publicacoes: number; seguidores: number; seguindo: number; /** Quem fala no feed: os ADMs e as vozes da casa. */ casa: boolean; nefertite: boolean };
 
 const CURTO = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
 const BOTAO = "flex h-11 flex-1 items-center justify-center rounded-lg px-4 font-titulo text-[0.95rem]";
@@ -45,7 +46,9 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
   const links = p.links ?? [];
   const foto = <Avatar nome={p.nome_exibicao} url={p.avatar_url} tamanho={160} />;
   const interesses = mostrarInteresses(p.interesses, eu ? [] : (s.perfil.interesses ?? []));
-  const numeros: [number, string][] = [[p.publicacoes, p.publicacoes === 1 ? "publicação" : "publicações"], [p.seguidores, p.seguidores === 1 ? "seguidor" : "seguidores"], [p.seguindo, "seguindo"]];
+  // Quem não publica não carrega um zero no perfil: ficam os seguidores e quem a pessoa segue.
+  const mural = p.casa || p.publicacoes > 0;
+  const numeros: [number, string][] = [...(mural ? [[p.publicacoes, p.publicacoes === 1 ? "publicação" : "publicações"] as [number, string]] : []), [p.seguidores, p.seguidores === 1 ? "seguidor" : "seguidores"], [p.seguindo, "seguindo"]];
   return (
     <div>
       <header className="perfil-topo">
@@ -56,18 +59,18 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
               : stories > 0 ? <Link href={`/stories/${id}?de=perfil`} aria-label={eu ? "Ver o seu story" : `Ver o story de ${p.nome_exibicao}`} className="moldura-story">{foto}</Link>
               : foto}
           </Moldura>
-          <ul className="perfil-numeros">
-            {numeros.map(([n, rotulo], i) => (
-              <li key={rotulo} data-centro={i === 1}>
-                <span className="perfil-numero">{i === 1 && <Louro lado="esquerdo" />}{n < 10_000 ? n.toLocaleString("pt-BR") : CURTO.format(n)}{i === 1 && <Louro lado="direito" />}</span>
+          <ul className="perfil-numeros" data-dois={!mural}>
+            {numeros.map(([n, rotulo]) => { const centro = rotulo.startsWith("seguidor"); return (
+              <li key={rotulo} data-centro={centro}>
+                <span className="perfil-numero">{centro && <Louro lado="esquerdo" />}{n < 10_000 ? n.toLocaleString("pt-BR") : CURTO.format(n)}{centro && <Louro lado="direito" />}</span>
                 <span className="perfil-rotulo">{rotulo}</span>
               </li>
-            ))}
+            ); })}
           </ul>
         </div>
         <div className="mt-4 flex items-center gap-3">
           <h1 className="perfil-nome" data-longo={[...p.nome_exibicao].length > 16}>{p.nome_exibicao}</h1>
-          <OlhoRaiado className="w-[4.6rem] shrink-0 text-ouro min-[400px]:w-[5.4rem]" />
+          {p.casa && <OlhoRaiado className="w-[4.6rem] shrink-0 text-ouro min-[400px]:w-[5.4rem]" />}
         </div>
         {p.bio && <p className="mt-1.5 font-leitura text-[1.25rem] leading-snug whitespace-pre-line wrap-anywhere text-pergaminho italic">{p.bio}</p>}
         {eu && !p.bio && <p className="mt-1.5 font-leitura text-lg text-cinza italic">Conte à tribo quem você é e o que ama estudar.</p>}
@@ -84,16 +87,21 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
           {eu ? (
             <div className="flex gap-2.5">
               <Link href="/perfil/editar" className={`${BOTAO} border border-bronze/50 text-pergaminho hover:border-ouro`}>Editar perfil</Link>
-              <Link href={s.perfil.voz ? "/admin/mural" : "/forum/novo"} className={`${BOTAO} bg-ouro text-noite hover:brightness-110`}>Publicar</Link>
+              {podePublicar(s.perfil) && <Link href={s.perfil.voz ? "/admin/mural" : "/forum/novo"} className={`${BOTAO} bg-ouro text-noite hover:brightness-110`}>Publicar</Link>}
             </div>
           ) : (
-            <AcoesMembro alvo={id} sigo={!!sigo} bloqueei={!!bloqueei}><Denunciar alvoTipo="membro" alvoId={id} /></AcoesMembro>
+            <AcoesMembro alvo={id} sigo={!!sigo} bloqueei={!!bloqueei} semMensagem={p.nefertite}><Denunciar alvoTipo="membro" alvoId={id} /></AcoesMembro>
           )}
+          {p.nefertite && s.perfil.papel === "admin" && <Link href="/admin/nefertite" className="mt-2 inline-block py-1 text-ouro underline-offset-4 hover:underline">Publicar ou editar como Nefertite</Link>}
         </div>
         {eu && <MeuPercurso s={s} className="mt-6" />}
       </header>
-      <h2 className="sr-only">Publicações</h2>
-      <Grade posts={posts} autor={id} vazio={eu ? "Seu mural está esperando a primeira foto." : bloqueei ? "Você bloqueou esta pessoa." : "Nada publicado ainda."} />
+      {(mural || bloqueei) && (
+        <>
+          <h2 className="sr-only">Publicações</h2>
+          <Grade posts={posts} autor={id} vazio={eu ? "Seu mural está esperando a primeira foto." : bloqueei ? "Você bloqueou esta pessoa." : "Nada publicado ainda."} />
+        </>
+      )}
     </div>
   );
 }

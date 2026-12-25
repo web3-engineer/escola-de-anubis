@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdir, readdir, rm, stat, statfs, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rename, rm, stat, statfs, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
@@ -28,6 +28,11 @@ const pastaFila = () => path.join(RAIZ(), "fila");
 export async function criarPasta(dono: string, id: string) {
   await mkdir(pastaMidia(dono, id), { recursive: true });
   await writeFile(bruto(dono, id), "");
+}
+/** A mídia muda de dono: a pasta vai junto, no mesmo disco. */
+export async function moverMidia(de: string, para: string, id: string) {
+  await mkdir(pastaDono(para), { recursive: true });
+  await rename(pastaMidia(de, id), pastaMidia(para, id));
 }
 export const tamanhoDe = async (arquivo: string) => (await stat(arquivo).catch(() => null))?.size ?? null;
 export const apagarMidia = (dono: string, id: string) => rm(pastaMidia(dono, id), { recursive: true, force: true });

@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { exigirMembro } from "@/lib/sessao";
 import { assinarFotos, comAvatar } from "./fotos";
 import { prontaParaTela, type LinhaMidia } from "@/lib/midia/consultas";
+import { contaNefertite } from "@/lib/nefertite/consultas";
 import { LEVA, type Autor, type Comentario, type Espaco, type FiltroFeed, type Fonte, type Pessoa, type Peca, type PostVisto, type TipoPost } from "./tipos";
 
 type Sessao = Awaited<ReturnType<typeof exigirMembro>>;
@@ -35,9 +36,10 @@ export async function autoresDe(s: Sessao, ids: string[]): Promise<(id: string) 
 /** Junta autores, fotos com URL assinada e contagens. O RLS já filtrou o que a pessoa pode ver. */
 async function montar(s: Sessao, linhas: Linha[]): Promise<PostVisto[]> {
   if (linhas.length === 0) return [];
-  const [autor, url] = await Promise.all([
+  const [autor, url, nefertite] = await Promise.all([
     autoresDe(s, linhas.map((l) => l.autor)),
     assinarFotos(s.supabase, linhas.flatMap((l) => l.post_images.filter((i) => !i.midias).map((i) => i.path))),
+    contaNefertite(s),
   ]);
   const pecaDe = (i: Linha["post_images"][number]): Peca[] => {
     if (i.midias?.tipo === "audio") return [];
@@ -61,7 +63,8 @@ async function montar(s: Sessao, linhas: Linha[]): Promise<PostVisto[]> {
     ressoa: l.reactions.length,
     euRessoei: l.reactions.some((r) => r.user_id === s.user.id),
     comentarios: l.comments[0]?.count ?? 0,
-    meu: l.autor === s.user.id,
+    // O que Nefertite publicou é de todo ADM: qualquer um deles apaga.
+    meu: l.autor === s.user.id || l.autor === nefertite?.id,
   }));
 }
 
@@ -71,7 +74,7 @@ export async function contaAnubis(s: Sessao): Promise<string | null> {
   return (data as string | null) ?? null;
 }
 
-/** Quem fala no feed principal: Anúbis e A Testemunha. */
+/** Quem fala no feed principal: os ADMs, Anúbis, A Testemunha e Nefertite. */
 export const vozesDoFeed = cache(async (s: Sessao): Promise<string[]> => {
   const { data } = await s.supabase.rpc("vozes_do_feed");
   return (data as string[] | null) ?? [];

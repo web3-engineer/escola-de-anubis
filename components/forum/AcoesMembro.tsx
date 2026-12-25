@@ -8,7 +8,7 @@ type Estado = { sigo: boolean; bloqueei: boolean };
 const BOTAO = "flex h-11 flex-1 items-center justify-center rounded-lg px-4 font-titulo text-[0.95rem] transition-colors";
 
 /** Seguir e escrever, lado a lado; bloquear fica embaixo, discreto. */
-export function AcoesMembro({ alvo, sigo, bloqueei, children }: { alvo: string; sigo: boolean; bloqueei: boolean; children?: React.ReactNode }) {
+export function AcoesMembro({ alvo, sigo, bloqueei, semMensagem = false, children }: { alvo: string; sigo: boolean; bloqueei: boolean; /** Ninguém lê a caixa desta conta. */ semMensagem?: boolean; children?: React.ReactNode }) {
   const [estado, mudar] = useOptimistic<Estado, Partial<Estado>>({ sigo, bloqueei }, (e, m) => ({ ...e, ...m }));
   const [, iniciar] = useTransition();
   return (
@@ -23,7 +23,7 @@ export function AcoesMembro({ alvo, sigo, bloqueei, children }: { alvo: string; 
           >
             {estado.sigo ? "Seguindo" : "Seguir"}
           </button>
-          <Link href={`/mensagens/com/${alvo}`} className={`${BOTAO} border border-bronze/50 text-pergaminho hover:border-ouro`}>Mensagem</Link>
+          {!semMensagem && <Link href={`/mensagens/com/${alvo}`} className={`${BOTAO} border border-bronze/50 text-pergaminho hover:border-ouro`}>Mensagem</Link>}
         </div>
       )}
       <div className="mt-1 flex flex-wrap items-start gap-x-5">

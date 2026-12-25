@@ -2,6 +2,7 @@ import { Chat } from "@/components/oraculo/Chat";
 import { lerCarta } from "@/lib/conteudo/tarot";
 import { tiragemDeHoje } from "@/lib/ritual/hoje";
 import { perguntaDoRitual } from "@/lib/ritual/leitura";
+import { podePublicar } from "@/lib/forum/casa";
 import { exigirMembro } from "@/lib/sessao";
 import { abertura, listarConversas, mapaVerbetes, restantesHoje } from "../dados";
 
@@ -11,7 +12,7 @@ export default async function Perguntar({ searchParams }: { searchParams: Promis
   const s = await exigirMembro();
   const { de } = await searchParams;
   const [conversas, restantes, perguntaInicial, fala] = await Promise.all([listarConversas(s), restantesHoje(s), de === "ritual" ? perguntaDoUltimoRitual(s) : undefined, abertura(s)]);
-  return <Chat trocas={[]} verbetes={mapaVerbetes()} restantes={restantes} conversas={conversas} perguntaInicial={perguntaInicial} abertura={perguntaInicial ? undefined : fala} />;
+  return <Chat publica={podePublicar(s.perfil)} trocas={[]} verbetes={mapaVerbetes()} restantes={restantes} conversas={conversas} perguntaInicial={perguntaInicial} abertura={perguntaInicial ? undefined : fala} />;
 }
 
 /** Pergunta pré-preenchida (nunca enviada) com a carta de HOJE (a de ontem à noite não vale). Nada da tiragem vai na URL. */

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { enviarAvisosPendentes } from "@/lib/avisos/pendentes";
 import { meuAutor } from "@/lib/forum/consultas";
 import { cabe } from "@/lib/midia/disco";
+import { podePublicar } from "@/lib/forum/casa";
 import { exigirMembro } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { lerConversaLive } from "./consultas";
@@ -48,14 +49,16 @@ export async function abrirLive(titulo: string, gravar: boolean): Promise<R<{ id
   const s = await exigirMembro();
   if (!liveLigada()) return { erro: NAO_DEU };
   if (s.perfil.suspenso) return { erro: "Sua conta não pode transmitir agora." };
+  // A gravação vira publicação no feed: só para quem publica lá.
+  const grava = gravar === true && podePublicar(s.perfil);
   const t = String(titulo).trim().slice(0, MAX_TITULO);
   const admin = criarClienteAdmin();
   try {
     const { data: aberta } = await admin.from("lives").select("id, estado").eq("dono", s.user.id).neq("estado", "encerrada").maybeSingle<{ id: string; estado: string }>();
     let id = aberta?.id;
-    if (aberta?.estado === "preparando") await admin.from("lives").update({ titulo: t, gravar: gravar === true, criada_em: new Date().toISOString() }).eq("id", aberta.id);
+    if (aberta?.estado === "preparando") await admin.from("lives").update({ titulo: t, gravar: grava, criada_em: new Date().toISOString() }).eq("id", aberta.id);
     if (!id) {
-      const { data, error } = await admin.from("lives").insert({ dono: s.user.id, titulo: t, gravar: gravar === true }).select("id").single<{ id: string }>();
+      const { data, error } = await admin.from("lives").insert({ dono: s.user.id, titulo: t, gravar: grava }).select("id").single<{ id: string }>();
       if (error) throw error;
       id = data.id;
     }

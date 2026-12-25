@@ -2,6 +2,7 @@ import { Chat } from "@/components/oraculo/Chat";
 import { abertura, listarConversas, mapaVerbetes, restantesHoje } from "./dados";
 import { BotaoLink } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
+import { podePublicar } from "@/lib/forum/casa";
 import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Oráculo" };
@@ -11,7 +12,7 @@ export default async function Oraculo() {
   const s = await exigirMembro();
   const [conversas, restantes, fala] = await Promise.all([listarConversas(s), restantesHoje(s), abertura(s)]);
   return (
-    <Chat trocas={[]} verbetes={mapaVerbetes()} restantes={restantes} conversas={conversas} abertura={fala}>
+    <Chat publica={podePublicar(s.perfil)} trocas={[]} verbetes={mapaVerbetes()} restantes={restantes} conversas={conversas} abertura={fala}>
       <Painel>
         <h2 className="font-titulo text-[1.35rem] text-ouro">O Tarô de Anúbis</h2>
         <p className="mt-2 font-leitura text-lg text-pergaminho/95">Embaralhe as cartas, veja a que sai para você e revele o que ela diz.</p>

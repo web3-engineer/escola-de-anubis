@@ -8,7 +8,9 @@ import { enviarAvisosPendentes } from "@/lib/avisos/pendentes";
 import { exigirMembro } from "@/lib/sessao";
 import { carregarFeed, comentariosDe, meuAutor, pessoasDaTribo } from "./consultas";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
-import { ehNomeDaCasa, NOME_RESERVADO } from "./casa";
+import { contaNefertite } from "@/lib/nefertite/consultas";
+import { publicarComoNefertite } from "@/lib/nefertite/publicar";
+import { ehNomeDaCasa, NOME_RESERVADO, podePublicar } from "./casa";
 import { lerLinks } from "./links";
 import { limparInteresses, MAX_BIO } from "./interesses";
 import { apagarMidia } from "@/lib/midia/disco";
@@ -35,6 +37,9 @@ const CAMPOS_CADERNO = ["contexto", "intencao", "setSetting", "sentiu", "deuErra
 export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPost> {
   const s = await exigirMembro();
   const espaco = String(form.get("espaco") ?? "forum");
+  if (espaco === "forum" && !podePublicar(s.perfil)) return { erro: "Só os ADMs da Escola publicam no feed.", valores: valoresDe(form) };
+  const comoNefertite = form.get("como") === "nefertite";
+  if (comoNefertite && (espaco !== "forum" || s.perfil.papel !== "admin")) return { erro: "Só os ADMs publicam como Nefertite.", valores: valoresDe(form) };
   const caderno =
     form.get("tipo") === "caderno"
       ? Object.fromEntries(CAMPOS_CADERNO.map((k) => [k, String(form.get(`caderno_${k}`) ?? "").trim()]).filter(([, v]) => v))
@@ -51,10 +56,16 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
   if (!r.success) return { erro: r.error.issues[0]?.message ?? "Confira a publicação.", valores: valoresDe(form) };
   const d = r.data;
   if (d.tipo === "caderno" && d.espaco === "forum") return { erro: "Caderno de pesquisa é só da Alquimia.", valores: valoresDe(form) };
-  // O feed principal é de Anúbis: quem pergunta à tribo é só essa conta.
-  if (d.tipo === "pergunta" && !s.perfil.voz) return { erro: "Só Anúbis faz perguntas à tribo.", valores: valoresDe(form) };
+  if (d.tipo === "pergunta" && !s.perfil.voz && !comoNefertite) return { erro: "Só Anúbis e Nefertite fazem perguntas à tribo.", valores: valoresDe(form) };
   if (d.tipo === "mundo") return { erro: "O mundo hoje sai do painel, com as fontes.", valores: valoresDe(form) };
   if (d.anexos.some((a) => "foto" in a && !a.foto.startsWith(`${s.user.id}/`))) return { erro: "Foto inválida.", valores: valoresDe(form) };
+
+  if (comoNefertite) {
+    const r = await publicarComoNefertite(s.user.id, d);
+    if ("erro" in r) return { erro: r.erro, valores: valoresDe(form) };
+    revalidatePath("/", "layout");
+    redirect("/forum");
+  }
 
   const { data: post, error } = await s.supabase
     .from("posts")
@@ -86,7 +97,7 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
   }
   if (s.perfil.voz) after(() => avisarDoAnubis(post.id));
   revalidatePath("/", "layout");
-  redirect(s.perfil.voz || s.perfil.testemunha ? "/forum" : `/membro/${s.user.id}`);
+  redirect("/forum");
 }
 
 /** Avisa a tribo do que Anúbis publicou (o banco deixa passar um aviso por dia) e chama os aparelhos. */
@@ -210,10 +221,14 @@ export async function apagarPost(postId: string): Promise<{ erro?: string }> {
   const { data: imgs } = await s.supabase.from("post_images").select("path, midia_id").eq("post_id", postId);
   const { data, error } = await s.supabase.from("posts").delete().eq("id", postId).select("id");
   if (error || !data?.length) return { erro: "Não consegui apagar. Tente de novo." };
-  const minhas = ((imgs ?? []) as { path: string; midia_id: string | null }[]).filter((i) => i.path.startsWith(`${s.user.id}/`));
-  const paths = minhas.filter((i) => !i.midia_id).map((i) => i.path);
-  if (paths.length) await s.supabase.storage.from("fotos").remove(paths);
-  await Promise.all(minhas.map((i) => i.midia_id && apagarMidia(s.user.id, i.midia_id)));
+  // As minhas e, para o ADM, as de Nefertite (a pasta dela só o servidor alcança).
+  const nefertite = (await contaNefertite(s))?.id;
+  for (const dono of nefertite ? [s.user.id, nefertite] : [s.user.id]) {
+    const suas = ((imgs ?? []) as { path: string; midia_id: string | null }[]).filter((i) => i.path.startsWith(`${dono}/`));
+    const paths = suas.filter((i) => !i.midia_id).map((i) => i.path);
+    if (paths.length) await (dono === nefertite ? criarClienteAdmin() : s.supabase).storage.from("fotos").remove(paths);
+    await Promise.all(suas.map((i) => i.midia_id && apagarMidia(dono, i.midia_id)));
+  }
   revalidatePath("/", "layout");
   return {};
 }

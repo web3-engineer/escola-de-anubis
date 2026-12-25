@@ -32,7 +32,10 @@ select is((select seguidores from public.perfil_publico(pg_temp.id('a2'))), 1, '
 select is((select count(*)::int from public.follows where seguido = pg_temp.id('a2') and seguidor <> auth.uid()), 0, 'mas não diz quem são');
 select pg_temp.sou('a2');
 select is((select href from public.notificacoes where tipo = 'seguidor'), '/membro/00000000-0000-0000-0000-0000000000a1', 'quem foi seguido recebe um aviso');
+-- Publicar é dos ADMs (quem_publica.test.sql); aqui a publicação já existe, e quem publicou é um membro comum.
+reset role;
 select lives_ok($$ insert into public.posts (id, autor, tipo, texto) values ('20000000-0000-0000-0000-0000000000f1', auth.uid(), 'momento', '') $$, 'uma foto pode ir sem legenda');
+set local role authenticated;
 select pg_temp.sou('a1');
 insert into public.comments (id, post_id, autor, texto) values ('30000000-0000-0000-0000-0000000000f1', '20000000-0000-0000-0000-0000000000f1', auth.uid(), 'um'), ('30000000-0000-0000-0000-0000000000f2', '20000000-0000-0000-0000-0000000000f1', auth.uid(), 'dois');
 select pg_temp.sou('a2');

@@ -39,7 +39,7 @@ export function Testemunhas({ voltar }: { voltar?: Volta }) {
         <h2 className="mx-auto max-w-[20ch] font-titulo text-[clamp(1.75rem,4.6vw,2.9rem)] leading-[1.12] text-balance">Uma casa feita de testemunhas</h2>
         <p className="mx-auto mt-5 max-w-[42ch] font-leitura text-[1.4rem] leading-snug text-balance text-pergaminho/95">Gente que viu a magia transformar a própria vida, e conta. A lamparina do meio espera por você.</p>
         {voltar ? <Link href={voltar.href} className={BOTAO}>{voltar.nome}</Link> : <LinkComecar className={BOTAO}>Ser testemunha</LinkComecar>}
-        <p className="mx-auto mt-6 max-w-[46ch] text-[1rem] text-pergaminho/80">Os relatos ficam nos perfis, entre os membros. Cada um conta o que viveu: não é promessa de resultado.</p>
+        <p className="mx-auto mt-6 max-w-[46ch] text-[1rem] text-pergaminho/80">Os relatos ficam entre os membros. Cada um conta o que viveu: não é promessa de resultado.</p>
       </div>
     </section>
   );

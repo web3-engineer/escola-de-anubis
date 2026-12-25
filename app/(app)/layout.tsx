@@ -16,6 +16,7 @@ import { Navegacao } from "@/components/nav/Navegacao";
 import { abaAfiliadosVisivel } from "@/lib/afiliados/estado";
 import { VerAvisos } from "@/components/avisos/VerAvisos";
 import { lerPendencias } from "@/lib/avisos/consultas";
+import { podePublicar } from "@/lib/forum/casa";
 import { exigirMembro } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/servidor";
 
@@ -27,7 +28,7 @@ export default async function LayoutMembro({ children }: LayoutProps<"/">) {
   const admin = s.perfil.papel === "admin" && !s.perfil.suspenso;
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
   return (
-    <CadernoProvider dono={s.user.id}>
+    <CadernoProvider dono={s.user.id} publica={podePublicar(s.perfil)}>
       <AberturaProvider>
       <VeuDaChegada />
       <CeuDeAgora />
