@@ -6,23 +6,24 @@ import type { Mapa } from "@/lib/astro/tipos";
 import { exigirMembro } from "@/lib/sessao";
 import type { CeuDoDia } from "./ceu";
 import { montarLeitura, type LeituraDoDia } from "./leitura";
-import { mensagemDeIntervalo, montarChamada, RitualErro } from "./tirar";
+import { MENSAGEM_LIMITE } from "./limite";
+import { montarChamada, RitualErro } from "./tirar";
 
 export type Tiragem = { id: string; dia: string; carta: number; invertida: boolean; ceu: CeuDoDia; nota: string | null; criado_em: string };
-export type ResultadoTirar = { ok: true; tiragem: Tiragem; leitura: LeituraDoDia; nova: boolean } | { ok: false; erro: string };
+export type ResultadoTirar = { ok: true; tiragem: Tiragem; leitura: LeituraDoDia; /** Quantas cartas já saíram no dia, com esta. */ feitas: number } | { ok: false; erro: string };
 
 const GENERICO = "Não consegui abrir o baralho agora. Tente de novo em instantes.";
 
 /** Mensagem em português para cada exceção que a RPC levanta; o texto do banco nunca vai para a tela. */
-function mensagemDoBanco(msg: string, detalhe: string | undefined, agora: Date, fuso: string): string {
-  if (msg.includes("ritual_intervalo")) return mensagemDeIntervalo(detalhe, agora, fuso);
+function mensagemDoBanco(msg: string): string {
+  if (msg.includes("ritual_limite")) return MENSAGEM_LIMITE;
   if (msg.includes("ritual_nao_autorizado")) return "Termine o rito de entrada para abrir o baralho.";
   if (msg.includes("ritual_fuso_invalido")) return "Não reconheci o fuso horário do seu aparelho.";
   if (msg.includes("ritual_dia_invalido")) return "O relógio do seu aparelho parece fora do lugar. Acerte a data e tente de novo.";
   return GENERICO;
 }
 
-/** Tira (ou devolve) a carta do dia. O sorteio é do banco; o gesto só contribui com entropia. */
+/** Tira uma carta do dia (até TIRAGENS_POR_DIA). O sorteio é do banco; o gesto só contribui com entropia. */
 export async function tirarCartaDoDia(entropia: string, fuso: string): Promise<ResultadoTirar> {
   const s = await exigirMembro();
   const { data: chart } = await s.supabase.from("charts").select("dados").eq("user_id", s.user.id).maybeSingle<{ dados: Mapa }>();
@@ -31,17 +32,18 @@ export async function tirarCartaDoDia(entropia: string, fuso: string): Promise<R
   try {
     chamada = montarChamada({ agora: new Date(), fuso, entropia, mapa: chart?.dados ?? null });
   } catch (e) {
-    if (e instanceof RitualErro) return { ok: false, erro: e.codigo === "fuso_invalido" ? mensagemDoBanco("ritual_fuso_invalido", undefined, new Date(), "America/Sao_Paulo") : "Corte o baralho para começar." };
+    if (e instanceof RitualErro) return { ok: false, erro: e.codigo === "fuso_invalido" ? mensagemDoBanco("ritual_fuso_invalido") : "Corte o baralho para começar." };
     throw e;
   }
 
   const { data, error } = await s.supabase.rpc("ritual_tirar", chamada);
   const linha = Array.isArray(data) ? data[0] : null;
-  if (error || !linha) return { ok: false, erro: error ? mensagemDoBanco(error.message, error.details ?? undefined, new Date(), fuso) : GENERICO };
+  if (error || !linha) return { ok: false, erro: error ? mensagemDoBanco(error.message) : GENERICO };
 
   const tiragem: Tiragem = { id: linha.id, dia: linha.dia, carta: linha.carta, invertida: linha.invertida, ceu: linha.ceu, nota: linha.nota, criado_em: linha.criado_em };
+  const { count } = await s.supabase.from("ritual_tiragens").select("id", { count: "exact", head: true }).eq("dia", tiragem.dia);
   revalidatePath("/templo");
-  return { ok: true, tiragem, leitura: montarLeitura(tiragem), nova: linha.nova === true };
+  return { ok: true, tiragem, leitura: montarLeitura(tiragem), feitas: count ?? 1 };
 }
 
 const Nota = z.object({ id: z.string().uuid(), nota: z.string().max(2000) });
@@ -59,7 +61,7 @@ export async function anotarTiragem(id: string, nota: string): Promise<{ ok: boo
   return { ok: true };
 }
 
-/** Apaga uma tiragem de dias anteriores. A de menos de 24 horas fica (o RLS barra) para não liberar uma segunda carta no dia. */
+/** Apaga uma tiragem de dias anteriores. A de menos de 24 horas fica (o RLS barra) para não devolver cartas ao dia. */
 export async function apagarTiragem(id: string): Promise<{ ok: boolean; erro?: string }> {
   const s = await exigirMembro();
   const v = z.string().uuid().safeParse(id);

@@ -6,8 +6,8 @@ import { PedirAvisos } from "@/components/avisos/PedirAvisos";
 import { BotaoLink, Botao } from "@/components/ui/Botao";
 import { tirarCartaDoDia, type Tiragem } from "@/lib/ritual/acoes";
 import { chamarServidor } from "@/lib/ritual/chamar";
-import { baralhoReabreEm, mensagemDeIntervalo } from "@/lib/ritual/intervalo";
 import type { LeituraDoDia } from "@/lib/ritual/leitura";
+import { cartasRestantes, MENSAGEM_LIMITE } from "@/lib/ritual/limite";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
 import type { DiaVigilia } from "@/lib/ritual/vigilia";
 import { Carta } from "./Carta";
@@ -19,15 +19,18 @@ import { Poeira } from "./Poeira";
 import { useDiaLocal } from "./useDiaLocal";
 import { Vigilia } from "./Vigilia";
 
-export type ResultadoRitual = { tiragem: Tiragem; leitura: LeituraDoDia };
+export type ResultadoRitual = { tiragem: Tiragem; leitura: LeituraDoDia; /** Quantas cartas saíram no dia desta. */ feitas: number };
 
 /**
  * O ritual do dia: o baralho que se embaralha com um toque, a carta que vira e, em "Revelar significado", o outro lado
- * dela, com a leitura. Se a última tiragem é de hoje no fuso do aparelho, a carta já está na mesa. O sorteio é do banco.
+ * dela, com a leitura. Se a última tiragem é de hoje no fuso do aparelho, a carta já está na mesa,
+ * e dali se tira outra, até o limite do dia. O sorteio é do banco.
  */
 export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: ResultadoRitual | null; vigilia: { dias: DiaVigilia[]; inicio: number }; temMapa: boolean; lembreteAtivo: boolean }) {
   const local = useDiaLocal();
   const [resultado, setResultado] = useState<ResultadoRitual | null>(null);
+  // A carta que ficou guardada enquanto a pessoa tira outra.
+  const [guardada, setGuardada] = useState<ResultadoRitual | null>(null);
   const [revelada, setRevelada] = useState(false);
   const [cartaSelecionada, setCartaSelecionada] = useState(false);
   const [virou, setVirou] = useState(false);
@@ -39,10 +42,8 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
   const [pendente, iniciar] = useTransition();
 
   const deHoje = local && ultima && ultima.tiragem.dia === local.hoje ? ultima : null;
-  const atual = resultado ?? deHoje;
-  const [abertoEm] = useState(() => Date.now());
-  // Tiragem de ontem há menos de 18 horas: o banco recusaria o corte, então o aviso vem antes do baralho.
-  const reabre = local && !atual && ultima ? baralhoReabreEm(ultima.tiragem.criado_em, new Date(abertoEm)) : null;
+  const atual = resultado ?? (guardada ? null : deHoje);
+  const restam = atual ? cartasRestantes(atual.feitas) : 0;
 
   function cortar(entropia: string) {
     if (!local) return;
@@ -55,7 +56,7 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
         setTentativa((n) => n + 1); // remonta o baralho para poder cortar de novo
         return;
       }
-      setResultado({ tiragem: r.tiragem, leitura: r.leitura });
+      setResultado({ tiragem: r.tiragem, leitura: r.leitura, feitas: r.feitas });
     });
   }
 
@@ -70,6 +71,25 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
     setRevelada(true);
     setVirou(true);
     setSignificado(true);
+  }
+
+  function tirarOutra() {
+    setGuardada(atual);
+    setResultado(null);
+    setCartaSelecionada(false);
+    setRevelada(false);
+    setVirou(false);
+    setSignificado(false);
+    setAnotando(false);
+    setErro(undefined);
+    mesa.current?.scrollIntoView({ block: "start" });
+  }
+
+  function voltarParaGuardada() {
+    setResultado(guardada);
+    setGuardada(null);
+    setErro(undefined);
+    abrirLeitura();
   }
 
   function trocarFace(para: boolean) {
@@ -98,36 +118,43 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
         <div className="relative">
           {local === null ? (
             <p className="py-24 text-center font-leitura text-lg text-cinza italic">Preparando o baralho…</p>
-          ) : reabre && !mostrandoCarta ? (
-            <div className="py-16 text-center">
-              <p role="status" className="font-leitura text-xl text-pergaminho">{mensagemDeIntervalo(reabre, new Date(abertoEm), local.fuso)}</p>
-              <p className="mt-3 text-sm text-cinza">
-                O baralho descansa 18 horas entre um ritual e outro. <Link href="/ritual/diario" className="text-ouro underline-offset-4 hover:underline">Reler a última carta no Diário</Link>
-              </p>
-            </div>
           ) : mostrandoCarta ? (
-            <DuasFaces
-              verso={significado}
-              carta={
-                <div className="flex flex-col items-center gap-5">
-                  <h1 className="sr-only">{tituloDaCarta(atual.leitura.carta.titulo, atual.leitura.invertida)}</h1>
-                  <Carta carta={atual.leitura.carta} invertida={atual.leitura.invertida} revelada={resultado === null ? true : revelada} onRevelada={() => setVirou(true)} />
-                  <Botao type="button" onClick={() => trocarFace(true)} disabled={!podeRevelar} className={`relative transition-opacity duration-500 ${podeRevelar ? "" : "opacity-0!"}`}>Revelar significado</Botao>
-                </div>
-              }
-              significado={
-                <Significado leitura={atual.leitura}>
-                  <div className="flex flex-wrap justify-center gap-3 pt-1">
-                    <Botao type="button" variante="sutil" onClick={() => trocarFace(false)}>Ver a carta</Botao>
-                    {!nota && (
-                      <Botao type="button" variante="sutil" onClick={() => setAnotando((v) => !v)} aria-expanded={anotando}>Anotar</Botao>
-                    )}
-                    <BotaoLink href="/oraculo/perguntar?de=ritual" variante="sutil">Pedir ao Oráculo</BotaoLink>
+            <>
+              <DuasFaces
+                verso={significado}
+                carta={
+                  <div className="flex flex-col items-center gap-5">
+                    <h1 className="sr-only">{tituloDaCarta(atual.leitura.carta.titulo, atual.leitura.invertida)}</h1>
+                    <Carta carta={atual.leitura.carta} invertida={atual.leitura.invertida} revelada={resultado === null ? true : revelada} onRevelada={() => setVirou(true)} />
+                    <Botao type="button" onClick={() => trocarFace(true)} disabled={!podeRevelar} className={`relative transition-opacity duration-500 ${podeRevelar ? "" : "opacity-0!"}`}>Revelar significado</Botao>
                   </div>
-                  {(anotando || nota) && <NotaDiario id={atual.tiragem.id} notaInicial={nota} />}
-                </Significado>
-              }
-            />
+                }
+                significado={
+                  <Significado leitura={atual.leitura}>
+                    <div className="flex flex-wrap justify-center gap-3 pt-1">
+                      <Botao type="button" variante="sutil" onClick={() => trocarFace(false)}>Ver a carta</Botao>
+                      {!nota && (
+                        <Botao type="button" variante="sutil" onClick={() => setAnotando((v) => !v)} aria-expanded={anotando}>Anotar</Botao>
+                      )}
+                      <BotaoLink href="/oraculo/perguntar?de=ritual" variante="sutil">Pedir ao Oráculo</BotaoLink>
+                    </div>
+                    {(anotando || nota) && <NotaDiario id={atual.tiragem.id} notaInicial={nota} />}
+                  </Significado>
+                }
+              />
+              {podeRevelar && (
+                <div className="mt-6 flex flex-col items-center gap-2 text-center">
+                  {restam > 0 ? (
+                    <>
+                      <Botao type="button" variante="sutil" onClick={tirarOutra}>Tirar outra carta</Botao>
+                      <p className="text-sm text-cinza">{restam === 1 ? "Resta 1 carta hoje." : `Restam ${restam} cartas hoje.`}</p>
+                    </>
+                  ) : (
+                    <p className="text-sm text-cinza">{MENSAGEM_LIMITE}</p>
+                  )}
+                </div>
+              )}
+            </>
           ) : (
             <div>
               <MesaDoRitual
@@ -142,6 +169,11 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
               {erro && (
                 <p role="alert" className="mt-4 text-center text-brasa">
                   {erro}
+                </p>
+              )}
+              {guardada && !pendente && !resultado && (
+                <p className="mt-4 text-center text-sm">
+                  <button type="button" onClick={voltarParaGuardada} className="py-2 text-ouro underline-offset-4 hover:underline">Voltar à carta anterior</button>
                 </p>
               )}
             </div>

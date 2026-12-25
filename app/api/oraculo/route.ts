@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
     s.supabase.from("oracle_messages").select("papel, conteudo, texto, links_validos, no_historico").eq("thread_id", threadId).order("criado_em").order("papel", { ascending: false }),
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).maybeSingle<{ dados: Mapa }>(),
     // Última tiragem do ritual; só conta como "de hoje" se o dia dela é o de hoje no fuso em que foi sorteada.
-    s.supabase.from("ritual_tiragens").select("dia, fuso_iana, carta, invertida, ceu").order("dia", { ascending: false }).limit(1),
+    s.supabase.from("ritual_tiragens").select("dia, fuso_iana, carta, invertida, ceu").order("dia", { ascending: false }).order("criado_em", { ascending: false }).limit(1),
   ]);
   if (erroHistorico) {
     console.error("[oraculo] Falha ao ler a conversa", erroHistorico);

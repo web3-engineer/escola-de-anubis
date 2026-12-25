@@ -311,7 +311,7 @@ export function criarFerramentas(ctx: ContextoFerramentas): {
   async function anotarCartaDoDia(input: unknown): Promise<ResultadoFerramenta> {
     const v = EntradaTexto(LIMITE_TEXTO_CARTA).safeParse(input);
     if (!v.success) return erro(`Entrada inválida: envie { texto } com 1 a ${LIMITE_TEXTO_CARTA.toLocaleString("pt-BR")} caracteres.`);
-    const { data } = await ctx.supabase.from("ritual_tiragens").select("id, dia, fuso_iana, nota").order("dia", { ascending: false }).limit(1);
+    const { data } = await ctx.supabase.from("ritual_tiragens").select("id, dia, fuso_iana, nota").order("dia", { ascending: false }).order("criado_em", { ascending: false }).limit(1);
     const linha = (data?.[0] ?? null) as { id: string; dia: string; fuso_iana: string; nota: string | null } | null;
     const hoje = tiragemDeHoje(linha, new Date());
     if (!linha || !hoje) return erro("Ainda não há carta tirada hoje.");

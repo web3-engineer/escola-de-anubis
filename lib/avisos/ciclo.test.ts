@@ -143,14 +143,9 @@ describe("montarCandidato", () => {
     expect(c.jaAvisadoHoje).toEqual({ ritual: false, ceu: false, balanca: false, pushHoje: false });
   });
 
-  it("quem tirou a carta há menos de 18 horas não é lembrado, mesmo que o dia local já tenha virado", () => {
-    // sorteada às 23:00 de 18/11 em São Paulo (02:00Z); "agora" é 09:00 de 19/11: o baralho só reabre às 17:00.
+  it("quem tirou a carta ontem à noite é lembrado hoje: o baralho já reabriu", () => {
+    // sorteada às 23:00 de 18/11 em São Paulo (02:00Z); "agora" é 09:00 de 19/11.
     const c = montarCandidato(agora, prefs, [], [], [{ user_id: "u1", dia: "2026-11-18", criado_em: "2026-11-19T02:00:00Z" }], []);
-    expect(c.temTiragemHoje).toBe(true);
-  });
-
-  it("com mais de 18 horas e de outro dia, o lembrete vale", () => {
-    const c = montarCandidato(agora, prefs, [], [], [{ user_id: "u1", dia: "2026-11-18", criado_em: "2026-11-18T16:00:00Z" }], []);
     expect(c.temTiragemHoje).toBe(false);
   });
 });

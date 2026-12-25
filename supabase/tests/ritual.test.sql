@@ -1,8 +1,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(30);
 
--- Usuários: A (tira cartas), B (dono dos dados que A não pode ver), C (tiragem recente, para a regra das 18 horas)
+-- Usuários: A (tira cartas), B (dono dos dados que A não pode ver), C (tirou ontem à noite)
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000a', 'a@t.dev', '{}'),
   ('00000000-0000-0000-0000-00000000000b', 'b@t.dev', '{}'),
@@ -13,17 +13,6 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000d', 'd@t.dev', '{}'),
   ('00000000-0000-0000-0000-00000000000e', 'e@t.dev', '{}');
 update public.profiles set rito_etapa = 'completo', suspenso = true where id = '00000000-0000-0000-0000-00000000000e';
-
--- Devolve o DETAIL da exceção de intervalo (pgTAP não lê o detalhe de uma exceção)
-create function public._detalhe_intervalo() returns text language plpgsql as $$
-declare d text;
-begin
-  perform * from public.ritual_tirar('x', (now() at time zone 'utc')::date, 'America/Fortaleza', '{}'::jsonb);
-  return null;
-exception when others then
-  get stacked diagnostics d = pg_exception_detail;
-  return d;
-end $$;
 
 -- Dados semeados como dono do banco (service role)
 insert into public.ritual_tiragens (id, user_id, dia, fuso_iana, carta, invertida, ceu, criado_em) values
@@ -46,8 +35,25 @@ create temp table t1 as select * from public.ritual_tirar('x', (now() at time zo
 select ok((select nova from t1) and (select carta from t1) between 0 and 21, 'A tira uma carta entre 0 e 21 e ela é nova');
 
 create temp table t2 as select * from public.ritual_tirar('y', (now() at time zone 'utc')::date, 'America/Fortaleza', '{}'::jsonb);
-select is((select id from t2), (select id from t1), 'a segunda chamada no mesmo dia devolve a mesma tiragem');
-select is((select nova from t2), false, 'a segunda chamada não é nova');
+select is((select id from t2), (select id from t1), 'o toque duplo devolve a mesma tiragem');
+select is((select nova from t2), false, 'o toque duplo não é uma tiragem nova');
+
+-- Passado o toque duplo, o mesmo dia aceita até 12 cartas.
+reset role;
+update public.ritual_tiragens set criado_em = now() - interval '1 minute' where id = (select id from t1);
+insert into public.ritual_tiragens (user_id, dia, fuso_iana, carta, invertida, criado_em)
+  select '00000000-0000-0000-0000-00000000000a', (now() at time zone 'utc')::date, 'America/Fortaleza', g, false, now() - interval '2 minutes' from generate_series(1, 10) g;
+set local role authenticated;
+create temp table t12 as select * from public.ritual_tirar('z', (now() at time zone 'utc')::date, 'America/Fortaleza', '{}'::jsonb);
+select ok((select nova from t12) and (select id from t12) <> (select id from t1), 'a 12ª carta do dia sai, e é outra tiragem');
+reset role;
+update public.ritual_tiragens set criado_em = now() - interval '1 minute' where id = (select id from t12);
+set local role authenticated;
+select throws_ok(
+  $$ select * from public.ritual_tirar('z', (now() at time zone 'utc')::date, 'America/Fortaleza', '{}'::jsonb) $$,
+  'P0001', 'ritual_limite', 'a 13ª carta do dia é recusada'
+);
+select ok((select nova from public.ritual_tirar('z', (now() at time zone 'utc')::date + 1, 'America/Fortaleza', '{}'::jsonb)), 'no dia seguinte o baralho reabre');
 
 select throws_ok(
   $$ select * from public.ritual_tirar('x', (now() at time zone 'utc')::date + 2, 'America/Fortaleza', '{}'::jsonb) $$,
@@ -90,14 +96,10 @@ select is((select count(*)::int from public.ritual_tiragens where id = '30000000
 delete from public.ritual_tiragens where id = (select id from t1);
 select is((select count(*)::int from public.ritual_tiragens where id = (select id from t1)), 1, 'a tiragem recente não se apaga');
 
--- ───────── Como C (tiragem de 10 horas atrás) ─────────
+-- ───────── Como C (tiragem de 10 horas atrás, no dia anterior) ─────────
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000c","role":"authenticated"}';
-select throws_ok(
-  $$ select * from public.ritual_tirar('x', (now() at time zone 'utc')::date, 'America/Fortaleza', '{}'::jsonb) $$,
-  'P0001', 'ritual_intervalo', 'nova tiragem em menos de 18 horas é recusada'
-);
-
-select ok(public._detalhe_intervalo() ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$', 'a recusa por intervalo informa quando o baralho reabre (UTC)');
+select ok((select nova from public.ritual_tirar('x', (now() at time zone 'utc')::date, 'America/Fortaleza', '{}'::jsonb)), 'quem tirou ontem à noite tira hoje sem esperar');
+select is((select count(*)::int from public.ritual_tiragens), 2, 'a de ontem continua no diário');
 
 -- ───────── Como D (rito incompleto) e E (suspenso) ─────────
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000d","role":"authenticated"}';
