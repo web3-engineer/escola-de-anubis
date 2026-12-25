@@ -6,6 +6,7 @@ import { Logo } from "@/components/marca/Logo";
 import { registrarClique } from "@/lib/afiliados/cliques";
 import { carregarLinkPublico } from "@/lib/afiliados/publico";
 import { portaAberta } from "@/lib/rito/porta";
+import { ehRecorte } from "@/lib/loja/recorte";
 
 const SEM_INDICE = { index: false, follow: false } as const;
 
@@ -44,7 +45,7 @@ export default async function LinkDoAfiliado({ params }: PageProps<"/a/[codigo]/
           {p.imagem && (
             <div className="loja-imagem aspect-square w-full overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element -- fotos da Shopee, fora do otimizador de imagens */}
-              <img src={p.imagem} alt={p.nome} className="h-full w-full object-cover" />
+              <img src={p.imagem} alt={p.nome} className={`h-full w-full ${ehRecorte(p.imagem) ? "object-contain p-6" : "object-cover"}`} />
             </div>
           )}
           <div className="space-y-4 p-5">

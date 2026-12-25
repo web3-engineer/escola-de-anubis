@@ -6,6 +6,7 @@ import { exigirPrograma, podeGerarLinks } from "@/lib/afiliados/estado";
 import { VERSAO_TERMOS } from "@/lib/afiliados/termos";
 import { ehLinkShopee } from "@/lib/afiliados/urlProduto";
 import { COLUNAS_PRODUTO, type LinhaProduto } from "@/lib/loja/produto";
+import { ehRecorte } from "@/lib/loja/recorte";
 
 export const metadata = { title: "Produtos físicos · Afiliados" };
 
@@ -49,7 +50,7 @@ export default async function ProdutosAfiliados() {
             <li key={p.id} className="vidro flex gap-4 overflow-hidden p-3">
               <div className="loja-imagem h-24 w-24 shrink-0 overflow-hidden rounded-xl">
                 {/* eslint-disable-next-line @next/next/no-img-element -- fotos da Shopee, fora do otimizador de imagens */}
-                <img src={p.imagens[0]} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <img src={p.imagens[0]} alt="" loading="lazy" className={`h-full w-full ${ehRecorte(p.imagens[0]) ? "object-contain p-2" : "object-cover"}`} />
               </div>
               <div className="min-w-0 flex-1 space-y-2">
                 <p className="font-leitura text-[1.05rem] leading-snug text-pergaminho">{p.nome}</p>

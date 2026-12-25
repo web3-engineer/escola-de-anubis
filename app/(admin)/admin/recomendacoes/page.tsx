@@ -5,6 +5,7 @@ import { FormProduto } from "@/components/admin/FormProduto";
 import { NavAdmin } from "@/components/admin/NavAdmin";
 import { pixDaEscola, todosOsProdutos } from "@/lib/loja/consultas";
 import { exigirAdmin } from "@/lib/sessao";
+import { ehRecorte } from "@/lib/loja/recorte";
 
 export const metadata = { title: "Admin · Recomendações" };
 
@@ -56,7 +57,7 @@ export default async function AdminRecomendacoes({ searchParams }: { searchParam
             <summary className="flex cursor-pointer items-center gap-3">
               {p.imagens[0] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.imagens[0]} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />
+                <img src={p.imagens[0]} alt="" className={`h-12 w-12 shrink-0 rounded ${ehRecorte(p.imagens[0]) ? "object-contain" : "object-cover"}`} />
               ) : (
                 <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded border border-bronze/30 text-ouro/50">✧</span>
               )}

@@ -644,7 +644,33 @@ html[data-tema="claro"] .oraculo-topo::before { background: color-mix(in srgb, v
 @media (prefers-reduced-motion: reduce) { .loja-card, .loja-imagem img { transition: none; } .loja-card:hover, .loja-card:hover .loja-imagem img { transform: none; } }
 
 .loja-dialogo::backdrop { background: rgb(0 0 0 / .68); backdrop-filter: blur(5px); }
-.loja-dialogo[open] { margin: auto; }
+.loja-dialogo[open] { margin: auto; background: color-mix(in srgb, var(--color-carvao) 60%, var(--color-noite)); }
+
+/* O altar de um produto recortado (components/loja/Palco.tsx): a parede, o disco do Sol, a laje polida e a peça de pé.
+   --chao é a altura em que ela pisa; --pe e --sola, o meio e a largura do pé. */
+.palco { --chao: 87%; --pe: 50%; --sola: 40%; --parede: radial-gradient(70% 58% at 50% 44%, #4a3a20, #1d1913 58%, #0b0b0c); --laje: linear-gradient(#30281b, #14120e 45%, #0a0a0a); --aro: rgb(223 193 129 / .34); --sol: rgb(240 205 135 / .22); --sombra: rgb(0 0 0 / .85); --texto-palco: #f3e4c4; --pilula: rgb(12 12 14 / .62);
+  position: relative; isolation: isolate; overflow: hidden; background: var(--parede); }
+html[data-tema="claro"] .palco { --parede: radial-gradient(70% 58% at 50% 44%, #fffdf6, #efe3cb 62%, #d9c7a4); --laje: linear-gradient(#e7d8b9, #cdb88f 45%, #bfa97d); --aro: rgb(160 116 38 / .38); --sol: rgb(255 214 128 / .5); --sombra: rgb(70 46 12 / .6); --texto-palco: #4d3708; --pilula: rgb(255 253 246 / .78); }
+.palco[role="group"] { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.palco[role="group"]:active { cursor: grabbing; }
+.palco[data-perto] { touch-action: none; }
+.palco:focus-visible { outline-offset: -4px; }
+/* À parte, para a laje que desce ao chegar perto não fazer o altar rolar por dentro. */
+.palco-fundo { position: absolute; inset: 0; overflow: hidden; }
+.palco-disco { position: absolute; left: 50%; top: 44%; height: 66%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 1px solid var(--aro); background: radial-gradient(circle, var(--sol), transparent 70%); box-shadow: 0 0 70px 4px var(--sol); }
+.palco-chao { position: absolute; inset: calc(var(--chao) - 4.5%) 0 0; min-height: 100%; background: var(--laje); border-top: 1px solid var(--aro); }
+.palco-sola { position: absolute; left: var(--pe); top: var(--chao); width: calc(var(--sola) * 1.5); height: calc(var(--sola) * .16); max-height: 3.5rem; min-height: .7rem; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, var(--sombra), transparent); }
+.palco-dica { position: absolute; left: 1rem; bottom: 1rem; display: flex; height: 2.75rem; align-items: center; color: var(--texto-palco); font-size: .9rem; transition: opacity .5s; pointer-events: none; }
+.palco-lupa { position: absolute; right: 1rem; bottom: 1rem; height: 2.75rem; padding-inline: 1.1rem; border: 1px solid var(--aro); border-radius: 999px; background: var(--pilula); color: var(--texto-palco); font-family: var(--font-titulo); font-size: .85rem; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.palco-lupa:hover { border-color: currentColor; }
+.palco-peca { position: absolute; inset: 9% 10% 13%; display: block; }
+.palco-peca img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.palco-peca img:first-child { z-index: 1; transform-origin: 50% 100%; transform: perspective(900px) rotateX(var(--tombo, 0deg)) rotateY(var(--giro, 0deg)); transition: transform .35s var(--ease-rito); }
+.palco-peca .palco-sombra { transform-origin: 50% 100%; transform: translateY(2.5%) scaleY(.07); filter: brightness(0) blur(5px); opacity: .7; }
+.palco-peca .palco-reflexo { top: 100%; transform: scaleY(-1); opacity: .3; -webkit-mask-image: linear-gradient(to top, #000, transparent 20%); mask-image: linear-gradient(to top, #000, transparent 20%); }
+.loja-dialogo-altar .palco { height: 52dvh; }
+@media (min-width: 768px) { .loja-dialogo-altar .palco { height: min(86dvh, 46rem); } }
+@media (prefers-reduced-motion: reduce) { .palco-peca img:first-child { transform: none; transition: none; } }
 
 /* ───────── Traços místicos do rito (components/rito/Tracos.tsx) ───────── */
 .tracos {

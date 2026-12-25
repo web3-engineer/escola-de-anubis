@@ -9,6 +9,7 @@ import { exigirMembro } from "@/lib/sessao";
 import { formatarCnpj } from "@/lib/vender/cnpj";
 import { meuCadastro } from "@/lib/vender/consultas";
 import { CRITERIOS } from "@/lib/vender/tipos";
+import { ehRecorte } from "@/lib/loja/recorte";
 
 export const metadata = { title: "Vender" };
 
@@ -61,7 +62,7 @@ export default async function Vender() {
               <Link href={`/recomendacoes/vender/produto?id=${p.id}`} className="vidro flex items-center gap-4 p-3 transition-colors hover:border-ouro/50!">
                 <span className="loja-imagem h-16 w-16 shrink-0 overflow-hidden rounded-lg">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {p.imagens[0] && <img src={p.imagens[0]} alt="" className="h-full w-full object-cover" />}
+                  {p.imagens[0] && <img src={p.imagens[0]} alt="" className={`h-full w-full ${ehRecorte(p.imagens[0]) ? "object-contain p-1" : "object-cover"}`} />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-titulo leading-snug text-pergaminho">{p.nome}</span>
