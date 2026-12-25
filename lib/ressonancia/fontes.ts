@@ -1,5 +1,5 @@
 import { doLeste, doOeste, lerGlm } from "./raios";
-import { lerHora } from "./sinal";
+import { lerHora, type Coluna } from "./sinal";
 import type { Medida, Raio, Raios } from "./tipos";
 
 const HORA = 3600_000;
@@ -15,13 +15,13 @@ async function baixar(url: string, espera = 40_000): Promise<Buffer | null> {
 
 /**
  * O sensor: bobinas magnéticas do observatório de Piñon Flat, na Califórnia (rede PY, UC San Diego), pela API aberta FDSN
- * da EarthScope. São dez minutos de cada hora, a 200 medidas por segundo.
+ * da EarthScope. A hora inteira, a 200 medidas por segundo: uns sete megabytes.
  */
 const TAXA = 200;
 const daEstacao = (inicio: Date) => {
   const iso = (d: Date) => d.toISOString().slice(0, 19);
-  const q = new URLSearchParams({ net: "PY", sta: "BPH11", cha: "HFN,HFE", start: iso(inicio), end: iso(new Date(+inicio + 600_000)), nodata: "404" });
-  return baixar(`https://service.earthscope.org/fdsnws/dataselect/1/query?${q}`);
+  const q = new URLSearchParams({ net: "PY", sta: "BPH11", cha: "HFN,HFE", start: iso(inicio), end: iso(new Date(+inicio + HORA - 1000)), nodata: "404" });
+  return baixar(`https://service.earthscope.org/fdsnws/dataselect/1/query?${q}`, 90_000);
 };
 
 /** A mesma hora do mesmo dia em outros anos e nos dias vizinhos: a batida segue o Sol e a estação do ano. */
@@ -36,13 +36,14 @@ export function parecidas(hora: Date): Date[] {
   return saida;
 }
 
+export type HoraLida = Medida & { colunas: Coluna[] };
 /** Lê uma hora: a de agora, se a estação estiver transmitindo; senão, a parecida mais próxima que ela guardou. */
-export async function medirHora(hora: Date, { tentarAgora = true, buscar = daEstacao } = {}): Promise<Medida | null> {
+export async function medirHora(hora: Date, { tentarAgora = true, buscar = daEstacao } = {}): Promise<HoraLida | null> {
   let erro: unknown;
   for (const quando of [...(tentarAgora ? [hora] : []), ...parecidas(hora)]) {
     try {
       const buf = await buscar(quando);
-      if (buf) return { hora: hora.toISOString(), medidaEm: quando.toISOString(), ...lerHora(buf, TAXA) };
+      if (buf) return { hora: hora.toISOString(), medidaEm: quando.toISOString(), ...lerHora(buf, TAXA, quando) };
     } catch (e) {
       // Rede fora: não adianta percorrer os anos. Arquivo ruim: o vizinho pode estar bom.
       if (!buscarSegue(e)) throw e;

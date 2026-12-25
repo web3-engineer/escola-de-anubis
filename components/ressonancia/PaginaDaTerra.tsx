@@ -1,41 +1,26 @@
-import { BotaoLink } from "@/components/ui/Botao";
 import { TopoPagina } from "@/components/ui/TopoPagina";
 import { lerAgora } from "@/lib/ressonancia/disco";
+import { ComoSeMede } from "./ComoSeMede";
 import { Leitura } from "./Leitura";
+import { NoTempoCerto } from "./NoTempoCerto";
 import { OQueE } from "./OQueE";
 
-const FONTES = [
-  { nome: "Os raios", href: "https://registry.opendata.aws/noaa-goes/", texto: "Satélites GOES-18 e GOES-19, da NOAA, agência do governo dos Estados Unidos. Chegam em arquivos novos a cada 20 segundos." },
-  { nome: "A batida", href: "https://www.fdsn.org/networks/detail/PY/", texto: "Sensor magnético do observatório de Piñon Flat, na Califórnia (rede PY, da Universidade da Califórnia em San Diego), pelo arquivo aberto da EarthScope. A Escola lê o sinal bruto e acha nele as cinco vozes." },
-];
-
-/** O coração da Terra: a mesma página para quem é da Escola e para quem recebeu o link. */
+/** O coração da Terra: a mesma página para quem é da Escola e para quem recebeu o link. Primeiro a explicação; no fim, as músicas. */
 export async function PaginaDaTerra({ livros }: { livros: string }) {
   return (
     <div className="space-y-14">
       <TopoPagina titulo="O coração da Terra" subtitulo="A ressonância de Schumann, ouvida e feita música." />
-      <Leitura inicial={await lerAgora()} />
-
-      <OQueE />
-
-      <section aria-labelledby="ler-junto" className="vidro p-6 text-center">
-        <h2 id="ler-junto" className="font-titulo text-[1.35rem] text-ouro">Leia com a Terra ao fundo</h2>
-        <p className="mx-auto mt-2 mb-5 max-w-[46ch] font-leitura text-[1.2rem] leading-snug text-pergaminho/95">Ligue a música e abra um livro. Quando a voz da Escola começa a ler, a Terra abaixa o som e fica atrás dela.</p>
-        <BotaoLink href={livros}>Escolher um livro</BotaoLink>
-      </section>
-
-      <section aria-labelledby="fontes">
-        <h2 id="fontes" className="font-titulo text-[1.5rem] text-ouro">De onde vem cada número</h2>
-        <dl className="mt-4 space-y-4">
-          {FONTES.map((f) => (
-            <div key={f.nome}>
-              <dt className="font-titulo text-[1.1rem] text-pergaminho">{f.nome}</dt>
-              <dd className="mt-1 text-cinza">{f.texto} <a href={f.href} target="_blank" rel="noreferrer" className="text-ouro underline underline-offset-4">Ver a fonte</a></dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-5 text-cinza">A escolha da escala e dos instrumentos é da Escola. As instituições acima publicam os dados e não têm ligação com ela. Aqui a ressonância é escuta e oração: não é tratamento e não substitui o seu médico.</p>
-      </section>
+      <Leitura inicial={await lerAgora()} livros={livros}>
+        <section aria-labelledby="ressonancia">
+          <h2 id="ressonancia" className="font-titulo text-[1.5rem] text-ouro">O que é ressonância</h2>
+          <p className="mt-3 font-leitura text-[1.25rem] leading-snug text-pergaminho/95">
+            Empurre um balanço no tempo certo, e cada empurrão pequeno o leva mais alto. Empurre fora do tempo, e ele para. Tudo o que vibra tem o seu tempo: a corda do violão, a taça, o sino. Quando o toque bate com ele, o som cresce. Isso é ressonância, e a Terra também tem a dela.
+          </p>
+          <NoTempoCerto />
+        </section>
+        <OQueE />
+        <ComoSeMede />
+      </Leitura>
     </div>
   );
 }

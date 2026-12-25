@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
+import { BotaoLink } from "@/components/ui/Botao";
 import { Compartilhar } from "@/components/ui/Compartilhar";
 import { TERRA } from "@/lib/compartilhar";
 import { atualizar, semear, useTocador } from "@/lib/ressonancia/tocador";
@@ -26,7 +27,8 @@ export function useLeitura(inicial: Ressonancia | null) {
   return { ...estado, leitura: estado.leitura ?? inicial };
 }
 
-export function Leitura({ inicial }: { inicial: Ressonancia | null }) {
+/** No alto, a leitura de agora; no meio, a explicação (`children`); no fim, as músicas. */
+export function Leitura({ inicial, livros, children }: { inicial: Ressonancia | null; livros: string; children: ReactNode }) {
   const { leitura, semLeitura, tocando, atual } = useLeitura(inicial);
   const ultima = leitura?.medidas.at(-1);
   const f1 = ultima?.modos[0]?.f;
@@ -45,10 +47,11 @@ export function Leitura({ inicial }: { inicial: Ressonancia | null }) {
         <Ondas className="mx-auto mt-3 h-[4.5rem] w-full max-w-[30rem]" />
         {!f1 && <p className="mt-1 text-cinza">Batida média. A leitura desta hora está chegando.</p>}
         <div className="mt-4 flex flex-wrap items-start justify-center gap-3"><BotaoOuvir /><Compartilhar {...TERRA} /></div>
+        <p className="mt-4"><a href="#musica" className="inline-flex min-h-11 items-center text-ouro underline underline-offset-4">Ver todas as músicas</a></p>
         <dl className="mt-8 grid gap-x-8 gap-y-4 border-y border-bronze/25 py-5 text-left sm:grid-cols-2">
           <div>
             <dt className="flex items-center gap-2 font-titulo text-[1.15rem] text-pergaminho">{vivos && <span aria-hidden className="terra-vivo" />}{vivos ? `${raios.porMinuto.toLocaleString("pt-BR")} raios por minuto` : "Raios"}</dt>
-            <dd className="mt-1 text-cinza">{vivos ? "Ao vivo, nas Américas e nos oceanos em volta. Cada clarão no globo é um raio que acabou de cair." : "Os satélites ainda não responderam. A página tenta de novo sozinha."}</dd>
+            <dd className="mt-1 text-cinza">{vivos ? "Ao vivo, nas Américas e nos oceanos em volta. Cada clarão no globo é um raio que acabou de cair. Gire a Terra com o dedo." : "Os satélites ainda não responderam. A página tenta de novo sozinha."}</dd>
           </div>
           <div>
             <dt className="flex items-center gap-2 font-titulo text-[1.15rem] text-pergaminho">{deAgora && <span aria-hidden className="terra-vivo" />}{deAgora ? "Batida ao vivo" : "Batida medida"}</dt>
@@ -60,13 +63,7 @@ export function Leitura({ inicial }: { inicial: Ressonancia | null }) {
         {semLeitura && !leitura && <p role="status" className="mt-4 text-cinza">A primeira leitura está chegando.</p>}
       </section>
 
-      <section aria-labelledby="musica">
-        <h2 id="musica" className="mb-6 text-center font-titulo text-[1.5rem] text-ouro">A música que a Terra faz</h2>
-        <Musicas />
-        <p className="mt-5 font-leitura text-[1.2rem] leading-snug text-pergaminho/95">
-          A cada cinco minutos nasce outra, com o céu daquele instante. Ela continua tocando enquanto você lê, anda pela Escola ou apaga a tela. Segure o ícone da Terra para mudar o volume.
-        </p>
-      </section>
+      {children}
 
       {leitura && leitura.medidas.length > 0 && (
         <section aria-labelledby="vozes">
@@ -78,7 +75,18 @@ export function Leitura({ inicial }: { inicial: Ressonancia | null }) {
 
       <section aria-labelledby="traducao">
         <h2 id="traducao" className="font-titulo text-[1.5rem] text-ouro">Como a batida vira música</h2>
+        <p className="mt-2 max-w-[60ch] font-leitura text-[1.2rem] leading-snug text-pergaminho/95">Dobrar uma frequência dá a mesma nota, uma oitava acima. A Escola sobe e desce a voz da Terra de oitava em oitava, até ela caber no nosso ouvido. A nota continua a mesma.</p>
         <Traducao f1={(tocando && atual?.f1) || f1 || NOMINAIS[0]} />
+        <p className="mt-5 text-cinza">A escolha da escala e dos instrumentos é da Escola. Aqui a ressonância é escuta e oração: não é tratamento e não substitui o seu médico.</p>
+      </section>
+
+      <section aria-labelledby="musica" className="scroll-mt-24">
+        <h2 id="musica" className="mb-6 text-center font-titulo text-[1.5rem] text-ouro">A música que a Terra faz</h2>
+        <Musicas />
+        <p className="mt-5 font-leitura text-[1.2rem] leading-snug text-pergaminho/95">
+          A cada cinco minutos nasce outra, com o céu daquele instante. Ela continua tocando enquanto você lê, anda pela Escola ou apaga a tela. Segure o ícone da Terra para mudar o volume.
+        </p>
+        <p className="mt-5 text-center"><BotaoLink href={livros}>Ler com a Terra ao fundo</BotaoLink></p>
       </section>
     </div>
   );

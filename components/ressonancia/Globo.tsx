@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pontosDaTerra } from "@/lib/ressonancia/terra";
 import { tempoDaFaixa, useTocador } from "@/lib/ressonancia/tocador";
 import { NOMINAIS } from "@/lib/ressonancia/tipos";
@@ -18,10 +18,13 @@ export const pancada = (fase: number) => {
 /**
  * A Terra viva: cada clarão é um raio que caiu de verdade, no lugar em que caiu. Os cinco anéis são as cinco ressonâncias, e
  * cada um dá em volta do planeta tantas ondas quantas ela tem de verdade: uma na primeira, cinco na quinta.
+ * O dedo a gira: para os lados, em qualquer lugar dela; um gesto que começa na vertical continua rolando a página.
  */
 export function Globo({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { leitura, tocando, atual } = useTocador();
+  const [longe, setLonge] = useState(false);
+  const voltar = useRef(() => {});
   const vivo = useRef({ leitura, tocando, atual });
   useEffect(() => {
     vivo.current = { leitura, tocando, atual };
@@ -36,6 +39,33 @@ export function Globo({ className = "" }: { className?: string }) {
     let visivel = true;
     let quadro = 0;
     let cor = "#dfc181";
+    // Para onde a Terra está virada. Até a pessoa pegar nela, balança de leve em volta das Américas.
+    let [lon, lat, vLon, vLat] = [LON, LAT, 0, 0];
+    let modo: "embala" | "mao" | "solta" | "volta" = "embala";
+    let desde = 0;
+    let antes = 0;
+    let fora = false;
+    const girar = (agora: number) => {
+      const dt = Math.min(0.05, Math.max(0, (agora - antes) / 1000));
+      antes = agora;
+      if (modo === "embala") {
+        desde ||= agora;
+        lon = LON + (calmo ? 0 : 16 * Math.sin((agora - desde) / 19000));
+      } else if (modo === "solta") {
+        lon += vLon * dt;
+        lat = Math.max(-80, Math.min(80, lat + vLat * dt));
+        vLon *= Math.exp(-2.2 * dt);
+        vLat *= Math.exp(-3.5 * dt);
+      } else if (modo === "volta") {
+        const falta = ((LON - lon + 540) % 360 + 360) % 360 - 180;
+        const p = calmo ? 1 : 1 - Math.exp(-4.5 * dt);
+        lon += falta * p;
+        lat += (LAT - lat) * p;
+        if (Math.abs(falta) < 0.3 && Math.abs(LAT - lat) < 0.3) [modo, desde] = ["embala", 0];
+      }
+      const afastada = modo !== "volta" && Math.abs((((lon - LON + 540) % 360) + 360) % 360 - 180) > 65;
+      if (afastada !== fora) setLonge((fora = afastada));
+    };
     const medir = () => {
       dpr = Math.min(2, devicePixelRatio || 1);
       lado = tela.clientWidth;
@@ -47,6 +77,7 @@ export function Globo({ className = "" }: { className?: string }) {
     function desenhar(agora: number) {
       const { leitura: l, tocando: toca, atual: faixa } = vivo.current;
       const t = agora / 1000;
+      girar(agora);
       const modos = l?.medidas.at(-1)?.modos;
       const f1 = faixa && toca ? faixa.f1 : (modos?.[0]?.f ?? NOMINAIS[0]);
       const bate = calmo ? 0.4 : pancada(((toca ? tempoDaFaixa() : t) * f1) / 8);
@@ -90,8 +121,7 @@ export function Globo({ className = "" }: { className?: string }) {
       ctx.arc(c, c, R, 0, 7);
       ctx.fill();
 
-      const lon = (LON + (calmo ? 0 : 16 * Math.sin(t / 19))) * RAD;
-      const [cl, sl, cp, sp] = [Math.cos(lon), Math.sin(lon), Math.cos(LAT * RAD), Math.sin(LAT * RAD)];
+      const [cl, sl, cp, sp] = [Math.cos(lon * RAD), Math.sin(lon * RAD), Math.cos(lat * RAD), Math.sin(lat * RAD)];
       const ver = (x: number, y: number, z: number) => {
         const frente = x * cl + y * sl;
         return [c + R * (y * cl - x * sl), c - R * (z * cp - frente * sp), frente * cp + z * sp] as const;
@@ -136,6 +166,49 @@ export function Globo({ className = "" }: { className?: string }) {
       quadro = visivel ? requestAnimationFrame(laco) : 0;
       desenhar(agora);
     };
+    // Um raio do globo na tela vale um radiano: a Terra acompanha o dedo.
+    let [x0, y0, quando] = [0, 0, 0];
+    const pegar = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button) return;
+      tela.setPointerCapture(e.pointerId);
+      [modo, x0, y0, quando, vLon, vLat] = ["mao", e.clientX, e.clientY, e.timeStamp, 0, 0];
+    };
+    const mover = (e: PointerEvent) => {
+      if (modo !== "mao" || !e.isPrimary) return;
+      const graus = 1 / (lado * 0.335 * RAD);
+      const [dx, dy] = [(x0 - e.clientX) * graus, (e.clientY - y0) * graus];
+      const dt = Math.max(0.001, (e.timeStamp - quando) / 1000);
+      lon += dx;
+      lat = Math.max(-80, Math.min(80, lat + dy));
+      const limite = (v: number) => Math.max(-400, Math.min(400, v));
+      [vLon, vLat] = [limite(0.6 * vLon + (0.4 * dx) / dt), limite(0.6 * vLat + (0.4 * dy) / dt)];
+      [x0, y0, quando] = [e.clientX, e.clientY, e.timeStamp];
+      if (calmo) desenhar(0);
+    };
+    const soltar = (e: PointerEvent) => {
+      if (modo !== "mao" || !e.isPrimary) return;
+      // Quem parou o dedo antes de soltar quer que ela fique ali.
+      if (calmo || e.timeStamp - quando > 90) [vLon, vLat] = [0, 0];
+      modo = "solta";
+    };
+    const teclas = (e: KeyboardEvent) => {
+      const passo = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] }[e.key];
+      if (!passo) return;
+      e.preventDefault();
+      [modo, vLon, vLat] = ["solta", 0, 0];
+      lon += passo[0]!;
+      lat = Math.max(-80, Math.min(80, lat + passo[1]!));
+      if (calmo) desenhar(0);
+    };
+    voltar.current = () => {
+      modo = "volta";
+      if (calmo) desenhar(0);
+    };
+    tela.addEventListener("pointerdown", pegar);
+    tela.addEventListener("pointermove", mover);
+    tela.addEventListener("pointerup", soltar);
+    tela.addEventListener("pointercancel", soltar);
+    tela.addEventListener("keydown", teclas);
     const tamanho = new ResizeObserver(medir);
     tamanho.observe(tela);
     const tema = new MutationObserver(medir);
@@ -150,11 +223,25 @@ export function Globo({ className = "" }: { className?: string }) {
     return () => {
       cancelAnimationFrame(quadro);
       clearInterval(parado);
+      tela.removeEventListener("pointerdown", pegar);
+      tela.removeEventListener("pointermove", mover);
+      tela.removeEventListener("pointerup", soltar);
+      tela.removeEventListener("pointercancel", soltar);
+      tela.removeEventListener("keydown", teclas);
       tamanho.disconnect();
       tema.disconnect();
       olhar.disconnect();
     };
   }, []);
 
-  return <canvas ref={ref} role="img" aria-label="A Terra vista de cima, com os raios que acabaram de cair e os anéis das cinco ressonâncias" className={`block aspect-square w-full text-ouro ${className}`} />;
+  return (
+    <div className={`relative ${className}`}>
+      <canvas ref={ref} role="img" tabIndex={0} aria-label="A Terra vista do espaço, com os raios que acabaram de cair e os anéis das cinco ressonâncias. Use as setas para girar." className="terra-globo block aspect-square w-full rounded-full text-ouro" />
+      {longe && (
+        <button type="button" onClick={() => voltar.current()} className="absolute bottom-[21%] left-1/2 min-h-11 -translate-x-1/2 rounded-full border border-[#dfc181]/60 bg-[#0b0d18]/85 px-4 text-[0.95rem] whitespace-nowrap text-[#f0dcae]">
+          Voltar aos raios
+        </button>
+      )}
+    </div>
+  );
 }

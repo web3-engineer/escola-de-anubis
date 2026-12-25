@@ -1,13 +1,15 @@
 import { mkdir, readdir, readFile, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { Medida, Ressonancia } from "./tipos";
+import type { Coluna } from "./sinal";
+import type { Medida, Quadro, Ressonancia } from "./tipos";
 
 /**
- * O que o serviço `ressonancia` escreve e o site lê: MIDIAS_DIR/ressonancia/{agora.json, medidas/<hora>.json, faixas/<id>.m4a}.
+ * O que o serviço `ressonancia` escreve e o site lê: MIDIAS_DIR/ressonancia/{agora.json, quadro.json, medidas/<hora>.json, medidas/<hora>-colunas.json, faixas/<id>.m4a}.
  * `ouvindo` é o recado do site para o serviço: há alguém na página, leia os raios mais depressa.
  */
 const RAIZ = () => path.join(process.env.MIDIAS_DIR || path.join(/* turbopackIgnore: true */ process.cwd(), ".midias"), "ressonancia");
 const AGORA = () => path.join(RAIZ(), "agora.json");
+const QUADRO = () => path.join(RAIZ(), "quadro.json");
 const OUVINDO = () => path.join(RAIZ(), "ouvindo");
 const pastaMedidas = () => path.join(RAIZ(), "medidas");
 const pastaFaixas = () => path.join(RAIZ(), "faixas");
@@ -38,6 +40,11 @@ export const gravarAgora = (r: Ressonancia) => gravar(AGORA(), r);
 export const lerAgora = () => ler<Ressonancia>(AGORA());
 export const gravarMedida = (m: Medida) => gravar(path.join(pastaMedidas(), nomeDaHora(m.hora)), m);
 export const lerMedida = (hora: string) => ler<Medida>(path.join(pastaMedidas(), nomeDaHora(hora)));
+const daHora = (hora: string) => path.join(pastaMedidas(), nomeDaHora(hora).replace(".json", "-colunas.json"));
+export const gravarColunas = (hora: string, c: Coluna[]) => gravar(daHora(hora), c);
+export const lerColunas = (hora: string) => ler<Coluna[]>(daHora(hora));
+export const gravarQuadro = (q: Quadro) => gravar(QUADRO(), q);
+export const lerQuadro = () => ler<Quadro>(QUADRO());
 
 export async function avisarOuvinte() {
   await utimes(OUVINDO(), new Date(), new Date()).catch(() => writeFile(OUVINDO(), "").catch(() => {}));

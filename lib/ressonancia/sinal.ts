@@ -1,12 +1,16 @@
 import { ESPECTRO, NOMINAIS, type Modo } from "./tipos";
 
-/** Lê miniSEED 2 (Steim 1 e 2), o formato das redes sísmicas: amostras por canal, na ordem em que vieram. */
-export function lerMiniSeed(buf: Buffer): Record<string, number[]> {
-  const canais: Record<string, number[]> = {};
+type Bloco = { canal: string; inicio: number; amostras: number[] };
+
+/** Lê miniSEED 2 (Steim 1 e 2), o formato das redes sísmicas: cada bloco com o canal, o instante em que começa e as amostras. */
+function lerBlocos(buf: Buffer): Bloco[] {
+  const blocos: Bloco[] = [];
   for (let p = 0; p + 48 <= buf.length; ) {
     const canal = buf.toString("latin1", p + 15, p + 18).trim();
     const n = buf.readUInt16BE(p + 30);
     const dados = p + buf.readUInt16BE(p + 44);
+    // Ano, dia do ano, hora, minuto, segundo e décimos de milésimo.
+    const inicio = Date.UTC(buf.readUInt16BE(p + 20), 0, buf.readUInt16BE(p + 22), buf[p + 24], buf[p + 25], buf[p + 26], buf.readUInt16BE(p + 28) / 10);
     let codigo = 11;
     let tamanho = 512;
     for (let b = buf.readUInt16BE(p + 46), voltas = 0; b && voltas < 16; b = buf.readUInt16BE(p + b + 2), voltas++) {
@@ -34,14 +38,25 @@ export function lerMiniSeed(buf: Buffer): Record<string, number[]> {
         }
       }
     }
-    const lista = (canais[canal] ??= []);
     // O primeiro salto se refere ao bloco anterior: o valor inicial já o contém.
-    if (n) lista.push(valor);
-    for (let i = 1; i < n; i++) lista.push((valor += saltos[i] ?? 0));
+    const amostras = n ? [valor] : [];
+    for (let i = 1; i < n; i++) amostras.push((valor += saltos[i] ?? 0));
+    blocos.push({ canal, inicio, amostras });
     p = fim;
   }
-  return canais;
+  return blocos;
 }
+
+const juntar = (blocos: Bloco[]) => {
+  const canais: Record<string, number[]> = {};
+  for (const b of blocos) {
+    const lista = (canais[b.canal] ??= []);
+    for (const v of b.amostras) lista.push(v);
+  }
+  return canais;
+};
+/** As amostras de cada canal, na ordem em que vieram. */
+export const lerMiniSeed = (buf: Buffer) => juntar(lerBlocos(buf));
 
 /** Quantas diferenças cabem na palavra e com quantos bits cada uma. */
 function repartir(codigo: number, c: number, dn: number): [number, number] {
@@ -160,26 +175,48 @@ export function acharModos(limpo: number[], df: number): Modo[] {
   return achados.map((m) => m && { f: m.f, a: Math.round((m.a / maior) * 100) / 100 });
 }
 
-/** O desenho do espectro, já sem as linhas, em 0 a 255 (escala logarítmica entre o vale e o pico). */
-export function desenharEspectro(limpo: number[], df: number): number[] {
-  const n = (ESPECTRO.ate - ESPECTRO.de) / ESPECTRO.passo;
-  const v = Array.from({ length: n }, (_, i) => {
+/** O logaritmo do espectro em cada ponto da grade de ESPECTRO. */
+const naGrade = (limpo: number[], df: number) =>
+  Array.from({ length: (ESPECTRO.ate - ESPECTRO.de) / ESPECTRO.passo }, (_, i) => {
     const k = (ESPECTRO.de + (i + 0.5) * ESPECTRO.passo) / df;
     const b = Math.floor(k);
     return Math.log10(limpo[b]! + (limpo[b + 1]! - limpo[b]!) * (k - b));
   });
+
+/** O desenho do espectro, já sem as linhas, em 0 a 255 (escala logarítmica entre o vale e o pico). */
+export function desenharEspectro(limpo: number[], df: number): number[] {
+  const v = naGrade(limpo, df);
   const min = Math.min(...v);
   const max = Math.max(...v);
   return v.map((x) => Math.round(((x - min) / (max - min || 1)) * 255));
 }
 
-/** Do arquivo da estação às cinco batidas. Soma os dois eixos do campo (norte e leste). */
-export function lerHora(buf: Buffer, taxa: number): { modos: Modo[]; espectro: number[] } {
-  const eixos = Object.values(lerMiniSeed(buf)).filter((x) => x.length > taxa * 200).map((x) => espectroDe(x, taxa));
-  if (!eixos.length) throw new Error("a estação mandou pouco sinal");
+/** Soma os dois eixos do campo (norte e leste) e tira as linhas das máquinas. Null quando o sinal não cobre `minimo` segundos. */
+function limpar(canais: Record<string, number[]>, taxa: number, minimo: number) {
+  const eixos = Object.values(canais).filter((x) => x.length > taxa * minimo).map((x) => espectroDe(x, taxa));
+  if (!eixos.length) return null;
   const df = eixos[0]!.df;
-  const limpo = semLinhas(eixos[0]!.p.map((_, k) => eixos.reduce((s, e) => s + e.p[k]!, 0)), df);
-  return { modos: acharModos(limpo, df), espectro: desenharEspectro(limpo, df) };
+  return { df, limpo: semLinhas(eixos[0]!.p.map((_, k) => eixos.reduce((s, e) => s + e.p[k]!, 0)), df) };
+}
+
+/** A força de cada frequência em cada cinco minutos da hora, em centésimos de logaritmo. Null onde a estação ficou muda. */
+export type Coluna = number[] | null;
+export const MIN_COLUNA = 5;
+function colunas(blocos: Bloco[], taxa: number, inicio: number): Coluna[] {
+  return Array.from({ length: 60 / MIN_COLUNA }, (_, i) => {
+    const de = inicio + i * MIN_COLUNA * 60_000;
+    const daqui = blocos.filter((b) => b.inicio >= de && b.inicio < de + MIN_COLUNA * 60_000);
+    const l = limpar(juntar(daqui), taxa, MIN_COLUNA * 45);
+    return l && naGrade(l.limpo, l.df).map((v) => Math.round(v * 100));
+  });
+}
+
+/** Do arquivo da estação às cinco batidas da hora e às colunas do desenho do dia. */
+export function lerHora(buf: Buffer, taxa: number, inicio: Date): { modos: Modo[]; espectro: number[]; colunas: Coluna[] } {
+  const blocos = lerBlocos(buf);
+  const l = limpar(juntar(blocos), taxa, 200);
+  if (!l) throw new Error("a estação mandou pouco sinal");
+  return { modos: acharModos(l.limpo, l.df), espectro: desenharEspectro(l.limpo, l.df), colunas: colunas(blocos, taxa, +inicio) };
 }
 
 /** A frequência de base desta leitura: a medida ou, se o ruído a cobriu, a de livro. */

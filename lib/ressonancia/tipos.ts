@@ -45,6 +45,20 @@ export type Ressonancia = {
   faixas: Faixa[];
 };
 
+/** O desenho do dia, como o dos observatórios: uma coluna a cada cinco minutos, da frequência mais grave à mais aguda. */
+export type Quadro = {
+  /** As 24 horas que ele cobre (ISO). */
+  de: string;
+  ate: string;
+  /** Quando a primeira e a última coluna foram medidas de verdade. */
+  medidoDe: string;
+  medidoAte: string;
+  colunas: number;
+  linhas: number;
+  /** Um byte por ponto, coluna por coluna, em base64: de 1 (fraco) a 255 (forte), e 0 onde o sensor ficou mudo. */
+  pontos: string;
+};
+
 /** Os valores de livro das cinco primeiras ressonâncias (Hz), para quando uma delas não aparece na leitura. */
 export const NOMINAIS = [7.83, 14.3, 20.8, 27.3, 33.8] as const;
 export const ESPECTRO = { de: 4, ate: 36, passo: 0.25 } as const;

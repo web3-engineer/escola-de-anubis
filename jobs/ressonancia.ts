@@ -1,8 +1,9 @@
 import { spawn } from "node:child_process";
 import { rename, stat } from "node:fs/promises";
-import { arquivoFaixa, faxinaRessonancia, gravarAgora, gravarMedida, lerAgora, lerMedida, prepararPastas, ultimoOuvinte } from "../lib/ressonancia/disco.ts";
+import { arquivoFaixa, faxinaRessonancia, gravarAgora, gravarColunas, gravarMedida, gravarQuadro, lerAgora, lerColunas, lerMedida, prepararPastas, ultimoOuvinte } from "../lib/ressonancia/disco.ts";
 import { lerRaios, medirHora } from "../lib/ressonancia/fontes.ts";
 import { compor, type Partitura } from "../lib/ressonancia/musica.ts";
+import { montarQuadro, type HoraDoQuadro } from "../lib/ressonancia/quadro.ts";
 import { TAXA_SOM, tocar } from "../lib/ressonancia/sintese.ts";
 import { GANHOS } from "../lib/ressonancia/volume.ts";
 import { DURA_FAIXA, FAIXAS_NA_LISTA, type Faixa, type Medida, type Raios } from "../lib/ressonancia/tipos.ts";
@@ -54,20 +55,31 @@ async function escutar() {
 
   /** As últimas 24 horas do sensor: o que já foi lido vem do disco; o que falta, uma hora de cada vez, sem pressa. */
   const horas = async () => {
-    const ultima = Math.floor((Date.now() - 15 * 60_000) / HORA) * HORA;
+    // A hora tem de ter acabado, com um quarto de hora de folga para a estação mandar tudo.
+    const ultima = Math.floor((Date.now() - 75 * 60_000) / HORA) * HORA;
+    const quadro: HoraDoQuadro[] = [];
     for (let k = 0; k < 24 && !parando; k++) {
       const hora = new Date(ultima - k * HORA);
       let m = await lerMedida(hora.toISOString());
-      if (!m) {
+      let colunas = await lerColunas(hora.toISOString());
+      if (!m || !colunas) {
         // Só a hora mais nova pergunta se a estação voltou a transmitir.
-        m = await medirHora(hora, { tentarAgora: k === 0 });
-        if (m) await gravarMedida(m);
+        const lida = await medirHora(hora, { tentarAgora: k === 0 });
+        if (lida) {
+          const { colunas: novas, ...medida } = lida;
+          await gravarColunas(medida.hora, novas);
+          await gravarMedida(medida);
+          [m, colunas] = [medida, novas];
+        }
         await esperar(1500);
       }
       if (!m) continue;
+      if (colunas) quadro.push({ hora: m.hora, medidaEm: m.medidaEm, colunas });
       medidas = [...medidas.filter((x) => x.hora !== m.hora && +new Date(x.hora) > ultima - 24 * HORA), m].sort((a, b) => a.hora.localeCompare(b.hora));
       if (k < 2 || k === 23) await publicar();
     }
+    const desenho = montarQuadro(quadro, new Date(ultima));
+    if (desenho) await gravarQuadro(desenho);
   };
   const ouvirCeu = async () => {
     const r = await lerRaios();
