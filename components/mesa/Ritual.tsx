@@ -26,7 +26,7 @@ export type ResultadoRitual = { tiragem: Tiragem; leitura: LeituraDoDia; /** Qua
  * dela, com a leitura. Se a última tiragem é de hoje no fuso do aparelho, a carta já está na mesa,
  * e dali se tira outra, até o limite do dia. O sorteio é do banco.
  */
-export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: ResultadoRitual | null; vigilia: { dias: DiaVigilia[]; inicio: number }; temMapa: boolean; lembreteAtivo: boolean }) {
+export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo }: { /** Chegou pelo toque na carta: a mesa já abre, enquanto houver cartas no dia. */ direto?: boolean; ultima: ResultadoRitual | null; vigilia: { dias: DiaVigilia[]; inicio: number }; temMapa: boolean; lembreteAtivo: boolean }) {
   const local = useDiaLocal();
   const [resultado, setResultado] = useState<ResultadoRitual | null>(null);
   // A carta que ficou guardada enquanto a pessoa tira outra.
@@ -43,6 +43,14 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
 
   const deHoje = local && ultima && ultima.tiragem.dia === local.hoje ? ultima : null;
   const atual = resultado ?? (guardada ? null : deHoje);
+  // O toque que trouxe a pessoa abre a mesa também depois da primeira carta do dia: a de hoje fica guardada. Decide uma vez,
+  // quando o dia do aparelho chega; com as cartas do dia esgotadas, a página mostra a última, com o aviso, sem o jogo.
+  const [chegando, setChegando] = useState(direto);
+  const [mesaAberta, setMesaAberta] = useState(direto);
+  if (chegando && local) {
+    setChegando(false);
+    if (deHoje && cartasRestantes(deHoje.feitas) > 0) setGuardada(deHoje);
+  }
   const restam = atual ? cartasRestantes(atual.feitas) : 0;
 
   function cortar(entropia: string) {
@@ -74,6 +82,7 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
   }
 
   function tirarOutra() {
+    setMesaAberta(false); // daqui em diante, sair da mesa volta para esta página, e não para o Templo
     setGuardada(atual);
     setResultado(null);
     setCartaSelecionada(false);
@@ -158,6 +167,7 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
           ) : (
             <div>
               <MesaDoRitual
+                direto={mesaAberta}
                 onCortar={cortar}
                 sorteada={resultado?.leitura ?? null}
                 pendente={pendente}

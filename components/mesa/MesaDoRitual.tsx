@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { JogoTarot } from "@/components/jogos/JogoTarot";
 import { Botao } from "@/components/ui/Botao";
@@ -9,9 +10,11 @@ import { Baralho } from "./Baralho";
 
 /**
  * Onde a carta do dia é tirada: a mesa cósmica (o jogo em Unity, baixado só quando a pessoa abre) ou o baralho simples,
- * para quem prefere ou quando o jogo não abre no aparelho. Nos dois, o sorteio é o do banco (onCortar).
+ * para quem prefere ou quando o jogo não abre no aparelho. Com `direto` (o toque na carta do Templo), a mesa já chega
+ * aberta e sair dela volta para onde a pessoa estava. Nos dois, o sorteio é o do banco (onCortar).
  */
-export function MesaDoRitual({ onCortar, sorteada, pendente, erro, falhas, onSelecionada, onLer }: {
+export function MesaDoRitual({ direto, onCortar, sorteada, pendente, erro, falhas, onSelecionada, onLer }: {
+  direto: boolean;
   onCortar: (entropia: string) => void;
   sorteada: LeituraDoDia | null;
   pendente: boolean;
@@ -22,7 +25,10 @@ export function MesaDoRitual({ onCortar, sorteada, pendente, erro, falhas, onSel
   /** A carta já virou na mesa: a página abre direto na leitura. */
   onLer: () => void;
 }) {
-  const [onde, setOnde] = useState<"porta" | "mesa" | "simples">("porta");
+  const router = useRouter();
+  const [onde, setOnde] = useState<"porta" | "mesa" | "simples">(direto ? "mesa" : "porta");
+  // Recarregar ou voltar a esta página mostra a porta: o endereço que abre a mesa só vale para o toque que trouxe a pessoa.
+  useEffect(() => { if (direto) window.history.replaceState(null, "", "/ritual"); }, [direto]);
 
   // Saiu da mesa com o sorteio a caminho: quando a carta chega, a página termina o ritual com ela.
   const chegouNaPorta = onde === "porta" && sorteada !== null;
@@ -46,7 +52,11 @@ export function MesaDoRitual({ onCortar, sorteada, pendente, erro, falhas, onSel
           erro={erro}
           falhas={falhas}
           onLer={onLer}
-          onSair={() => (sorteada ? onSelecionada() : setOnde("porta"))}
+          onSair={() => {
+            if (sorteada) onSelecionada();
+            else if (direto && !pendente && window.history.length > 1) router.back();
+            else setOnde("porta");
+          }}
           onSemJogo={() => (sorteada ? onSelecionada() : setOnde("simples"))}
         />
       )}

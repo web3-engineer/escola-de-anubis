@@ -35,10 +35,10 @@ it("começa fechado, com a energia indo ao primeiro passo, e abre no lugar", () 
   expect(frase()).toBe("Três passos esperam por você hoje.");
   expect(el.querySelector("#passo-aberto")!.getAttribute("data-aberto")).toBe("false");
   expect(alvo()).toBe("0");
-  act(() => nos()[2]!.click());
-  expect(nos().map((b) => b.getAttribute("aria-expanded"))).toEqual(["false", "false", "true"]);
+  act(() => nos()[1]!.click());
+  expect(nos().map((b) => b.getAttribute("aria-expanded"))).toEqual(["false", "true"]);
   expect(alvo()).toBe("2");
-  act(() => nos()[2]!.click());
+  act(() => nos()[1]!.click());
   expect(el.querySelector("#passo-aberto")!.getAttribute("data-aberto")).toBe("false");
 });
 
@@ -61,7 +61,7 @@ it("tocar no losango grava o cuidado de hoje", async () => {
   expect(marcarCuidado).toHaveBeenCalledWith(hoje, ids[0], true);
 });
 
-const estudo = () => el.querySelector<HTMLAnchorElement>("ol a");
+const estudo = () => el.querySelector<HTMLAnchorElement>("ol li:first-child a");
 
 it("sem estudo pedido, o primeiro passo abre o livro da pessoa onde ela parou", () => {
   montar({ missoes: null });
@@ -77,8 +77,13 @@ it("sem estudo pedido, o primeiro passo abre o livro da pessoa onde ela parou", 
 it("o estudo de um livro só abre direto na leitura; com mais coisas, abre a lista", () => {
   montar({ livro: "/biblioteca/textos/genesis" });
   expect(estudo()!.getAttribute("href")).toBe("/biblioteca/textos/genesis/1");
-  expect(nos()).toHaveLength(2);
+  expect(nos()).toHaveLength(1);
   montar();
   expect(estudo()).toBeNull();
-  expect(nos()).toHaveLength(3);
+  expect(nos()).toHaveLength(2);
+});
+
+it("a carta do dia abre a mesa num toque só, sem painel", () => {
+  montar();
+  expect(el.querySelector("ol li:nth-child(2) a")!.getAttribute("href")).toBe("/ritual?mesa=1");
 });
