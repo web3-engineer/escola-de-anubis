@@ -9,7 +9,7 @@ describe("recomendações da loja", () => {
   it("seleciona no máximo um dia por semana e aponta a um produto", () => {
     const avisos = semana.map((data) => recomendarProduto(data, prefs, produtos)).filter(Boolean);
     expect(avisos).toHaveLength(1);
-    expect(avisos[0]?.href).toMatch(/^\/loja\?produto=\d+$/);
+    expect(avisos[0]?.href).toMatch(/^\/recomendacoes\?produto=\d+$/);
     expect(avisos[0]?.corpo).not.toMatch(/desconto|cura|promoção/i);
   });
   it("respeita opt-in, silêncio, intervalo e outro push já enviado", () => {

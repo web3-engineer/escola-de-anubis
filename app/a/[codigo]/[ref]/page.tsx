@@ -63,7 +63,7 @@ export default async function LinkDoAfiliado({ params }: PageProps<"/a/[codigo]/
       ) : (
         <div className="vidro mt-8 w-full px-5 py-8">
           <h1 className="font-leitura text-[1.4rem]">Este produto não está mais disponível</h1>
-          <p className="mt-2 font-leitura text-[1.05rem] text-pergaminho/80">O link que você recebeu levava a um produto que saiu da Loja da Escola.</p>
+          <p className="mt-2 font-leitura text-[1.05rem] text-pergaminho/80">O link que você recebeu levava a um produto que saiu das Recomendações da Escola.</p>
         </div>
       )}
       {!portaAberta() && <p className="mt-8 text-[0.85rem] text-cinza">Escola fechada, por convite.</p>}

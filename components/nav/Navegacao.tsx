@@ -24,7 +24,7 @@ const ITENS: Item[] = [
   { href: "/biblioteca", nome: "Biblioteca", acende: ["/biblioteca"], icone: <IconeLivro /> },
   { href: "/forum", nome: "Fórum", tambem: ["/membro"], acende: ["/forum"], icone: <IconeForum /> },
   { href: "/mensagens", nome: "Mensagens", acende: ["/mensagens"], icone: <IconeMensagens />, soDesktop: true },
-  { href: "/loja", nome: "Loja", acende: ["/loja"], icone: <IconeSacola />, soDesktop: true },
+  { href: "/recomendacoes", nome: "Recomendações", acende: ["/recomendacoes"], icone: <IconeSacola />, soDesktop: true },
   { href: "/igreja", nome: "Igreja", acende: ["/igreja"], icone: <IconeIgreja />, soDesktop: true },
   { href: "/ressonancia", nome: "Terra", icone: <IconeTerra />, soDesktop: true },
 ];
@@ -43,8 +43,8 @@ const ESTILO_LADO = "relative flex w-full items-center gap-3 px-3 py-2.5 text-le
 export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false, admin = false }: { pendencias?: Pendencias; afiliados?: boolean; admin?: boolean }) {
   const caminho = usePathname();
   const { fina, alternar } = useBarra();
-  // A aba de afiliados entra depois da Loja só para quem pode ver o programa.
-  const itens = afiliados ? ITENS.flatMap((i) => (i.href === "/loja" ? [i, AFILIADOS] : [i])) : ITENS;
+  // A aba de afiliados entra depois de Recomendações só para quem pode ver o programa.
+  const itens = afiliados ? ITENS.flatMap((i) => (i.href === "/recomendacoes" ? [i, AFILIADOS] : [i])) : ITENS;
   const novas = (areas: Area[] = []) => areas.reduce((n, a) => n + (pendencias.areas[a] ?? 0), 0);
   const ativo = (href: string, tambem: string[] = []) => [href, ...tambem].some((h) => caminho === h || caminho.startsWith(`${h}/`));
   const dica = (nome: string) => (fina ? nome : undefined);

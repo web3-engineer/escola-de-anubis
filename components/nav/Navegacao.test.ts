@@ -15,10 +15,10 @@ describe("Navegacao", () => {
     for (const afiliados of [false, true])
       expect(noCelular(renderToStaticMarkup(createElement(Navegacao, { afiliados })))).toEqual(["/templo", "/oraculo", "/biblioteca", "/forum"]);
   });
-  it("no computador, Afiliados vem depois da Loja só para quem pode ver", () => {
+  it("no computador, Afiliados vem depois de Recomendações só para quem pode ver", () => {
     expect(renderToStaticMarkup(createElement(Navegacao))).not.toContain("Afiliados");
     const html = barra(renderToStaticMarkup(createElement(Navegacao, { afiliados: true })));
-    expect(html.indexOf("Loja")).toBeLessThan(html.indexOf("Afiliados"));
+    expect(html.indexOf("Recomendações")).toBeLessThan(html.indexOf("Afiliados"));
     expect(html.indexOf("Afiliados")).toBeLessThan(html.indexOf("Igreja"));
   });
   it("no computador, o Painel ADM abre o grupo da pessoa, só para quem é ADM", () => {

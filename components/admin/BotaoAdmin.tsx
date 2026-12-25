@@ -26,7 +26,7 @@ function BotaoMudar({ rotulo, pergunta, mudar }: { rotulo: string; pergunta: str
 export function BotaoAdmin({ userId, nome, ehAdmin }: { userId: string; nome: string; ehAdmin: boolean }) {
   return <BotaoMudar rotulo={ehAdmin ? "Tirar ADM" : "Tornar ADM"} mudar={() => mudarAdmin(userId, !ehAdmin)} pergunta={ehAdmin
     ? `Tirar o ADM de ${nome}? A pessoa deixa de publicar no feed e de ver o Painel ADM. O que ela já publicou continua no perfil dela.`
-    : `Tornar ${nome} ADM? A pessoa passa a publicar no feed e a ver todo o Painel ADM: membros, senhas, denúncias, loja e afiliados. Ela também pode tornar outras pessoas ADM.`} />;
+    : `Tornar ${nome} ADM? A pessoa passa a publicar no feed e a ver todo o Painel ADM: membros, senhas, denúncias, curadoria, a chave Pix da Escola e afiliados. Ela também pode tornar outras pessoas ADM.`} />;
 }
 
 /** O ADM continua ADM, mas o que publica fica só no perfil dele; ou volta ao feed da Escola. */

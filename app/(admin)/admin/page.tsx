@@ -14,13 +14,14 @@ const seteDiasAtras = () => new Date(Date.now() - 7 * 864e5).toISOString();
 export default async function Admin() {
   const s = await exigirAdmin();
   const desde = seteDiasAtras();
-  const [membros, posts, abertas, pendentes, msgs, estudos] = await Promise.all([
+  const [membros, posts, abertas, pendentes, msgs, estudos, venda] = await Promise.all([
     s.supabase.from("profiles").select("id", { count: "exact", head: true }).eq("rito_etapa", "completo").eq("nefertite", false),
     s.supabase.from("posts").select("id", { count: "exact", head: true }),
     s.supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "aberta"),
     s.supabase.from("alquimia_applications").select("user_id", { count: "exact", head: true }).eq("status", "pendente"),
     s.supabase.rpc("uso_oraculo", { desde }),
     modulos(s.supabase, true),
+    s.supabase.from("vendedores").select("user_id", { count: "exact", head: true }).eq("estado", "conversa"),
   ]);
   // Totais de todos os membros (função do banco, só para admin; não expõe o texto das conversas).
   const porDia = new Map<string, { perguntas: number; usd: number }>(
@@ -34,6 +35,7 @@ export default async function Admin() {
     ["Relatos e cadernos", posts.count],
     ["Denúncias abertas", abertas.count],
     ["Candidaturas pendentes", pendentes.count],
+    ["Pedidos para vender", venda.count],
     ["Fichas da Sala B a revisar", pendentesRevisao()],
   ];
   return (

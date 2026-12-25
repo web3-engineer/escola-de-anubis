@@ -148,7 +148,7 @@ export async function definirAvisosLoja(ativo: boolean, fuso: string): Promise<{
     { user_id: s.user.id, fuso_iana: fuso, loja_ativo: ativo, atualizado_em: new Date().toISOString() },
     { onConflict: "user_id" },
   );
-  if (error) return { ok: false, erro: "Não consegui atualizar as sugestões da loja." };
+  if (error) return { ok: false, erro: "Não consegui atualizar as recomendações." };
   revalidatePath("/perfil");
   return { ok: true };
 }

@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "http", hostname: "127.0.0.1" }, { protocol: "https", hostname: "*.supabase.co" }],
   },
+  // A Loja virou Recomendações: links antigos, avisos já enviados e atalhos continuam abrindo.
+  async redirects() {
+    return [
+      { source: "/loja", destination: "/recomendacoes", permanent: false },
+      { source: "/admin/loja", destination: "/admin/recomendacoes", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

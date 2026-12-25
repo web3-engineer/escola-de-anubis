@@ -12,7 +12,7 @@ export const metadata = { title: "Produtos físicos · Afiliados" };
 export default async function ProdutosAfiliados() {
   const { s, estado, afiliado } = await exigirPrograma();
   const pode = podeGerarLinks(estado, afiliado, s.perfil.suspenso);
-  const { data } = await s.supabase.from("loja_produtos").select(COLUNAS_PRODUTO).eq("publicado", true).order("ordem").order("criado_em");
+  const { data } = await s.supabase.from("loja_produtos").select(COLUNAS_PRODUTO).eq("publicado", true).is("vendedor", null).order("ordem").order("criado_em");
   const produtos = ((data ?? []) as LinhaProduto[]).filter((p) => p.imagens.length > 0 && ehLinkShopee(p.link));
 
   let motivo = null;
@@ -42,7 +42,7 @@ export default async function ProdutosAfiliados() {
       <TopoPagina titulo="Produtos físicos" subtitulo="Escolha um produto e compartilhe o seu link." />
       {motivo && <p role="status" className="border border-bronze/50 px-4 py-3 text-[0.95rem] text-pergaminho/90">{motivo}</p>}
       {produtos.length === 0 ? (
-        <p className="text-center font-leitura text-lg text-cinza italic">A Loja não tem produtos publicados no momento.</p>
+        <p className="text-center font-leitura text-lg text-cinza italic">Não há produtos publicados no momento.</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {produtos.map((p) => (

@@ -23,7 +23,7 @@ export default async function MeusResultados() {
   ]);
   const porProduto = new Map(((produtos.data ?? []) as { id: string; nome: string; legado_id: string | null }[]).map((p) => [p.id, p]));
   const produtoDoLink = new Map(((links.data ?? []) as { id: string; produto_id: string | null }[]).map((l) => [l.id, l.produto_id]));
-  const nomeDe = (produtoId: string | null | undefined) => (produtoId && porProduto.get(produtoId)?.nome) || "Produto fora da Loja";
+  const nomeDe = (produtoId: string | null | undefined) => (produtoId && porProduto.get(produtoId)?.nome) || "Produto que saiu das Recomendações";
 
   const somaCliques = new Map<string, number>();
   for (const c of (cliques.data ?? []) as { produto_id: string | null; cliques: number }[]) {

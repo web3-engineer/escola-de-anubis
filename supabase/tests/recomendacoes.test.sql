@@ -1,0 +1,86 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(42);
+insert into auth.users (id, email, raw_user_meta_data) select ('00000000-0000-0000-0000-0000000000e' || n)::uuid, 'e' || n || '@t.dev', '{}' from generate_series(1, 5) n;
+update public.profiles set papel = 'membro';
+create function pg_temp.id(n int) returns uuid language sql as $$ select ('00000000-0000-0000-0000-0000000000e' || n)::uuid $$;
+create function pg_temp.sou(n int) returns void language sql as $$ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e' || n || '","role":"authenticated"}', true) $$;
+create function pg_temp.foto(n int) returns text[] language sql as $$ select array['https://x.supabase.co/storage/v1/object/public/loja/vendedores/' || pg_temp.id(n) || '/a.jpg'] $$;
+grant execute on function pg_temp.sou(int), pg_temp.id(int), pg_temp.foto(int) to authenticated;
+update public.profiles set rito_etapa = 'completo', nome_exibicao = 'P' || right(id::text, 1) where id in (select pg_temp.id(n) from generate_series(1, 5) n);
+-- 1 e 2 são ADMs; 3 e 4 querem vender; 5 só compra.
+update public.profiles set papel = 'admin' where id in (pg_temp.id(1), pg_temp.id(2));
+delete from public.notificacoes;
+
+set local role authenticated;
+select pg_temp.sou(3);
+select throws_ok($$ insert into public.loja_produtos (nome, categoria, link, vendedor) values ('x', 'y', 'https://x.com', auth.uid()) $$, '42501', null, 'sem curadoria ninguém vende');
+select throws_ok($$ select public.vender_cadastro('pessoa', 'Ana', null, 'oi') $$, 'P0001', 'tamanho', 'o pedido diz o que a pessoa quer vender');
+select throws_ok($$ select public.vender_cadastro('empresa', 'Ana Velas', null, 'Vendo velas de cera de abelha') $$, '23514', null, 'empresa tem CNPJ');
+select throws_ok($$ select public.vender_cadastro('pessoa', 'Escola de Anúbis Oficial', null, 'Vendo velas de cera de abelha') $$, '23514', null, 'ninguém se passa pela Escola');
+select lives_ok($$ select public.vender_cadastro('pessoa', 'Ana', null, 'Vendo velas de cera de abelha') $$, 'a pessoa pede para vender');
+select is((select estado from public.vendedores), 'conversa', 'e o pedido abre uma conversa');
+select is((select count(*)::int from public.curadoria_mensagens(auth.uid())), 1, 'com o que ela escreveu');
+select throws_ok($$ select public.curadoria_decidir(auth.uid(), 'aceito') $$, '42501', null, 'ninguém se aceita');
+select throws_ok($$ update public.vendedores set estado = 'aceito' $$, '42501', null, 'nem por fora');
+select throws_ok($$ select decidido_por from public.vendedores $$, '42501', null, 'quem decide não aparece');
+select throws_ok($$ select * from public.vendedor_mensagens $$, '42501', null, 'nem quem escreveu');
+select is((select count(*)::int from public.curadoria_lista()), 0, 'membro não vê a lista da curadoria');
+select throws_ok($$ insert into public.loja_produtos (nome, categoria, link, vendedor) values ('x', 'y', 'https://x.com', auth.uid()) $$, '42501', null, 'em conversa ainda não vende');
+
+select pg_temp.sou(4);
+select is((select count(*)::int from public.vendedores), 0, 'outro membro não vê o pedido');
+select is((select count(*)::int from public.curadoria_mensagens(pg_temp.id(3))), 0, 'nem a conversa');
+select throws_ok($$ select public.curadoria_escrever(pg_temp.id(3), 'oi') $$, '42501', null, 'nem escreve nela');
+
+select pg_temp.sou(1);
+select is((select array_agg(titulo) from public.notificacoes where user_id = auth.uid()), array['Curadoria: Ana'], 'os ADMs são avisados');
+select is((select esperando from public.curadoria_lista()), true, 'e veem quem espera resposta');
+select lives_ok($$ select public.curadoria_escrever(pg_temp.id(3), 'De onde vem a cera?') $$, 'um ADM responde');
+select is((select autor from public.curadoria_mensagens(pg_temp.id(3)) where da_escola), 'P1', 'entre ADMs, sabe-se quem respondeu');
+select is((select esperando from public.curadoria_lista()), false, 'e a vez passa para a pessoa');
+select pg_temp.sou(3);
+select is((select row(da_escola, autor)::text from public.curadoria_mensagens(auth.uid()) where da_escola), '(t,)', 'para a pessoa, quem fala é a Escola');
+select pg_temp.sou(2);
+select lives_ok($$ select public.curadoria_decidir(pg_temp.id(3), 'aceito') $$, 'outro ADM aceita');
+select pg_temp.sou(3);
+select is((select array_agg(titulo) from public.notificacoes where user_id = auth.uid()), array['A curadoria aceitou você'], 'a pessoa é avisada, num aviso só');
+select throws_ok($$ insert into public.loja_produtos (nome, categoria, link, vendedor, imagens, publicado) values ('Vela', 'Velas', 'https://wa.me/5585999990000', auth.uid(), array['https://outro.com/a.jpg'], true) $$, 'P0001', 'foto_de_fora', 'a foto é enviada por ela');
+select lives_ok($$ insert into public.loja_produtos (nome, categoria, link, vendedor, imagens, publicado, ordem, botao) values ('Vela', 'Velas', 'https://wa.me/5585999990000', auth.uid(), pg_temp.foto(3), true, -100000, 'Grátis') $$, 'aceita, ela vende');
+select is((select row(ordem, botao)::text from public.loja_produtos where vendedor = auth.uid()), '(0,)', 'sem furar a fila da vitrine');
+select throws_ok($$ insert into public.loja_produtos (nome, categoria, link) values ('x', 'y', 'https://x.com') $$, '42501', null, 'nem pôr produto em nome da Escola');
+select throws_ok($$ insert into storage.objects (bucket_id, name) values ('loja', 'vendedores/' || pg_temp.id(4) || '/a.jpg') $$, '42501', null, 'nem foto na pasta de outra pessoa');
+select lives_ok($$ insert into storage.objects (bucket_id, name) values ('loja', 'vendedores/' || auth.uid() || '/a.jpg') $$, 'só na dela');
+
+select pg_temp.sou(5);
+select is((select count(*)::int from public.loja_produtos where vendedor is not null), 1, 'a tribo vê o produto');
+select is((select nome from public.vendedores_publicos()), 'Ana', 'e quem vende');
+select pg_temp.sou(1);
+update public.loja_produtos set barrado = true where vendedor is not null;
+select pg_temp.sou(3);
+update public.loja_produtos set barrado = false where vendedor = auth.uid();
+select pg_temp.sou(5);
+select is((select count(*)::int from public.loja_produtos where vendedor is not null), 0, 'o que o ADM tira do ar, quem vende não põe de volta');
+select pg_temp.sou(1);
+update public.loja_produtos set barrado = false where vendedor is not null;
+select pg_temp.sou(3);
+select lives_ok($$ select public.vender_cadastro('empresa', 'Ana Velas', '11222333000181', '') $$, 'depois ela pode vender como empresa');
+select is((select count(*)::int from public.curadoria_mensagens(auth.uid())), 3, 'e a curadoria fica sabendo');
+select pg_temp.sou(1);
+select lives_ok($$ select public.curadoria_decidir(pg_temp.id(3), 'recusado') $$, 'a curadoria pode tirar alguém');
+select pg_temp.sou(5);
+select is((select count(*)::int from public.loja_produtos where vendedor is not null), 0, 'e os produtos saem juntos');
+
+-- O Pix da Escola
+select is((select count(*)::int from public.pix_da_escola()), 0, 'sem chave não há o que mostrar');
+select throws_ok($$ select public.definir_pix('email', 'eu@t.dev', 'Eu') $$, '42501', null, 'membro não põe a chave dele');
+select pg_temp.sou(1);
+select public.definir_pix('email', 'casa@t.dev', 'Casa');
+select pg_temp.sou(5);
+select is((select row(p.tipo, p.chave, p.nome)::text from public.pix_da_escola() p), '(email,casa@t.dev,Casa)', 'a tribo vê a chave da Escola');
+select pg_temp.sou(2);
+select is((select count(*)::int from public.notificacoes where user_id = auth.uid() and titulo = 'A chave Pix da Escola mudou' and corpo like 'P1 %'), 1, 'e os outros ADMs sabem quem mudou');
+select pg_temp.sou(1);
+select throws_ok($$ select public.curadoria_escrever(pg_temp.id(5), 'oi') $$, '42501', null, 'não há conversa sem pedido');
+select * from finish();
+rollback;

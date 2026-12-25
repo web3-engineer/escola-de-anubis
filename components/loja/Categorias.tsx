@@ -6,14 +6,14 @@ import type { CategoriaVitrine } from "@/lib/loja/categorias";
 /** Grade de categorias da Loja (só as que têm produto publicado). Cada cartão filtra a vitrine abaixo. */
 export function Categorias({ categorias, ativa }: { categorias: CategoriaVitrine[]; ativa?: string }) {
   return (
-    <nav aria-label="Categorias da loja">
+    <nav aria-label="Categorias das recomendações">
       <ul className="grid grid-cols-2 gap-3 sm:gap-4">
         {categorias.map((c) => {
           const marcada = c.chave === ativa;
           return (
             <li key={c.chave} className="min-w-0">
               <Link
-                href={`/loja?categoria=${encodeURIComponent(c.nome)}#vitrine`}
+                href={`/recomendacoes?categoria=${encodeURIComponent(c.nome)}#vitrine`}
                 aria-current={marcada ? "true" : undefined}
                 className={`vidro group flex h-full flex-col overflow-hidden transition-colors hover:border-ouro/50! ${marcada ? "border-ouro/80!" : ""}`}
               >

@@ -27,7 +27,7 @@ const LEVA = 200;
 
 /** O que chama o aparelho assim que acontece. Os da tribo respeitam a opção "Fórum e mensagens" do perfil. */
 const DA_TRIBO = ["forum", "mensagem", "comentario", "seguidor", "live"];
-const TIPOS = ["estudo", "rascunho", ...DA_TRIBO];
+const TIPOS = ["estudo", "rascunho", "curadoria", ...DA_TRIBO];
 
 /** Os aparelhos ligados, juntos por pessoa: quem tem dois recebe nos dois. */
 async function aparelhosPorPessoa(sb: ReturnType<typeof criarClienteAdmin>, so?: string[]): Promise<Map<string, Aparelho[]>> {

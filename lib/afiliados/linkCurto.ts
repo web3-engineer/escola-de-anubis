@@ -35,7 +35,7 @@ export function bancoLinks(sb: SupabaseClient): BancoLinks {
  */
 export async function gerarESalvarLink({ banco, shopee, resolver = resolverUrlProduto }: Partes, l: LinkPendente): Promise<void> {
   const origem = await resolver(l.produtoLink);
-  if (!origem) throw new Error(`O link da Loja não leva a um produto da Shopee: ${l.produtoLink}`);
+  if (!origem) throw new Error(`O link do produto não leva a um produto da Shopee: ${l.produtoLink}`);
   const curto = await shopee.gerarLinkCurto(origem, [l.codigo, l.ref]);
   if (!(await banco.salvar(l.ref, curto, l.produtoLink))) throw new Error("O link do produto mudou durante a geração.");
 }

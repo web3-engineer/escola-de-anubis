@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
+import { formatarReais } from "@/lib/afiliados/formato";
 import { chaveCategoria } from "@/lib/loja/categorias";
 import type { Produto } from "@/lib/loja/produto";
+import { formatarCnpj } from "@/lib/vender/cnpj";
 
 function FotoProduto({ produto, grande = false, aoFalhar }: { produto: Produto; grande?: boolean; aoFalhar?: () => void }) {
   const [falhou, setFalhou] = useState(false);
@@ -14,13 +17,25 @@ function FotoProduto({ produto, grande = false, aoFalhar }: { produto: Produto; 
   );
 }
 
-/** `categoria`: quando vem de um cartão da Loja, mostra só os produtos dela (comparando sem caixa, acento ou plural). */
+/** Quem compra de um membro sabe de quem compra. Nas indicações da Escola, o preço está no anúncio. */
+function Venda({ produto: { vendedor: v, preco } }: { produto: Produto }) {
+  if (!v) return null;
+  return (
+    <div className="mt-3">
+      <p className="font-titulo text-[1.15rem] text-pergaminho">{preco ? formatarReais(preco) : "Preço a combinar"}</p>
+      <p className="mt-0.5 text-sm text-cinza">Vendido por <Link href={`/membro/${v.user_id}`} className="text-ouro underline-offset-4 hover:underline">{v.nome}</Link>{v.cnpj && `, CNPJ ${formatarCnpj(v.cnpj)}`}</p>
+    </div>
+  );
+}
+
+/** `categoria`: quando vem de um cartão de categoria, mostra só os produtos dela (comparando sem caixa, acento ou plural). */
 export function Vitrine({ produtos, produtoInicial, categoria }: { produtos: Produto[]; produtoInicial?: string; categoria?: string }) {
   const chave = categoria ? chaveCategoria(categoria) : "";
   const visiveis = chave ? produtos.filter((p) => chaveCategoria(p.categoria) === chave) : produtos;
   const [selecionado, setSelecionado] = useState<Produto | null>(() => produtos.find((p) => p.id === produtoInicial) ?? null);
   const [fotoAtual, setFotoAtual] = useState(0);
   const [imagensIndisponiveis, setImagensIndisponiveis] = useState<Set<string>>(() => new Set());
+  const titulo = useId();
   const dialogo = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (produtoInicial && produtos.some((p) => p.id === produtoInicial) && dialogo.current && !dialogo.current.open) dialogo.current.showModal();
@@ -37,13 +52,14 @@ export function Vitrine({ produtos, produtoInicial, categoria }: { produtos: Pro
             <span className="loja-etiqueta pointer-events-none absolute top-3 left-3">{p.categoria}</span>
           </div>
           <div className="flex min-h-48 flex-col p-5">
-            <h2 className="font-titulo text-lg leading-snug text-ouro">{p.nome}</h2>
-            <p className="mt-2 flex-1 font-leitura text-lg leading-snug text-pergaminho/90">{p.descricao}</p>
-            <a href={p.link} target="_blank" rel="noopener noreferrer sponsored" className="loja-acao mt-5 inline-flex items-center justify-between gap-2 py-3 font-titulo text-sm text-ouro"><span>{p.botao}</span><span aria-hidden>↗</span></a>
+            <h3 className="font-titulo text-lg leading-snug text-ouro">{p.nome}</h3>
+            <p className="mt-2 flex-1 font-leitura text-lg leading-snug whitespace-pre-line text-pergaminho/90">{p.descricao}</p>
+            <Venda produto={p} />
+            <a href={p.link} target="_blank" rel={p.vendedor ? "noopener noreferrer nofollow" : "noopener noreferrer sponsored"} className="loja-acao mt-5 inline-flex items-center justify-between gap-2 py-3 font-titulo text-sm text-ouro"><span>{p.botao}</span><span aria-hidden>↗</span></a>
           </div>
         </li>)}
       </ul>
-      <dialog ref={dialogo} onClose={() => { setSelecionado(null); if (produtoInicial) window.history.replaceState(window.history.state, "", categoria ? `/loja?categoria=${encodeURIComponent(categoria)}` : "/loja"); }} aria-labelledby="loja-detalhe-titulo" className="loja-dialogo vidro w-[min(92vw,48rem)] max-w-none p-0 text-pergaminho">
+      <dialog ref={dialogo} onClose={() => { setSelecionado(null); if (produtoInicial) window.history.replaceState(window.history.state, "", categoria ? `/recomendacoes?categoria=${encodeURIComponent(categoria)}` : "/recomendacoes"); }} aria-labelledby={titulo} className="loja-dialogo vidro w-[min(92vw,48rem)] max-w-none p-0 text-pergaminho">
         {selecionado && <div className="relative grid md:grid-cols-2">
           <button type="button" onClick={() => dialogo.current?.close()} aria-label="Fechar detalhes" className="absolute top-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-bronze/40 bg-noite/90 text-ouro">×</button>
           <div>
@@ -52,10 +68,11 @@ export function Vitrine({ produtos, produtoInicial, categoria }: { produtos: Pro
           </div>
           <div className="flex flex-col justify-center p-7">
             <p className="text-sm text-bronze">{selecionado.categoria}</p>
-            <h2 id="loja-detalhe-titulo" className="mt-2 font-titulo text-2xl leading-snug text-ouro">{selecionado.nome}</h2>
-            <p className="mt-3 font-leitura text-xl text-pergaminho/90">{selecionado.descricao}</p>
-            <p className="mt-4 text-sm text-cinza">Confira preço, variações e entrega no anúncio da loja.</p>
-            <a href={selecionado.link} target="_blank" rel="noopener noreferrer sponsored" className="loja-acao mt-5 py-3 font-titulo text-sm text-ouro">{selecionado.botao} ↗</a>
+            <h2 id={titulo} className="mt-2 font-titulo text-2xl leading-snug text-ouro">{selecionado.nome}</h2>
+            <p className="mt-3 font-leitura text-xl whitespace-pre-line text-pergaminho/90">{selecionado.descricao}</p>
+            <Venda produto={selecionado} />
+            <p className="mt-4 text-sm text-cinza">{selecionado.vendedor ? "Combine pagamento e entrega direto com quem vende." : "Confira preço, variações e entrega no anúncio da loja."}</p>
+            <a href={selecionado.link} target="_blank" rel={selecionado.vendedor ? "noopener noreferrer nofollow" : "noopener noreferrer sponsored"} className="loja-acao mt-5 py-3 font-titulo text-sm text-ouro">{selecionado.botao} ↗</a>
           </div>
         </div>}
       </dialog>

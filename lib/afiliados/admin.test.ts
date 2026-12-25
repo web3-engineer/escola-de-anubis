@@ -22,7 +22,7 @@ const { alternarPrograma, marcarComoPago, salvarConfigAfiliados, testarConexao }
 
 function sessao(produto: { nome: string; link: string } | null = { nome: "Incenso", link: "https://s.shopee.com.br/abc" }) {
   const maybeSingle = vi.fn().mockResolvedValue({ data: produto, error: null });
-  const cadeia = { select: () => cadeia, eq: () => cadeia, like: () => cadeia, order: () => cadeia, limit: () => cadeia, maybeSingle };
+  const cadeia = { select: () => cadeia, eq: () => cadeia, is: () => cadeia, like: () => cadeia, order: () => cadeia, limit: () => cadeia, maybeSingle };
   exigirAdmin.mockResolvedValue({ supabase: { rpc, from: () => cadeia }, user: { id: "admin" } });
 }
 const form = (o: Record<string, string>) => {
@@ -47,7 +47,7 @@ describe("testarConexao", () => {
   });
   it("sem produto publicado avisa", async () => {
     sessao(null);
-    expect(await testarConexao()).toEqual({ erro: "Publique ao menos um produto da Shopee na Loja para testar." });
+    expect(await testarConexao()).toEqual({ erro: "Publique ao menos um produto da Shopee em Recomendações para testar." });
   });
   it("conexão boa registra o teste", async () => {
     gerarLinkCurto.mockResolvedValue("https://s.shopee.com.br/teste");
@@ -57,7 +57,7 @@ describe("testarConexao", () => {
   });
   it("endereço que não leva a um produto avisa qual é, sem chamar a Shopee", async () => {
     resolver.mockResolvedValue(null);
-    expect(await testarConexao()).toEqual({ erro: "O link do produto “Incenso” não abriu uma página de produto na Shopee. Confira o link dele na Loja e tente de novo." });
+    expect(await testarConexao()).toEqual({ erro: "O link do produto “Incenso” não abriu uma página de produto na Shopee. Confira o link dele em Recomendações e tente de novo." });
     expect(gerarLinkCurto).not.toHaveBeenCalled();
   });
   it("recusa da Shopee não registra", async () => {

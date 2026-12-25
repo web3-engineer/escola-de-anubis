@@ -20,8 +20,8 @@ export function recomendarProduto(agora: Date, p: PreferenciaLoja, publicados: {
   const produto = produtos[hash(`${p.userId}:${semana}`) % produtos.length]!;
   const mensagens = [
     `Um objeto para acompanhar sua jornada: conheça ${produto.nome}.`,
-    `Entre símbolos e descobertas, ${produto.nome} espera na loja.`,
+    `Entre símbolos e descobertas, ${produto.nome} espera em Recomendações.`,
     `Uma descoberta para o seu caminho: veja ${produto.nome}.`,
   ];
-  return { tipo: "loja", titulo: "Uma descoberta no Templo ✧", corpo: mensagens[hash(`${semana}:${p.userId}:texto`) % mensagens.length]!, href: `/loja?produto=${encodeURIComponent(produto.id)}`, dia: local.toISODate()! };
+  return { tipo: "loja", titulo: "Uma descoberta no Templo ✧", corpo: mensagens[hash(`${semana}:${p.userId}:texto`) % mensagens.length]!, href: `/recomendacoes?produto=${encodeURIComponent(produto.id)}`, dia: local.toISODate()! };
 }

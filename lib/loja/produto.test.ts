@@ -11,7 +11,7 @@ const linha: LinhaProduto = {
   botao: null,
   imagens: ["https://cdn.exemplo.com/a.webp", "https://cdn.exemplo.com/b.webp"],
   publicado: true,
-  ordem: 3,
+  ordem: 3, vendedor: null, preco_centavos: null, barrado: false,
 };
 
 describe("produto da loja", () => {

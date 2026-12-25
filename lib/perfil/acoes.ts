@@ -38,6 +38,9 @@ export async function apagarConta(_: EstadoApagar, form: FormData): Promise<Esta
   await encerrarLivesDe(s.user.id).catch(() => {});
   const { data: arquivos } = await admin.storage.from("fotos").list(s.user.id, { limit: 1000 });
   if (arquivos?.length) await admin.storage.from("fotos").remove(arquivos.map((a) => `${s.user.id}/${a.name}`));
+  const vende = `vendedores/${s.user.id}`;
+  const { data: produtos } = await admin.storage.from("loja").list(vende, { limit: 1000 });
+  if (produtos?.length) await admin.storage.from("loja").remove(produtos.map((a) => `${vende}/${a.name}`));
   const { data: livros } = await admin.from("livros_pessoais").select("id").eq("user_id", s.user.id);
   const { error } = await admin.auth.admin.deleteUser(s.user.id);
   if (error) return { erro: "Não consegui apagar a conta agora. Tente de novo ou fale com o cuidador da Escola." };

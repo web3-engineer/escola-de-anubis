@@ -1,6 +1,6 @@
 /** As áreas da Escola que podem acender uma bolinha no menu. */
-export type Area = "/ritual" | "/balanca" | "/caminho" | "/forum" | "/mensagens" | "/loja" | "/biblioteca" | "/afiliados" | "/convites" | "/perfil" | "/igreja";
-const AREAS: readonly Area[] = ["/ritual", "/balanca", "/caminho", "/forum", "/mensagens", "/loja", "/biblioteca", "/afiliados", "/convites", "/perfil", "/igreja"];
+export type Area = "/ritual" | "/balanca" | "/caminho" | "/forum" | "/mensagens" | "/recomendacoes" | "/biblioteca" | "/afiliados" | "/convites" | "/perfil" | "/igreja";
+const AREAS: readonly Area[] = ["/ritual", "/balanca", "/caminho", "/forum", "/mensagens", "/recomendacoes", "/biblioteca", "/afiliados", "/convites", "/perfil", "/igreja"];
 
 /** O que é da pessoa mora no perfil dela: estas páginas não têm item próprio na barra nem no menu ☰. */
 export const DO_PERFIL = ["/selo", "/caminho", "/balanca"];
@@ -11,7 +11,7 @@ export const DO_PERFIL_COM_AVISO: Area[] = ["/caminho", "/balanca"];
 export type Pendencias = { total: number; areas: Partial<Record<Area, number>>; paginas: string[] };
 export const SEM_PENDENCIAS: Pendencias = { total: 0, areas: {}, paginas: [] };
 
-/** O caminho sem busca nem âncora: "/loja?produto=x" → "/loja". */
+/** O caminho sem busca nem âncora: "/recomendacoes?produto=x" → "/recomendacoes". */
 export const paginaDe = (href: string) => href.split(/[?#]/)[0]!;
 
 /** Onde moram os vídeos do canal. */

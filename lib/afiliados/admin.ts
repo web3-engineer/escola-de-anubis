@@ -46,6 +46,7 @@ export async function testarConexao(): Promise<{ ok: string } | { erro: string }
     .from("loja_produtos")
     .select("nome, link")
     .eq("publicado", true)
+    .is("vendedor", null)
     .like("link", "https://%shopee.com.br/%")
     .order("ordem")
     .limit(1)
@@ -54,10 +55,10 @@ export async function testarConexao(): Promise<{ ok: string } | { erro: string }
     console.error("Falha ao ler produto para o teste:", error.message);
     return { erro: FALHA };
   }
-  if (!produto) return { erro: "Publique ao menos um produto da Shopee na Loja para testar." };
+  if (!produto) return { erro: "Publique ao menos um produto da Shopee em Recomendações para testar." };
   try {
     const origem = await resolverUrlProduto(produto.link);
-    if (!origem) return { erro: `O link do produto “${produto.nome}” não abriu uma página de produto na Shopee. Confira o link dele na Loja e tente de novo.` };
+    if (!origem) return { erro: `O link do produto “${produto.nome}” não abriu uma página de produto na Shopee. Confira o link dele em Recomendações e tente de novo.` };
     await criarClienteShopee(cred).gerarLinkCurto(origem, ["ESCOLATESTE"]);
   } catch (e) {
     if (e instanceof ErroShopee) return { erro: `A Shopee recusou: ${e.message}` };

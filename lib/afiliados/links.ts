@@ -27,7 +27,7 @@ export async function gerarLinkAfiliado(produtoId: string): Promise<{ url: strin
     const link = ((data ?? []) as { codigo: string; ref: string; link_curto: string | null }[])[0];
     if (!link) throw new Error("afiliado_link sem linha");
     if (!link.link_curto) {
-      const { data: produto, error: erroProduto } = await s.supabase.from("loja_produtos").select("link").eq("id", produtoId).single<{ link: string }>();
+      const { data: produto, error: erroProduto } = await s.supabase.from("loja_produtos").select("link").eq("id", produtoId).is("vendedor", null).single<{ link: string }>();
       if (erroProduto || !produto) throw erroProduto ?? new Error("produto sumiu");
       if (!ehLinkShopee(produto.link)) return { erro: "Este produto não é vendido na Shopee e não tem link de afiliado." };
       // O código e a ref vieram da sessão do membro; a gravação é do servidor, com o endereço que a Shopee devolveu.

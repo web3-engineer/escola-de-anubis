@@ -13,7 +13,7 @@ export async function sugestoesLoja(agora: Date) {
   const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !chave) throw new Error("Banco de avisos não configurado");
   const sb = createClient(url, chave, { auth: { persistSession: false } });
-  const { data: catalogo, error: erroCatalogo } = await sb.from("loja_produtos").select("id, legado_id, nome, imagens").eq("publicado", true);
+  const { data: catalogo, error: erroCatalogo } = await sb.from("loja_produtos").select("id, legado_id, nome, imagens").eq("publicado", true).is("vendedor", null);
   if (erroCatalogo) throw erroCatalogo;
   const publicados = ((catalogo ?? []) as { id: string; legado_id: string | null; nome: string; imagens: string[] }[])
     .filter((p) => p.imagens.length > 0)

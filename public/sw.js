@@ -99,7 +99,7 @@ self.addEventListener("push", (e) => {
       body: corpo,
       icon: "/icones/icone-192.png",
       badge: "/icones/icone-192.png",
-      tag: caminhoSeguro(dados.href).startsWith("/loja?") ? "loja" : "ritual",
+      tag: caminhoSeguro(dados.href).startsWith("/recomendacoes?") ? "loja" : "ritual",
       data: { href: caminhoSeguro(dados.href) },
     }),
   );

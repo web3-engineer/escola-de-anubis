@@ -28,6 +28,7 @@ export const carregarLinkPublico = cache(async (codigo: string, ref: string): Pr
     .from("loja_produtos")
     .select("nome, descricao, link, botao, imagens, publicado")
     .eq("id", link.produto_id)
+    .is("vendedor", null)
     .maybeSingle<{ nome: string; descricao: string; link: string; botao: string | null; imagens: string[]; publicado: boolean }>();
   if (!p || !p.publicado) return { linkId: link.id, produto: null, destino: null };
   const { data: creditavel } = await sb.rpc("afiliado_creditavel", { p_afiliado: link.afiliado_id, p_em: new Date().toISOString() });

@@ -18,7 +18,7 @@ export function AvisosLoja({ ativo: inicial, temInscricao }: { ativo: boolean; t
           else setMensagem(resultado.ok ? resultado.valor.erro ?? "Não foi possível salvar." : resultado.erro);
         });
       }} />
-      <span>Sugestões da loja</span>
+      <span>Recomendações da semana</span>
     </label>
     <p className="mt-2 text-sm text-cinza">Uma descoberta por semana, fora do horário de silêncio. Você pode desligar quando quiser.</p>
     {!temInscricao && <p className="mt-2 text-sm text-cinza">Por enquanto, as sugestões aparecem no sino. Para recebê-las no aparelho, ative as notificações acima.</p>}

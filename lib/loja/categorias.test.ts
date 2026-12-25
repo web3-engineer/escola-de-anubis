@@ -3,7 +3,7 @@ import { CATEGORIAS_CONHECIDAS, categoriasDaVitrine, chaveCategoria } from "./ca
 import type { Produto } from "./produto";
 
 let n = 0;
-const p = (categoria: string): Produto => ({ id: String(++n), nome: "x", categoria, descricao: "", link: "https://s.shopee.com.br/x", botao: "Ver", imagem: null, galeria: [] });
+const p = (categoria: string): Produto => ({ id: String(++n), nome: "x", categoria, descricao: "", link: "https://s.shopee.com.br/x", botao: "Ver", imagem: null, galeria: [], preco: null, vendedor: null });
 
 describe("chaveCategoria", () => {
   it("ignora caixa, acento, espaços e plural", () => {

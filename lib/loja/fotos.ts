@@ -11,7 +11,7 @@ export function caminhoNoBucket(url: string, base: string): string | null {
   } catch {
     return null;
   }
-  return /^produtos\/[A-Za-z0-9-]+\.(jpe?g|webp|png)$/.test(caminho) ? caminho : null;
+  return /^(produtos|vendedores\/[0-9a-f-]{36})\/[A-Za-z0-9-]+\.(jpe?g|webp|png)$/.test(caminho) ? caminho : null;
 }
 
 /** Fotos do bucket que saíram do produto (para apagar do armazenamento ao salvar ou apagar). */

@@ -11,7 +11,7 @@ export function secoesDosTermos(p: { porcentagem: number; minimoCentavos: number
     {
       titulo: "1. Objeto",
       paragrafos: [
-        "Estes Termos regem o Programa de Afiliados da Escola de Anúbis, pelo qual o membro divulga produtos da Loja da Escola por links próprios e recebe uma parte da comissão que a Escola recebe da Shopee pelas compras feitas a partir desses links.",
+        "Estes Termos regem o Programa de Afiliados da Escola de Anúbis, pelo qual o membro divulga produtos das Recomendações da Escola por links próprios e recebe uma parte da comissão que a Escola recebe da Shopee pelas compras feitas a partir desses links.",
         "A participação não cria vínculo de emprego, sociedade, representação comercial ou exclusividade entre o afiliado e a Escola.",
       ],
     },

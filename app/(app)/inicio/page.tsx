@@ -84,7 +84,7 @@ export default async function Inicio() {
           <Sala href="/selo" className="md:col-span-3" titulo="Mapa astral" texto="O céu do minuto em que você nasceu e o que ele diz do seu caminho."><Astrolabio className="h-56 w-auto" /></Sala>
           <Sala href="/templo/lua" className="md:col-span-3" titulo="Lua" texto="A fase de agora e o que ela pede."><DesenhoLua angulo={MoonPhase(new Date())} className="sala-lua h-48 w-48" /></Sala>
           <Sala href="/igreja" className="md:col-span-3" titulo="Igreja" texto="Sete dogmas, ofícios e dias santos. Participa quem quer."><CruzViva relevo className="h-60 w-auto" /></Sala>
-          <Sala href="/loja" className="md:col-span-3" titulo="Loja" texto="Baralhos, livros, incensos e cristais, em lojas parceiras.">
+          <Sala href="/recomendacoes" className="md:col-span-3" titulo="Recomendações" texto="O que a tribo faz e vende, e o que a Escola indica para a sua prática.">
             <Image src="/arte/cartoes/baralhos.webp" alt="" width={248} height={156} sizes="16rem" className="h-auto w-64 rounded-xl" />
           </Sala>
         </div>

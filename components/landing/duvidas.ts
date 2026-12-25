@@ -10,7 +10,7 @@ export const DUVIDAS: Duvida[] = [
   { pergunta: "Preciso ter uma religião para entrar?", resposta: "Não. A Escola recebe quem crê, quem duvida e quem já segue a sua tradição. O estudo passa por muitos povos, e a sua fé continua sua." },
   { pergunta: "Por que Anúbis?", resposta: "Porque todo caminho pede um guia. Plutarco escreveu, há quase dois mil anos, que Anúbis enxerga de noite como de dia. Ele é o mestre das travessias: conduz até a porta e não pede adoração. Quem atravessa é você." },
   { pergunta: "Quem responde quando eu pergunto a Anúbis?", resposta: "Uma inteligência artificial criada pela Escola, com a voz de Anúbis, que consulta a Biblioteca e a internet. Se você perguntar, ela diz isso com todas as letras." },
-  { pergunta: "Quanto custa?", resposta: "Entrar e estudar não custa nada, e ninguém pede cartão. A Loja leva a produtos de parceiros, e comprar é escolha sua." },
+  { pergunta: "Quanto custa?", resposta: "Entrar e estudar não custa nada, e ninguém pede cartão. Em Recomendações há produtos de membros e de parceiros, e comprar é escolha sua." },
   { pergunta: "A Escola trata ansiedade ou depressão?", resposta: "Não. Estudar, rezar e cuidar da terra fazem companhia, mas não são tratamento. Continue com o seu médico e o seu terapeuta. Se estiver em crise, ligue para o CVV, no 188, a qualquer hora." },
   { pergunta: "O que vocês sabem sobre mim?", resposta: "Você entra com um codinome, sem e-mail. Os dados de nascimento servem para calcular o mapa. A Escola não pergunta a sua religião, e no Perfil você baixa ou apaga tudo quando quiser." },
 ];

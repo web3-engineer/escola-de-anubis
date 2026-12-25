@@ -86,7 +86,7 @@ export function Menu({ aberto, aoFechar, pendencias, alquimia, afiliados, admin 
           {item("/mensagens", "Mensagens", <IconeMensagens />)}
           {item("/igreja", "Igreja", <IconeIgreja />)}
           {item("/ressonancia", "O coração da Terra", <IconeTerra />)}
-          {item("/loja", "Loja", <IconeSacola />)}
+          {item("/recomendacoes", "Recomendações", <IconeSacola />)}
           {afiliados && item("/afiliados", "Afiliados", <IconeAfiliados />)}
           <li>
             <button
