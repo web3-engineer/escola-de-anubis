@@ -29,6 +29,13 @@ const nextConfig: NextConfig = {
       },
       // O navegador sempre confere se há versão nova do service worker.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
+      // O jogo de tarot (Unity) já vem comprimido em Brotli. Cada versão tem a sua pasta, então pode ficar guardada; só no aparelho, porque é da área de membros.
+      { source: "/jogos/:arquivo*", headers: [{ key: "Cache-Control", value: "private, max-age=31536000, immutable" }] },
+      ...[
+        [".wasm.br", "application/wasm"],
+        [".framework.js.br", "application/javascript"],
+        [".data.br", "application/octet-stream"],
+      ].map(([fim, tipo]) => ({ source: `/jogos/:pasta*/:nome${fim}`, headers: [{ key: "Content-Type", value: tipo }, { key: "Content-Encoding", value: "br" }] })),
     ];
   },
 };
