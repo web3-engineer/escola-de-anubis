@@ -28,7 +28,7 @@ import { ultimaTiragem } from "@/lib/ritual/consultas";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
 import { contaAnubis } from "@/lib/forum/consultas";
 import { TIPOS_POST, type TipoPost } from "@/lib/forum/tipos";
-import { meusLivros } from "@/lib/livros/obra";
+import { livrosDaEscola, meusLivros } from "@/lib/livros/obra";
 import { corDoLivro, obraDoLivro } from "@/lib/livros/tipos";
 import { exigirMembro } from "@/lib/sessao";
 import { dataEmSaoPaulo, faseDoCiclo, TEXTO_FASE } from "@/lib/templo/dia";
@@ -49,7 +49,7 @@ export default async function Templo() {
   const s = await exigirMembro();
   const agora = new Date();
   const atual = normalizarCapitulo(s.perfil.capitulo);
-  const [{ data: chart }, { data: posts }, tiragem, feitas, ts, estudos, novos, passo, cuidados, meus] = await Promise.all([
+  const [{ data: chart }, { data: posts }, tiragem, feitas, ts, estudos, novos, passo, cuidados, meus, daEscola, livraria] = await Promise.all([
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>(),
     contaAnubis(s).then(async (anubis) => (anubis ? await s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").eq("autor", anubis).order("criado_em", { ascending: false }).limit(3) : { data: [] })),
     ultimaTiragem(s.supabase),
@@ -60,6 +60,8 @@ export default async function Templo() {
     ultimoPasso(s.supabase, s.user.id),
     cuidadosRecentes(s.supabase, agora),
     meusLivros(s.supabase, s.user.id),
+    livrosDaEscola(s.supabase),
+    acervo(s.supabase),
   ]);
   const completo = caminhoCompleto(atual, ts);
   const daCarta = tiragem ? lerCarta(tiragem.carta) : null;
@@ -69,7 +71,7 @@ export default async function Templo() {
   const obras = listarObras();
   const verbetes = listarVerbetes();
   const nomesObras: ComponentProps<typeof RetomarEstudos>["obras"] = Object.fromEntries(obras.map((o) => [o.obra, { titulo: tituloCurto(o.titulo), capitulos: lerTexto(o.obra)?.capitulos.length ?? 0, capa: o.capa ?? null, cor: o.capaCor ?? "#3a2a2a", capaTitulo: o.capaTitulo ?? false }]));
-  for (const l of meus) nomesObras[obraDoLivro(l.id)] = { titulo: l.titulo, capitulos: l.sumario.length, capa: null, cor: corDoLivro(l.id), capaTitulo: false };
+  for (const l of [...meus, ...daEscola]) nomesObras[obraDoLivro(l.id)] = { titulo: l.titulo, capitulos: l.sumario.length, capa: null, cor: corDoLivro(l.id), capaTitulo: false };
   const nomesVerbetes = Object.fromEntries(verbetes.map((v) => [v.slug, v.titulo]));
   const alquimia = s.perfil.alquimia_status === "aprovado" || s.perfil.papel === "admin";
 
@@ -77,7 +79,6 @@ export default async function Templo() {
   const pesar = !completo && podePesar(atual, feitas);
   // Primeiro o que é novo; depois, na ordem do admin.
   const pendentes = doCaminho(estudos).filter((e) => e.proxima).sort((a, b) => Number(novos.has(b.estudo.id)) - Number(novos.has(a.estudo.id)));
-  const livraria = acervo();
   const { ano, mes, dia } = dataEmSaoPaulo(agora);
   const frases = listarFrases();
   const palavras = palavrasDoDia({
@@ -99,7 +100,7 @@ export default async function Templo() {
         novidade={pendentes.some((e) => novos.has(e.estudo.id))}
         missoes={pendentes.length ? <Missoes estudos={pendentes} novos={novos} acervo={livraria} /> : null}
         livro={livroUnico(pendentes, livraria)}
-        obras={obras.map((o) => o.obra)}
+        obras={[...obras.map((o) => o.obra), ...daEscola.map((l) => obraDoLivro(l.id))]}
       />
 
       <RetomarEstudos obras={nomesObras} verbetes={nomesVerbetes} trabalho={livroDoTrabalho(pendentes, novos, livraria)} />

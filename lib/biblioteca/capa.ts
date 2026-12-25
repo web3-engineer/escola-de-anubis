@@ -1,6 +1,6 @@
-/** Título para a capa e a legenda: sem o original entre parênteses e sem o subtítulo depois de dois-pontos. */
+/** Título para a capa e a legenda: sem o original entre parênteses e sem o subtítulo (depois de dois-pontos, ponto e vírgula ou barra). */
 export function tituloCurto(titulo: string): string {
-  return titulo.replace(/\s*\(.*$/, "").replace(/:.*$/, "").trim();
+  return titulo.replace(/\s*\(.*$/, "").replace(/(:|;| \/ ).*$/, "").trim();
 }
 
 /** Largura da lombada em px: cresce com as páginas, entre 18 e 44; sem páginas, 28. */

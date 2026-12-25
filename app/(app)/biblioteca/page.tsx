@@ -9,13 +9,13 @@ import { Compartilhar } from "@/components/ui/Compartilhar";
 import { TopoPagina } from "@/components/ui/TopoPagina";
 import { BIBLIOTECA } from "@/lib/compartilhar";
 import { listarObras, listarVerbetes } from "@/lib/biblioteca/carregar";
-import { buscarBiblioteca, listarPorFiltros } from "@/lib/biblioteca/buscar";
+import { acharLivrosPostos, buscarBiblioteca, listarPorFiltros } from "@/lib/biblioteca/buscar";
 import { filtrosAtivos, lerFiltros } from "@/lib/biblioteca/filtros";
 import { porEstante } from "@/lib/biblioteca/estantes";
 import { TRADICOES } from "@/lib/biblioteca/tradicoes";
 import { modulos, videosCanal } from "@/lib/estudos/consultas";
-import { meusLivros } from "@/lib/livros/obra";
-import { naEstante } from "@/lib/livros/tipos";
+import { livrosDaEscola, meusLivros } from "@/lib/livros/obra";
+import { naBiblioteca, naEstante } from "@/lib/livros/tipos";
 import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Biblioteca" };
@@ -26,10 +26,16 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
   const filtros = lerFiltros(sp);
   const comTermo = q.trim() !== "";
   const verbetes = listarVerbetes();
-  const obras = listarObras();
+  const s = await exigirMembro();
+  const postos = (await livrosDaEscola(s.supabase)).map(naBiblioteca);
+  const obras = [...listarObras(), ...postos];
   // Só a estante escolhida, sem termo nem outros filtros: mostra a própria estante em vez de uma lista.
   const soEstante = !comTermo && Boolean(filtros.estante) && !filtros.tipo && !filtros.natureza && !filtros.tradicao;
-  const resultados = comTermo ? buscarBiblioteca(q, 50, undefined, filtros) : filtrosAtivos(filtros) && !soEstante ? listarPorFiltros(filtros) : null;
+  const resultados = comTermo
+    ? [...acharLivrosPostos(q, postos, filtros), ...buscarBiblioteca(q, 50, undefined, filtros)]
+    : filtrosAtivos(filtros) && !soEstante
+      ? [...listarPorFiltros(filtros), ...acharLivrosPostos("", postos, filtros)].sort((a, b) => a.titulo.localeCompare(b.titulo, "pt"))
+      : null;
   const estantes = porEstante(obras);
   const pedeTermo = !comTermo && filtros.tipo === "texto";
   const porTradicao = (t: string) => verbetes.filter((v) => v.tradicao === t).length;
@@ -40,7 +46,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
   // A página de entrada (sem busca nem filtro) tem o topo do mockup e o índice; Cursos e Vídeos só se existirem.
   const inicio = !comTermo && !filtrosAtivos(filtros) && !paraBuscar;
   const [cursos, videos, meus] = inicio
-    ? await exigirMembro().then((s) => Promise.all([modulos(s.supabase).then((m) => m.some((x) => x.tipo === "curso")), videosCanal().then((v) => v.length > 0), meusLivros(s.supabase, s.user.id)]))
+    ? await Promise.all([modulos(s.supabase).then((m) => m.some((x) => x.tipo === "curso")), videosCanal().then((v) => v.length > 0), meusLivros(s.supabase, s.user.id)])
     : [false, false, []];
 
   return (
@@ -82,7 +88,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
                 <Link href={r.href} className="block border-l-2 border-bronze/40 py-1 pl-4 hover:border-ouro">
                   <span className="flex flex-wrap gap-x-3">
                     <span className="font-titulo text-[0.72rem] tracking-[0.2em] text-brasa">{r.tipo === "verbete" ? "VERBETE" : r.tipo === "livro" ? "LIVRO" : "TRECHO DE LIVRO"}</span>
-                    <SeloNatureza natureza={r.natureza} simples className="text-bronze" />
+                    {r.natureza && <SeloNatureza natureza={r.natureza} simples className="text-bronze" />}
                   </span>
                   <p className="font-titulo text-[1.05rem] text-ouro">{r.titulo}</p>
                   <p className="font-leitura text-[1.05rem] text-pergaminho/95">{r.trecho}</p>
@@ -109,7 +115,8 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
           </section>}
           <section id="livros" className="scroll-mt-28 md:scroll-mt-20">
             <h2 className="mb-1 font-titulo text-[1.15rem] tracking-[0.05em] text-ouro">Livros</h2>
-            <p className="mb-5 font-leitura text-lg text-pergaminho/95 italic">Obras raras em domínio público, traduzidas pela Escola. Leia em pergaminho ou ouça.</p>
+            <p className="mb-5 font-leitura text-lg text-pergaminho/95 italic">Obras raras traduzidas pela Escola e livros escolhidos para você. Leia em pergaminho ou ouça.</p>
+            {s.perfil.papel === "admin" && <p className="mb-6"><Link href="/admin/livros" className="inline-block border border-ouro/60 px-5 py-2.5 font-titulo text-[0.95rem] text-ouro hover:bg-ouro/10">Pôr um livro na Biblioteca</Link></p>}
             <div className="space-y-12">
               {meus.length > 0 && (
                 <div>
@@ -117,7 +124,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
                   <Link href="/biblioteca/meus" className="mt-3 inline-block py-2 text-ouro underline-offset-4 hover:underline">{meus.length > 5 ? `Ver os ${meus.length} livros` : "Colocar outro livro"}</Link>
                 </div>
               )}
-              {porEstante(obras).filter((e) => !filtros.estante || e.slug === filtros.estante).map((e) => <Estante key={e.slug} nome={e.nome} livros={e.livros} />)}
+              {estantes.filter((e) => !filtros.estante || e.slug === filtros.estante).map((e) => <Estante key={e.slug} nome={e.nome} livros={e.livros} />)}
             </div>
           </section>
         </>

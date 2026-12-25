@@ -5,17 +5,17 @@ import { useTransition } from "react";
 import { IDIOMAS } from "@/lib/acervo/temas";
 
 /** Título ou autor, e a língua. A resposta aparece logo abaixo, sem voltar ao topo da página. */
-export function BuscaAcervo({ q, idioma, tema }: { q: string; idioma: string; tema?: string }) {
+export function BuscaAcervo({ raiz, q, idioma, tema }: { raiz: string; q: string; idioma: string; tema?: string }) {
   const router = useRouter();
   const [buscando, iniciar] = useTransition();
   return (
     <form
-      action="/biblioteca/meus"
+      action={raiz}
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         const p = new URLSearchParams([...f].flatMap(([k, v]) => (typeof v === "string" && v.trim() ? [[k, v.trim()]] : [])));
-        iniciar(() => router.push(`/biblioteca/meus?${p}#acervo`));
+        iniciar(() => router.push(`${raiz}?${p}#acervo`));
       }}
       className="mt-5 flex flex-wrap gap-3"
     >

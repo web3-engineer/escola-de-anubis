@@ -29,7 +29,7 @@ export async function salvarEstudo(entrada: EntradaEstudo): Promise<ResultadoEst
   const s = await exigirAdmin();
   const v = Esquema.safeParse(entrada);
   if (!v.success) return { ok: false, erro: v.error.issues[0]?.message ?? "Confira os campos." };
-  const etapas = validarEtapas(entrada.etapas, acervo());
+  const etapas = validarEtapas(entrada.etapas, await acervo(s.supabase));
   if ("erro" in etapas) return { ok: false, erro: etapas.erro };
   const { id, youtube, avisar, ...dados } = v.data;
   const video = youtube ? idYoutube(youtube) : null;

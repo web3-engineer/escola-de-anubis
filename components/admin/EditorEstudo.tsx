@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { EscolherLivros } from "@/components/admin/EscolherLivros";
@@ -60,7 +61,7 @@ export function EditorEstudo({ estudo, acervo }: { estudo?: Modulo; acervo: Acer
     <form onSubmit={salvar} className="space-y-4">
       <fieldset className="rounded-xl border border-bronze/30 p-4">
         <legend className="px-1 font-titulo text-ouro">Livros para ler</legend>
-        <p className="mb-4 text-sm text-cinza">Toque no livro para pôr no estudo. Se for só para ler, basta escolher e publicar.</p>
+        <p className="mb-4 text-sm text-cinza">Toque no livro para pôr no estudo. Se for só para ler, basta escolher e publicar. Falta algum? <Link href="/admin/livros" className="text-ouro underline underline-offset-4">Ponha o livro na Biblioteca</Link> e ele aparece aqui.</p>
         <EscolherLivros livros={acervo.obras} escolhidos={d.etapas.filter((e) => e.tipo === "livro").map((e) => e.alvo)} cheio={d.etapas.length >= MAX_ETAPAS} aoTocar={tocarLivro} />
       </fieldset>
       <label className="block text-sm text-ouro">Título<input className={campo} value={d.titulo} onChange={(e) => mudar({ titulo: e.target.value })} required={!sugestao} placeholder={sugestao} maxLength={120} />{sugestao && !d.titulo.trim() && <span className="text-xs text-cinza">Em branco, o estudo se chama “{sugestao}”.</span>}</label>

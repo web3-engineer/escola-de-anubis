@@ -47,6 +47,7 @@ export default async function Admin() {
       </ul>
       <div className="mb-9 grid gap-4 sm:grid-cols-2">
         <Painel><h2 className="font-titulo text-xl text-ouro">Cursos e conteúdos</h2><p className="mt-2 font-leitura text-lg text-pergaminho/90">{estudos.filter((e) => e.publicado).length} publicado(s) · {estudos.filter((e) => !e.publicado).length} rascunho(s)</p><ul className="mt-2 space-y-1 text-sm text-cinza">{estudos.slice(0, 3).map((e) => <li key={e.id}>{e.titulo} · {e.publicado ? "publicado" : "rascunho"}</li>)}</ul><Link href="/admin/estudos" className="mt-4 inline-block text-ouro hover:underline">Gerenciar conteúdos</Link></Painel>
+        <Painel><h2 className="font-titulo text-xl text-ouro">Livros da Biblioteca</h2><p className="mt-2 font-leitura text-lg text-pergaminho/90">Ponha um livro na Biblioteca para todos os membros lerem e ouvirem.</p><Link href="/admin/livros" className="mt-4 inline-block text-ouro hover:underline">Pôr um livro</Link></Painel>
         <Painel><h2 className="font-titulo text-xl text-ouro">Comunicados</h2><p className="mt-2 font-leitura text-lg text-pergaminho/90">Envie uma mensagem para a caixa de avisos dos membros da Escola.</p><Link href="/admin/comunicados" className="mt-4 inline-block text-ouro hover:underline">Escrever comunicado</Link></Painel>
       </div>
       <h2 className="mb-3 font-titulo text-[1.1rem] text-ouro">Oráculo, últimos 7 dias</h2>

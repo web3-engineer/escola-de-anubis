@@ -16,6 +16,8 @@ export type Arquivo = keyof typeof ARQUIVOS;
 export const ehArquivo = (t: string): t is Arquivo => Object.hasOwn(ARQUIVOS, t);
 
 export const pastaDono = (dono: string) => path.join(RAIZ(), conferir(dono));
+/** O texto dos livros que são da Escola, e não de uma pessoa. */
+export const pastaEscola = () => path.join(RAIZ(), "escola");
 export const pastaMidia = (dono: string, id: string) => path.join(pastaDono(dono), conferir(id));
 export const bruto = (dono: string, id: string) => path.join(pastaMidia(dono, id), "bruto");
 /** Onde o gravador das lives (LiveKit Egress) deixa os arquivos: <live>.mp4. */

@@ -12,6 +12,7 @@ import { notasSobreObra } from "@/lib/caderno/consultas";
 import { acervo, estudosDaPessoa } from "@/lib/estudos/consultas";
 import { etapasDoLivro } from "@/lib/estudos/trabalho";
 import { lerObraDaPessoa } from "@/lib/livros/obra";
+import { daEscola } from "@/lib/livros/tipos";
 import { exigirMembro } from "@/lib/sessao";
 
 /** O mesmo leitor serve aos livros da Escola e aos da própria pessoa. A conta e o livro são lidos uma vez por pedido. */
@@ -35,7 +36,7 @@ export default async function Capitulo({ params }: PageProps<"/biblioteca/textos
   const c = capituloDe(t, cap);
   // Um lugar guardado no aparelho pode apontar para um capítulo que mudou: volta à ficha do livro.
   if (!c) redirect(`/biblioteca/textos/${t.obra}`);
-  const [notas, estudos] = await Promise.all([notasSobreObra(s.supabase, s.user.id, t.obra, c.n), t.daEscola ? estudosDaPessoa(s.supabase) : null]);
+  const [notas, estudos] = await Promise.all([notasSobreObra(s.supabase, s.user.id, t.obra, c.n), !t.meu || daEscola(t.meu) ? Promise.all([estudosDaPessoa(s.supabase), acervo(s.supabase)]) : null]);
   const porTrecho: Record<string, number> = {};
   for (const n of notas) if (n.contexto?.ancora) porTrecho[n.contexto.ancora] = (porTrecho[n.contexto.ancora] ?? 0) + 1;
   const base = `/biblioteca/textos/${t.obra}`;
@@ -44,7 +45,7 @@ export default async function Capitulo({ params }: PageProps<"/biblioteca/textos
     <article className="leitura-livro md:pb-12">
       <h1 className="font-titulo text-[1.6rem] leading-tight tracking-[0.03em] text-ouro">{c.titulo}</h1>
       <CapituloLivro obra={t.obra} cap={c.n} secoes={c.secoes} idioma={t.idioma} notas={porTrecho} livro={{ titulo: tituloCurto(t.titulo), href: base }} proximoCapitulo={c.n < t.capitulos.length ? `${base}/${c.n + 1}` : undefined} />
-      {estudos && <EstudoDoLivro etapas={etapasDoLivro(estudos, t.obra, acervo())} />}
+      {estudos && <EstudoDoLivro etapas={etapasDoLivro(estudos[0], t.obra, estudos[1])} />}
       <nav className="mt-10 flex items-center justify-between gap-4 border-t border-bronze/30 pt-6 font-titulo text-sm tracking-[0.08em]">
         {c.n > 1 ? <Link href={`${base}/${c.n - 1}`} className="text-pergaminho hover:text-ouro">← Capítulo anterior</Link> : <span />}
         <Link href={base} className="text-cinza hover:text-pergaminho">Sumário</Link>

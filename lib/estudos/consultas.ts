@@ -1,6 +1,8 @@
 import "server-only";
 import type { criarClienteServidor } from "@/lib/supabase/servidor";
 import { listarObras, listarVerbetes } from "@/lib/biblioteca/carregar";
+import { livrosDaEscola } from "@/lib/livros/obra";
+import { corDoLivro, obraDoLivro } from "@/lib/livros/tipos";
 import { montarEstudos, type Acervo, type Etapa, type EstudoDaPessoa } from "./etapas";
 import { CANAL_ID, lerFeed, type Video } from "./youtube";
 
@@ -21,9 +23,12 @@ export async function modulos(sb: Sb, admin = false): Promise<Modulo[]> {
   const { data } = await q;
   return (data ?? []) as Modulo[];
 }
-/** O que uma etapa pode pedir para ler: só o que já está na Biblioteca. */
-export const acervo = (): Acervo => ({
-  obras: listarObras().map((o) => ({ slug: o.obra, titulo: o.titulo, autor: o.autor, capa: o.capa, cor: o.capaCor, capaTitulo: o.capaTitulo })),
+/** O que uma etapa pode pedir para ler: só o que já está na Biblioteca de todos. */
+export const acervo = async (sb: Sb): Promise<Acervo> => ({
+  obras: [
+    ...listarObras().map((o) => ({ slug: o.obra, titulo: o.titulo, autor: o.autor, capa: o.capa, cor: o.capaCor, capaTitulo: o.capaTitulo })),
+    ...(await livrosDaEscola(sb)).map((l) => ({ slug: obraDoLivro(l.id), titulo: l.titulo, autor: l.autor, cor: corDoLivro(l.id) })),
+  ],
   verbetes: listarVerbetes().map((v) => ({ slug: v.slug, titulo: v.titulo })),
 });
 

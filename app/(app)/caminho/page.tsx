@@ -28,10 +28,9 @@ const COR: Record<PortaNoCaminho["situacao"], string> = {
 export default async function Caminho({ searchParams }: PageProps<"/caminho">) {
   const s = await exigirMembro();
   const atual = normalizarCapitulo(s.perfil.capitulo);
-  const [feitas, ts, todos, novos] = await Promise.all([provasMarcadas(s.supabase, s.user.id, atual), travessias(s.supabase, s.user.id), estudosDaPessoa(s.supabase), estudosNovos(s.supabase)]);
+  const [feitas, ts, todos, novos, livros] = await Promise.all([provasMarcadas(s.supabase, s.user.id, atual), travessias(s.supabase, s.user.id), estudosDaPessoa(s.supabase), estudosNovos(s.supabase), acervo(s.supabase)]);
   // Os cumpridos descem para o fim da lista.
   const estudos = doCaminho(todos).sort((a, b) => Number(!a.proxima) - Number(!b.proxima));
-  const livros = acervo();
   const portas = montarCaminho(atual, ts);
   const completo = caminhoCompleto(atual, ts);
   const pesar = !completo && podePesar(atual, feitas);

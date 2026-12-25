@@ -16,7 +16,7 @@ export default async function Estudo({ params }: PageProps<"/caminho/estudo/[id]
   const achado = (await estudosDaPessoa(s.supabase)).find((e) => e.estudo.id === id);
   if (!achado) notFound();
   const { estudo, feitas, total, proxima } = achado;
-  const livros = acervo();
+  const livros = await acervo(s.supabase);
   return (
     <div className="space-y-7">
       <header>

@@ -9,7 +9,8 @@ export type ResultadoBusca = {
   titulo: string;
   trecho: string;
   href: string;
-  natureza: Natureza;
+  /** Os livros que o admin pôs não têm. */
+  natureza?: Natureza;
 };
 
 export const normalizar = (s: string) =>
@@ -50,6 +51,17 @@ const obraBate = (o: ObraResumo, f: FiltrosBusca, tipo: "livro" | "texto") =>
 
 const resultadoDeVerbete = (v: VerbeteResumo, trecho: string): ResultadoBusca => ({ tipo: "verbete", slug: v.slug, titulo: v.titulo, trecho, href: `/biblioteca/v/${v.slug}`, natureza: v.natureza });
 const resultadoDeLivro = (o: ObraResumo): ResultadoBusca => ({ tipo: "livro", slug: o.obra, titulo: o.titulo, trecho: recorte(o.resumo, ""), href: `/biblioteca/textos/${o.obra}`, natureza: o.natureza });
+
+type LivroPosto = { obra: string; titulo: string; autor: string; estante: string };
+/** Os livros que o admin pôs, pelo título e autor. Eles não têm natureza nem tradição: com um desses filtros, saem. */
+export function acharLivrosPostos(q: string, livros: LivroPosto[], f: FiltrosBusca = {}): ResultadoBusca[] {
+  if ((f.tipo && f.tipo !== "livro") || f.natureza || f.tradicao) return [];
+  const termos = termosDe(q);
+  if (q.trim() && termos.length === 0) return [];
+  return livros
+    .filter((l) => (!f.estante || l.estante === f.estante) && (termos.length === 0 || pontuar(termos, [[normalizar(`${l.titulo} ${l.autor}`), 1]]) > 0))
+    .map((l) => ({ tipo: "livro", slug: l.obra, titulo: l.titulo, trecho: l.autor, href: `/biblioteca/textos/${l.obra}` }));
+}
 
 /** Sem termo de busca: verbetes e livros que batem com os filtros, em ordem alfabética. Trechos exigem termo. */
 export function listarPorFiltros(filtros: FiltrosBusca, raiz = RAIZ_BIBLIOTECA): ResultadoBusca[] {

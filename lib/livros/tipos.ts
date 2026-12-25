@@ -1,9 +1,11 @@
-/** Livros que a própria pessoa coloca na Biblioteca. Só ela os vê. */
+/** Livros colocados na Biblioteca: os da própria pessoa, que só ela vê, e os que o admin põe para todos (sem dono, com estante). */
 export type CapituloBruto = { titulo: string; paragrafos: string[] };
 export type LivroBruto = { titulo: string; autor: string; idioma: string; capitulos: CapituloBruto[] };
-export type LivroPessoal = { id: string; titulo: string; autor: string; idioma: string; origem: "arquivo" | "acervo"; origem_id: string | null; sumario: string[]; palavras: number; criado_em: string };
+export type LivroPessoal = { id: string; user_id: string | null; estante: string | null; titulo: string; autor: string; idioma: string; origem: "arquivo" | "acervo"; origem_id: string | null; sumario: string[]; palavras: number; criado_em: string };
 
 export const MAX_LIVROS = 100;
+export const MAX_LIVROS_ESCOLA = 1000;
+export const daEscola = (l: Pick<LivroPessoal, "user_id">) => l.user_id === null;
 /** Texto de um livro inteiro, em caracteres (a Bíblia tem uns 4 milhões). */
 export const MAX_TEXTO = 7_000_000;
 export const MAX_CAPITULOS = 1500;
@@ -26,3 +28,5 @@ export const corDoLivro = (id: string) => CORES[parseInt(id.slice(0, 4), 16) % C
 
 /** O livro da pessoa como a estante o mostra: capa desenhada, lombada pela quantidade de texto. */
 export const naEstante = (l: LivroPessoal) => ({ obra: obraDoLivro(l.id), titulo: l.titulo, autor: l.autor, capaCor: corDoLivro(l.id), paginasAprox: Math.max(20, Math.round(l.palavras / 300)) });
+/** O livro da Escola na prateleira escolhida pelo admin. */
+export const naBiblioteca = (l: LivroPessoal) => ({ ...naEstante(l), estante: l.estante ?? "" });

@@ -2,7 +2,9 @@ import { beforeEach, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/server", () => ({ after: vi.fn() }));
-const sb = { rpc: vi.fn(async () => ({ data: 3, error: null })), from: () => ({ insert: () => ({ select: () => ({ single: async () => ({ data: { id: "x" }, error: null }) }) }) }) };
+const POSTO = "0f8fad5b-d9cb-469f-a165-70867728950e";
+const postos = [{ id: POSTO, user_id: null, estante: "magia", titulo: "Posto pelo admin", autor: "" }];
+const sb = { rpc: vi.fn(async () => ({ data: 3, error: null })), from: () => ({ select: () => ({ is: () => ({ order: async () => ({ data: postos }) }) }), insert: () => ({ select: () => ({ single: async () => ({ data: { id: "x" }, error: null }) }) }) }) };
 vi.mock("@/lib/sessao", () => ({ exigirAdmin: async () => ({ supabase: sb }), exigirMembro: vi.fn() }));
 const { salvarEstudo } = await import("./acoes");
 beforeEach(() => sb.rpc.mockClear());
@@ -11,6 +13,9 @@ const estudo = { id: "", titulo: "Os sete princípios", descricao: "", conteudo:
 it("publica com um livro da Biblioteca e conta quem foi avisado", async () => {
   expect(await salvarEstudo(estudo)).toEqual({ ok: true, avisados: 3 });
   expect(sb.rpc).toHaveBeenCalledWith("avisar_estudo", { p_id: "x" });
+});
+it("aceita um livro que o admin pôs na Biblioteca", async () => {
+  expect(await salvarEstudo({ ...estudo, etapas: [{ ...estudo.etapas[0]!, alvo: `meu-${POSTO}` }] })).toEqual({ ok: true, avisados: 3 });
 });
 it("rascunho e publicação sem aviso não chamam ninguém", async () => {
   expect(await salvarEstudo({ ...estudo, publicado: false })).toEqual({ ok: true, avisados: 0 });

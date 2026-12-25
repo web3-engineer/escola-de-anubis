@@ -7,8 +7,7 @@ export const metadata = { title: "Admin · Estudos" };
 
 export default async function AdminEstudos() {
   const s = await exigirAdmin();
-  const lista = await modulos(s.supabase, true);
-  const livros = acervo();
+  const [lista, livros] = await Promise.all([modulos(s.supabase, true), acervo(s.supabase)]);
   return (
     <div className="space-y-6">
       <h1 className="font-titulo text-3xl text-ouro">Estudos</h1>

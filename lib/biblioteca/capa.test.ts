@@ -7,6 +7,8 @@ describe("capa", () => {
     expect(tituloCurto("Números: seu poder oculto e suas virtudes místicas (Numbers: Their Occult Power)")).toBe("Números");
     expect(tituloCurto("Sefer Yetzirah (O Livro da Formação)")).toBe("Sefer Yetzirah");
     expect(tituloCurto("Liber AL vel Legis (O Livro da Lei)")).toBe("Liber AL vel Legis");
+    expect(tituloCurto("The Kybalion / A Study of The Hermetic Philosophy")).toBe("The Kybalion");
+    expect(tituloCurto("Isis unveiled; a master-key")).toBe("Isis unveiled");
     expect(tituloCurto("Simples")).toBe("Simples");
   });
 

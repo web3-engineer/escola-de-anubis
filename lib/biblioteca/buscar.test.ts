@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buscarBiblioteca, listarPorFiltros, normalizar } from "./buscar";
+import { acharLivrosPostos, buscarBiblioteca, listarPorFiltros, normalizar } from "./buscar";
 
 const RAIZ = path.join(__dirname, "__fixtures__");
 
@@ -68,3 +68,12 @@ describe("buscarBiblioteca", () => {
   });
 });
 
+it("os livros que o admin pôs são achados pelo título ou autor, sem acento, e respeitam os filtros", () => {
+  const livros = [{ obra: "meu-1", titulo: "A Doutrina Secreta", autor: "Blavátsky", estante: "hermetismo" }, { obra: "meu-2", titulo: "Tao Te Ching", autor: "Lao-Tsé", estante: "oriente" }];
+  const achar = (...a: [string, Parameters<typeof acharLivrosPostos>[2]?]) => acharLivrosPostos(a[0], livros, a[1]).map((r) => r.slug);
+  expect(achar("blavatsky doutrina")).toEqual(["meu-1"]);
+  expect(achar("cabala")).toEqual([]);
+  expect(achar("")).toEqual(["meu-1", "meu-2"]);
+  expect(achar("", { estante: "oriente" })).toEqual(["meu-2"]);
+  expect(achar("tao", { tipo: "verbete" })).toEqual([]);
+});

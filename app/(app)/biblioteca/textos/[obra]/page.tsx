@@ -16,7 +16,7 @@ import { nomeEstante } from "@/lib/biblioteca/estantes";
 
 export async function generateMetadata({ params }: PageProps<"/biblioteca/textos/[obra]">) {
   const { obra } = await params;
-  return { title: lerTexto(obra)?.titulo ?? "Meu livro" };
+  return { title: lerTexto(obra)?.titulo ?? "Livro" };
 }
 
 /** Ficha do livro: quem escreveu, de que edição, por que está aqui, e o sumário. */
@@ -26,7 +26,7 @@ export default async function Ficha({ params }: PageProps<"/biblioteca/textos/[o
   if (idDaObra(obra)) {
     const [o, notas] = await Promise.all([lerObraDaPessoa(s.supabase, s.user.id, obra), notasSobreObra(s.supabase, s.user.id, obra)]);
     if (!o?.meu) notFound();
-    return <FichaDoMeuLivro livro={o.meu} notas={notas} />;
+    return <FichaDoMeuLivro livro={o.meu} notas={notas} admin={s.perfil.papel === "admin"} />;
   }
   const t = lerTexto(obra);
   if (!t) notFound();
