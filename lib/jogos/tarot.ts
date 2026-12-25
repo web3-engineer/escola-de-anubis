@@ -1,7 +1,7 @@
 import type { LeituraDoDia } from "@/lib/ritual/leitura";
 
 /** Onde ficam os arquivos do jogo em /public. Versão nova do jogo = pasta nova: o navegador guarda cada uma por um ano. */
-export const PASTA_DO_JOGO = "/jogos/tarot/v1";
+export const PASTA_DO_JOGO = "/jogos/tarot/v2";
 
 /**
  * A conversa entre a Escola e o jogo. O jogo é só o que se vê: quem sorteia é o banco (tirarCartaDoDia).
