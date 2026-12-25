@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { cartaParaOJogo, COMECOU, OBJETO, PASTA_DO_JOGO, REVELADA } from "@/lib/jogos/tarot";
-import { toqueParaMouse } from "@/lib/jogos/toqueParaMouse";
+import { cartaParaOJogo, COMECOU, ESCOLHEU, OBJETO, PASTA_DO_JOGO, REVELADA } from "@/lib/jogos/tarot";
+import { tocarNoMeio, toqueParaMouse } from "@/lib/jogos/toqueParaMouse";
 import { criarColetor } from "@/lib/ritual/entropia";
 import type { LeituraDoDia } from "@/lib/ritual/leitura";
 
@@ -29,8 +29,9 @@ function carregarUnity(): Promise<CriarUnity> {
 const BOTAO = "min-h-11 rounded-full border border-[#e9b95c]/60 bg-[#05030f]/75 px-5 font-titulo text-sm tracking-[0.08em] text-[#e9b95c]";
 
 /**
- * A mesa do ritual em tela cheia, no jogo em Unity. O toque no baralho pede o sorteio (onCortar) e a carta que o banco
- * devolve (`sorteada`) é a que vira. Montar baixa e abre o jogo; desmontar encerra e devolve a memória.
+ * A mesa do ritual em tela cheia, no jogo em Unity. O baralho se embaralha sozinho ao abrir. Só quando a pessoa pega uma
+ * carta do leque é que o sorteio é pedido (onCortar), para abrir sem querer não gastar a carta do dia; a que o banco devolve
+ * (`sorteada`) é a que vira. Montar baixa e abre o jogo; desmontar encerra e devolve a memória.
  */
 export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onSemJogo }: {
   onCortar: (entropia: string) => void;
@@ -45,10 +46,12 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
   const palco = useRef<HTMLDivElement>(null);
   const cortar = useRef(onCortar);
   const falhasVistas = useRef(falhas);
+  const palcoPronto = useRef<HTMLCanvasElement | null>(null);
   const [jogo, setJogo] = useState<Unity | null>(null);
   const [progresso, setProgresso] = useState(0);
   const [quebrou, setQuebrou] = useState(false);
   const [virou, setVirou] = useState(false);
+  const [mexendo, setMexendo] = useState(false);
 
   useEffect(() => { cortar.current = onCortar; }, [onCortar]);
 
@@ -57,19 +60,22 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
     const canvas = document.createElement("canvas");
     canvas.id = "unity-canvas";
     canvas.tabIndex = 0;
-    canvas.setAttribute("aria-label", "Baralho do ritual. Toque para tirar a carta de hoje.");
+    canvas.setAttribute("aria-label", "Baralho do ritual. Escolha uma carta.");
     canvas.style.cssText = "display:block;width:100%;height:100%;outline:0;touch-action:none;-webkit-tap-highlight-color:transparent";
     palco.current!.prepend(canvas);
+    palcoPronto.current = canvas;
 
     let saiu = false;
     const soltarToque = toqueParaMouse(canvas);
     const coletor = criarColetor();
     const gesto = (e: PointerEvent) => coletor.registrar(e.clientX, e.clientY, e.timeStamp);
-    const comecou = () => cortar.current(coletor.resultado());
+    const comecou = () => setMexendo(true);
+    const escolheu = () => cortar.current(coletor.resultado());
     const revelada = () => setVirou(true);
     canvas.addEventListener("pointermove", gesto);
     canvas.addEventListener("pointerdown", gesto);
     window.addEventListener(COMECOU, comecou);
+    window.addEventListener(ESCOLHEU, escolheu);
     window.addEventListener(REVELADA, revelada);
     const rolagem = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
@@ -101,6 +107,7 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
       saiu = true;
       soltarToque();
       window.removeEventListener(COMECOU, comecou);
+      window.removeEventListener(ESCOLHEU, escolheu);
       window.removeEventListener(REVELADA, revelada);
       document.documentElement.style.overflow = rolagem;
       // Sair no meio do carregamento também encerra, assim que ele terminar.
@@ -108,10 +115,22 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
     };
   }, []);
 
+  // Ao abrir, o baralho recebe o toque dele sem esperar a pessoa. Se o sorteio falhar depois, quem recomeça é ela.
+  const abriu = useRef(false);
+  useEffect(() => {
+    if (!jogo || abriu.current) return;
+    if (mexendo) { abriu.current = true; return; }
+    const tocar = () => tocarNoMeio(palcoPronto.current!);
+    tocar();
+    const relogio = window.setInterval(tocar, 700);
+    return () => window.clearInterval(relogio);
+  }, [jogo, mexendo]);
+
   useEffect(() => { if (jogo && sorteada) jogo.SendMessage(OBJETO, "ReceberCarta", cartaParaOJogo(sorteada)); }, [jogo, sorteada]);
   useEffect(() => {
     if (!jogo || falhas === falhasVistas.current) return;
     falhasVistas.current = falhas;
+    setMexendo(false);
     jogo.SendMessage(OBJETO, "Recomecar");
   }, [jogo, falhas]);
 
@@ -131,11 +150,12 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
               <div role="progressbar" aria-label="Carregando" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progresso * 100)} className="h-0.5 w-48 bg-white/15">
                 <div className="h-full bg-[#e9b95c] transition-[width] duration-300" style={{ width: `${progresso * 100}%` }} />
               </div>
+              <button type="button" onClick={onSemJogo} className="min-h-11 px-4 text-sm text-[#f4e6c4]/75 underline-offset-4 hover:underline">Usar o baralho simples</button>
             </>
           )}
         </div>
       )}
-      {erro && !sorteada && !quebrou && (
+      {erro && !sorteada && !quebrou && !mexendo && (
         <p role="alert" className="pointer-events-none absolute inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] mx-auto max-w-md rounded-lg bg-[#05030f]/85 px-4 py-3 text-center font-leitura text-lg">{erro}</p>
       )}
       {virou && sorteada && (

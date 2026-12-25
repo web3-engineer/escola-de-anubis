@@ -94,7 +94,7 @@ export default async function Templo() {
         completo={completo}
       />
 
-      <CartaoRitual ultima={tiragem && cartaDoRitual ? { dia: tiragem.dia, titulo: tituloDaCarta(cartaDoRitual.titulo, tiragem.invertida) } : null} />
+      <CartaoRitual ultima={tiragem && cartaDoRitual ? { dia: tiragem.dia, criadaEm: tiragem.criado_em, titulo: tituloDaCarta(cartaDoRitual.titulo, tiragem.invertida), arte: `/arte/tarot/${String(cartaDoRitual.n).padStart(2, "0")}.png`, invertida: tiragem.invertida } : null} />
 
       <CartaoBalanca ultima={pesagem ? { dia: pesagem.dia } : null} />
 
