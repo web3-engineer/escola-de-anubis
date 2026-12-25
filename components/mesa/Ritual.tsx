@@ -11,8 +11,8 @@ import { baralhoReabreEm, mensagemDeIntervalo } from "@/lib/ritual/intervalo";
 import type { LeituraDoDia } from "@/lib/ritual/leitura";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
 import type { DiaVigilia } from "@/lib/ritual/vigilia";
-import { Baralho } from "./Baralho";
 import { Carta } from "./Carta";
+import { MesaDoRitual } from "./MesaDoRitual";
 import { NotaDiario } from "./NotaDiario";
 import { Poeira } from "./Poeira";
 import { useDiaLocal } from "./useDiaLocal";
@@ -24,7 +24,7 @@ export type ResultadoRitual = { tiragem: Tiragem; leitura: LeituraDoDia };
  * O ritual do dia: antessala (baralho), revelação (a carta vira) e leitura. Se a última tiragem é de hoje no fuso do
  * aparelho, mostra a carta e a leitura direto, sem gesto. O sorteio é do banco (tirarCartaDoDia).
  */
-export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: ResultadoRitual | null; vigilia: { dias: DiaVigilia[]; inicio: number }; temMapa: boolean; lembreteAtivo: boolean }) {
+export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo }: { /** Chegou pelo toque na carta: a mesa já abre. */ direto?: boolean; ultima: ResultadoRitual | null; vigilia: { dias: DiaVigilia[]; inicio: number }; temMapa: boolean; lembreteAtivo: boolean }) {
   const local = useDiaLocal();
   const [resultado, setResultado] = useState<ResultadoRitual | null>(null);
   const [revelada, setRevelada] = useState(false);
@@ -60,6 +60,13 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
   const mostrarLeitura = atual !== null && (resultado === null || leituraPronta);
   const mostrandoCarta = atual !== null && (resultado === null || cartaSelecionada);
 
+  /** A carta já virou na mesa cósmica: aqui ela aparece pronta, com a leitura. */
+  function abrirLeitura() {
+    setCartaSelecionada(true);
+    setRevelada(true);
+    setLeituraPronta(true);
+  }
+
   return (
     <div className="space-y-10">
       <header>
@@ -89,7 +96,16 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
             <Carta carta={atual.leitura.carta} invertida={atual.leitura.invertida} revelada={resultado === null ? true : revelada} entrada={false} onRevelada={() => setLeituraPronta(true)} />
           ) : (
             <div>
-              <Baralho key={tentativa} onCortar={cortar} desabilitado={pendente} cartaSorteada={resultado?.leitura.carta.n} onSelecionada={() => { setCartaSelecionada(true); requestAnimationFrame(() => setRevelada(true)); }} />
+              <MesaDoRitual
+                direto={direto}
+                onCortar={cortar}
+                sorteada={resultado?.leitura ?? null}
+                pendente={pendente}
+                erro={erro}
+                falhas={tentativa}
+                onSelecionada={() => { setCartaSelecionada(true); requestAnimationFrame(() => setRevelada(true)); }}
+                onLer={abrirLeitura}
+              />
               {pendente && <p role="status" className="mt-4 text-center font-leitura text-lg text-cinza italic">O baralho se abre…</p>}
               {erro && (
                 <p role="alert" className="mt-4 text-center text-brasa">

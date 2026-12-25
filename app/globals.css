@@ -614,3 +614,5 @@ html[data-tema="claro"] .fala-minha { background: rgb(255 226 164 / .82); }
   .porta-tema, .landing :is(.landing-botao, .porta-comecar, .porta-entrar) { transition: none; }
   .anel-porta path, .anel-porta text { transition: none; }
 }
+/* O verso das cartas no convite do ritual. */
+.verso { position: absolute; inset: .4rem .7rem; border-radius: 6px; background: #120d14 url(/arte/tarot/verso.webp) center / 100% 100%; box-shadow: 0 8px 18px -8px rgb(0 0 0 / .8); }
