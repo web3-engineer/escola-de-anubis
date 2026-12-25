@@ -30,7 +30,7 @@ export function criarDepsSupabase(): DepsCiclo {
       const [insc, avisos, tiragens, pesagens] = await Promise.all([
         sb.from("push_inscricoes").select("id, user_id, endpoint, p256dh, auth, falhas").in("user_id", ids),
         sb.from("notificacoes").select("user_id, tipo, dia, push_em").in("user_id", ids).in("dia", dias),
-        // Últimas 48 h: cobre o "dia de hoje" de qualquer fuso e a regra das 18 horas.
+        // Últimas 48 h: cobre o "dia de hoje" de qualquer fuso e as 12 horas da balança.
         sb.from("ritual_tiragens").select("user_id, dia, criado_em").in("user_id", ids).gte("criado_em", new Date(agora.getTime() - 48 * 3600 * 1000).toISOString()),
         sb.from("pesagens").select("user_id, dia, criado_em").in("user_id", ids).gte("criado_em", new Date(agora.getTime() - 48 * 3600 * 1000).toISOString()),
       ]);

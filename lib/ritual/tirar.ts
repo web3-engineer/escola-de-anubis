@@ -20,5 +20,3 @@ export function montarChamada(i: { agora: Date; fuso: string; entropia: string; 
   if (!entropia) throw new RitualErro("entropia_vazia");
   return { p_entropia: entropia, p_dia: diaLocal(i.agora, i.fuso), p_fuso: i.fuso, p_ceu: calcularCeu(i.agora, i.mapa) };
 }
-
-export { INTERVALO_TIRAGENS_MS, baralhoReabreEm, mensagemDeIntervalo } from "./intervalo";

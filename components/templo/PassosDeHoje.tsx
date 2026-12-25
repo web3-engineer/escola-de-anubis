@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useOptimistic, useState, useSyncExternalStore, useTransition, type CSSProperties, type ReactNode } from "react";
 import { LinkLeitura } from "@/components/biblioteca/LinkLeitura";
-import { ConviteRitual } from "@/components/mesa/CartaoRitual";
+import { ABRIR_MESA } from "@/components/mesa/CartaoRitual";
 import { useDiaLocal } from "@/components/mesa/useDiaLocal";
 import { listarProgressos } from "@/lib/biblioteca/preferencias";
 import { marcarCuidado } from "@/lib/cuidados/acoes";
@@ -20,7 +21,7 @@ const PRIMEIRO = "kybalion";
 const semAssinatura = () => () => {};
 const PASSO = "group flex w-full flex-col items-center gap-1.5 px-1 pb-2 text-center";
 
-/** O dia da pessoa: o estudo, a carta e os cuidados. Os passos se abrem aqui mesmo; o estudo de um livro só já abre na página dele. */
+/** O dia da pessoa: o estudo, a carta e os cuidados. Os passos se abrem aqui mesmo; o estudo de um livro só já abre na página dele, e a carta já abre a mesa. */
 export function PassosDeHoje({ carta, passo, cuidados, novidade, missoes, livro, obras }: { carta: { dia: string; titulo: string } | null; passo: string | null; cuidados: CuidadoFeito[]; novidade: boolean; /** Os estudos pedidos pela Escola. Sem nenhum, o passo é a leitura da própria pessoa. */ missoes: ReactNode; /** O livro, quando ele é tudo o que falta estudar. */ livro: string | null; /** Os livros que existem na Biblioteca. */ obras: string[] }) {
   const local = useDiaLocal();
   const [aberto, setAberto] = useState<number | null>(null);
@@ -62,7 +63,7 @@ export function PassosDeHoje({ carta, passo, cuidados, novidade, missoes, livro,
 
   const conteudos = [
     <div key="estudo">{missoes}</div>,
-    <ConviteRitual key="carta" ultima={carta} />,
+    null, // a carta não tem painel: o toque já abre a mesa
     <CuidadosDeHoje key="cuidados" cuidados={doDia} feitos={feitos} marcar={marcar} erro={erro} />,
   ];
   const cara = (p: (typeof passos)[number], i: number) => (
@@ -86,6 +87,8 @@ export function PassosDeHoje({ carta, passo, cuidados, novidade, missoes, livro,
             <li key={p.nome}>
               {i === 0 && leitura ? (
                 <LinkLeitura href={leitura} className={PASSO}>{cara(p, i)}</LinkLeitura>
+              ) : i === 1 ? (
+                <Link href={ABRIR_MESA} className={PASSO}>{cara(p, i)}</Link>
               ) : (
                 <button type="button" aria-expanded={aberto === i} aria-controls="passo-aberto" onClick={() => tocar(i)} className={PASSO}>{cara(p, i)}</button>
               )}

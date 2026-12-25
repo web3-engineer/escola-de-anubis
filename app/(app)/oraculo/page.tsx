@@ -16,7 +16,7 @@ export default async function Oraculo() {
       <Painel>
         <h2 className="font-titulo text-[1.35rem] text-ouro">O Tarô de Anúbis</h2>
         <p className="mt-2 font-leitura text-lg text-pergaminho/95">Embaralhe as cartas, veja a que sai para você e revele o que ela diz.</p>
-        <div className="mt-4"><BotaoLink href="/ritual">Abrir o ritual</BotaoLink></div>
+        <div className="mt-4"><BotaoLink href="/ritual?mesa=1">Abrir o ritual</BotaoLink></div>
       </Painel>
     </Chat>
   );
