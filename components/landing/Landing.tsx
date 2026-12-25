@@ -19,6 +19,7 @@ import { Portas } from "@/components/portal/Portas";
 import { DesenhoLua } from "@/components/templo/DesenhoLua";
 import { Aviso18 } from "@/components/ui/Aviso18";
 import { listarObras } from "@/lib/biblioteca/carregar";
+import type { Volta } from "@/lib/paginaInicial";
 import { NOME_IGREJA } from "@/lib/igreja/culto";
 import { listarDogmas } from "@/lib/igreja/dogmas";
 import { portaAberta } from "@/lib/rito/porta";
@@ -27,8 +28,8 @@ import { romano } from "@/lib/ritual/romano";
 /** Capas reais da Biblioteca que saltam do cartão. */
 const CAPAS = ["ecos-da-gnose-01", "kybalion", "numeros-westcott", "textos-taoistas", "ecos-da-gnose-02"];
 
-/** A página de entrada, para quem ainda não é da Escola. */
-export function Landing() {
+/** A página de entrada. Quem já é da Escola e volta aqui encontra, no lugar das portas, o caminho de volta. */
+export function Landing({ voltar }: { voltar?: Volta }) {
   const obras = listarObras();
   const capas = CAPAS.map((c) => obras.find((o) => o.obra === c)).filter((o) => o?.capa);
   return (
@@ -36,9 +37,9 @@ export function Landing() {
       <div aria-hidden className="landing-ceu"><i /><i /><i /></div>
       <LuzDoCristal />
       <Surgir />
-      <Topo />
+      <Topo voltar={voltar} />
       <main>
-        <Abertura />
+        <Abertura voltar={voltar} />
 
         <Secao id="caminho" titulo="Um professor antigo para um caminho vivo">
           <ol className="mt-52 grid gap-y-48 md:grid-cols-3 md:gap-x-6">
@@ -79,7 +80,7 @@ export function Landing() {
           </div>
         </Secao>
 
-        <Testemunhas />
+        <Testemunhas voltar={voltar} />
 
         <section id="igreja" className="mx-auto grid max-w-6xl scroll-mt-20 items-center gap-10 px-5 py-20 md:px-8 lg:grid-cols-[0.85fr_1fr] lg:gap-16 lg:py-28">
           <div data-surge=""><CruzViva relevo className="mx-auto h-auto w-full max-w-[17rem] lg:max-w-[26rem]" /></div>
@@ -120,7 +121,7 @@ export function Landing() {
 
         <section className="px-5 pt-16 pb-24 text-center lg:pt-24 lg:pb-32">
           <h2 data-surge="" className="mx-auto max-w-[18ch] font-titulo text-[clamp(2rem,6vw,3.6rem)] leading-[1.1]">A porta está dentro. Anúbis segura a luz.</h2>
-          <div data-surge="" className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center"><Portas /></div>
+          <div data-surge="" className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center"><Portas voltar={voltar} /></div>
           <div className="mt-10"><Aviso18 porConvite={!portaAberta()} /></div>
         </section>
       </main>
@@ -131,8 +132,12 @@ export function Landing() {
           <nav aria-label="Rodapé" className="flex flex-wrap gap-x-6 gap-y-2">
             <a href="#igreja" className="hover:text-ouro">A Igreja</a>
             <a href="#duvidas" className="hover:text-ouro">Dúvidas</a>
-            <Link href="/rito/entrar" className="hover:text-ouro">Entrar</Link>
-            <Link href="/rito/recuperar" className="hover:text-ouro">Recuperar acesso</Link>
+            {voltar ? <Link href={voltar.href} className="hover:text-ouro">{voltar.nome}</Link> : (
+              <>
+                <Link href="/rito/entrar" className="hover:text-ouro">Entrar</Link>
+                <Link href="/rito/recuperar" className="hover:text-ouro">Recuperar acesso</Link>
+              </>
+            )}
           </nav>
         </div>
       </footer>
@@ -141,14 +146,14 @@ export function Landing() {
 }
 
 /** A primeira tela: Anúbis de frente, o sol das sete portas atrás e a promessa numa laje de cristal à frente dele. */
-function Abertura() {
+function Abertura({ voltar }: { voltar?: Volta }) {
   return (
     <section className="abertura relative flex flex-col justify-end px-4 md:px-8">
       <Cena />
       <div data-lente="" data-surge="" className="cristal abertura-laje relative mx-auto w-full max-w-[62rem] px-5 py-7 text-center md:px-10 md:py-9">
         <h1 className="font-titulo text-[clamp(2.05rem,5.1vw,3.6rem)] leading-[1.06] text-balance">Encontre o seu mestre interior</h1>
         <p className="mt-3 font-leitura text-[clamp(1.3rem,4.4vw,1.6rem)] leading-snug text-balance text-pergaminho">Uma escola digital onde Anúbis é o professor.</p>
-        <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center"><Portas /></div>
+        <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center"><Portas voltar={voltar} /></div>
       </div>
     </section>
   );

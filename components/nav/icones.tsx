@@ -20,6 +20,15 @@ export const IconeTemplo = ({ tamanho }: P) => (
   </Traco>
 );
 
+/** O portão da Escola, visto de fora. */
+export const IconePortao = ({ tamanho }: P) => (
+  <Traco tamanho={tamanho}>
+    <path d="M4 20.5V10a8 8 0 0 1 16 0v10.5" />
+    <path d="M8 20.5V10.4a4 4 0 0 1 8 0v10.1M2.8 20.5h18.4" />
+    <path d="M12 6.4v14.1" />
+  </Traco>
+);
+
 /** A cruz que é árvore: tronco, braços e as raízes embaixo. */
 export const IconeIgreja = ({ tamanho }: P) => (
   <Traco tamanho={tamanho}>

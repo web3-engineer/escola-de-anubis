@@ -51,3 +51,11 @@ export function proximosDiasSantos(agora: Date): DiaSanto[] {
     return { slug, nome, texto, iso: new Date(quando).toISOString().slice(0, 10), faltam: Math.round((quando - hoje) / UM_DIA) };
   }).sort((a, b) => a.faltam - b.faltam);
 }
+
+/** As festas da Igreja que caem num ano. */
+export function diasSantosEm(ano: number): Omit<DiaSanto, "faltam">[] {
+  return FESTAS.map(({ slug, nome, texto, data }) => {
+    const { mes, dia } = data(ano);
+    return { slug, nome, texto, iso: `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}` };
+  });
+}

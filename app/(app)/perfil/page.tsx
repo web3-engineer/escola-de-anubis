@@ -4,6 +4,7 @@ import { AvisosForum } from "@/components/avisos/AvisosForum";
 import { AjustesAvisos } from "@/components/avisos/AjustesAvisos";
 import { ApagarConta } from "@/components/perfil/ApagarConta";
 import { BotaoSair } from "@/components/perfil/BotaoSair";
+import { PAGINA_INICIAL } from "@/lib/paginaInicial";
 import { MeuPercurso } from "@/components/perfil/MeuPercurso";
 import { Botao } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
@@ -94,6 +95,8 @@ export default async function Perfil() {
       {s.perfil.papel === "admin" && (
         <Painel><Link href="/admin" className="font-titulo text-ouro hover:underline">Painel do cuidador (admin)</Link></Painel>
       )}
+
+      <p className="text-center"><Link href={PAGINA_INICIAL} className="text-ouro underline-offset-4 hover:underline">Ver a página inicial da Escola</Link></p>
 
       <BotaoSair />
 

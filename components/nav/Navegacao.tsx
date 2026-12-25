@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Bolinha } from "@/components/avisos/Bolinha";
 import { DO_PERFIL, DO_PERFIL_COM_AVISO, SEM_PENDENCIAS, type Area, type Pendencias } from "@/lib/avisos/areas";
+import { PAGINA_INICIAL } from "@/lib/paginaInicial";
 import { Logo } from "@/components/marca/Logo";
 import { FormSair } from "@/components/perfil/BotaoSair";
-import { IconeAfiliados, IconeBarra, IconeConvite, IconeForum, IconeGuia, IconeIgreja, IconeLivro, IconeMensagens, IconeOraculo, IconePerfil, IconeSacola, IconeSair, IconeSino, IconeTemplo, IconeTerra } from "./icones";
+import { IconeAfiliados, IconeBarra, IconeConvite, IconeForum, IconeGuia, IconeIgreja, IconeLivro, IconeMensagens, IconeOraculo, IconePerfil, IconePortao, IconeSacola, IconeSair, IconeSino, IconeTemplo, IconeTerra } from "./icones";
 import { useBarra } from "./useBarra";
 
 /**
@@ -33,6 +34,7 @@ const AFILIADOS: Item = { href: "/afiliados", nome: "Afiliados", acende: ["/afil
 /** Só no desktop: no celular estes ficam no menu ☰. O Selo, o Caminho e a Balança moram dentro do perfil. */
 const GUIA: Item = { href: "/inicio", nome: "Como funciona", icone: <IconeGuia /> };
 const CONVITES: Item = { href: "/convites", nome: "Meus convites", acende: ["/convites"], icone: <IconeConvite /> };
+const PAGINA: Item = { href: PAGINA_INICIAL, nome: "Página inicial", icone: <IconePortao /> };
 const PERFIL: Item = { href: "/perfil", nome: "Meu perfil", tambem: DO_PERFIL, acende: ["/perfil", ...DO_PERFIL_COM_AVISO], icone: <IconePerfil /> };
 const ESTILO_LADO = "relative flex w-full items-center gap-3 px-3 py-2.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] whitespace-nowrap transition-colors";
 
@@ -101,6 +103,7 @@ export function Navegacao({ pendencias = SEM_PENDENCIAS, afiliados = false }: { 
           )}
         </Link>
         {daPessoa(PERFIL)}
+        {daPessoa(PAGINA)}
         <FormSair>
           <button type="submit" title={dica("Sair da conta")} className={`${ESTILO_LADO} ${cor(false)}`}>
             <span className="shrink-0"><IconeSair /></span>

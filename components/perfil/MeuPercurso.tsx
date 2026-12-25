@@ -23,7 +23,7 @@ export async function MeuPercurso({ s, className = "" }: { s: Awaited<ReturnType
   const atual = normalizarCapitulo(s.perfil.capitulo);
   const linhas = linhasDoPercurso({ mapa: chart?.dados ?? null, capitulo: atual, completo: caminhoCompleto(atual, ts), pesagem: pesagem && { dia: pesagem.dia, pesos: pesos(pesagem.respostas) } });
   const itens: [string, string, string, ReactNode, number | undefined][] = [
-    ["/selo", "Meu Selo", linhas.selo, <IconeSelo key="i" tamanho={28} />, 0],
+    ["/selo", "Meu Mapa Astral", linhas.selo, <IconeSelo key="i" tamanho={28} />, 0],
     ["/caminho", "O Caminho", linhas.caminho, <Porta key="i" tamanho={28} />, areas["/caminho"]],
     ["/balanca", "A Balança", linhas.balanca, <IconeBalanca key="i" tamanho={28} />, areas["/balanca"]],
   ];

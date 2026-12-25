@@ -4,20 +4,22 @@ import { useEffect, useRef } from "react";
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
 import { useCirculo } from "@/lib/circulo";
 import { criarBuraco } from "@/lib/oraculo/buraco";
-import { Olho } from "./Olho";
+import { Rosto } from "./Rosto";
+import { usePresenca } from "./usePresenca";
 
 const CHEGADA = 2.4;
 /** Quanto o portal já viveu nesta visita: ao mudar de tamanho ou de lugar na página, ele continua de onde estava. */
 const vida = { gas: 0, fundo: 0, pensa: 0, chega: 0, visto: 0 };
 
 /**
- * O Oráculo é um portal: o mesmo círculo do céu do Templo, com o Olho de Anúbis no centro. Pensando, o disco acelera e
- * a janela se abre mais. Quem pede menos movimento vê um quadro só.
+ * O Oráculo é um portal: o mesmo círculo do céu do Templo, e de vez em quando o rosto de Anúbis surge lá dentro. Pensando, o disco
+ * acelera, a janela se abre mais e ele se aproxima. Quem pede menos movimento vê um quadro só.
  */
 export function Portal({ pensando = false, className = "" }: { pensando?: boolean; className?: string }) {
   const tela = useRef<HTMLCanvasElement>(null);
   const calmo = useMenosMovimento();
   const pensa = useRef(pensando);
+  const visivel = usePresenca(pensando, calmo);
   useCirculo(tela);
   useEffect(() => {
     pensa.current = pensando;
@@ -81,7 +83,7 @@ export function Portal({ pensando = false, className = "" }: { pensando?: boolea
   return (
     <div className={`ceu-medalhao oraculo-portal ${className}`} data-pensando={pensando} aria-hidden="true">
       <canvas ref={tela} className="absolute inset-0 h-full w-full rounded-full" />
-      <Olho />
+      <Rosto visivel={visivel} urgente />
     </div>
   );
 }

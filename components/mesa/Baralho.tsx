@@ -2,102 +2,99 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Circulo } from "@/components/ornamentos/Circulo";
-import { Estrela8 } from "@/components/ornamentos/Estrela8";
-import { Botao } from "@/components/ui/Botao";
+import { DURACAO, lugar, PASSOS, TOTAL, type Passo } from "@/lib/ritual/embaralhar";
 import { criarColetor } from "@/lib/ritual/entropia";
 import { EncantoMesa } from "./EncantoMesa";
 
-type Fase = "pronto" | "cortando" | "misturando" | "abrindo" | "aguardando";
-const CARTAS = Array.from({ length: 22 }, (_, i) => i);
+const CARTAS = Array.from({ length: TOTAL }, (_, i) => i);
+const FALAS: Record<Passo, string> = {
+  pronto: "Respire e toque no baralho.",
+  corte: "O baralho se divide…",
+  cascata: "As cartas se misturam…",
+  corte2: "O baralho se divide outra vez…",
+  cascata2: "As cartas se misturam…",
+  leque: "As cartas se abrem diante de você…",
+  escolhida: "A sua carta vem ao seu encontro…",
+};
 
-/** O sorteio continua no servidor. Cada verso representa o arcano com o mesmo número. */
+/**
+ * O baralho já em tamanho grande, com as cartas juntas. Um toque basta: ele se corta, se mistura duas vezes, abre em
+ * leque e a carta do dia vem para a frente. O sorteio é do servidor e corre enquanto as cartas se mexem.
+ */
 export function Baralho({ onCortar, desabilitado = false, cartaSorteada, onSelecionada }: { onCortar: (entropia: string) => void; desabilitado?: boolean; cartaSorteada?: number; onSelecionada?: () => void }) {
   const reduzir = useReducedMotion();
   const coletor = useRef(criarColetor());
-  const gestoAtivo = useRef(false);
-  const entropia = useRef("");
-  const chamarSorteio = useRef(onCortar);
   const mostrarCarta = useRef(onSelecionada);
-  const [fase, setFase] = useState<Fase>("pronto");
+  const [passo, setPasso] = useState<Passo>("pronto");
+  const [largura, setLargura] = useState(260);
+  const palco = useRef<HTMLDivElement>(null);
+  const [aberto, setAberto] = useState(false);
 
-  useEffect(() => { chamarSorteio.current = onCortar; }, [onCortar]);
   useEffect(() => { mostrarCarta.current = onSelecionada; }, [onSelecionada]);
 
   useEffect(() => {
-    if (fase === "pronto" || fase === "aguardando") return;
-    const duracao = reduzir ? 0 : fase === "cortando" ? 650 : fase === "misturando" ? 1650 : 900;
-    const timer = window.setTimeout(() => {
-      if (fase === "cortando") setFase("misturando");
-      else if (fase === "misturando") setFase("abrindo");
-      else {
-        setFase("aguardando");
-        chamarSorteio.current(entropia.current);
-      }
-    }, duracao);
-    return () => window.clearTimeout(timer);
-  }, [fase, reduzir]);
+    const el = palco.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const o = new ResizeObserver(() => { if (el.offsetWidth) setLargura(el.offsetWidth); });
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+
+  // Um passo chama o outro; o leque espera a resposta do servidor, se ela ainda não chegou.
+  useEffect(() => {
+    if (passo === "pronto" || passo === "escolhida") return;
+    const t = window.setTimeout(() => {
+      if (passo === "leque") setAberto(true);
+      else setPasso(PASSOS[PASSOS.indexOf(passo) + 1]!);
+    }, reduzir ? 0 : DURACAO[passo]);
+    return () => window.clearTimeout(t);
+  }, [passo, reduzir]);
+
+  const chegou = aberto && cartaSorteada !== undefined;
+  const agora: Passo = chegou ? "escolhida" : passo;
 
   useEffect(() => {
-    if (fase !== "aguardando" || cartaSorteada === undefined) return;
-    const timer = window.setTimeout(() => mostrarCarta.current?.(), reduzir ? 0 : 1100);
-    return () => window.clearTimeout(timer);
-  }, [fase, cartaSorteada, reduzir]);
+    if (!chegou) return;
+    const t = window.setTimeout(() => mostrarCarta.current?.(), reduzir ? 0 : 900);
+    return () => window.clearTimeout(t);
+  }, [chegou, reduzir]);
 
-  function cortar() {
-    if (fase !== "pronto" || desabilitado) return;
-    entropia.current = coletor.current.resultado();
-    setFase("cortando");
+  function embaralhar() {
+    if (passo !== "pronto" || desabilitado) return;
+    onCortar(coletor.current.resultado());
+    setPasso(reduzir ? "leque" : "corte");
   }
 
-  const espalhadas = fase === "abrindo" || fase === "aguardando";
-  const sorteioPronto = fase === "aguardando" && cartaSorteada !== undefined;
   return (
-    <div className="flex w-full flex-col items-center gap-3">
-      <div className="relative h-[320px] w-full max-w-[620px] [perspective:900px] sm:h-[370px]">
-        <EncantoMesa fase={sorteioPronto ? "revelacao" : fase === "pronto" ? "calmo" : "ritual"} />
-        <motion.div
-          drag={fase === "pronto" && !desabilitado ? "x" : false}
-          dragConstraints={{ left: -110, right: 110 }}
-          dragElastic={0.2}
-          dragSnapToOrigin
-          onPointerDown={() => { gestoAtivo.current = true; }}
-          onPointerUp={() => { gestoAtivo.current = false; }}
-          onPointerCancel={() => { gestoAtivo.current = false; }}
-          onPointerMove={(e) => { if (gestoAtivo.current) coletor.current.registrar(e.clientX, e.clientY, e.timeStamp); }}
-          onDragEnd={(_, info) => { if (Math.abs(info.offset.x) > 65) cortar(); }}
-          className={`absolute inset-0 touch-pan-y ${fase === "pronto" ? "cursor-grab active:cursor-grabbing" : "pointer-events-none"}`}
-          aria-label="Baralho. Arraste para o lado ou use o botão para cortar."
+    <div className="relative flex w-full flex-col items-center gap-4">
+      <EncantoMesa fase={chegou ? "revelacao" : passo === "pronto" ? "calmo" : "ritual"} />
+      <div ref={palco} className="relative aspect-[2/3] w-full max-w-[260px]">
+        <button
+          type="button"
+          onClick={embaralhar}
+          onPointerDown={(e) => coletor.current.registrar(e.clientX, e.clientY, e.timeStamp)}
+          onPointerMove={(e) => { if (passo === "pronto") coletor.current.registrar(e.clientX, e.clientY, e.timeStamp); }}
+          disabled={desabilitado || passo !== "pronto"}
+          aria-label="Embaralhar as cartas"
+          className={`baralho ${passo === "pronto" ? "baralho-espera" : ""}`}
         >
           {CARTAS.map((i) => {
-            const metade = i < 11 ? -1 : 1;
-            const escolhida = cartaSorteada === i;
-            const fanLeft = `${13 + i * (74 / 21)}%`;
-            const borda = (21 - i) * 0.65;
-            let alvo: Record<string, string | number | number[]> = { left: "50%", top: "50%", x: -42 + borda, y: -69 - borda, rotate: 0, scale: 1, opacity: 1 };
-            if (fase === "cortando") alvo = { ...alvo, x: -42 + borda + metade * 55, rotate: metade * 5 };
-            if (fase === "misturando") alvo = { ...alvo, x: [metade * 60 - 42, -metade * 52 - 42, metade * 40 - 42, -42], rotate: [metade * 8, -metade * 10, metade * 5, 0] };
-            if (espalhadas) alvo = { ...alvo, left: fanLeft, top: "50%", rotate: 0, scale: 0.9 };
-            if (sorteioPronto) alvo = escolhida
-              ? { ...alvo, left: "50%", top: "50%", rotate: 0, scale: 2.5, opacity: 1 }
-              : { ...alvo, opacity: 0.08, scale: 0.72 };
+            const l = lugar(i, agora, cartaSorteada);
             return (
-              <motion.div key={i} aria-hidden style={{ zIndex: sorteioPronto && escolhida ? 30 : i }}
-                className="absolute h-[138px] w-[84px] overflow-hidden rounded-[7px] border border-ouro/60 bg-carvao bg-[radial-gradient(ellipse_at_50%_40%,rgb(126_26_23/.65),rgb(11_7_7)_75%)] shadow-[0_5px_14px_rgba(0,0,0,.55),0_0_16px_rgba(210,153,74,.12)]"
-                initial={false} animate={alvo}
-                transition={reduzir ? { duration: 0 } : fase === "misturando" ? { duration: 1.5, ease: "easeInOut" } : { duration: sorteioPronto ? 0.95 : 0.65, ease: [0.22, 1, 0.36, 1] }}>
-                <span className="pointer-events-none absolute inset-1.5 border border-ouro/25" />
-                <Circulo className="absolute inset-[10%] h-[80%] w-[80%] text-ouro/50" />
-                <div className="absolute inset-0 flex items-center justify-center text-ouro/85"><Estrela8 tamanho={28} /></div>
-              </motion.div>
+              <motion.span
+                key={i}
+                aria-hidden
+                className="carta-verso"
+                initial={false}
+                style={{ zIndex: l.z }}
+                animate={{ x: l.x * largura, y: l.y * largura, rotate: l.rotate, scale: l.scale, opacity: l.opacity }}
+                transition={reduzir ? { duration: 0 } : { duration: agora === "escolhida" ? 0.8 : agora === "leque" ? 0.6 : 0.42, delay: l.atraso, ease: [0.22, 1, 0.36, 1] }}
+              />
             );
           })}
-        </motion.div>
+        </button>
       </div>
-      <p className="min-h-7 text-center font-leitura text-lg text-pergaminho/95 italic" role="status">
-        {sorteioPronto ? "Sua carta se revela…" : fase === "aguardando" ? "O baralho aguarda sua carta…" : fase === "abrindo" ? "As cartas se abrem diante de você…" : fase === "misturando" ? "O baralho se mistura…" : fase === "cortando" ? "O baralho se divide…" : "Respire e corte o baralho."}
-      </p>
-      {fase === "pronto" && <Botao type="button" variante="sutil" onClick={cortar} disabled={desabilitado}>Cortar o baralho</Botao>}
+      <p className="relative min-h-7 text-center font-leitura text-xl text-pergaminho" role="status">{FALAS[agora]}</p>
     </div>
   );
 }

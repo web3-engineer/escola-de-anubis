@@ -16,6 +16,11 @@ describe("Landing", () => {
     expect(html).toMatch(/href="\/rito\/convite"[^>]*>Iniciar meus estudos/);
     expect(html).toMatch(/href="\/rito\/entrar"[^>]*>Já sou aluno/);
   });
+  it("quem já entrou vê o caminho de volta, sem convite nem entrada", () => {
+    const html = renderToStaticMarkup(createElement(Landing, { voltar: { href: "/templo", nome: "Voltar ao Templo" } }));
+    expect(html).toMatch(/href="\/templo"[^>]*>Voltar ao Templo/);
+    expect(html).not.toMatch(/href="\/rito\//);
+  });
   it("abre com o mestre interior e com Anúbis à vista", () => {
     const html = pagina();
     expect(html).toMatch(/<h1[^>]*>Encontre o seu mestre interior<\/h1>/);

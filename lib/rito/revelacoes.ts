@@ -26,7 +26,7 @@ export function montarRevelacoes(mapa: Mapa, capitulo: { n: number; nome: string
     const signos = signosPossiveis(mapa, corpo);
     const nome = corpo === "sol" ? "O Sol" : "A Lua";
     if (signos.length > 1) {
-      return { signos, valor: nomesDosSignos(signos), detalhe: `${nome} estava trocando de signo no dia em que você nasceu`, texto: "A hora do nascimento diz qual dos dois é o seu. Se um dia descobrir, conte à Escola em Meu Selo." };
+      return { signos, valor: nomesDosSignos(signos), detalhe: `${nome} estava trocando de signo no dia em que você nasceu`, texto: "A hora do nascimento diz qual dos dois é o seu. Se um dia descobrir, conte à Escola em Meu Mapa Astral." };
     }
     return { signos: [p.signo], valor: NOME_SIGNO[p.signo], detalhe: mapa.horaConhecida ? grauESigno(p.grau, p.signo) + casa(p.casa) : `${nome} passou o dia inteiro neste signo`, texto };
   };

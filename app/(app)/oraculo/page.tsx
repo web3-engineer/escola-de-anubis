@@ -14,7 +14,7 @@ export default async function Oraculo() {
     <Chat trocas={[]} verbetes={mapaVerbetes()} restantes={restantes} conversas={conversas} abertura={fala}>
       <Painel>
         <h2 className="font-titulo text-[1.35rem] text-ouro">O Tarô de Anúbis</h2>
-        <p className="mt-2 font-leitura text-lg text-pergaminho/95">Corte o baralho, vire uma carta e explore o ritual do dia.</p>
+        <p className="mt-2 font-leitura text-lg text-pergaminho/95">Embaralhe as cartas, veja a que sai para você e revele o que ela diz.</p>
         <div className="mt-4"><BotaoLink href="/ritual">Abrir o ritual</BotaoLink></div>
       </Painel>
     </Chat>

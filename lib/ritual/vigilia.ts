@@ -5,18 +5,6 @@ import { DateTime } from "luxon";
 export type DiaVigilia = { dia: number; feito: boolean; fase: number };
 
 /**
- * Forma da parte iluminada da Lua num disco de raio `r` centrado em (0,0), como caminho SVG.
- * Crescente ilumina a direita; `espelhar` pede scale(-1,1) para a minguante (ilumina a esquerda).
- */
-export function caminhoFase(fase: number, r: number): { d: string; espelhar: boolean } {
-  const espelhar = fase > 0.5;
-  const f = espelhar ? 1 - fase : fase; // 0 (nova) … 0,5 (cheia)
-  const k = Math.cos(f * 2 * Math.PI); // 1 … -1
-  const rx = Math.round(Math.abs(k) * r * 1000) / 1000;
-  return { d: `M0 ${-r} A${r} ${r} 0 0 1 0 ${r} A${rx} ${r} 0 0 ${k > 0 ? 0 : 1} 0 ${-r} Z`, espelhar };
-}
-
-/**
  * Os dias de um mês ("YYYY-MM") com a marca de quem fez o ritual ("YYYY-MM-DD") e a fase da Lua ao meio-dia UTC.
  * Não há contagem de sequência: dia sem ritual só fica apagado.
  */

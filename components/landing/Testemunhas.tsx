@@ -1,5 +1,9 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { LinkComecar } from "@/components/portal/LinkComecar";
+import type { Volta } from "@/lib/paginaInicial";
+
+const BOTAO = "landing-botao mt-7 inline-block px-8 py-3.5 font-titulo text-[1.05rem] tracking-[0.04em]";
 
 /** Sete lamparinas em arco; a do meio, mais perto de quem olha, é a da pessoa e acende quando ela chega (ver .lamparina em globals.css). */
 const LAMPARINAS = [
@@ -8,7 +12,7 @@ const LAMPARINAS = [
   { x: 670, y: 176, e: 0.94 }, { x: 804, y: 150, e: 0.78 }, { x: 926, y: 120, e: 0.62 },
 ];
 
-export function Testemunhas() {
+export function Testemunhas({ voltar }: { voltar?: Volta }) {
   return (
     <section id="testemunhas" className="mx-auto max-w-6xl px-5 py-20 md:px-8 lg:py-28">
       <div data-surge="" className="cristal testemunhas px-6 pb-10 text-center md:px-12 md:pb-14">
@@ -34,7 +38,7 @@ export function Testemunhas() {
         </svg>
         <h2 className="mx-auto max-w-[20ch] font-titulo text-[clamp(1.75rem,4.6vw,2.9rem)] leading-[1.12] text-balance">Uma casa feita de testemunhas</h2>
         <p className="mx-auto mt-5 max-w-[42ch] font-leitura text-[1.4rem] leading-snug text-balance text-pergaminho/95">Gente que viu a magia transformar a própria vida, e conta. A lamparina do meio espera por você.</p>
-        <LinkComecar className="landing-botao mt-7 inline-block px-8 py-3.5 font-titulo text-[1.05rem] tracking-[0.04em]">Ser testemunha</LinkComecar>
+        {voltar ? <Link href={voltar.href} className={BOTAO}>{voltar.nome}</Link> : <LinkComecar className={BOTAO}>Ser testemunha</LinkComecar>}
         <p className="mx-auto mt-6 max-w-[46ch] text-[1rem] text-pergaminho/80">Os relatos ficam nos perfis, entre os membros. Cada um conta o que viveu: não é promessa de resultado.</p>
       </div>
     </section>

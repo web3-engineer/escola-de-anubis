@@ -15,7 +15,7 @@ export default async function MeuCaderno() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm">
-            <Link href="/selo" className="text-cinza hover:text-pergaminho">← Meu Selo</Link>
+            <Link href="/selo" className="text-cinza hover:text-pergaminho">← Meu Mapa Astral</Link>
           </p>
           <h1 className="mt-2 font-titulo text-[2rem] tracking-[0.04em] text-ouro">Meu caderno</h1>
           <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">O que você escreveu nos livros, nas cartas e fora deles. Só você lê.</p>

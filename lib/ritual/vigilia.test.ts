@@ -1,22 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caminhoFase, diasDoMes } from "./vigilia";
-
-describe("caminhoFase", () => {
-  it("lua cheia é o disco inteiro e lua nova não tem área iluminada", () => {
-    expect(caminhoFase(0.5, 10)).toEqual({ d: "M0 -10 A10 10 0 0 1 0 10 A10 10 0 0 1 0 -10 Z", espelhar: false });
-    expect(caminhoFase(0, 10)).toEqual({ d: "M0 -10 A10 10 0 0 1 0 10 A10 10 0 0 0 0 -10 Z", espelhar: false });
-  });
-
-  it("minguante espelha a crescente", () => {
-    expect(caminhoFase(0.75, 10).espelhar).toBe(true);
-    expect(caminhoFase(0.75, 10).d).toBe(caminhoFase(0.25, 10).d);
-    expect(caminhoFase(0.25, 10).espelhar).toBe(false);
-  });
-
-  it("quarto crescente tem o terminador reto (elipse de raio 0)", () => {
-    expect(caminhoFase(0.25, 10).d).toContain("A0 10");
-  });
-});
+import { diasDoMes } from "./vigilia";
 
 describe("diasDoMes", () => {
   it("fevereiro de 2026 tem 28 dias e marca só os dias feitos", () => {

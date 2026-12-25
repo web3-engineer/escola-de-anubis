@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import { PedirAvisos } from "@/components/avisos/PedirAvisos";
 import { BotaoLink, Botao } from "@/components/ui/Botao";
-import { Painel } from "@/components/ui/Painel";
 import { tirarCartaDoDia, type Tiragem } from "@/lib/ritual/acoes";
 import { chamarServidor } from "@/lib/ritual/chamar";
 import { baralhoReabreEm, mensagemDeIntervalo } from "@/lib/ritual/intervalo";
@@ -13,6 +12,8 @@ import { tituloDaCarta } from "@/lib/ritual/titulo";
 import type { DiaVigilia } from "@/lib/ritual/vigilia";
 import { Baralho } from "./Baralho";
 import { Carta } from "./Carta";
+import { CartaArte } from "./CartaArte";
+import { DuasFaces } from "./DuasFaces";
 import { NotaDiario } from "./NotaDiario";
 import { Poeira } from "./Poeira";
 import { useDiaLocal } from "./useDiaLocal";
@@ -21,15 +22,17 @@ import { Vigilia } from "./Vigilia";
 export type ResultadoRitual = { tiragem: Tiragem; leitura: LeituraDoDia };
 
 /**
- * O ritual do dia: antessala (baralho), revelação (a carta vira) e leitura. Se a última tiragem é de hoje no fuso do
- * aparelho, mostra a carta e a leitura direto, sem gesto. O sorteio é do banco (tirarCartaDoDia).
+ * O ritual do dia: o baralho que se embaralha com um toque, a carta que vira e, em "Revelar significado", o outro lado
+ * dela, com a leitura. Se a última tiragem é de hoje no fuso do aparelho, a carta já está na mesa. O sorteio é do banco.
  */
 export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: ResultadoRitual | null; vigilia: { dias: DiaVigilia[]; inicio: number }; temMapa: boolean; lembreteAtivo: boolean }) {
   const local = useDiaLocal();
   const [resultado, setResultado] = useState<ResultadoRitual | null>(null);
   const [revelada, setRevelada] = useState(false);
   const [cartaSelecionada, setCartaSelecionada] = useState(false);
-  const [leituraPronta, setLeituraPronta] = useState(false);
+  const [virou, setVirou] = useState(false);
+  const [significado, setSignificado] = useState(false);
+  const mesa = useRef<HTMLElement>(null);
   const [erro, setErro] = useState<string>();
   const [tentativa, setTentativa] = useState(0);
   const [anotando, setAnotando] = useState(false);
@@ -53,29 +56,36 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
         return;
       }
       setResultado({ tiragem: r.tiragem, leitura: r.leitura });
-
     });
   }
 
   // A nota pode ter mudado no caderno: a do servidor vale mais que a do momento em que a carta saiu.
   const nota = atual && ultima?.tiragem.id === atual.tiragem.id ? ultima.tiragem.nota : (atual?.tiragem.nota ?? null);
-  const mostrarLeitura = atual !== null && (resultado === null || leituraPronta);
+  const podeRevelar = atual !== null && (resultado === null || virou);
   const mostrandoCarta = atual !== null && (resultado === null || cartaSelecionada);
+
+  function trocarFace(para: boolean) {
+    setSignificado(para);
+    // O outro lado tem outro tamanho: a mesa volta ao começo da tela.
+    if (mesa.current && mesa.current.getBoundingClientRect().top < 0) mesa.current.scrollIntoView({ block: "start" });
+  }
 
   return (
     <div className="space-y-10">
-      <header>
-        <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">Ritual de hoje</h1>
-        <p className="mt-1 font-leitura text-lg text-pergaminho/95 italic">Uma carta, o céu do dia e uma prática. Cerca de um minuto.</p>
-      </header>
+      {!mostrandoCarta && (
+        <header className="text-center">
+          <h1 className="font-titulo text-[2rem] tracking-[0.04em] text-ouro">Ritual de hoje</h1>
+          <p className="mt-1 font-leitura text-xl text-pergaminho/95">Uma carta, o céu do dia e uma prática.</p>
+        </header>
+      )}
 
-      {!temMapa && (
+      {!temMapa && !mostrandoCarta && (
         <p className="border-l-2 border-ouro/50 pl-4 font-leitura text-lg text-pergaminho/90">
           Sem o seu mapa, o céu do dia traz só a Lua. <Link href="/rito/nascimento" className="text-ouro underline-offset-4 hover:underline">Informar o nascimento</Link>
         </p>
       )}
 
-      <section className="relative overflow-hidden py-6">
+      <section ref={mesa} className="relative -mx-5 scroll-mt-20 overflow-x-clip px-5 py-4 md:mx-0 md:px-0">
         <Poeira />
         <div className="relative">
           {local === null ? (
@@ -88,11 +98,31 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
               </p>
             </div>
           ) : mostrandoCarta ? (
-            <Carta carta={atual.leitura.carta} invertida={atual.leitura.invertida} revelada={resultado === null ? true : revelada} entrada={false} onRevelada={() => setLeituraPronta(true)} />
+            <DuasFaces
+              verso={significado}
+              carta={
+                <div className="flex flex-col items-center gap-5">
+                  <h1 className="sr-only">{tituloDaCarta(atual.leitura.carta.titulo, atual.leitura.invertida)}</h1>
+                  <Carta carta={atual.leitura.carta} invertida={atual.leitura.invertida} revelada={resultado === null ? true : revelada} onRevelada={() => setVirou(true)} />
+                  <Botao type="button" onClick={() => trocarFace(true)} disabled={!podeRevelar} className={`relative transition-opacity duration-500 ${podeRevelar ? "" : "opacity-0!"}`}>Revelar significado</Botao>
+                </div>
+              }
+              significado={
+                <Significado leitura={atual.leitura}>
+                  <div className="flex flex-wrap justify-center gap-3 pt-1">
+                    <Botao type="button" variante="sutil" onClick={() => trocarFace(false)}>Ver a carta</Botao>
+                    {!nota && (
+                      <Botao type="button" variante="sutil" onClick={() => setAnotando((v) => !v)} aria-expanded={anotando}>Anotar</Botao>
+                    )}
+                    <BotaoLink href="/oraculo/perguntar?de=ritual" variante="sutil">Pedir ao Oráculo</BotaoLink>
+                  </div>
+                  {(anotando || nota) && <NotaDiario id={atual.tiragem.id} notaInicial={nota} />}
+                </Significado>
+              }
+            />
           ) : (
             <div>
               <Baralho key={tentativa} onCortar={cortar} desabilitado={pendente} cartaSorteada={resultado?.leitura.carta.n} onSelecionada={() => { setCartaSelecionada(true); requestAnimationFrame(() => setRevelada(true)); }} />
-              {pendente && <p role="status" className="mt-4 text-center font-leitura text-lg text-cinza italic">O baralho se abre…</p>}
               {erro && (
                 <p role="alert" className="mt-4 text-center text-brasa">
                   {erro}
@@ -103,46 +133,14 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
         </div>
       </section>
 
-      {mostrarLeitura && atual && (
-        <Painel as="article" className="space-y-5">
-          <p className="font-titulo text-[0.78rem] tracking-[0.22em] text-brasa">{atual.leitura.invertida ? "INVERTIDA" : "EM PÉ"} · RITUAL DE HOJE</p>
-          <h2 className="font-titulo text-[1.5rem] text-ouro">{tituloDaCarta(atual.leitura.carta.titulo, atual.leitura.invertida)}</h2>
-          <p className="font-leitura text-xl text-pergaminho italic">{atual.leitura.carta.resumo}</p>
-          <p className="font-leitura text-lg text-pergaminho/95">{atual.leitura.invertida ? atual.leitura.carta.sombra : atual.leitura.carta.luz}</p>
-
-          <div className="border-l-2 border-bronze/50 pl-4">
-            <p className="font-titulo text-[0.78rem] tracking-[0.18em] text-bronze">O CÉU DE HOJE</p>
-            <p className="mt-1 font-leitura text-lg text-pergaminho/95">{atual.leitura.frases.lua}</p>
-            {atual.leitura.frases.transito && <p className="mt-1 font-leitura text-lg text-pergaminho/95">{atual.leitura.frases.transito}</p>}
-          </div>
-
-          <p className="border-l-2 border-ouro/60 pl-4 font-leitura text-lg text-pergaminho/95">
-            <span className="font-titulo text-sm tracking-[0.15em] text-ouro">PRÁTICA DE HOJE · </span>
-            {atual.leitura.carta.pratica}
+      {atual && podeRevelar && (
+        lembreteAtivo ? (
+          <p className="text-sm text-cinza">
+            Lembrete do ritual ligado. <Link href="/perfil" className="text-ouro underline-offset-4 hover:underline">Ajustar</Link>
           </p>
-
-          <div className="flex flex-wrap gap-3 pt-1">
-            {!nota && (
-              <Botao type="button" variante="sutil" onClick={() => setAnotando((v) => !v)} aria-expanded={anotando}>
-                Anotar
-              </Botao>
-            )}
-            <BotaoLink href="/oraculo/perguntar?de=ritual" variante="sutil">
-              Pedir ao Oráculo
-            </BotaoLink>
-          </div>
-          {(anotando || nota) && <NotaDiario id={atual.tiragem.id} notaInicial={nota} />}
-
-          <div className="border-t border-bronze/25 pt-4">
-            {lembreteAtivo ? (
-              <p className="text-sm text-cinza">
-                Lembrete do ritual ligado. <Link href="/perfil" className="text-ouro underline-offset-4 hover:underline">Ajustar</Link>
-              </p>
-            ) : (
-              <PedirAvisos />
-            )}
-          </div>
-        </Painel>
+        ) : (
+          <PedirAvisos />
+        )
       )}
 
       <section>
@@ -157,5 +155,28 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
         <p className="mt-3 text-sm text-cinza">Cada dia com ritual acende a fase da Lua. Sem contagem e sem cobrança: dia sem ritual é só um dia.</p>
       </section>
     </div>
+  );
+}
+
+/** O outro lado da carta: o nome, o que ela diz, o céu e a prática. A miniatura guarda a posição em que a carta saiu. */
+function Significado({ leitura, children }: { leitura: LeituraDoDia; children: ReactNode }) {
+  const { carta, invertida, frases } = leitura;
+  return (
+    <article className="significado">
+      <div aria-hidden className="significado-carta"><CartaArte carta={carta} className={invertida ? "rotate-180" : ""} /></div>
+      <h1 className="text-center font-titulo text-[clamp(1.8rem,8vw,2.4rem)] leading-tight text-ouro">{carta.titulo}{invertida && <span className="sr-only">, invertida</span>}</h1>
+      <p className="text-center font-leitura text-[1.45rem] leading-snug text-balance text-pergaminho">{carta.resumo}</p>
+      <p className="font-leitura text-xl leading-relaxed text-pergaminho/95">{invertida ? carta.sombra : carta.luz}</p>
+      <div>
+        <h2 className="font-titulo text-[1.05rem] text-ouro">O céu de hoje</h2>
+        <p className="mt-1 font-leitura text-lg leading-relaxed text-pergaminho/95">{frases.lua}</p>
+        {frases.transito && <p className="mt-1 font-leitura text-lg leading-relaxed text-pergaminho/95">{frases.transito}</p>}
+      </div>
+      <div>
+        <h2 className="font-titulo text-[1.05rem] text-ouro">Prática de hoje</h2>
+        <p className="mt-1 font-leitura text-lg leading-relaxed text-pergaminho/95">{carta.pratica}</p>
+      </div>
+      {children}
+    </article>
   );
 }

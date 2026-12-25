@@ -73,7 +73,7 @@ export function Revelacao({ nome, mapa, revelacoes, viagem, proximo }: { nome: s
           <Cartao
             chave="selo"
             titulo={`${nome}, eis o seu Selo`}
-            ajuda="É por ele que a Escola passa a falar com você. Ele fica guardado em Meu Selo, com a leitura completa."
+            ajuda="É por ele que a Escola passa a falar com você. Ele fica guardado em Meu Mapa Astral, com a leitura completa."
             acesas={MARCO.selo}
             ocupado={indo}
             rotulo={proximo.rotulo}

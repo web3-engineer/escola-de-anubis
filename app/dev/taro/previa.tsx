@@ -30,7 +30,7 @@ export function PreviaTaro({ cartas }: { cartas: Arcano[] }) {
       <div className="mx-auto max-w-xl text-center">
         <p className="text-sm text-[#b69a64]">Prévia local · nenhuma tiragem é salva</p>
         <h1 className="mt-4 font-titulo text-4xl text-[#d8b873]">Ritual de tarô</h1>
-        <p className="mt-3 font-leitura text-lg text-[#d7cbbc]">Corte o baralho e descubra sua carta.</p>
+        <p className="mt-3 font-leitura text-lg text-[#d7cbbc]">Toque no baralho e descubra sua carta.</p>
         <section className="relative mt-12 flex min-h-[430px] items-center justify-center">
           {carta && selecionada ? <Carta key={rodada} carta={{ ...carta, resumo: "", luz: "", sombra: "", pratica: "" }} invertida={false} revelada={revelada} /> : <Baralho key={rodada} onCortar={tirar} cartaSorteada={carta?.n} onSelecionada={() => { setSelecionada(true); requestAnimationFrame(() => setRevelada(true)); }} />}
         </section>

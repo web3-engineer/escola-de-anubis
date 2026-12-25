@@ -411,8 +411,9 @@ html[data-tema="claro"] .arte-topo-lado { -webkit-mask-image: none; mask-image: 
 }
 @media (forced-colors: active) { .livro-cena { filter: none; } }
 
+/* .livro-abrindo, e não .abertura: esse é o nome da primeira tela da página inicial. */
 /* ── O livro se abre: sai da estante, a capa gira, as folhas seguem e a página vira a leitura ── */
-.abertura { position: fixed; inset: 0; z-index: 70; overflow: hidden; perspective: 1500px; perspective-origin: 50% 42%; }
+.livro-abrindo { position: fixed; inset: 0; z-index: 70; overflow: hidden; perspective: 1500px; perspective-origin: 50% 42%; }
 .abertura-veu { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--color-noite) 86%, #6b4a1e), var(--color-noite) 75%); animation: surgir .18s ease-out; transition: opacity .42s .05s ease; }
 .abertura-volume { position: absolute; transform-style: preserve-3d; transform-origin: 0 0; }
 .abertura-fundo { position: absolute; inset: 0 -4px -4px 0; border-radius: 2px 5px 5px 2px; background: var(--cor); box-shadow: 0 30px 60px rgb(0 0 0 / .55); transform: translateZ(-6px); }
@@ -426,7 +427,7 @@ html[data-tema="claro"] .arte-topo-lado { -webkit-mask-image: none; mask-image: 
 .abertura-letras { position: absolute; left: 0; top: 0; width: 50%; height: 50%; transform: scale(2); transform-origin: 0 0; }
 .abertura-guarda { transform: rotateY(180deg); background: repeating-linear-gradient(45deg, rgb(214 180 106 / .16) 0 1px, transparent 1px 14px), repeating-linear-gradient(-45deg, rgb(214 180 106 / .16) 0 1px, transparent 1px 14px), color-mix(in srgb, var(--cor) 70%, #1a0f08); box-shadow: inset 0 0 0 10px var(--cor), inset 0 0 40px rgb(0 0 0 / .5); }
 .abertura-capa, .abertura-folha, .abertura-fundo { transition: opacity .3s ease; }
-.abertura[data-saindo="true"] :is(.abertura-veu, .abertura-capa, .abertura-folha, .abertura-fundo, .abertura-pagina) { opacity: 0; }
+.livro-abrindo[data-saindo="true"] :is(.abertura-veu, .abertura-capa, .abertura-folha, .abertura-fundo, .abertura-pagina) { opacity: 0; }
 @keyframes abertura-capa { from { transform: translateZ(5px) rotateY(0); } to { transform: translateZ(5px) rotateY(-178deg); } }
 @keyframes abertura-folha { from { transform: translateZ(calc((3 - var(--i)) * 1px)) rotateY(0); } to { transform: translateZ(calc((3 - var(--i)) * 1px)) rotateY(calc(-172deg + var(--i) * 3deg)); } }
 
@@ -529,15 +530,19 @@ html[data-tema="claro"] .ceu-medalhao.oraculo-portal { box-shadow: 0 0 0 5px rgb
 .oraculo-medio { width: 11.5rem; margin-top: 2rem; }
 .oraculo-pequeno { width: 3.5rem; }
 .oraculo-pequeno .oraculo-portal::before { box-shadow: 0 0 16px 2px rgb(120 165 255 / .5); }
-.oraculo-simbolo { position: relative; width: 45%; overflow: visible; filter: drop-shadow(0 0 7px rgb(190 225 255 / .85)) drop-shadow(0 0 22px rgb(90 140 255 / .6)); }
-.oraculo-pequeno .oraculo-simbolo { width: 58%; filter: drop-shadow(0 0 3px rgb(190 225 255 / .9)); }
-.oraculo-olho { transform-origin: 110px 50px; animation: oraculo-piscar 8s ease-in-out infinite; }
-.oraculo-iris { transform-origin: 110px 50px; animation: oraculo-girar 40s linear infinite; }
-.oraculo-portal[data-pensando="true"] .oraculo-olho { animation: oraculo-abrir 3.4s ease-in-out infinite; }
-.oraculo-portal[data-pensando="true"] .oraculo-iris { animation-duration: 7s; }
 @keyframes oraculo-girar { to { transform: rotate(360deg); } }
-@keyframes oraculo-piscar { 0%, 45%, 48%, 100% { transform: scaleY(1); } 46.5% { transform: scaleY(.08); } }
-@keyframes oraculo-abrir { 0%, 100% { transform: scale(.94, .5); opacity: .8; } 45%, 65% { transform: scale(1.06); opacity: 1; } }
+/* O rosto dele dentro do portal: os olhos acendem no escuro, o rosto vem depois; ao sair, o rosto se desfaz e os olhos ficam por último. */
+.rosto { position: relative; top: 1.5%; display: block; aspect-ratio: 1; width: 67%; scale: .9; transition: scale 3.4s var(--ease-rito); }
+.rosto[data-visivel] { scale: 1; }
+.rosto-face { display: block; width: 100%; height: 100%; opacity: 0; filter: brightness(.35) blur(5px); transition: opacity 1.5s ease-in, filter 1.7s ease-in; }
+.rosto[data-visivel] .rosto-face { opacity: 1; filter: brightness(1.12); transition: opacity 2.2s .7s ease-out, filter 2.6s .7s ease-out; }
+.rosto-olhos { position: absolute; inset: 0; opacity: 0; transition: opacity 1s .9s ease-in; }
+.rosto[data-visivel] .rosto-olhos { opacity: 1; transition: opacity .9s ease-out; }
+.rosto .cena-olho { top: 43.6%; width: 21%; }
+.rosto .olhos-banho { left: 50%; top: 44%; width: 62%; }
+.oraculo-pequeno .rosto { width: 96%; }
+.oraculo-pequeno .olho-risco { display: none; }
+@media (prefers-reduced-motion: reduce) { .rosto, .rosto-face, .rosto-olhos { transition: none !important; } }
 
 /* O fundo da página acompanha: o cosmos aparece quando se entra no Oráculo e se recolhe quando se sai. */
 .area-membro::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.4s ease-in-out;
@@ -580,14 +585,11 @@ html[data-tema="claro"] .oraculo-topo::before { background: color-mix(in srgb, v
   .oraculo-troca-atual { min-height: calc(100dvh - 14rem); }
 }
 
-/* A página que está chegando (components/transicao/Abrindo.tsx): o olho responde ao toque na hora. */
+/* A página que está chegando (components/transicao/Abrindo.tsx): Anúbis responde ao toque na hora. */
 .abrindo { min-height: 52dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; font-family: var(--font-leitura); font-style: italic; font-size: 1.15rem; color: var(--color-cinza); animation: abrindo-surge .3s ease-out both; }
-.abrindo .oraculo-simbolo { width: 7.5rem; }
-.abrindo .oraculo-olho { animation: oraculo-abrir 2.2s ease-in-out infinite; }
-html[data-tema="claro"] .abrindo .oraculo-olho { stroke: #7a5518; }
-html[data-tema="claro"] .abrindo .oraculo-simbolo { filter: none; }
+.abrindo .rosto { width: 9rem; }
 @keyframes abrindo-surge { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .abrindo, .abrindo .oraculo-olho { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .abrindo { animation: none; } }
 /* A espera é uma cena: o portal no lugar da resposta e, embaixo, o que ele está fazendo agora. */
 .oraculo-fazendo { margin-top: 1.75rem; text-align: center; font-family: var(--font-leitura); }
 .oraculo-fazendo[data-falando="true"] { margin-top: .9rem; }
@@ -618,7 +620,7 @@ html[data-tema="claro"] .abrindo .oraculo-simbolo { filter: none; }
 .oraculo-final-antiga { margin-top: 1.1rem; font-family: var(--font-leitura); font-size: 1.3rem; line-height: 1.3; font-style: italic; text-align: center; text-wrap: balance; color: var(--color-ouro); }
 .oraculo-revelacao .oraculo-final-viva { animation: brota 1.6s .25s ease-out both; }
 .oraculo-revelacao .oraculo-fontes { animation: brota 1.2s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .oraculo-portal::before, .oraculo-olho, .oraculo-iris, .oraculo-portal[data-pensando="true"] .oraculo-olho, .oraculo-revelacao .oraculo-final-viva, .oraculo-revelacao .oraculo-fontes { animation: none; } .oraculo-agora { animation: none; color: var(--color-pergaminho); background: none; } .area-membro::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .oraculo-portal::before, .oraculo-revelacao .oraculo-final-viva, .oraculo-revelacao .oraculo-fontes { animation: none; } .oraculo-agora { animation: none; color: var(--color-pergaminho); background: none; } .area-membro::before { transition: none; } }
 
 /* Loja: uma vitrine de vidro e ouro, com a foto real em primeiro plano. */
 .loja-card { transition: transform .3s var(--ease-rito), border-color .3s; }
@@ -930,6 +932,77 @@ html[data-barra="fina"] { --barra: 4.5rem; }
 @media (prefers-reduced-motion: reduce) { .barra-lateral, .barra-segue, .barra-logo, .barra-rotulo { transition: none; } }
 
 /* ── O céu de hoje no Templo: um medalhão sempre noturno, nos dois temas; o resto chega na sua --vez ── */
+/* Os quatro lugares do céu na borda do círculo do Templo (components/templo/RodaDosPortais.tsx): cada raio cobre o círculo inteiro e gira; o ícone gira ao contrário e fica em pé. */
+.roda-portais { position: relative; width: min(86vw, 21rem); margin-inline: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.roda-portais:active { cursor: grabbing; }
+.roda-raio { position: absolute; inset: 0 50%; pointer-events: none; transform: rotate(calc(var(--giro) + var(--lugar))); }
+.roda-portal { position: absolute; top: 0; left: 50%; width: 3.25rem; height: 3.25rem; margin: -1.625rem 0 0 -1.625rem; pointer-events: auto; transform: rotate(calc(-1 * (var(--giro) + var(--lugar)))); -webkit-touch-callout: none; }
+.portal-icone { position: relative; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; flex: none; overflow: hidden; border-radius: 50%; background: #0a0716; box-shadow: 0 0 0 1.5px #f0cf88, 0 0 0 4px rgb(8 5 18 / .85), 0 0 0 5px rgb(240 207 136 / .45), 0 0 22px 2px rgb(240 190 100 / .42), 0 6px 16px rgb(0 0 0 / .6); transition: scale .25s var(--ease-rito), box-shadow .25s; }
+a:hover > .portal-icone, a:focus-visible > .portal-icone { scale: 1.1; box-shadow: 0 0 0 1.5px #fff0c4, 0 0 0 4px rgb(8 5 18 / .85), 0 0 0 5px rgb(255 225 160 / .8), 0 0 32px 6px rgb(255 205 120 / .6), 0 6px 16px rgb(0 0 0 / .6); }
+.portal-dia { display: grid; place-items: center; width: 100%; height: 100%; font-family: var(--font-titulo); font-size: 1.35rem; font-weight: 700; line-height: 1; color: #2a1703; background: radial-gradient(circle at 35% 28%, #fff3cf, #ecc677 42%, #a87428 82%, #6d4513); }
+/* Nas laterais o nome se chega um pouco para dentro, para não sair da tela do celular. */
+.roda-nome { position: absolute; top: calc(100% + .12rem); left: 50%; translate: calc(-50% - .6rem * sin(var(--giro) + var(--lugar))) 0; padding: .08rem .5rem .12rem; border-radius: 99px; font-size: .74rem; line-height: 1.2; white-space: nowrap; color: #ffe6b0; background: rgb(10 7 22 / .86); box-shadow: 0 0 0 1px rgb(240 207 136 / .35); }
+.lua-pequena { display: inline-block; flex: none; border-radius: 50%; background: #0c0d14 url(/arte/lua/fases.webp) 0 0 / 600% 500% no-repeat; }
+.lua-viva { position: relative; display: block; aspect-ratio: 1; border-radius: 50%; }
+@media (max-width: 767px) { .hoje { margin-inline: -1.25rem; padding-inline: 1.25rem; overflow-x: clip; } }
+/* A Vigília: a Lua do dia em que houve ritual é de ouro; as outras ficam apagadas. */
+.vigilia-lua { width: 1.75rem; height: 1.75rem; opacity: .42; }
+.vigilia-lua[data-feito] { opacity: 1; filter: sepia(1) saturate(3.4) hue-rotate(-8deg) brightness(1.08); box-shadow: 0 0 0 1.5px #f0cf88, 0 0 10px rgb(240 200 110 / .6); }
+/* ── Os objetos do céu em exposição (components/templo/Estande.tsx): a luz que desce, o objeto no ar e o pedestal com a placa ── */
+/* As rodas giram: o quadrado delas passa da tela nos cantos, e o corte nos lados evita que a página fique mais larga. */
+.estande { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; margin-inline: -1.25rem; padding-inline: 1.25rem; overflow-x: clip; }
+.estande::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(50% 38% at 50% 40%, rgb(120 84 200 / .42), transparent), radial-gradient(34% 46% at 50% 46%, rgb(255 220 150 / .2), transparent); pointer-events: none; }
+.estande-objeto { width: 100%; max-width: 27rem; margin-top: 1.6rem; }
+.estande-pedestal { position: relative; width: min(100%, 23rem); height: 11.4rem; margin-top: 1.1rem; filter: drop-shadow(0 24px 26px rgb(0 0 0 / .5)); }
+.estande-pedestal::before { content: ""; position: absolute; top: -2.4rem; left: 6%; right: 6%; height: 4.6rem; background: radial-gradient(closest-side, rgb(255 206 120 / .5), transparent); pointer-events: none; }
+.estande-placa { position: absolute; inset: 30% 17% 9%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; text-align: center; font-family: var(--font-leitura); font-size: 1.12rem; line-height: 1.18; color: #f1e3c4; text-wrap: balance; }
+.estande-nome { font-family: var(--font-titulo); font-size: 1.32rem; line-height: 1.15; color: #ffe2a0; text-shadow: 0 0 18px rgb(255 196 100 / .5); }
+/* Roda que se gira com o dedo; a casa do alto é a escolhida (components/templo/useRoleta.ts). */
+.roleta { position: relative; container-type: inline-size; width: 100%; aspect-ratio: 1; border-radius: 50%; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.roleta:active { cursor: grabbing; }
+.roleta:focus-visible { outline: 2px solid var(--color-ouro); outline-offset: 6px; }
+.roleta-ponteiro { position: absolute; top: -1.6cqw; left: 50%; width: 7cqw; height: 6.4cqw; translate: -50% 0; background: linear-gradient(90deg, #a87428, #fff0c0 50%, #a87428); clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 2px 3px rgb(0 0 0 / .6)); pointer-events: none; }
+.luas-halo { position: absolute; inset: 2%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 236 190 / .55) 62%, rgb(214 196 255 / .2) 78%, transparent); opacity: calc(.16 + var(--luz) * .84); transition: opacity .8s; pointer-events: none; }
+.luas-grande { position: absolute !important; inset: 14.5%; filter: drop-shadow(0 0 4cqw rgb(255 232 180 / calc(var(--luz) * .5))); pointer-events: none; }
+.luas-noite { position: absolute; top: 1.7cqw; left: 50%; width: 7.6cqw; height: 7.6cqw; margin-left: -3.8cqw; border-radius: 50%; pointer-events: auto; transform: rotate(calc(-1 * (var(--giro) + var(--lugar)))); box-shadow: 0 0 0 1px rgb(240 207 136 / .22); transition: scale .3s var(--ease-rito), box-shadow .3s; }
+.luas-noite::after { content: ""; position: absolute; inset: -1.4cqw; }
+.luas-noite[data-virada] { box-shadow: 0 0 0 1.5px #f0cf88, 0 0 10px rgb(240 200 110 / .5); }
+.luas-noite[data-vez] { scale: 1.42; z-index: 1; box-shadow: 0 0 0 1.5px #fff0c4, 0 0 0 3.5px rgb(10 7 20 / .9), 0 0 18px 4px rgb(255 214 130 / .75); }
+.disco { background: radial-gradient(circle, #0b0716 60%, #2c1a08 68%, #7c521c 100%); box-shadow: 0 0 0 5px #160f22, 0 0 0 7px #e5b965, 0 0 0 11px #1c2f66, 0 0 0 13px #e5b965, 0 0 70px 4px rgb(240 190 100 / .35), 0 30px 50px -20px rgb(0 0 0 / .8); width: calc(100% - 28px); margin-inline: auto; }
+.disco-placa { position: absolute; inset: 0; border-radius: 50%; transform: rotate(var(--giro)); background: conic-gradient(#f7dc9d, #c48e3c 40deg, #ffefc2 86deg, #b98031 130deg, #f5d68f 180deg, #bd8636 226deg, #ffeab8 270deg, #b27a2d 318deg, #f7dc9d); }
+.disco-casa { position: absolute; inset: 0 50%; pointer-events: none; }
+.disco-dia { position: absolute; top: 0; left: 50%; width: 10.6cqw; height: 23cqw; margin-left: -5.3cqw; display: flex; flex-direction: column; align-items: center; pointer-events: auto; }
+.disco-numero { display: grid; place-items: center; margin-top: 2.6cqw; width: 8.6cqw; height: 8.6cqw; border-radius: 50%; font-family: var(--font-titulo); font-weight: 700; font-size: 5cqw; line-height: 1; color: #3b2206; text-shadow: 0 1px 0 rgb(255 246 214 / .7); }
+.disco-dia[data-hoje] .disco-numero { box-shadow: inset 0 0 0 1.6px #8e2620; }
+.disco-dia[data-vez] .disco-numero { color: #ffe9b8; text-shadow: none; background: radial-gradient(circle at 35% 30%, #b8433a, #6d1512); box-shadow: 0 0 0 1.5px #fff0c4, 0 2px 6px rgb(60 20 0 / .6); }
+.disco-lua { width: 5.7cqw; height: 5.7cqw; margin-top: 2.9cqw; box-shadow: 0 0 0 1px rgb(70 42 8 / .7); }
+.disco-centro { position: absolute; inset: 23.5%; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; color: #ffe2a0; background: radial-gradient(circle at 50% 30%, #3b2a78, #150d30 62%, #0a0618); box-shadow: 0 0 0 2px #5d3a10, 0 0 0 4px #ffe4a3, 0 0 0 5px #7a4f18, inset 0 0 30px rgb(140 100 255 / .35); }
+.disco-astro { font-family: var(--font-leitura); font-size: 23cqw; line-height: 1; margin-bottom: 1.4cqw; text-shadow: 0 0 5cqw rgb(255 200 110 / .75); animation: surgir .5s ease-out both; }
+.mes-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; margin-top: .5rem; }
+.mes-grade button { position: relative; display: flex; width: 100%; min-height: 3.6rem; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; border-radius: .7rem; font-family: var(--font-titulo); font-size: 1rem; line-height: 1; color: var(--color-pergaminho); background: color-mix(in srgb, var(--color-carvao) 70%, transparent); transition: background .2s, box-shadow .2s; }
+.mes-grade button:hover { background: color-mix(in srgb, var(--color-ouro) 18%, transparent); }
+.mes-grade button[aria-current] { box-shadow: inset 0 0 0 1.5px var(--color-ouro); }
+.mes-grade button[aria-pressed="true"] { background: color-mix(in srgb, var(--color-ouro) 30%, transparent); box-shadow: inset 0 0 0 2px var(--color-ouro); }
+.mes-marco { position: absolute; top: .32rem; right: .32rem; width: .5rem; height: .5rem; background: var(--color-ouro); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+/* O mapa astral como instrumento (components/selo/Roda.tsx): o disco gira com o dedo e volta; os glifos ficam em pé. */
+.roda-selo { position: relative; width: calc(100% - 20px); margin-inline: auto; aspect-ratio: 1; border-radius: 50%; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; box-shadow: 0 0 0 5px #160f22, 0 0 0 7px #e5b965, 0 0 0 9px #7a4f18, 0 0 80px 2px rgb(140 90 240 / .45), 0 30px 50px -20px rgb(0 0 0 / .8); }
+.roda-selo:active { cursor: grabbing; }
+.roda-selo-disco { width: 100%; height: 100%; font-family: var(--font-leitura); transform: rotate(var(--giro)); animation: roda-chega 1.9s var(--ease-rito) both; }
+@keyframes roda-chega { from { rotate: -120deg; opacity: 0; } }
+.roda-selo-astro { cursor: pointer; outline: none; transform: rotate(calc(-1 * var(--giro))); }
+.roda-selo-aura { opacity: .16; filter: blur(4px); transition: opacity .3s; }
+.roda-selo-astro:hover .roda-selo-aura, .roda-selo-astro:focus-visible .roda-selo-aura { opacity: .5; }
+.roda-selo-astro:focus-visible circle:nth-child(3) { stroke: #fff; stroke-width: 3; }
+.roda-selo-astro[aria-pressed="true"] .roda-selo-aura { opacity: .85; animation: roda-aura 2.6s ease-in-out infinite; }
+@keyframes roda-aura { 50% { opacity: .5; } }
+.roda-selo-asc { position: absolute; top: 50%; left: -9px; translate: 0 -50%; padding: .5rem .5rem .5rem .55rem; font-family: var(--font-titulo); font-size: .82rem; line-height: 1; font-weight: 700; color: #2a1703; background: linear-gradient(90deg, #ffe9b8, #d9a34e); clip-path: polygon(0 0, 72% 0, 100% 50%, 72% 100%, 0 100%); padding-right: 1.15rem; }
+.roda-selo-asc::after { content: ""; position: absolute; inset: -.6rem; }
+.roda-selo-asc[aria-pressed="true"] { background: #fffbe9; }
+.mapa-escolha { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .45rem; padding: .35rem 1rem; border-radius: 99px; font-size: 1.02rem; line-height: 1; color: var(--color-pergaminho); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-bronze) 55%, transparent); transition: background .2s, box-shadow .2s; }
+.mapa-escolha:hover { box-shadow: inset 0 0 0 1px var(--color-ouro); }
+.mapa-escolha[aria-pressed="true"] { color: #2a1703; background: linear-gradient(135deg, #ffe9b8, #d9a34e); box-shadow: none; }
+.mapa-leitura { animation: surgir .45s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .roda-selo-disco, .roda-selo-astro[aria-pressed="true"] .roda-selo-aura, .mapa-leitura, .disco-astro { animation: none; } }
 .ceu-medalhao { position: relative; width: min(86vw, 21rem); aspect-ratio: 1; margin-inline: auto; border-radius: 50%; background: #070312; font-family: var(--font-leitura); box-shadow: 0 0 0 1px rgb(240 206 132 / .35), 0 0 60px -6px rgb(130 80 230 / .55), 0 0 110px 10px rgb(224 142 44 / .16); }
 html[data-tema="claro"] .ceu-medalhao { box-shadow: 0 0 0 5px rgb(255 255 255 / .8), 0 0 0 6px rgb(119 88 30 / .4), 0 24px 50px -18px rgb(60 36 110 / .55); }
 .circulo-de-passagem { position: fixed; z-index: 30; border-radius: 50%; pointer-events: none; transform-origin: 0 0; transition: opacity 1.1s ease-in-out, transform .8s var(--ease-rito); }
@@ -960,7 +1033,23 @@ html[data-tema="claro"] .ceu-medalhao { box-shadow: 0 0 0 5px rgb(255 255 255 / 
 .passo-dentro { position: relative; animation: surgir .5s ease-out both; }
 .passo-dentro[hidden] { display: none; }
 /* O verso das cartas no convite do ritual. */
-.verso { position: absolute; inset: .4rem .7rem; display: grid; place-items: center; border-radius: 6px; border: 1px solid #c9a45c; background: radial-gradient(circle at 50% 45%, #3a2c16, #15110b 72%); box-shadow: inset 0 0 0 3px #15110b, inset 0 0 0 4px rgb(201 164 92 / .45), 0 8px 18px -8px rgb(0 0 0 / .8); color: #dfc181; }
+.verso { position: absolute; inset: .4rem .7rem; border-radius: 6px; background: #120d14 url(/arte/tarot/verso.webp) center / 100% 100%; box-shadow: 0 8px 18px -8px rgb(0 0 0 / .8); }
+/* O baralho inteiro é um botão: um toque e as cartas se embaralham (components/mesa/Baralho.tsx). */
+.baralho { position: absolute; inset: 0; display: block; width: 100%; border-radius: 14px; }
+.baralho:focus-visible { outline: 2px solid var(--color-ouro); outline-offset: 10px; }
+.baralho-espera { cursor: pointer; animation: baralho-respira 4.6s ease-in-out infinite; transition: scale .3s; }
+.baralho-espera:hover { scale: 1.02; }
+.baralho-espera:active { scale: .98; }
+@keyframes baralho-respira { 0%, 100% { filter: drop-shadow(0 0 14px rgb(224 169 83 / .18)); } 50% { filter: drop-shadow(0 0 30px rgb(236 183 98 / .5)); } }
+.carta-verso { border-radius: 12px; background: #120d14 url(/arte/tarot/verso.webp) center / 100% 100%; box-shadow: 0 2px 7px rgb(0 0 0 / .55); }
+.baralho .carta-verso { position: absolute; inset: 0; will-change: transform; }
+/* O outro lado da carta: o significado. */
+.duas-faces { position: relative; perspective: 1500px; }
+.significado { position: relative; margin: 3.4rem auto 0; max-width: 34rem; display: grid; gap: 1.35rem; padding: 6.6rem 1.35rem 1.6rem; border-radius: 16px; border: 1px solid #c9a45c; background: radial-gradient(26rem 15rem at 50% 0, rgb(214 150 70 / .26), transparent 75%), linear-gradient(#211418, #120d14); box-shadow: inset 0 0 0 5px #120d14, inset 0 0 0 6px rgb(201 164 92 / .38), 0 24px 50px -24px #000; }
+.significado-carta { position: absolute; top: -3.2rem; left: 50%; width: 6rem; height: 9rem; translate: -50% 0; filter: drop-shadow(0 8px 18px rgb(0 0 0 / .7)) drop-shadow(0 0 16px rgb(236 183 98 / .35)); }
+html[data-tema="claro"] .significado { background: radial-gradient(26rem 15rem at 50% 0, rgb(214 150 70 / .3), transparent 75%), linear-gradient(#fffaf0, #f6ecd9); box-shadow: inset 0 0 0 5px #fffaf0, inset 0 0 0 6px rgb(150 105 40 / .35), 0 24px 50px -30px rgb(80 50 10 / .6); }
+@media (min-width: 40rem) { .significado { padding-inline: 2.4rem; } }
+@media (prefers-reduced-motion: reduce) { .baralho-espera { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .passo-no[data-vez="true"]::before, .passo-dentro { animation: none; } .passo-painel { transition: none; } }
 
 /* ── A tribo: Fórum, perfis e mensagens ── */

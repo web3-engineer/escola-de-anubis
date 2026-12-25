@@ -8,8 +8,9 @@ import { Logo } from "@/components/marca/Logo";
 import { FormSair } from "@/components/perfil/BotaoSair";
 import { Bolinha } from "@/components/avisos/Bolinha";
 import { DO_PERFIL, DO_PERFIL_COM_AVISO, type Area, type Pendencias } from "@/lib/avisos/areas";
+import { PAGINA_INICIAL } from "@/lib/paginaInicial";
 import { useTema } from "@/components/tema/AlternarTema";
-import { IconeAfiliados, IconeAlquimia, IconeConvite, IconeGuia, IconeIgreja, IconeLapis, IconeLua, IconeMensagens, IconePerfil, IconeSacola, IconeSair, IconeSino, IconeSol, IconeTerra } from "./icones";
+import { IconeAfiliados, IconeAlquimia, IconeConvite, IconeGuia, IconeIgreja, IconeLapis, IconeLua, IconeMensagens, IconePerfil, IconePortao, IconeSacola, IconeSair, IconeSino, IconeSol, IconeTerra } from "./icones";
 
 const ESTILO_ITEM = "flex w-full items-center gap-4 px-6 py-3.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] transition-colors";
 
@@ -112,6 +113,7 @@ export function Menu({ aberto, aoFechar, pendencias, alquimia, afiliados }: { ab
             naoLidas > 0 ? `Avisos, ${naoLidas} ${naoLidas === 1 ? "não lido" : "não lidos"}` : undefined,
           )}
           {alquimia && item("/alquimia", "Alquimia Real", <IconeAlquimia />)}
+          {item(PAGINA_INICIAL, "Página inicial", <IconePortao />)}
           <li>
             <button type="button" onClick={alternar} className={`${ESTILO_ITEM} text-pergaminho hover:text-ouro`}>
               <span className="text-ouro">{tema === "escuro" ? <IconeSol /> : <IconeLua />}</span>

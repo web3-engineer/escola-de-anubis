@@ -116,7 +116,7 @@ function Abertura({ livro, de, foto, para, aoAcabar }: Pedido & { aoAcabar: () =
 
   const cor = livro.cor ?? "#3a2a2a";
   return (
-    <div ref={cena} className="abertura" aria-hidden>
+    <div ref={cena} className="livro-abrindo" aria-hidden>
       <div className="abertura-veu" />
       <div ref={volume} className="abertura-volume" style={{ left: medida.x, top: medida.y, width: medida.l, height: medida.a, "--cor": cor } as CSSProperties}>
         <div className="abertura-fundo" />

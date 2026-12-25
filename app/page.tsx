@@ -12,8 +12,11 @@ export const metadata: Metadata = {
   openGraph: { title: "Encontre o seu mestre interior", description: descricao, siteName: "Escola de Anúbis", locale: "pt_BR", type: "website" },
 };
 
-export default async function Inicio() {
-  const s = await obterSessao();
-  if (s) redirect(s.perfil.papel === "admin" && !s.perfil.suspenso && s.perfil.rito_etapa !== "completo" ? "/admin" : destinoPorEtapa(s.perfil.rito_etapa));
-  return <Landing />;
+/** Quem já entrou vai direto para dentro da Escola; com `?conhecer` (PAGINA_INICIAL), vê a página e o caminho de volta. */
+export default async function Inicio({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [s, busca] = await Promise.all([obterSessao(), searchParams]);
+  if (!s) return <Landing />;
+  const destino = s.perfil.papel === "admin" && !s.perfil.suspenso && s.perfil.rito_etapa !== "completo" ? "/admin" : destinoPorEtapa(s.perfil.rito_etapa);
+  if (!("conhecer" in busca)) redirect(destino);
+  return <Landing voltar={{ href: destino, nome: destino === "/templo" ? "Voltar ao Templo" : destino === "/admin" ? "Voltar ao painel" : "Continuar o meu rito" }} />;
 }

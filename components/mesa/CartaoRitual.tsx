@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { Estrela8 } from "@/components/ornamentos/Estrela8";
 import { BotaoLink } from "@/components/ui/Botao";
 import { Painel } from "@/components/ui/Painel";
 import { useDiaLocal } from "./useDiaLocal";
@@ -19,12 +18,12 @@ export function ConviteRitual({ ultima, arte }: { ultima: Ultima; arte?: ReactNo
         <div className="min-w-0 flex-1">
           <h3 className="font-titulo text-[1.15rem] text-ouro">{feito ? ultima.titulo : "O baralho espera"}</h3>
           <p className="mt-1 font-leitura text-lg leading-snug text-pergaminho/95">
-            {feito ? "Sua carta de hoje. Releia a leitura com o céu do dia." : "Corte o baralho e ouça o que a carta e o céu de hoje têm a dizer."}
+            {feito ? "Sua carta de hoje. Releia a leitura com o céu do dia." : "Embaralhe as cartas e ouça o que a sua e o céu de hoje têm a dizer."}
           </p>
         </div>
         {arte}
       </div>
-      <BotaoLink href="/ritual" variante={feito ? "sutil" : "ritual"} className="mt-4 w-full sm:w-auto">{feito ? "Reler a leitura" : "Cortar o baralho"}</BotaoLink>
+      <BotaoLink href="/ritual" variante={feito ? "sutil" : "ritual"} className="mt-4 w-full sm:w-auto">{feito ? "Reler a leitura" : "Abrir o baralho"}</BotaoLink>
     </>
   );
 }
@@ -42,7 +41,7 @@ export function CartaoRitual({ ultima }: { ultima: (NonNullable<Ultima> & { arte
             {feito ? (
               <Image src={ultima.arte} alt="" fill sizes="6rem" className={`object-contain ${ultima.invertida ? "rotate-180" : ""}`} />
             ) : (
-              [-1, 0, 1].map((i) => <span key={i} className="verso" style={{ transform: `rotate(${i * 11}deg) translateX(${i * 9}%)` }}><Estrela8 tamanho={22} /></span>)
+              [-1, 0, 1].map((i) => <span key={i} className="verso" style={{ transform: `rotate(${i * 11}deg) translateX(${i * 9}%)` }} />)
             )}
           </div>
         }

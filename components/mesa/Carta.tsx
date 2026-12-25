@@ -2,8 +2,6 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Circulo } from "@/components/ornamentos/Circulo";
-import { Estrela8 } from "@/components/ornamentos/Estrela8";
 import type { CartaPublica } from "@/lib/ritual/leitura";
 import { romano } from "@/lib/ritual/romano";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
@@ -13,7 +11,6 @@ import { EncantoMesa } from "./EncantoMesa";
 /** Carta de duas faces: a tiragem decide a orientação; o giro é apenas para examinar a imagem. */
 export function Carta({ carta, invertida, revelada, onRevelada, entrada = false }: { carta: CartaPublica; invertida: boolean; revelada: boolean; onRevelada?: () => void; entrada?: boolean }) {
   const reduzir = useReducedMotion();
-  const [voltas, setVoltas] = useState(0);
   const [inclinacao, setInclinacao] = useState({ x: 0, y: 0 });
   const gesto = useRef<{ id: number; x: number; y: number; rx: number; ry: number } | null>(null);
   const avisou = useRef(false);
@@ -42,7 +39,7 @@ export function Carta({ carta, invertida, revelada, onRevelada, entrada = false 
     if (gesto.current?.id === e.pointerId) { gesto.current = null; setArrastando(false); }
   }
 
-  const frente = revelada ? 180 + voltas + inclinacao.y : 0;
+  const frente = revelada ? 180 + inclinacao.y : 0;
   const face = "absolute inset-0 overflow-hidden rounded-[10px] border border-ouro/70 bg-carvao [backface-visibility:hidden] [-webkit-backface-visibility:hidden]";
 
   return (
@@ -58,7 +55,7 @@ export function Carta({ carta, invertida, revelada, onRevelada, entrada = false 
         <motion.div
           className={`relative h-full w-full [transform-style:preserve-3d] ${revelada && !reduzir ? "cursor-grab touch-none active:cursor-grabbing" : ""}`}
           initial={false}
-          animate={reduzir ? { rotateY: revelada ? 180 + voltas : 0 } : { rotateY: frente, rotateX: inclinacao.x }}
+          animate={reduzir ? { rotateY: revelada ? 180 : 0 } : { rotateY: frente, rotateX: inclinacao.x }}
           transition={reduzir ? { duration: 0 } : arrastando ? { duration: 0 } : { type: "spring", stiffness: 75, damping: 17, delay: entrada && revelada && !concluida ? 0.45 : 0 }}
           onPointerDown={iniciarGesto}
           onPointerMove={moverGesto}
@@ -69,11 +66,7 @@ export function Carta({ carta, invertida, revelada, onRevelada, entrada = false 
             if (revelada && !avisou.current) { avisou.current = true; setConcluida(true); onRevelada?.(); }
           }}
         >
-          <div className={`${face} flex items-center justify-center bg-[radial-gradient(ellipse_at_50%_40%,rgb(126_26_23/.6),rgb(11_7_7)_75%)]`}>
-            <span aria-hidden className="pointer-events-none absolute inset-2 border border-ouro/20" />
-            <Circulo className="absolute inset-[10%] h-[80%] w-[80%] text-ouro/55" />
-            <Estrela8 tamanho={44} className="text-ouro/85" />
-          </div>
+          <div className={`${face} carta-verso`} />
           <div className={`${face} flex flex-col [transform:rotateY(180deg)]`}>
             <span aria-hidden className="pointer-events-none absolute inset-1.5 z-10 border border-ouro/25" />
             <p className="pt-2 text-center font-titulo text-sm tracking-[0.2em] text-ouro">{romano(carta.n)}</p>
@@ -84,14 +77,6 @@ export function Carta({ carta, invertida, revelada, onRevelada, entrada = false 
           </div>
         </motion.div>
       </motion.div>
-      {revelada && (
-        <div className="flex flex-col items-center gap-2 text-center">
-          <button type="button" onClick={() => setVoltas((v) => v + 180)} className="rounded-full border border-ouro/40 px-5 py-2 text-sm text-ouro transition-colors hover:bg-ouro/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ouro">
-            Virar carta
-          </button>
-          {!reduzir && <p className="text-xs text-cinza">Arraste a carta para olhar de outros ângulos.</p>}
-        </div>
-      )}
     </div>
   );
 }

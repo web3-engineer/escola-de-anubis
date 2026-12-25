@@ -7,11 +7,12 @@ import { createPortal } from "react-dom";
 import { COMECAR, outraAba, usePassagem } from "@/components/portal/usePassagem";
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
 import { BotaoLink } from "@/components/ui/Botao";
+import type { Volta } from "@/lib/paginaInicial";
 
 const ENTRAR = "/rito/entrar";
 
-/** As duas portas da entrada: quem chega vê Anúbis olhar de volta e o rito se abrir; quem já é da casa vê a tela se apagar antes de entrar. */
-export function Portas() {
+/** As duas portas da entrada: quem chega vê Anúbis olhar de volta e o rito se abrir; quem já é da casa vê a tela se apagar antes de entrar. Quem já está logado só tem o caminho de volta. */
+export function Portas({ voltar }: { voltar?: Volta }) {
   const router = useRouter();
   const calmo = useMenosMovimento();
   const passagem = usePassagem();
@@ -23,6 +24,7 @@ export function Portas() {
     setEntrando(true);
   };
 
+  if (voltar) return <BotaoLink href={voltar.href} className="porta-comecar w-full max-w-72">{voltar.nome}</BotaoLink>;
   return (
     <>
       <BotaoLink href={COMECAR} prefetch={true} onClick={passagem.aoClicar} className="porta-comecar w-full max-w-72">Iniciar meus estudos</BotaoLink>
