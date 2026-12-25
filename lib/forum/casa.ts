@@ -13,3 +13,6 @@ export const NOME_RESERVADO = "Este nome é de uma conta da Escola. Escolha outr
 
 /** Só ADM e as vozes da casa publicam no feed. A mesma regra do banco (public.publica_no_feed). */
 export const podePublicar = (p: Pick<Perfil, "papel" | "voz" | "testemunha" | "suspenso">) => !p.suspenso && (p.papel === "admin" || p.voz || p.testemunha);
+
+/** O que a pessoa publica aparece no feed da Escola? Há ADM que fala só no próprio perfil. A mesma regra do banco (public.vozes_do_feed). */
+export const falaNoFeed = (p: Pick<Perfil, "papel" | "voz" | "testemunha" | "suspenso" | "fora_do_feed">) => podePublicar(p) && (!p.fora_do_feed || p.voz || p.testemunha);

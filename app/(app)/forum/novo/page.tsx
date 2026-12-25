@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Publicar } from "@/components/forum/Publicar";
 import { lerPagina } from "@/lib/caderno/consultas";
-import { podePublicar } from "@/lib/forum/casa";
+import { falaNoFeed, podePublicar } from "@/lib/forum/casa";
 import { meuAutor } from "@/lib/forum/consultas";
 import { liveLigada } from "@/lib/live/servidor";
 import { contaNefertite } from "@/lib/nefertite/consultas";
@@ -26,7 +26,7 @@ export default async function Novo({ searchParams }: { searchParams: Promise<{ t
           <h1 className="font-titulo text-[1.9rem] text-ouro">Publicar</h1>
           {liveLigada() && !s.perfil.suspenso && <Link href="/live/nova" className="flex h-11 items-center rounded-full border border-bronze/50 px-4 font-titulo text-[0.95rem] text-pergaminho hover:border-ouro hover:text-ouro">Fazer uma live</Link>}
         </div>
-        <p className="-mt-2 mb-5 text-[0.95rem] text-cinza">Vai para o feed principal, que toda a tribo vê, com o seu nome.{nefertite && <> <Link href="/admin/nefertite" className="text-ouro underline-offset-4 hover:underline">Publicar como Nefertite</Link></>}</p>
+        <p className="-mt-2 mb-5 text-[0.95rem] text-cinza">{falaNoFeed(s.perfil) ? "Vai para o feed principal, que toda a tribo vê, com o seu nome." : "Vai para o seu perfil e para quem te segue. Não aparece no feed da Escola."}{nefertite && <> <Link href="/admin/nefertite" className="text-ouro underline-offset-4 hover:underline">Publicar como Nefertite</Link></>}</p>
       </div>
       <Publicar eu={eu} inicial={inicial} />
     </div>

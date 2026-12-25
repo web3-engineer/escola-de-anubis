@@ -125,7 +125,7 @@ export function Estudio({ eu, publica = false, voltar, conversa, bloqueados }: {
             <input id="live-titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={MAX_TITULO} autoComplete="off" placeholder="Sobre o que é a live?" className="live-titulo" />
             {publica && <label className="flex cursor-pointer items-center gap-3 py-1">
               <input type="checkbox" checked={gravar} onChange={(e) => setGravar(e.target.checked)} className="h-5 w-5 accent-[#ffd884]" />
-              <span>Gravar e publicar no feed depois</span>
+              <span>Gravar e publicar depois</span>
             </label>}
           </>
         )}

@@ -10,7 +10,7 @@ import { carregarFeed, comentariosDe, meuAutor, pessoasDaTribo } from "./consult
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { contaNefertite } from "@/lib/nefertite/consultas";
 import { publicarComoNefertite } from "@/lib/nefertite/publicar";
-import { ehNomeDaCasa, NOME_RESERVADO, podePublicar } from "./casa";
+import { ehNomeDaCasa, falaNoFeed, NOME_RESERVADO, podePublicar } from "./casa";
 import { lerLinks } from "./links";
 import { limparInteresses, MAX_BIO } from "./interesses";
 import { apagarMidia } from "@/lib/midia/disco";
@@ -97,7 +97,7 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
   }
   if (s.perfil.voz) after(() => avisarDoAnubis(post.id));
   revalidatePath("/", "layout");
-  redirect("/forum");
+  redirect(espaco !== "forum" || falaNoFeed(s.perfil) ? "/forum" : `/membro/${s.user.id}`);
 }
 
 /** Avisa a tribo do que Anúbis publicou (o banco deixa passar um aviso por dia) e chama os aparelhos. */

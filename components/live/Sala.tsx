@@ -40,7 +40,7 @@ export function Fim({ live, souDono, resumo, titulo, mural }: { live: LiveVista;
         <div className="mt-7 max-w-sm">
           {tirou === "sim" ? <p role="status">A gravação não vai ser publicada.</p> : (
             <>
-              <p className="text-white/85">A gravação está sendo preparada e vai aparecer no feed em alguns minutos.</p>
+              <p className="text-white/85">A gravação está sendo preparada e vai ser publicada em alguns minutos.</p>
               <button type="button" disabled={tirou === "indo"} className="mt-1 py-2 text-white/70 underline underline-offset-4 hover:text-white" onClick={async () => { setTirou("indo"); const r = await chamarServidor(() => descartarGravacao(live.id)); setTirou(r.ok && !r.valor.erro ? "sim" : "erro"); }}>Não publicar a gravação</button>
               {tirou === "erro" && <p role="alert" className="text-[#ffb3a3]">Não deu certo agora. Tente de novo.</p>}
             </>
@@ -203,13 +203,13 @@ export function Sala({ live, conversa, eu, sigo: sigoInicial, bloqueados, pronta
       )}
       {folha === "sair" && (
         <Folha titulo="Encerrar a live?" aoFechar={() => setFolha("")}>
-          <p className="mt-2 text-white/80">Ela termina para todo mundo{live.gravar && !s.semGravacao ? " e a gravação vai para o feed" : ""}.</p>
+          <p className="mt-2 text-white/80">Ela termina para todo mundo{live.gravar && !s.semGravacao ? " e a gravação vai ser publicada" : ""}.</p>
           <div className="mt-5 flex gap-3"><button type="button" disabled={encerrando} onClick={() => void terminar()} className="live-ficha live-encerrar">{encerrando ? "Encerrando…" : "Encerrar agora"}</button><button type="button" onClick={() => setFolha("")} className="live-ficha">Continuar no ar</button></div>
         </Folha>
       )}
       {convidado && !recusei && dentro && (
         <Folha titulo="Você foi chamado para a live" aoFechar={() => { setRecusei(true); void lugar("sair").then(() => setRecusei(false)); }}>
-          <p className="mt-2 text-white/80">Todo mundo que assiste vai ver e ouvir você{live.gravar ? ", e a gravação pode ir para o feed" : ""}.</p>
+          <p className="mt-2 text-white/80">Todo mundo que assiste vai ver e ouvir você{live.gravar ? ", e a gravação pode ser publicada" : ""}.</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <button type="button" disabled={ocupado} onClick={() => void subir(true)} className="live-ficha" data-forte="true">Entrar com câmera</button>
             <button type="button" disabled={ocupado} onClick={() => void subir(false)} className="live-ficha">Só com voz</button>

@@ -245,7 +245,7 @@ function Fala({ troca: t, verbetes, ultima, publica }: { publica: boolean; troca
         </ul>
       )}
       <Selos selos={t.selos} />
-      {publica && <p className="mt-3 text-right"><Link href={`/forum/novo?tipo=relato3h&texto=${encodeURIComponent(t.pergunta)}`} className="text-sm text-cinza underline-offset-4 hover:text-pergaminho hover:underline">Publicar como relato no feed</Link></p>}
+      {publica && <p className="mt-3 text-right"><Link href={`/forum/novo?tipo=relato3h&texto=${encodeURIComponent(t.pergunta)}`} className="text-sm text-cinza underline-offset-4 hover:text-pergaminho hover:underline">Publicar como relato</Link></p>}
       {pergunta && <p className={ultima ? "oraculo-final oraculo-final-viva" : "oraculo-final-antiga"}>{pergunta}</p>}
     </>
   );

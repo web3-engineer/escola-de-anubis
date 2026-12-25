@@ -1,0 +1,32 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(11);
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000f1', 'fa@t.dev', '{}'), ('00000000-0000-0000-0000-0000000000f2', 'fb@t.dev', '{}'), ('00000000-0000-0000-0000-0000000000f3', 'fc@t.dev', '{}');
+update public.profiles set voz = false, testemunha = false, nefertite = false, papel = 'membro';
+create function pg_temp.id(n text) returns uuid language sql as $$ select ('00000000-0000-0000-0000-0000000000' || n)::uuid $$;
+create function pg_temp.sou(n text) returns void language sql as $$ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000' || n || '","role":"authenticated"}', true) $$;
+grant execute on function pg_temp.sou(text), pg_temp.id(text) to authenticated;
+update public.profiles set rito_etapa = 'completo' where id in (pg_temp.id('f1'), pg_temp.id('f2'), pg_temp.id('f3'));
+update public.profiles set papel = 'admin' where id in (pg_temp.id('f1'), pg_temp.id('f2'));
+
+select lives_ok($$ select public.definir_fora_do_feed(pg_temp.id('f2'), true, pg_temp.id('f1')) $$, 'um ADM tira outro do feed da Escola');
+select throws_ok($$ select public.definir_fora_do_feed(pg_temp.id('f2'), false, pg_temp.id('f2')) $$, 'P0001', null, 'ele não se põe de volta');
+select throws_ok($$ select public.definir_fora_do_feed(pg_temp.id('f2'), false, pg_temp.id('f3')) $$, '42501', null, 'membro não decide');
+select throws_ok($$ select public.definir_fora_do_feed(pg_temp.id('f3'), true, pg_temp.id('f1')) $$, 'P0002', null, 'só vale para ADM');
+set local role authenticated;
+select pg_temp.sou('f2');
+select is((select array_agg(v) from public.vozes_do_feed() v), array[pg_temp.id('f1')], 'o feed da Escola não o inclui');
+select lives_ok($$ insert into public.posts (autor, tipo, texto) values (auth.uid(), 'momento', 'oi') $$, 'ele publica no próprio perfil');
+update public.profiles set fora_do_feed = false where id = auth.uid();
+select is((select fora_do_feed from public.profiles where id = auth.uid()), true, 'e não muda isso por fora');
+select throws_ok($$ select public.definir_fora_do_feed(auth.uid(), false, pg_temp.id('f1')) $$, '42501', null, 'nem pela função');
+select is((select casa from public.perfil_publico(auth.uid())), true, 'continua com o Olho de ADM');
+reset role;
+select public.definir_fora_do_feed(pg_temp.id('f2'), false, pg_temp.id('f1'));
+select pg_temp.sou('f2');
+select is((select count(*)::int from public.vozes_do_feed()), 2, 'e pode voltar ao feed');
+update public.profiles set voz = true where id = pg_temp.id('f2');
+select throws_ok($$ select public.definir_fora_do_feed(pg_temp.id('f2'), true, pg_temp.id('f1')) $$, 'P0002', null, 'Anúbis sempre fala no feed');
+select * from finish();
+rollback;

@@ -1,4 +1,4 @@
-import { BotaoAdmin } from "@/components/admin/BotaoAdmin";
+import { BotaoAdmin, BotaoFeed } from "@/components/admin/BotaoAdmin";
 import { BotaoNovaSenha } from "@/components/admin/BotaoNovaSenha";
 import { NavAdmin } from "@/components/admin/NavAdmin";
 import { PedidosAcesso, type Pedido } from "@/components/admin/PedidosAcesso";
@@ -8,7 +8,7 @@ import { exigirAdmin } from "@/lib/sessao";
 
 export const metadata = { title: "Membros · Admin" };
 
-type Membro = { id: string; codinome: string | null; nome_exibicao: string; rito_etapa: string; papel: string; suspenso: boolean; voz: boolean; nefertite: boolean; criado_em: string };
+type Membro = { id: string; codinome: string | null; nome_exibicao: string; rito_etapa: string; papel: string; suspenso: boolean; voz: boolean; testemunha: boolean; nefertite: boolean; fora_do_feed: boolean; criado_em: string };
 
 async function apagarPedidosAntigos() {
   const limite = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -20,7 +20,7 @@ export default async function Membros() {
   const s = await exigirAdmin();
   const { data } = await s.supabase
     .from("profiles")
-    .select("id, codinome, nome_exibicao, rito_etapa, papel, suspenso, voz, nefertite, criado_em")
+    .select("id, codinome, nome_exibicao, rito_etapa, papel, suspenso, voz, testemunha, nefertite, fora_do_feed, criado_em")
     .order("criado_em", { ascending: false })
     .limit(300);
   const membros = (data ?? []) as Membro[];
@@ -44,7 +44,7 @@ export default async function Membros() {
       <p className="mb-6 font-leitura text-lg text-pergaminho/95">
         Não há recuperação por e-mail. Quem esquecer a senha recupera pela frase de 6 palavras (ou pela digital, quando ativa). Quem não tem a frase deixa um pedido, que aparece abaixo. O contato do pedido não foi verificado: qualquer um pode digitar o codinome de outra pessoa. Antes de gerar uma “Nova senha”, confirme que é mesmo a pessoa (alguém que você conhece por aquele contato, ou detalhes que só ela saberia). Na dúvida, não gere. Confirmado, passe a senha provisória por esse contato; ela troca em “Minha conta”.
       </p>
-      <p className="mb-6 font-leitura text-lg text-pergaminho/95">Só ADM publica no feed do Fórum. Para deixar alguém publicar, toque em “Tornar ADM” ao lado do nome.</p>
+      <p className="mb-6 font-leitura text-lg text-pergaminho/95">Só ADM publica no feed do Fórum. Para deixar alguém publicar, toque em “Tornar ADM” ao lado do nome. Com “Tirar do feed”, a pessoa continua ADM, mas o que ela publica fica só no perfil dela e para quem a segue.</p>
       <PedidosAcesso pedidos={pedidos} membros={membros} />
       <ul className="divide-y divide-bronze/20 border-y border-bronze/20">
         {membros.map((m) => (
@@ -52,7 +52,7 @@ export default async function Membros() {
             <code className="font-titulo tracking-[0.06em] text-ouro">{m.codinome ?? "—"}</code>
             <span className="text-pergaminho/95">{m.nome_exibicao}</span>
             <span className="text-sm text-cinza">
-              {m.nefertite ? "personagem da casa · " : m.papel === "admin" ? "ADM · " : ""}
+              {m.nefertite ? "personagem da casa · " : m.papel === "admin" ? (m.fora_do_feed && !m.voz && !m.testemunha ? "ADM, fora do feed · " : "ADM · ") : ""}
               {m.suspenso ? "suspenso · " : ""}
               {m.rito_etapa === "completo" ? `desde ${m.criado_em.slice(0, 10)}` : `no rito (${m.rito_etapa})`}
               {convidante.has(m.id) ? ` · convidado por ${convidante.get(m.id)}` : ""}
@@ -60,6 +60,7 @@ export default async function Membros() {
             {m.codinome && !m.nefertite && (
               <span className="ml-auto flex flex-wrap items-center justify-end gap-x-5">
                 {m.id !== s.user.id && (m.papel === "admin" ? !m.voz : m.rito_etapa === "completo" && !m.suspenso) && <BotaoAdmin userId={m.id} nome={m.nome_exibicao} ehAdmin={m.papel === "admin"} />}
+                {m.id !== s.user.id && m.papel === "admin" && !m.voz && !m.testemunha && <BotaoFeed userId={m.id} nome={m.nome_exibicao} fora={m.fora_do_feed} />}
                 <BotaoNovaSenha userId={m.id} codinome={m.codinome} />
               </span>
             )}

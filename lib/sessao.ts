@@ -25,6 +25,8 @@ export type Perfil = {
   testemunha: boolean;
   /** Nefertite, a voz que os ADMs conduzem pelo painel. Ninguém entra com ela. */
   nefertite: boolean;
+  /** ADM cujas publicações ficam só no próprio perfil e para quem o segue. */
+  fora_do_feed: boolean;
   links: LinkPerfil[];
 };
 

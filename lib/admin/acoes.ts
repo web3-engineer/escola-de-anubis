@@ -99,3 +99,12 @@ export async function mudarAdmin(userId: string, ligar: boolean): Promise<{ erro
   revalidatePath("/", "layout");
   return {};
 }
+
+/** Tira um ADM do feed da Escola (ele publica só no próprio perfil) ou o põe de volta. */
+export async function mudarFeedDoAdmin(userId: string, fora: boolean): Promise<{ erro?: string }> {
+  const s = await exigirAdmin();
+  const { error } = await criarClienteAdmin().rpc("definir_fora_do_feed", { p_id: userId, p_fora: fora === true, p_quem: s.user.id });
+  if (error) return { erro: error.code === "P0001" ? "Peça a outro ADM para mudar isto na sua conta." : error.code === "P0002" ? "Só vale para quem é ADM." : "Não consegui agora. Tente de novo." };
+  revalidatePath("/", "layout");
+  return {};
+}

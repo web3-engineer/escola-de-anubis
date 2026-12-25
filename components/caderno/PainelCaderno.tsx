@@ -337,7 +337,7 @@ function Editor({ nota, status, aoEscrever, aoApagar, aoPublicar, aoSair }: { no
       />
       <div className="flex flex-wrap items-center gap-x-5 pb-2 text-[0.95rem] text-[#5a3a20]">
         {nota.contexto && <Link href={nota.contexto.href} onClick={aoSair} className={acao}>{nota.contexto.tipo === "carta" ? "Ver a carta" : "Ir à página"}</Link>}
-        {aoPublicar && <button type="button" onClick={aoPublicar} disabled={!nota.salva || vazia} className={acao}>Publicar no feed</button>}
+        {aoPublicar && <button type="button" onClick={aoPublicar} disabled={!nota.salva || vazia} className={acao}>Publicar</button>}
         <button type="button" onClick={aoApagar} className={acao}>Apagar</button>
         <span role="status" className="ml-auto text-sm italic">{status}</span>
       </div>

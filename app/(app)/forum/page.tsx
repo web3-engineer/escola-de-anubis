@@ -9,7 +9,7 @@ import { IconeVideo } from "@/components/midia/Icones";
 import { IconeBusca, IconeMensagens } from "@/components/nav/icones";
 import { videosNaoLidos } from "@/lib/estudos/consultas";
 import { carregarFeed, meuAutor, pessoasDaTribo, vozesDoFeed } from "@/lib/forum/consultas";
-import { podePublicar } from "@/lib/forum/casa";
+import { falaNoFeed, podePublicar } from "@/lib/forum/casa";
 import { livesNoAr } from "@/lib/live/consultas";
 import { liveLigada } from "@/lib/live/servidor";
 import type { FiltroFeed } from "@/lib/forum/tipos";
@@ -28,7 +28,7 @@ export default async function Forum({ searchParams }: PageProps<"/forum">) {
   const seguindo = params.aba === "seguindo";
   const souAnubis = s.perfil.voz;
   // Publicar no feed é dos ADMs; a tribo lê, ressoa e comenta.
-  const publico = podePublicar(s.perfil);
+  const publico = podePublicar(s.perfil), noFeed = falaNoFeed(s.perfil);
   const filtro: FiltroFeed = { espaco: "forum", aba: seguindo ? "seguindo" : "casa" };
   const [vozes, posts, eu, pessoas, { count: novas }, videos, lives, stories] = await Promise.all([
     vozesDoFeed(s),
@@ -49,7 +49,7 @@ export default async function Forum({ searchParams }: PageProps<"/forum">) {
     <div className="mx-auto max-w-[34rem]">
       <header className="mb-4 flex items-center gap-1">
         <h1 className="min-w-0 flex-1 truncate font-titulo text-[1.7rem] text-ouro">Fórum</h1>
-        {publico && <Link href={souAnubis ? "/admin/mural" : "/forum/novo"} aria-label="Publicar no feed" className="flex h-11 w-11 items-center justify-center text-pergaminho hover:text-ouro"><IconeMais /></Link>}
+        {publico && <Link href={souAnubis ? "/admin/mural" : "/forum/novo"} aria-label={noFeed ? "Publicar no feed" : "Publicar no meu perfil"} className="flex h-11 w-11 items-center justify-center text-pergaminho hover:text-ouro"><IconeMais /></Link>}
         <Link href="/mensagens" aria-label="Mensagens" className="relative flex h-11 w-11 items-center justify-center text-pergaminho hover:text-ouro">
           <IconeMensagens tamanho={25} />
           <Bolinha quantos={novas ?? 0} className="absolute top-2 right-1.5" />
@@ -96,7 +96,7 @@ export default async function Forum({ searchParams }: PageProps<"/forum">) {
         ))}
       </nav>
 
-      {publico && <Link href={souAnubis ? "/admin/mural" : "/forum/novo"} className="mt-4 flex items-center gap-3 rounded-full border border-bronze/35 py-2 pr-4 pl-2 text-cinza transition-colors hover:border-ouro/70 hover:text-pergaminho">
+      {publico && (noFeed || seguindo) && <Link href={souAnubis ? "/admin/mural" : "/forum/novo"} className="mt-4 flex items-center gap-3 rounded-full border border-bronze/35 py-2 pr-4 pl-2 text-cinza transition-colors hover:border-ouro/70 hover:text-pergaminho">
         <Avatar nome={eu.nome_exibicao} url={eu.avatar_url} tamanho={34} />
         <span className="min-w-0 flex-1 truncate font-leitura text-lg">{souAnubis ? "O que Anúbis diz à tribo hoje?" : "O que você viveu hoje?"}</span>
         <span className="text-ouro"><IconeFoto /></span>
