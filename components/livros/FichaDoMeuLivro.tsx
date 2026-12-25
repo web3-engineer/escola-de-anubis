@@ -29,7 +29,7 @@ export function FichaDoMeuLivro({ livro, notas }: { livro: LivroPessoal; notas: 
           <h1 className="font-titulo text-[1.8rem] leading-tight wrap-anywhere text-ouro">{livro.titulo}</h1>
           {livro.autor && <p className="mt-1 font-leitura text-xl text-pergaminho">{livro.autor}</p>}
           <p className="mt-1 text-cinza">{[IDIOMAS[livro.idioma], tempo(livro.palavras)].filter(Boolean).join(", ")}</p>
-          <ContinuarLeitura obra={obra} total={livro.sumario.length} livro={{ titulo: livro.titulo, autor: livro.autor, cor }} />
+          <div className="mt-6"><ContinuarLeitura obra={obra} total={livro.sumario.length} livro={{ titulo: livro.titulo, autor: livro.autor, cor }} /></div>
         </div>
       </div>
       <p className="mt-6 text-sm text-pergaminho/90">

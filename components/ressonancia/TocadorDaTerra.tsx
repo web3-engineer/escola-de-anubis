@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { IconePausar, IconeTocar } from "@/components/biblioteca/icones";
-import { IconeTerra } from "@/components/nav/icones";
 import { Botao } from "@/components/ui/Botao";
+import { TerraComVolume } from "./VolumeDaTerra";
 import { abafarTerra, alternarTerra, atualizar, pausarTerra, useTocador } from "@/lib/ressonancia/tocador";
 
 /** Mora na moldura da Escola: mantém a lista em dia, dá a vez aos vídeos e se cala quando a pessoa sai. */
@@ -44,26 +44,17 @@ export function CuidarDaTerra() {
   return null;
 }
 
-/** O botão que acompanha a pessoa: só existe depois que ela ligou a música. */
-export function BotaoDaTerra({ className = "" }: { className?: string }) {
+/** O botão que acompanha a pessoa: só existe depois que ela ligou a música. Segurado, abre o volume. */
+export function BotaoDaTerra({ className = "", lugar }: { className?: string; lugar?: string }) {
   const { atual, tocando } = useTocador();
   if (!atual) return null;
-  return (
-    <button type="button" onClick={alternarTerra} aria-label={tocando ? "Pausar a música da Terra" : "Tocar a música da Terra"} title={atual.titulo} data-tocando={tocando} className={`terra-botao flex items-center justify-center text-ouro ${className}`}>
-      <IconeTerra tamanho={22} />
-    </button>
-  );
+  return <TerraComVolume lado="abaixo" lugar={lugar} className={className} rotulo={tocando ? "Pausar a música da Terra" : "Tocar a música da Terra"} />;
 }
 
-/** Na barra de leitura: a música da Terra atrás do texto, com ou sem a voz. */
+/** Na barra de leitura: a música da Terra atrás do texto, com ou sem a voz. Segurado, abre o volume. */
 export function TerraNaLeitura({ className }: { className: string }) {
   const { tocando } = useTocador();
-  const rotulo = tocando ? "Desligar a música da Terra" : "Ler com a música da Terra";
-  return (
-    <button type="button" onClick={alternarTerra} aria-pressed={tocando} aria-label={rotulo} title={rotulo} data-tocando={tocando} className={`terra-botao ${className}`}>
-      <IconeTerra tamanho={22} />
-    </button>
-  );
+  return <TerraComVolume lado="acima" className={className} ligado={tocando} rotulo={tocando ? "Desligar a música da Terra" : "Ler com a música da Terra"} />;
 }
 
 export function BotaoOuvir() {

@@ -22,3 +22,8 @@ it("o link público dos afiliados abre sem sessão; a aba do programa não", () 
   expect(rotaPublica("/afiliados")).toBe(false);
   expect(rotaPublica("/a")).toBe(false);
 });
+
+it("o que se compartilha abre sem sessão; o livro inteiro, a voz e os livros da pessoa não", () => {
+  for (const c of ["/terra", "/livros", "/livros/kybalion", "/api/ressonancia", "/api/ressonancia/faixa/5943210"]) expect(rotaPublica(c), c).toBe(true);
+  for (const c of ["/ressonancia", "/biblioteca", "/biblioteca/textos/kybalion", "/biblioteca/textos/kybalion/1", "/livros/kybalion/2", "/api/voz/kybalion/I-1", "/api/ressonancia/faixa/../x"]) expect(rotaPublica(c), c).toBe(false);
+});

@@ -4,6 +4,8 @@ import { cache } from "react";
 import { CapituloLivro } from "@/components/biblioteca/CapituloLivro";
 import { NotasSobreIsto } from "@/components/caderno/NotasSobreIsto";
 import { EstudoDoLivro } from "@/components/estudos/EstudoDoLivro";
+import { Compartilhar } from "@/components/ui/Compartilhar";
+import { LIVRO } from "@/lib/compartilhar";
 import type { Capitulo as CapituloDoLivro } from "@/lib/biblioteca/carregar";
 import { tituloCurto } from "@/lib/biblioteca/capa";
 import { notasSobreObra } from "@/lib/caderno/consultas";
@@ -48,6 +50,7 @@ export default async function Capitulo({ params }: PageProps<"/biblioteca/textos
         <Link href={base} className="text-cinza hover:text-pergaminho">Sumário</Link>
         {c.n < t.capitulos.length ? <Link href={`${base}/${c.n + 1}`} className="text-pergaminho hover:text-ouro">Próximo capítulo →</Link> : <span />}
       </nav>
+      {t.daEscola && <Compartilhar {...LIVRO(t.daEscola)} rotulo="Mandar este livro a alguém" className="mt-8 flex flex-col items-center" />}
       <NotasSobreIsto paginas={notas} />
     </article>
   );

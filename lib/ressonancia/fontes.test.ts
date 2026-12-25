@@ -43,7 +43,7 @@ it("guarda a leitura e tira só as músicas que já saíram da lista", async () 
     await prepararPastas();
     await gravarAgora({ em: "x", raios: null, medidas: [], faixas: [] });
     expect((await lerAgora())?.em).toBe("x");
-    for (const id of [80, 95, 100]) for (const b of [false, true]) await writeFile(arquivoFaixa(id, b), "");
+    for (const id of [80, 95, 100]) for (const b of [0, 2]) await writeFile(arquivoFaixa(id, b), "");
     await faxinaRessonancia([]);
     expect(await readdir(path.dirname(arquivoFaixa(1)))).toHaveLength(6);
     await faxinaRessonancia([100, 99]);

@@ -5,11 +5,13 @@ import { FiltrosBiblioteca } from "@/components/biblioteca/FiltrosBiblioteca";
 import { FocarBusca } from "@/components/biblioteca/FocarBusca";
 import { MenuBiblioteca } from "@/components/biblioteca/MenuBiblioteca";
 import { SeloNatureza } from "@/components/biblioteca/SeloNatureza";
+import { Compartilhar } from "@/components/ui/Compartilhar";
 import { TopoPagina } from "@/components/ui/TopoPagina";
+import { BIBLIOTECA } from "@/lib/compartilhar";
 import { listarObras, listarVerbetes } from "@/lib/biblioteca/carregar";
 import { buscarBiblioteca, listarPorFiltros } from "@/lib/biblioteca/buscar";
 import { filtrosAtivos, lerFiltros } from "@/lib/biblioteca/filtros";
-import { ESTANTES } from "@/lib/biblioteca/estantes";
+import { porEstante } from "@/lib/biblioteca/estantes";
 import { TRADICOES } from "@/lib/biblioteca/tradicoes";
 import { modulos, videosCanal } from "@/lib/estudos/consultas";
 import { meusLivros } from "@/lib/livros/obra";
@@ -28,7 +30,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
   // Só a estante escolhida, sem termo nem outros filtros: mostra a própria estante em vez de uma lista.
   const soEstante = !comTermo && Boolean(filtros.estante) && !filtros.tipo && !filtros.natureza && !filtros.tradicao;
   const resultados = comTermo ? buscarBiblioteca(q, 50, undefined, filtros) : filtrosAtivos(filtros) && !soEstante ? listarPorFiltros(filtros) : null;
-  const estantes = ESTANTES.filter((e) => obras.some((o) => o.estante === e.slug));
+  const estantes = porEstante(obras);
   const pedeTermo = !comTermo && filtros.tipo === "texto";
   const porTradicao = (t: string) => verbetes.filter((v) => v.tradicao === t).length;
   // Só tradições com verbete publicado: nada de cartão vazio.
@@ -50,6 +52,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
             subtitulo="Estudos, livros e documentos da Tradição."
             imagem={{ src: "/arte/paginas/biblioteca.webp", alt: "Biblioteca de pedra com estantes e um livro aberto sob o ankh", largura: 680, altura: 336 }}
           />
+          <Compartilhar {...BIBLIOTECA} className="-mt-4 flex flex-col items-center" />
           <MenuBiblioteca cursos={cursos} videos={videos} />
         </>
       ) : (
@@ -114,12 +117,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
                   <Link href="/biblioteca/meus" className="mt-3 inline-block py-2 text-ouro underline-offset-4 hover:underline">{meus.length > 5 ? `Ver os ${meus.length} livros` : "Colocar outro livro"}</Link>
                 </div>
               )}
-              {estantes.filter((e) => !filtros.estante || e.slug === filtros.estante).map((e) => {
-                const livros = obras
-                  .filter((o) => o.estante === e.slug)
-                  .sort((a, b) => (a.serie ?? a.titulo).localeCompare(b.serie ?? b.titulo, "pt") || (a.ordem ?? 0) - (b.ordem ?? 0));
-                return livros.length === 0 ? null : <Estante key={e.slug} nome={e.nome} livros={livros} />;
-              })}
+              {porEstante(obras).filter((e) => !filtros.estante || e.slug === filtros.estante).map((e) => <Estante key={e.slug} nome={e.nome} livros={e.livros} />)}
             </div>
           </section>
         </>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { IconeAnterior, IconePausar, IconeProximo, IconeTocar } from "@/components/biblioteca/icones";
+import { VolumeNaPagina } from "./VolumeDaTerra";
 import { alternarTerra, irPara, pularFaixa, tempoDaFaixa, tocarFaixa, useTocador } from "@/lib/ressonancia/tocador";
 
 const relogio = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -39,6 +40,7 @@ export function Musicas() {
           <input type="range" min={0} max={mostra.dura} step={1} value={atual ? Math.min(t, mostra.dura) : 0} disabled={!atual} onChange={(e) => { irPara(Number(e.target.value)); setT(Number(e.target.value)); }} aria-label="Ponto da música" aria-valuetext={`${relogio(t)} de ${relogio(mostra.dura)}`} className="terra-trilho min-w-0 flex-1" style={{ "--p": `${((atual ? t : 0) / mostra.dura) * 100}%` } as React.CSSProperties} />
           <span className="w-9">{relogio(mostra.dura)}</span>
         </div>
+        <VolumeNaPagina />
         <p role="status" className="mt-2 min-h-6 text-cinza">{falhou ? "O sinal caiu. Toque para tentar de novo." : ""}</p>
       </div>
       <ol className="mt-2 divide-y divide-bronze/20 border-t border-bronze/20">

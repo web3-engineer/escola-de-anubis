@@ -4,6 +4,7 @@ import { arquivoFaixa, faxinaRessonancia, gravarAgora, gravarMedida, lerAgora, l
 import { lerRaios, medirHora } from "../lib/ressonancia/fontes.ts";
 import { compor, type Partitura } from "../lib/ressonancia/musica.ts";
 import { TAXA_SOM, tocar } from "../lib/ressonancia/sintese.ts";
+import { GANHOS } from "../lib/ressonancia/volume.ts";
 import { DURA_FAIXA, FAIXAS_NA_LISTA, type Faixa, type Medida, type Raios } from "../lib/ressonancia/tipos.ts";
 
 /**
@@ -20,9 +21,9 @@ async function comporArquivo() {
   let texto = "";
   for await (const parte of process.stdin) texto += parte;
   const p = JSON.parse(texto) as Partitura;
-  const saidas = [arquivoFaixa(p.id), arquivoFaixa(p.id, true)];
+  const saidas = GANHOS.map((_, d) => arquivoFaixa(p.id, d));
   const aac = ["-c:a", "aac", "-b:a", "112k", "-movflags", "+faststart", "-f", "mp4"];
-  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "f32le", "-ar", String(TAXA_SOM), "-ac", "2", "-i", "-", "-filter_complex", "highpass=f=32,lowpass=f=12000,asplit[a][b];[b]volume=0.25[c]", "-map", "[a]", ...aac, `${saidas[0]}.parte`, "-map", "[c]", ...aac, `${saidas[1]}.parte`], { stdio: ["pipe", "inherit", "inherit"] });
+  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "f32le", "-ar", String(TAXA_SOM), "-ac", "2", "-i", "-", "-filter_complex", `highpass=f=32,lowpass=f=12000,asplit=${GANHOS.length}${GANHOS.map((_, d) => `[s${d}]`).join("")};${GANHOS.map((g, d) => `[s${d}]volume=${g}[v${d}]`).join(";")}`, ...saidas.flatMap((s, d) => ["-map", `[v${d}]`, ...aac, `${s}.parte`])], { stdio: ["pipe", "inherit", "inherit"] });
   const saiu = new Promise<number | null>((ok, nao) => ff.on("error", nao).on("close", ok));
   ff.stdin.on("error", () => {});
   ff.stdin.end(Buffer.from(tocar(p).buffer));

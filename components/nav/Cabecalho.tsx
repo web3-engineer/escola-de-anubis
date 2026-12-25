@@ -33,7 +33,7 @@ export function Cabecalho({ pendencias, alquimia, afiliados = false }: { pendenc
             <span className="font-titulo text-[0.58rem] whitespace-nowrap tracking-[0.3em] text-pergaminho min-[360px]:text-[0.62rem]">ESCOLA DE ANÚBIS</span>
           </Link>
           <div className="relative justify-self-end">
-            <BotaoDaTerra className="absolute top-0 right-11 h-11 w-11" />
+            <BotaoDaTerra lugar="absolute top-0 right-11" className="h-11 w-11" />
             <Link href="/biblioteca?buscar=1" aria-label="Buscar na Biblioteca" className="flex h-11 w-11 items-center justify-center text-ouro">
               <IconeBusca tamanho={24} />
             </Link>

@@ -2,13 +2,14 @@
 
 import { useSyncExternalStore } from "react";
 import type { Faixa, Ressonancia } from "./tipos";
+import { ABAFADA, degrauDe, ganhoDe, gravarVolume, lerVolume, noDegrau } from "./volume";
 
 /**
  * A música da Terra. Fica fora das páginas: continua tocando enquanto a pessoa lê, muda de sala ou apaga a tela.
  * A lista chega junto com a leitura e está sempre à mão, porque com a tela apagada o iPhone só troca de faixa na hora.
  */
-export type EstadoTocador = { leitura: Ressonancia | null; semLeitura: boolean; atual: Faixa | null; tocando: boolean; falhou: boolean };
-const INICIO: EstadoTocador = { leitura: null, semLeitura: false, atual: null, tocando: false, falhou: false };
+export type EstadoTocador = { leitura: Ressonancia | null; semLeitura: boolean; atual: Faixa | null; tocando: boolean; falhou: boolean; /** De 0 a 100. */ volume: number; /** De quanto em quanto o regulador anda neste aparelho. */ passo: number };
+const INICIO: EstadoTocador = { leitura: null, semLeitura: false, atual: null, tocando: false, falhou: false, volume: 100, passo: 5 };
 
 let estado = INICIO;
 const ouvintes = new Set<() => void>();
@@ -17,6 +18,7 @@ const mudar = (m: Partial<EstadoTocador>) => {
   ouvintes.forEach((f) => f());
 };
 const assinar = (f: () => void) => {
+  som();
   ouvintes.add(f);
   return () => void ouvintes.delete(f);
 };
@@ -32,10 +34,16 @@ export function escolherProxima(faixas: Faixa[], ouvidas: number[]): Faixa | nul
 let audio: HTMLAudioElement | null = null;
 let ouvidas: number[] = [];
 let seguidas = 0;
-/** O iPhone não deixa a página mudar o volume: ali a música que fica atrás da voz é a cópia baixa do arquivo. */
+/** O iPhone não deixa a página mudar o volume: ali cada degrau do regulador é uma cópia mais baixa do arquivo. */
 let mandaNoVolume = true;
-const BAIXO = 0.25;
-const endereco = (f: Faixa, baixo: boolean) => `/api/ressonancia/faixa/${f.id}${baixo ? "?baixo=1" : ""}`;
+const endereco = (f: Faixa) => {
+  const d = mandaNoVolume ? 0 : degrauDe(estado.volume, abafos.size > 0);
+  return `/api/ressonancia/faixa/${f.id}${d ? `?nivel=${d}` : ""}`;
+};
+function acertarVolume(a: HTMLAudioElement) {
+  a.muted = estado.volume === 0;
+  if (mandaNoVolume) a.volume = ganhoDe(estado.volume) * (abafos.size ? ABAFADA : 1);
+}
 
 function som(): HTMLAudioElement {
   if (audio) return audio;
@@ -43,7 +51,10 @@ function som(): HTMLAudioElement {
   a.preload = "auto";
   a.volume = 0.5;
   mandaNoVolume = a.volume === 0.5;
-  a.volume = 1;
+  const guardado = lerVolume();
+  // Sem avisar ninguém: quem chama já vai ler o estado novo.
+  estado = { ...estado, volume: mandaNoVolume ? guardado : noDegrau(guardado), passo: mandaNoVolume ? 5 : 25 };
+  acertarVolume(a);
   a.addEventListener("ended", () => tocarFaixa(escolherProxima(estado.leitura?.faixas ?? [], ouvidas)));
   a.addEventListener("playing", () => {
     seguidas = 0;
@@ -64,7 +75,7 @@ export function tocarFaixa(f: Faixa | null) {
   if (!f) return mudar({ tocando: false });
   const a = som();
   ouvidas = [...ouvidas.filter((id) => id !== f.id), f.id].slice(-40);
-  a.src = endereco(f, !mandaNoVolume && abafos.size > 0);
+  a.src = endereco(f);
   mudar({ atual: f, tocando: true, falhou: false });
   if (!segurada()) void a.play().catch((e: Error) => e.name === "NotAllowedError" && mudar({ tocando: false }));
   if (!("mediaSession" in navigator)) return;
@@ -121,9 +132,9 @@ export function abafarTerra(como: "baixo" | "cala"): () => void {
 function acertar() {
   const a = audio;
   if (!a || !estado.atual) return;
-  if (mandaNoVolume) a.volume = abafos.size ? BAIXO : 1;
-  else {
-    const certo = endereco(estado.atual, abafos.size > 0);
+  acertarVolume(a);
+  if (!mandaNoVolume) {
+    const certo = endereco(estado.atual);
     if (a.getAttribute("src") !== certo) {
       const t = a.currentTime;
       a.src = certo;
@@ -132,6 +143,20 @@ function acertar() {
   }
   if (segurada()) a.pause();
   else if (estado.tocando && a.paused) void a.play().catch(() => mudar({ tocando: false }));
+}
+
+let assentar: ReturnType<typeof setTimeout> | undefined;
+/** O regulador: de 0 (muda) a 100. No iPhone a troca de cópia espera o dedo assentar. */
+export function mudarVolume(v: number) {
+  const a = som();
+  const volume = Math.min(100, Math.max(0, mandaNoVolume ? Math.round(v) : noDegrau(v)));
+  if (volume === estado.volume) return;
+  mudar({ volume });
+  gravarVolume(volume);
+  acertarVolume(a);
+  if (mandaNoVolume) return;
+  clearTimeout(assentar);
+  assentar = setTimeout(acertar, 180);
 }
 
 let buscando: Promise<void> | null = null;

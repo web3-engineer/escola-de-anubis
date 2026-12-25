@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { GUIA_VISTO } from "@/lib/guia";
+import { GUIA_VISTO, LIVRO_ESPERANDO } from "@/lib/guia";
 import { rotaPublica } from "@/lib/rotasPublicas";
 
 /** Renova a sessão do Supabase e manda quem não está logado de volta ao Portal. */
@@ -30,17 +30,20 @@ export async function proxy(request: NextRequest) {
     if (caminho.startsWith("/api/")) return NextResponse.json({ erro: "Entre na Escola para continuar." }, { status: 401 });
     return NextResponse.redirect(url);
   }
-  // A primeira visita ao Templo passa pela página de boas-vindas. A busca antecipada do navegador não conta como visita.
-  const antecipada = request.headers.has("next-router-prefetch") || request.headers.has("next-router-segment-prefetch");
-  if (logado && !antecipada && request.method === "GET") {
-    if (caminho === "/templo" && !request.cookies.has(GUIA_VISTO)) {
+  // A primeira visita ao Templo passa pela página de boas-vindas. Quem marca a visita é a própria página, ao aparecer
+  // (MarcarGuia): daqui não dá para saber se o pedido é a pessoa ou a busca antecipada do menu, porque o Next esconde isso do proxy.
+  if (logado && caminho === "/templo" && request.method === "GET") {
+    // Quem chegou pelo link de um livro volta primeiro para ele; as boas-vindas ficam para a visita seguinte.
+    const livro = request.cookies.get(LIVRO_ESPERANDO)?.value;
+    const volta = livro && /^[a-z0-9-]+$/.test(livro) ? `/biblioteca/textos/${livro}` : null;
+    if (volta || !request.cookies.has(GUIA_VISTO)) {
       const url = request.nextUrl.clone();
-      url.pathname = "/inicio";
+      url.pathname = volta ?? "/inicio";
       const desvio = NextResponse.redirect(url);
       for (const c of resposta.cookies.getAll()) desvio.cookies.set(c);
+      if (volta) desvio.cookies.delete(LIVRO_ESPERANDO);
       return desvio;
     }
-    if (caminho === "/inicio") resposta.cookies.set(GUIA_VISTO, "1", { maxAge: 400 * 86400, path: "/", sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production" });
   }
   return resposta;
 }

@@ -10,7 +10,9 @@ import path from "node:path";
 const req = createRequire(path.join(path.resolve(process.argv[2]), "x.js"));
 const { feature } = req("topojson-client");
 const mundo = JSON.parse(readFileSync(req.resolve("world-atlas/land-110m.json"), "utf8"));
-const aneis = feature(mundo, mundo.objects.land).features.flatMap((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates)).flat();
+const aneis = feature(mundo, mundo.objects.land).features.flatMap((f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates)).flat()
+  // Fiji cruza a linha da data. A conta abaixo pula o salto, o anel fica aberto e inverte terra e mar na faixa inteira dos 16 graus sul.
+  .filter((a) => !(a.every(([, lat]) => lat > -20 && lat < -14) && a.some(([lon], j) => j && Math.abs(lon - a[j - 1][0]) > 180)));
 const N = 12000;
 const bits = new Uint8Array(N / 8);
 for (let i = 0; i < N; i++) {

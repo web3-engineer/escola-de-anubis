@@ -58,6 +58,12 @@ export async function exigirMembro() {
   return s;
 }
 
+/** Nas páginas abertas: quem já é da Escola vai para a versão de dentro; os outros ficam. */
+export async function levarParaDentro(caminho: string) {
+  const s = await obterSessao();
+  if (s?.perfil.rito_etapa === "completo") redirect(caminho);
+}
+
 export async function exigirAdmin() {
   const s = await obterSessao();
   if (!s) redirect("/rito/entrar");

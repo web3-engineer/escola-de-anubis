@@ -7,11 +7,11 @@ import { LinkLeitura } from "./LinkLeitura";
 export type LivroNaEstante = Pick<ObraResumo, "obra" | "titulo" | "autor" | "capa" | "capaCor" | "capaTitulo" | "paginasAprox">;
 
 /** Livro em pé (3D em CSS): capa real quando existe, lombada gerada, folhas na lateral. Tocado, ele se abre na leitura. */
-export function Livro({ o }: { o: LivroNaEstante }) {
+export function Livro({ o, raiz }: { o: LivroNaEstante; raiz: string }) {
   const cor = o.capaCor ?? "#3a2a2a";
   const curto = tituloCurto(o.titulo);
   return (
-    <LinkLeitura href={`/biblioteca/textos/${o.obra}`} livro={{ titulo: o.titulo, autor: o.autor, capa: o.capa, cor, capaTitulo: o.capaTitulo }} aria-label={`Abrir ${o.titulo}`} title={`Abrir ${o.titulo}`} className="livro-cena group block outline-none">
+    <LinkLeitura href={`${raiz}/${o.obra}`} livro={{ titulo: o.titulo, autor: o.autor, capa: o.capa, cor, capaTitulo: o.capaTitulo }} aria-label={`Abrir ${o.titulo}`} title={`Abrir ${o.titulo}`} className="livro-cena group block outline-none">
       <span className="livro" style={{ "--d": `${espessuraLombada(o.paginasAprox)}px`, "--cor": cor } as React.CSSProperties}>
         <span data-capa className="livro-face livro-frente" style={{ background: cor }}>
           {o.capa ? (

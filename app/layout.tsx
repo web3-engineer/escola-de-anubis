@@ -9,6 +9,7 @@ import { RegistrarSW } from "@/components/pwa/RegistrarSW";
 import { ROTEIRO_INSTALAR } from "@/lib/pwa/roteiroInstalar";
 import { ROTEIRO_LETRA } from "@/lib/biblioteca/preferencias";
 import { ROTEIRO_BARRA } from "@/lib/tema/barra";
+import { SITE } from "@/lib/compartilhar";
 import "./globals.css";
 
 const cinzel = Cinzel({ variable: "--fonte-cinzel", subsets: ["latin"], weight: ["400", "500", "600"] });
@@ -21,6 +22,7 @@ const cormorant = Cormorant_Garamond({
 const alegreya = Alegreya_Sans({ variable: "--fonte-alegreya", subsets: ["latin"], weight: ["400", "500", "700"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: { default: "Escola de Anúbis", template: "%s · Escola de Anúbis" },
   description: "Uma escola digital onde Anúbis é o professor: oráculo, biblioteca, mapa astral, igreja e a tribo dos despertos.",
   applicationName: "Escola de Anúbis",

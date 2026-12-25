@@ -765,6 +765,8 @@ html[data-tema="claro"] {
 .landing :is(.landing-botao, .porta-comecar):hover { filter: brightness(1.06); }
 .landing :is(.landing-botao, .porta-comecar, .porta-entrar):active { transform: scale(.96); }
 .landing-barra { border-radius: 999px; }
+/* Sobre o papel claro dos livros, a barra precisa de fundo próprio para o nome e o tema não sumirem. */
+.aberta .landing-barra { background: color-mix(in srgb, var(--color-noite) 88%, transparent); }
 /* O tema mora dentro da barra: à esquerda no celular, na ponta direita no computador. */
 body:has(.landing) .alternar-tema { top: calc(1.375rem + env(safe-area-inset-top)); left: 1.3rem; background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (min-width: 768px) { body:has(.landing) .alternar-tema { top: calc(1.25rem + env(safe-area-inset-top)); left: auto; right: calc(max(.75rem, 50vw - 36rem) + .6rem); } }
@@ -888,7 +890,7 @@ html[data-tema="claro"] .fala-minha { background: rgb(255 226 164 / .82); }
 .anel-porta[data-acesa="true"] text { fill: var(--color-ouro); }
 .anel-porta[data-atual="true"] path { fill: var(--color-ouro); stroke: var(--color-ouro); }
 .anel-porta[data-atual="true"] text { fill: var(--color-noite); }
-@media (prefers-reduced-motion: no-preference) { html:has(.landing) { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: no-preference) { html:has(.landing:not(.aberta)) { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) {
   .landing-ceu i, .abertura-laje, .cena-figura, .cena-olho, .olho-risco, .olhos-banho, .cena-chama, .cena-raios, .halo :is(.halo-sol, .halo-portas, .halo-riscos, .halo-porta), .astrolabio-ceu, .lamparina-chama { animation: none; }
   .porta-tema, .landing :is(.landing-botao, .porta-comecar, .porta-entrar) { transition: none; }
@@ -1265,6 +1267,15 @@ html[data-tema="claro"] .moldura > svg :is(circle, path) { filter: brightness(.7
 /* Um segundo por batida, como o tambor. */
 .terra-botao[data-tocando="true"] > svg { animation: terra-coracao 1.02s ease-out infinite; }
 @keyframes terra-coracao { 0%, 60%, 100% { scale: 1; } 8% { scale: 1.2; } 22% { scale: 1.02; } 32% { scale: 1.11; } }
+/* Segurar o ícone abre o volume: o dedo desliza sem rolar a página nem abrir o menu do aparelho. */
+.terra-botao { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.terra-volume { position: absolute; left: 50%; z-index: 5; width: 3.5rem; padding: .7rem 0 .55rem; translate: -50% 0; border: 1px solid color-mix(in srgb, var(--color-ouro) 55%, transparent); border-radius: 99px; background: var(--color-noite); box-shadow: 0 14px 40px rgb(0 0 0 / .5); animation: terra-abre .2s var(--ease-rito); }
+@keyframes terra-abre { from { opacity: 0; scale: .92; } }
+.terra-volume[data-lado="abaixo"] { top: calc(100% + .5rem); }
+.terra-volume[data-lado="acima"] { bottom: calc(100% + .6rem); }
+.terra-coluna { position: relative; display: block; width: 100%; height: 9rem; touch-action: none; cursor: pointer; border-radius: 99px; }
+.terra-coluna::before { content: ""; position: absolute; inset: 0 calc(50% - .2rem); border-radius: 9px; background: linear-gradient(0deg, var(--color-ouro) var(--p), color-mix(in srgb, var(--color-bronze) 40%, transparent) var(--p)); }
+.terra-coluna > i { position: absolute; left: 50%; bottom: var(--p); width: 1.5rem; height: 1.5rem; translate: -50% 50%; border-radius: 50%; background: var(--color-ouro); box-shadow: 0 2px 8px rgb(0 0 0 / .4); }
 .terra-trilho { -webkit-appearance: none; appearance: none; height: 1.6rem; background: transparent; cursor: pointer; }
 .terra-trilho::-webkit-slider-runnable-track { height: .3rem; border-radius: 9px; background: linear-gradient(90deg, var(--color-ouro) var(--p), color-mix(in srgb, var(--color-bronze) 40%, transparent) var(--p)); }
 .terra-trilho::-moz-range-track { height: .3rem; border-radius: 9px; background: linear-gradient(90deg, var(--color-ouro) var(--p), color-mix(in srgb, var(--color-bronze) 40%, transparent) var(--p)); }
@@ -1282,4 +1293,4 @@ html[data-tema="claro"] { --raio: #2b62c4; }
 @media (min-width: 768px) { .guia .sala-falas { gap: 1.6rem .6rem; padding-inline: .5rem; } .guia .sala-falas > span { padding: .6rem 1rem; font-size: 1.1rem; } }
 .guia-anubis { filter: var(--peca-sombra); -webkit-mask-image: linear-gradient(#000 62%, transparent 94%); mask-image: linear-gradient(#000 62%, transparent 94%); }
 html[data-tema="claro"] .guia-topo .cristal { background: linear-gradient(180deg, rgb(255 255 255 / .74), rgb(255 255 255 / .82) 55%, rgb(255 255 255 / .62)); }
-@media (prefers-reduced-motion: reduce) { .terra-vivo, .terra-botao[data-tocando="true"] > svg, .terra-raio, .terra-volta, .terra-onda > path { animation: none; } .terra-raio { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .terra-vivo, .terra-botao[data-tocando="true"] > svg, .terra-raio, .terra-volta, .terra-onda > path, .terra-volume { animation: none; } .terra-raio { opacity: 1; } }

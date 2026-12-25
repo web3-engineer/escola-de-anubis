@@ -16,19 +16,14 @@ import { proxy } from "@/proxy";
 const pedir = (caminho: string, cabecalhos: Record<string, string> = {}) => proxy(new NextRequest(`http://escola.test${caminho}`, { headers: cabecalhos }));
 const destino = (r: Response) => r.headers.get("location")?.replace("http://escola.test", "") ?? null;
 
-it("a primeira visita ao Templo passa pelas boas-vindas, e a segunda não", async () => {
+it("a primeira visita ao Templo passa pelas boas-vindas; depois de vistas, não", async () => {
   expect(destino(await pedir("/templo"))).toBe("/inicio");
-  const inicio = await pedir("/inicio");
-  expect(destino(inicio)).toBeNull();
-  expect(inicio.cookies.get("escola-guia")?.value).toBe("1");
   expect(destino(await pedir("/templo", { cookie: "escola-guia=1" }))).toBeNull();
 });
 
-it("a busca antecipada não desvia nem conta como visita", async () => {
-  for (const c of ["next-router-prefetch", "next-router-segment-prefetch"]) {
-    expect(destino(await pedir("/templo", { [c]: "1" }))).toBeNull();
-    expect((await pedir("/inicio", { [c]: "1" })).cookies.has("escola-guia")).toBe(false);
-  }
+it("pedir a página de boas-vindas não a dá por vista: o menu a busca sozinho, por antecipação", async () => {
+  const r = await pedir("/inicio");
+  expect([destino(r), r.cookies.has("escola-guia")]).toEqual([null, false]);
 });
 
 it("o desvio não perde a sessão que acabou de ser renovada", async () => {
@@ -41,6 +36,14 @@ it("quem não entrou volta ao Portal, sem marcar a visita", async () => {
   sessao.sub = null;
   const r = await pedir("/inicio");
   expect([destino(r), r.cookies.has("escola-guia")]).toEqual(["/", false]);
-  expect((await pedir("/api/ressonancia")).status).toBe(401);
+  expect((await pedir("/api/voz/kybalion/I-1")).status).toBe(401);
   sessao.sub = "u1";
+});
+
+it("quem veio pelo link de um livro sai do rito direto para ele, uma vez só", async () => {
+  const r = await pedir("/templo", { cookie: "escola-livro=kybalion" });
+  expect(destino(r)).toBe("/biblioteca/textos/kybalion");
+  expect(r.cookies.get("escola-livro")?.value).toBe("");
+  expect(destino(await pedir("/templo", { cookie: "escola-livro=kybalion; escola-guia=1" }))).toBe("/biblioteca/textos/kybalion");
+  for (const v of ["..%2Fadmin", "https://x.y", ""]) expect(destino(await pedir("/templo", { cookie: `escola-guia=1; escola-livro=${v}` }))).toBeNull();
 });

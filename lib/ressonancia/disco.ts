@@ -12,8 +12,9 @@ const OUVINDO = () => path.join(RAIZ(), "ouvindo");
 const pastaMedidas = () => path.join(RAIZ(), "medidas");
 const pastaFaixas = () => path.join(RAIZ(), "faixas");
 const nomeDaHora = (hora: string) => `${hora.slice(0, 13).replace(/\D/g, "")}.json`;
-/** Cada música tem duas cópias: a normal e uma mais baixa, para tocar atrás da voz. */
-export const arquivoFaixa = (id: number, baixo = false) => path.join(pastaFaixas(), `${id}${baixo ? "-baixo" : ""}.m4a`);
+/** Cada música tem cinco cópias, da normal à mais baixa: o iPhone só muda de volume trocando de arquivo (ver volume.ts). */
+const COPIAS = ["", "-meia", "-baixo", "-leve", "-fundo"];
+export const arquivoFaixa = (id: number, degrau = 0) => path.join(pastaFaixas(), `${id}${COPIAS[degrau] ?? ""}.m4a`);
 
 export async function prepararPastas() {
   await mkdir(pastaMedidas(), { recursive: true });

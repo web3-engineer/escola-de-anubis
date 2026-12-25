@@ -1,4 +1,5 @@
 import { MoonPhase } from "astronomy-engine";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { CruzViva } from "@/components/igreja/CruzViva";
@@ -10,9 +11,11 @@ import { Sala } from "@/components/landing/Sala";
 import { GloboVivo } from "@/components/ressonancia/GloboVivo";
 import { OQueE } from "@/components/ressonancia/OQueE";
 import { OuvirTerra } from "@/components/ressonancia/TocadorDaTerra";
+import { MarcarGuia } from "@/components/aberta/Marcas";
 import { DesenhoLua } from "@/components/templo/DesenhoLua";
 import { BotaoLink } from "@/components/ui/Botao";
 import { listarObras } from "@/lib/biblioteca/carregar";
+import { GUIA_VISTO } from "@/lib/guia";
 import { lerAgora } from "@/lib/ressonancia/disco";
 import { exigirMembro } from "@/lib/sessao";
 
@@ -34,11 +37,13 @@ const PERGUNTAS = [
 
 export default async function Inicio() {
   const [s, terra] = await Promise.all([exigirMembro(), lerAgora()]);
+  const guiaVisto = (await cookies()).has(GUIA_VISTO);
   const obras = listarObras();
   const capas = ["ecos-da-gnose-01", "kybalion", "numeros-westcott", "textos-taoistas", "ecos-da-gnose-02"].map((c) => obras.find((o) => o.obra === c)).filter((o) => o?.capa);
 
   return (
     <div className="guia space-y-20">
+      {!guiaVisto && <MarcarGuia />}
       <LuzDoCristal />
       <header className="guia-topo relative text-center">
         <Image src="/arte/anubis-guardiao.webp" alt="Anúbis de frente, com o cajado aceso" width={1122} height={1402} preload sizes="(min-width: 768px) 30rem, 92vw" className="guia-anubis mx-auto h-auto w-[min(92vw,29rem)]" />

@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { Compartilhar } from "@/components/ui/Compartilhar";
+import { TERRA } from "@/lib/compartilhar";
 import { atualizar, semear, useTocador } from "@/lib/ressonancia/tocador";
 import { NOMINAIS, type Ressonancia } from "@/lib/ressonancia/tipos";
 import { Espectro } from "./Espectro";
 import { Globo } from "./Globo";
 import { Musicas } from "./Musicas";
+import { Ondas } from "./Ondas";
 import { BotaoOuvir } from "./TocadorDaTerra";
 
 const dia = (iso: string) => new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric", hour: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date(iso)).replace(/,? às /, ", às ").replace(/(\d+)$/, "$1h");
@@ -39,10 +42,9 @@ export function Leitura({ inicial }: { inicial: Ressonancia | null }) {
         <p className="-mt-3 font-titulo text-[clamp(3rem,15vw,5rem)] leading-none text-ouro tabular-nums">
           {f1 ? duas(f1) : "7,83"}<span className="ml-2 text-[.4em] text-pergaminho">Hz</span>
         </p>
-        <p className="mx-auto mt-3 max-w-[34ch] font-leitura text-[1.35rem] leading-snug text-balance text-pergaminho">
-          {f1 ? "É a batida da Terra: tantas vezes ela pulsa a cada segundo." : "É a batida média da Terra. A leitura desta hora está chegando."}
-        </p>
-        <div className="mt-5"><BotaoOuvir /></div>
+        <Ondas className="mx-auto mt-3 h-[4.5rem] w-full max-w-[30rem]" />
+        {!f1 && <p className="mt-1 text-cinza">Batida média. A leitura desta hora está chegando.</p>}
+        <div className="mt-4 flex flex-wrap items-start justify-center gap-3"><BotaoOuvir /><Compartilhar {...TERRA} /></div>
         <dl className="mt-8 grid gap-x-8 gap-y-4 border-y border-bronze/25 py-5 text-left sm:grid-cols-2">
           <div>
             <dt className="flex items-center gap-2 font-titulo text-[1.15rem] text-pergaminho">{vivos && <span aria-hidden className="terra-vivo" />}{vivos ? `${raios.porMinuto.toLocaleString("pt-BR")} raios por minuto` : "Raios"}</dt>
@@ -62,7 +64,7 @@ export function Leitura({ inicial }: { inicial: Ressonancia | null }) {
         <h2 id="musica" className="mb-6 text-center font-titulo text-[1.5rem] text-ouro">A música que a Terra faz</h2>
         <Musicas />
         <p className="mt-5 font-leitura text-[1.2rem] leading-snug text-pergaminho/95">
-          A cada cinco minutos nasce outra, com o céu daquele instante. Ela continua tocando enquanto você lê, anda pela Escola ou apaga a tela.
+          A cada cinco minutos nasce outra, com o céu daquele instante. Ela continua tocando enquanto você lê, anda pela Escola ou apaga a tela. Segure o ícone da Terra para mudar o volume.
         </p>
       </section>
 
