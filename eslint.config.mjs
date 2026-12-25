@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Agendador gerado pelo esbuild a partir de jobs/agendador.ts (npm run build:agendador).
     "dist/**",
+    // O jogo em Unity, já minificado.
+    "public/jogos/**",
   ]),
 ]);
 

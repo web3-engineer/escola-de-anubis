@@ -10,10 +10,10 @@ import { baralhoReabreEm, mensagemDeIntervalo } from "@/lib/ritual/intervalo";
 import type { LeituraDoDia } from "@/lib/ritual/leitura";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
 import type { DiaVigilia } from "@/lib/ritual/vigilia";
-import { Baralho } from "./Baralho";
 import { Carta } from "./Carta";
 import { CartaArte } from "./CartaArte";
 import { DuasFaces } from "./DuasFaces";
+import { MesaDoRitual } from "./MesaDoRitual";
 import { NotaDiario } from "./NotaDiario";
 import { Poeira } from "./Poeira";
 import { useDiaLocal } from "./useDiaLocal";
@@ -63,6 +63,14 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
   const nota = atual && ultima?.tiragem.id === atual.tiragem.id ? ultima.tiragem.nota : (atual?.tiragem.nota ?? null);
   const podeRevelar = atual !== null && (resultado === null || virou);
   const mostrandoCarta = atual !== null && (resultado === null || cartaSelecionada);
+
+  /** A carta já virou na mesa cósmica: aqui ela aparece pronta, já do lado da leitura. */
+  function abrirLeitura() {
+    setCartaSelecionada(true);
+    setRevelada(true);
+    setVirou(true);
+    setSignificado(true);
+  }
 
   function trocarFace(para: boolean) {
     setSignificado(para);
@@ -122,7 +130,15 @@ export function Ritual({ ultima, vigilia, temMapa, lembreteAtivo }: { ultima: Re
             />
           ) : (
             <div>
-              <Baralho key={tentativa} onCortar={cortar} desabilitado={pendente} cartaSorteada={resultado?.leitura.carta.n} onSelecionada={() => { setCartaSelecionada(true); requestAnimationFrame(() => setRevelada(true)); }} />
+              <MesaDoRitual
+                onCortar={cortar}
+                sorteada={resultado?.leitura ?? null}
+                pendente={pendente}
+                erro={erro}
+                falhas={tentativa}
+                onSelecionada={() => { setCartaSelecionada(true); requestAnimationFrame(() => setRevelada(true)); }}
+                onLer={abrirLeitura}
+              />
               {erro && (
                 <p role="alert" className="mt-4 text-center text-brasa">
                   {erro}
