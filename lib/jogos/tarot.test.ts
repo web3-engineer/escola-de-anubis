@@ -1,29 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { listarCartas } from "@/lib/conteudo/tarot";
 import nextConfig from "../../next.config";
-import { lerTiragem, PASTA_DO_JOGO } from "./tarot";
+import { cartaParaOJogo, PASTA_DO_JOGO } from "./tarot";
 
-const carta = (posicao: string, n: number, invertida = false) => ({ posicao, n, nome: "x", invertida });
-
-describe("lerTiragem", () => {
-  it("devolve as três cartas na ordem passado, presente, futuro", () => {
-    expect(lerTiragem({ cartas: [carta("futuro", 21, true), carta("passado", 0), carta("presente", 8)] })).toEqual([
-      { posicao: "passado", n: 0, invertida: false },
-      { posicao: "presente", n: 8, invertida: false },
-      { posicao: "futuro", n: 21, invertida: true },
-    ]);
+describe("cartaParaOJogo", () => {
+  it("leva número, posição, título e resumo, e nada da leitura pessoal", () => {
+    const carta = listarCartas()[16]!;
+    const frases = { lua: "Lua cheia em Touro.", transito: "Hoje Marte tensiona o seu Sol." };
+    expect(JSON.parse(cartaParaOJogo({ carta, invertida: true, frases }))).toEqual({ n: 16, invertida: true, titulo: "A Torre", resumo: "O que cai porque já não se sustentava." });
   });
-  it.each([
-    ["nada", undefined],
-    ["nulo", null],
-    ["sem cartas", {}],
-    ["duas cartas", { cartas: [carta("passado", 1), carta("presente", 2)] }],
-    ["arcano que não existe", { cartas: [carta("passado", 22), carta("presente", 2), carta("futuro", 3)] }],
-    ["posição repetida", { cartas: [carta("passado", 1), carta("passado", 2), carta("futuro", 3)] }],
-    ["carta repetida", { cartas: [carta("passado", 1), carta("presente", 1), carta("futuro", 3)] }],
-    ["item nulo", { cartas: [null, carta("presente", 1), carta("futuro", 3)] }],
-  ])("recusa %s", (_, detalhe) => expect(lerTiragem(detalhe)).toBeNull());
+  it("todo resumo cabe na tela do jogo", () => {
+    for (const c of listarCartas()) expect(c.resumo.length, c.titulo).toBeLessThanOrEqual(45);
+  });
 });
 
 describe("arquivos do jogo", () => {
