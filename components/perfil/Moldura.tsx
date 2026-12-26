@@ -30,10 +30,10 @@ function Ramo() {
 }
 
 /** A foto do perfil entre dois aros de ouro, com os louros dos lados e o ankh no pé. */
-export function Moldura({ children }: { children: ReactNode }) {
+export function Moldura({ children, ornamentada = true }: { children: ReactNode; ornamentada?: boolean }) {
   return (
-    <div className="moldura">
-      <svg viewBox="-110 -106 220 220" aria-hidden>
+    <div className="moldura" data-ornamentada={ornamentada}>
+      {ornamentada && <svg viewBox="-110 -106 220 220" aria-hidden>
         <defs>
           <linearGradient id="ouro-perfil" gradientUnits="userSpaceOnUse" x1="-80" y1="-100" x2="80" y2="110">
             <stop offset="0" stopColor="#8a5a22" /><stop offset=".3" stopColor="#f3cf86" /><stop offset=".5" stopColor="#fff0c6" /><stop offset=".68" stopColor="#d79b45" /><stop offset="1" stopColor="#7d4b1c" />
@@ -47,7 +47,7 @@ export function Moldura({ children }: { children: ReactNode }) {
           <ellipse rx="15" ry="22" className="moldura-pe" />
           <path d={ANKH} transform="scale(.42)" fill="url(#ouro-perfil)" stroke="url(#ouro-perfil)" strokeWidth="5" />
         </g>
-      </svg>
+      </svg>}
       <div className="moldura-foto">{children}</div>
     </div>
   );

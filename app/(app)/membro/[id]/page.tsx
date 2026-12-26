@@ -34,12 +34,13 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
   const [p] = await comAvatar(s.supabase, (data as Publico[] | null) ?? []);
   if (!p) notFound();
   const eu = id === s.user.id;
-  const [{ data: sigo }, { data: bloqueei }, posts, { data: live }, { count }] = await Promise.all([
+  const [{ data: sigo }, { data: bloqueei }, posts, { data: live }, { count }, { data: ornamentado }] = await Promise.all([
     s.supabase.from("follows").select("seguido").eq("seguidor", s.user.id).eq("seguido", id).maybeSingle(),
     s.supabase.from("blocks").select("bloqueado").eq("bloqueador", s.user.id).eq("bloqueado", id).maybeSingle(),
     carregarFeed(s, { espaco: "forum", autor: id }),
     liveLigada() ? s.supabase.from("lives").select("id, titulo").eq("dono", id).eq("estado", "ao_vivo").maybeSingle<{ id: string; titulo: string }>() : { data: null },
     s.supabase.from("stories").select("id", { count: "exact", head: true }).eq("autor", id).gt("expira_em", new Date().toISOString()),
+    s.supabase.rpc("perfil_ornamentado", { uid: id }),
   ]);
   const ceu = [p.sol && `Sol em ${NOME_SIGNO[p.sol]}`, p.lua && `Lua em ${NOME_SIGNO[p.lua]}`, p.asc_signo && `Ascendente em ${NOME_SIGNO[p.asc_signo]}`].filter(Boolean);
   const stories = count ?? 0;
@@ -54,7 +55,7 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
       <header className="perfil-topo">
         <div className="perfil-alto">
           {liveLigada() && <OuvirLives noAr={live ? [live.id] : []} dono={id} />}
-          <Moldura>
+          <Moldura ornamentada={ornamentado === true}>
             {live ? <Link href={`/live/${live.id}`} aria-label={eu ? "Voltar para a sua live" : `Assistir à live de ${p.nome_exibicao}`} className="ao-vivo">{foto}<b>Ao vivo</b></Link>
               : stories > 0 ? <Link href={`/stories/${id}?de=perfil`} aria-label={eu ? "Ver o seu story" : `Ver o story de ${p.nome_exibicao}`} className="moldura-story">{foto}</Link>
               : foto}
@@ -62,7 +63,7 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
           <ul className="perfil-numeros" data-dois={!mural}>
             {numeros.map(([n, rotulo]) => { const centro = rotulo.startsWith("seguidor"); return (
               <li key={rotulo} data-centro={centro}>
-                <span className="perfil-numero">{centro && <Louro lado="esquerdo" />}{n < 10_000 ? n.toLocaleString("pt-BR") : CURTO.format(n)}{centro && <Louro lado="direito" />}</span>
+                <span className="perfil-numero">{centro && ornamentado === true && <Louro lado="esquerdo" />}{n < 10_000 ? n.toLocaleString("pt-BR") : CURTO.format(n)}{centro && ornamentado === true && <Louro lado="direito" />}</span>
                 <span className="perfil-rotulo">{rotulo}</span>
               </li>
             ); })}
@@ -70,7 +71,7 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
         </div>
         <div className="mt-4 flex items-center gap-3">
           <h1 className="perfil-nome" data-longo={[...p.nome_exibicao].length > 16}>{p.nome_exibicao}</h1>
-          {p.casa && <OlhoRaiado className="w-[4.6rem] shrink-0 text-ouro min-[400px]:w-[5.4rem]" />}
+          {ornamentado === true && <span className="flex shrink-0 flex-col items-center text-ouro"><OlhoRaiado className="w-[4.6rem] min-[400px]:w-[5.4rem]" /><span className="text-xs font-titulo">Admin</span></span>}
         </div>
         {p.bio && <p className="mt-1.5 font-leitura text-[1.25rem] leading-snug whitespace-pre-line wrap-anywhere text-pergaminho italic">{p.bio}</p>}
         {eu && !p.bio && <p className="mt-1.5 font-leitura text-lg text-cinza italic">Conte à tribo quem você é e o que ama estudar.</p>}
