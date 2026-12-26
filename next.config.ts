@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Gera .next/standalone: só o necessário para rodar no servidor (ver Dockerfile).
   output: "standalone",
+  experimental: { serverActions: { bodySizeLimit: "11mb" } },
   // Biblioteca, leituras do Selo e fichas são lidas do disco em tempo de execução: garante que vão junto no pacote do servidor.
   outputFileTracingIncludes: { "/**": ["./content/**/*"] },
   turbopack: {

@@ -9,8 +9,9 @@ import { exigirMembro } from "@/lib/sessao";
 
 export const metadata = { title: "Ao vivo" };
 
-export default async function Live({ params }: PageProps<"/live/[id]">) {
+export default async function Live({ params, searchParams }: PageProps<"/live/[id]">) {
   const { id } = await params;
+  const consulta = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id) || !liveLigada()) notFound();
   const s = await exigirMembro();
   const achada = await lerLive(s, id);
@@ -27,5 +28,5 @@ export default async function Live({ params }: PageProps<"/live/[id]">) {
     // Quem abriu a live já atendeu ao aviso dela.
     s.supabase.from("notificacoes").update({ lida_em: new Date().toISOString() }).eq("href", `/live/${id}`).is("lida_em", null),
   ]);
-  return souDono ? <Estudio eu={eu} privada={!!turma} voltar={live} conversa={conversa} bloqueados={bloqueados} /> : <Sala live={live} conversa={conversa} eu={eu} sigo={!!sigo} bloqueados={bloqueados} />;
+  return souDono ? <Estudio eu={eu} privada={!!turma} abrirLousa={consulta.lousa === "1"} voltar={live} conversa={conversa} bloqueados={bloqueados} /> : <Sala live={live} conversa={conversa} eu={eu} sigo={!!sigo} bloqueados={bloqueados} />;
 }

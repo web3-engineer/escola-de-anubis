@@ -23,7 +23,7 @@ const porQue = (e: unknown) => {
 };
 
 /** Antes de ir ao ar: a pessoa se vê, escreve o título e escolhe se grava. `voltar`: a live já está no ar e a página recarregou. */
-export function Estudio({ eu, publica = false, privada = false, voltar, conversa, bloqueados }: { eu: Autor; privada?: boolean; /** Só de quem publica no feed a gravação vira publicação. */ publica?: boolean; voltar?: LiveVista; conversa?: ConversaLive; bloqueados: string[] }) {
+export function Estudio({ eu, publica = false, privada = false, abrirLousa = false, voltar, conversa, bloqueados }: { eu: Autor; privada?: boolean; abrirLousa?: boolean; /** Só de quem publica no feed a gravação vira publicação. */ publica?: boolean; voltar?: LiveVista; conversa?: ConversaLive; bloqueados: string[] }) {
   const video = useRef<HTMLVideoElement>(null);
   const faixas = useRef<LocalTrack[]>([]);
   const entregues = useRef(false);
@@ -99,7 +99,7 @@ export function Estudio({ eu, publica = false, privada = false, voltar, conversa
     setNoAr({ sala, live: voltar?.id === id ? voltar : { id, dono: eu, titulo: titulo.trim(), estado: "ao_vivo", comentarios_abertos: true, gravar: inicio?.gravando ?? false, comecou_em: inicio?.comecou_em ?? new Date().toISOString() } });
   }
 
-  if (noAr) return <Sala live={noAr.live} conversa={conversa ?? VAZIA} eu={eu} sigo bloqueados={bloqueados} pronta={noAr.sala} />;
+  if (noAr) return <Sala live={noAr.live} conversa={conversa ?? VAZIA} eu={eu} sigo bloqueados={bloqueados} pronta={noAr.sala} abrirLousa={abrirLousa} />;
   return (
     <main className="live live-estudio">
       <div className="live-video">
