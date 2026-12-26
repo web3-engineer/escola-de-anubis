@@ -49,7 +49,7 @@ it("abre com o ☰ e mostra os itens na ordem, sem Alquimia para quem não tem a
   abrirMenu();
   expect(dialogo().open).toBe(true);
   expect(botaoMenu().getAttribute("aria-expanded")).toBe("true");
-  expect(rotulos()).toEqual(["Como funciona", "Meu perfil", "Mensagens", "Igreja", "O coração da Terra", "Recomendações", "Caderno", "Meus convites", "Avisos", "Página inicial", expect.stringMatching(/^Modo (claro|escuro)$/)]);
+  expect(rotulos()).toEqual(["Como funciona", "Meu perfil", "Sala de aula", "Mensagens", "Igreja", "O coração da Terra", "Recomendações", "Caderno", "Meus convites", "Avisos", "Página inicial", expect.stringMatching(/^Modo (claro|escuro)$/)]);
 });
 
 it("mostra Alquimia Real para quem tem acesso", () => {

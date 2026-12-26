@@ -17,6 +17,7 @@ import { Conversa } from "./Conversa";
 import { Folha } from "./Folha";
 import { IconeCompartilhar, IconeFechar, IconeGente, IconeMao, IconeOlho, IconeTela, IconeVirar } from "./Icones";
 import { Palco } from "./Palco";
+import { Lousa } from "./Lousa";
 import { Presentes } from "./Presentes";
 import { useSala, verPresente } from "./useSala";
 
@@ -62,6 +63,7 @@ export function Sala({ live, conversa, eu, sigo: sigoInicial, bloqueados, pronta
   const s = useSala({ id: live.id, inicial: conversa, pronta, bloqueados });
   const [folha, setFolha] = useState<"" | "pessoas" | "mais" | "sair">("");
   const [aviso, setAviso] = useState("");
+  const [lousa, setLousa] = useState(false);
   const [sigo, setSigo] = useState(sigoInicial);
   const [resumo, setResumo] = useState<ResumoLive | null | undefined>(undefined);
   const [encerrando, setEncerrando] = useState(false);
@@ -188,6 +190,8 @@ export function Sala({ live, conversa, eu, sigo: sigoInicial, bloqueados, pronta
           {podeTela && <button type="button" disabled={ocupado || !dentro} aria-pressed={telaLigada} aria-label={telaLigada ? "Parar de compartilhar a tela" : "Compartilhar a tela"} onClick={() => void aparelho(() => s.eu.setScreenShareEnabled(!telaLigada, { audio: true }), "tela")} className="live-botao" data-ligado={telaLigada}><IconeTela /></button>}
         </div>
       )}
+      {souDono && dentro && <button type="button" onClick={() => setLousa(true)} className="live-ficha absolute bottom-24 left-3 z-10">Lousa</button>}
+      {lousa && <Lousa sala={s.sala} aoFechar={() => setLousa(false)} />}
       {aviso && <p role="alert" className="live-toast">{aviso}</p>}
 
       {folha === "pessoas" && <Presentes live={live.id} gente={gente} souDono={souDono} aoFechar={() => setFolha("")} />}

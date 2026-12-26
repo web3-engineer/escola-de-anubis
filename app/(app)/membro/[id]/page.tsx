@@ -83,6 +83,7 @@ export default async function Membro({ params }: PageProps<"/membro/[id]">) {
         <LinksPerfil links={links} dona={p.nome_exibicao} />
         {eu && links.length === 0 && <Link href="/perfil/editar" className="mt-4 inline-block py-1 text-ouro underline-offset-4 hover:underline">Pôr WhatsApp, YouTube, TikTok ou outros links</Link>}
         {live && <Link href={`/live/${live.id}`} className="mt-4 flex min-h-12 items-center justify-center rounded-lg bg-[#c2382a] px-4 py-2 text-center font-titulo text-[0.95rem] text-balance text-white hover:brightness-110">{eu ? "Voltar para a sua live" : live.titulo ? `Assistir ao vivo: ${live.titulo}` : "Assistir ao vivo"}</Link>}
+        {eu && !live && liveLigada() && !s.perfil.suspenso && <Link href="/live/nova" className="mt-4 flex min-h-12 items-center justify-center rounded-lg border border-bronze/50 px-4 py-2 text-center font-titulo text-pergaminho hover:border-ouro hover:text-ouro">Começar uma live</Link>}
         <div className="mt-4">
           {eu ? (
             <div className="flex gap-2.5">

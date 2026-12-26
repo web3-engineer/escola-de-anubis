@@ -102,6 +102,8 @@ export default async function Forum({ searchParams }: PageProps<"/forum">) {
         <span className="text-ouro"><IconeFoto /></span>
       </Link>}
 
+      <Link href="/escola" className="mt-5 block rounded-xl border border-bronze/30 px-4 py-3 text-pergaminho hover:border-ouro/60"><span className="font-titulo text-ouro">Sala de aula</span><span className="mt-1 block text-sm text-cinza">Mensagens e conversas da sua turma</span></Link>
+
       <nav className="mt-4 mb-6 flex border-b border-bronze/25" aria-label="Partes do Fórum">
         <Link href="/forum" className={abaCls(!seguindo)} aria-current={!seguindo ? "page" : undefined}>A Escola</Link>
         <Link href="/forum?aba=seguindo" className={abaCls(seguindo)} aria-current={seguindo ? "page" : undefined}>Seguindo</Link>

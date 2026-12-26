@@ -22,6 +22,7 @@ const ITENS: Item[] = [
   { href: "/templo", nome: "Templo", acende: ["/caminho"], icone: <IconeTemplo /> },
   { href: "/oraculo", nome: "Oráculo", tambem: ["/ritual"], acende: ["/ritual"], icone: <IconeOraculo /> },
   { href: "/biblioteca", nome: "Biblioteca", acende: ["/biblioteca"], icone: <IconeLivro /> },
+  { href: "/escola", nome: "Sala de aula", icone: <IconeLivro />, soDesktop: true },
   { href: "/forum", nome: "Fórum", tambem: ["/membro"], acende: ["/forum"], icone: <IconeForum /> },
   { href: "/mensagens", nome: "Mensagens", acende: ["/mensagens"], icone: <IconeMensagens />, soDesktop: true },
   { href: "/recomendacoes", nome: "Recomendações", acende: ["/recomendacoes"], icone: <IconeSacola />, soDesktop: true },

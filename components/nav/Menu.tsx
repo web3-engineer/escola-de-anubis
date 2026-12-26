@@ -10,7 +10,7 @@ import { Bolinha } from "@/components/avisos/Bolinha";
 import { DO_PERFIL, DO_PERFIL_COM_AVISO, type Area, type Pendencias } from "@/lib/avisos/areas";
 import { PAGINA_INICIAL } from "@/lib/paginaInicial";
 import { useTema } from "@/components/tema/AlternarTema";
-import { IconeAfiliados, IconeAlquimia, IconeConvite, IconeGuia, IconeIgreja, IconeLapis, IconeLua, IconeMensagens, IconePainel, IconePerfil, IconePortao, IconeSacola, IconeSair, IconeSino, IconeSol, IconeTerra } from "./icones";
+import { IconeAfiliados, IconeAlquimia, IconeConvite, IconeGuia, IconeIgreja, IconeLivro, IconeLapis, IconeLua, IconeMensagens, IconePainel, IconePerfil, IconePortao, IconeSacola, IconeSair, IconeSino, IconeSol, IconeTerra } from "./icones";
 
 const ESTILO_ITEM = "flex w-full items-center gap-4 px-6 py-3.5 text-left font-titulo text-[0.95rem] tracking-[0.06em] transition-colors";
 
@@ -83,6 +83,7 @@ export function Menu({ aberto, aoFechar, pendencias, alquimia, afiliados, admin 
           {admin && item("/admin", "Painel ADM", <IconePainel />)}
           {item("/inicio", "Como funciona", <IconeGuia />)}
           {item("/perfil", "Meu perfil", <IconePerfil />, <Bolinha quantos={(["/perfil", ...DO_PERFIL_COM_AVISO] as Area[]).reduce((n, a) => n + (pendencias.areas[a] ?? 0), 0)} className="ml-auto" />)}
+          {item("/escola", "Sala de aula", <IconeLivro />)}
           {item("/mensagens", "Mensagens", <IconeMensagens />)}
           {item("/igreja", "Igreja", <IconeIgreja />)}
           {item("/ressonancia", "O coração da Terra", <IconeTerra />)}
