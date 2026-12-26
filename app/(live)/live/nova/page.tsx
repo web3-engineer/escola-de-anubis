@@ -16,7 +16,7 @@ export default async function NovaLive() {
   const s = await exigirMembro();
   if (!liveLigada()) notFound();
   if (s.perfil.suspenso) redirect("/forum");
-  const [eu, bloqueados, { data: aberta }] = await Promise.all([meuAutor(s), bloqueadosPor(s), s.supabase.from("lives").select("id").eq("dono", s.user.id).eq("estado", "ao_vivo").maybeSingle<{ id: string }>()]);
+  const [eu, bloqueados, { data: aberta }, { data: turma }] = await Promise.all([meuAutor(s), bloqueadosPor(s), s.supabase.from("lives").select("id").eq("dono", s.user.id).eq("estado", "ao_vivo").maybeSingle<{ id: string }>(), s.supabase.from("salas_aula_transmissoes").select("sala_id").eq("professor", s.user.id).maybeSingle()]);
   const [minha, conversa] = aberta ? await Promise.all([lerLive(s, aberta.id), lerConversaLive(s, aberta.id)]) : [null, undefined];
-  return <Estudio eu={eu} publica={podePublicar(s.perfil)} voltar={minha?.live} conversa={conversa} bloqueados={bloqueados} />;
+  return <Estudio eu={eu} publica={!turma && podePublicar(s.perfil)} privada={!!turma} voltar={minha?.live} conversa={conversa} bloqueados={bloqueados} />;
 }

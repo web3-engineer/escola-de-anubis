@@ -123,7 +123,7 @@ export function Sala({ live, conversa, eu, sigo: sigoInicial, bloqueados, pronta
     const url = `${location.origin}/live/${live.id}`;
     try {
       if (navigator.share) await navigator.share({ title: `${live.dono.nome_exibicao} ao vivo na Escola`, url });
-      else { await navigator.clipboard.writeText(url); setAviso("Link copiado. Quem é da Escola pode abrir."); }
+      else { await navigator.clipboard.writeText(url); setAviso("Link copiado."); }
     } catch (e) { if (!(e instanceof DOMException && e.name === "AbortError")) setAviso("Não consegui copiar o link."); }
   };
   const terminar = async () => {

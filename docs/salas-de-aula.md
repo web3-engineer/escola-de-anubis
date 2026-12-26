@@ -6,4 +6,4 @@ A migração cria a turma da Cristine para a conta `cristine.batista`. A profess
 
 A lousa foi adicionada às lives existentes. Ela usa uma faixa de compartilhamento de tela do LiveKit, com desenho, texto e imagens de slides. Fechar a lousa encerra essa faixa. A função depende de `captureStream` no navegador e da configuração existente do LiveKit. Uma apresentação em PDF ou PowerPoint pode ser aberta pelo compartilhamento de tela do dispositivo.
 
-**As lives existentes continuam abertas aos membros conforme as regras atuais; não são restritas às matrículas das salas.** Não anuncie uma live como privada até implementar a autorização por turma em todos os caminhos de entrada, dados e gravação. A lousa é um recurso da live existente, não uma live privada de turma. A gravação atual pode ser publicada no fórum conforme a configuração da live.
+As novas lives da Cristine são restritas aos participantes matriculados na turma. O banco atribui a turma e impede a gravação, evitando publicação no fórum. Os avisos são enviados aos membros da turma. As demais lives continuam seguindo as regras da comunidade.

@@ -75,7 +75,7 @@ export async function comecar(id: string, retrato: boolean): Promise<R<{ comecou
   const s = await exigirMembro();
   if (!Id.safeParse(id).success) return { erro: NAO_DEU };
   const admin = criarClienteAdmin();
-  const { data: l } = await admin.from("lives").update({ estado: "ao_vivo", comecou_em: new Date().toISOString() }).eq("id", id).eq("dono", s.user.id).eq("estado", "preparando").select("gravar, comecou_em").maybeSingle<{ gravar: boolean; comecou_em: string }>();
+  const { data: l } = await admin.from("lives").update({ estado: "ao_vivo", comecou_em: new Date().toISOString() }).eq("id", id).eq("dono", s.user.id).eq("estado", "preparando").select("gravar, comecou_em, sala_aula_id").maybeSingle<{ gravar: boolean; comecou_em: string; sala_aula_id: string | null }>();
   if (!l) return { erro: NAO_DEU };
   after(async () => {
     if (l.gravar) {
@@ -97,8 +97,9 @@ export async function comecar(id: string, retrato: boolean): Promise<R<{ comecou
     }
   });
   after(async () => {
-    const { data } = await admin.from("follows").select("seguidor").eq("seguido", s.user.id).limit(5000);
-    const ids = (data ?? []).map((f: { seguidor: string }) => f.seguidor);
+    const ids = l.sala_aula_id
+      ? ((await admin.from("salas_aula_membros").select("user_id").eq("sala_id", l.sala_aula_id).limit(5000)).data ?? []).map((m: { user_id: string }) => m.user_id)
+      : ((await admin.from("follows").select("seguidor").eq("seguido", s.user.id).limit(5000)).data ?? []).map((f: { seguidor: string }) => f.seguidor);
     for (let i = 0; i < ids.length; i += 200) await enviarAvisosPendentes(new Date(), ids.slice(i, i + 200)).catch(log("Aviso de live"));
   });
   return { comecou_em: l.comecou_em, gravando: l.gravar };

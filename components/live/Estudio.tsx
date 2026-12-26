@@ -23,7 +23,7 @@ const porQue = (e: unknown) => {
 };
 
 /** Antes de ir ao ar: a pessoa se vê, escreve o título e escolhe se grava. `voltar`: a live já está no ar e a página recarregou. */
-export function Estudio({ eu, publica = false, voltar, conversa, bloqueados }: { eu: Autor; /** Só de quem publica no feed a gravação vira publicação. */ publica?: boolean; voltar?: LiveVista; conversa?: ConversaLive; bloqueados: string[] }) {
+export function Estudio({ eu, publica = false, privada = false, voltar, conversa, bloqueados }: { eu: Autor; privada?: boolean; /** Só de quem publica no feed a gravação vira publicação. */ publica?: boolean; voltar?: LiveVista; conversa?: ConversaLive; bloqueados: string[] }) {
   const video = useRef<HTMLVideoElement>(null);
   const faixas = useRef<LocalTrack[]>([]);
   const entregues = useRef(false);
@@ -135,7 +135,7 @@ export function Estudio({ eu, publica = false, voltar, conversa, bloqueados }: {
         ) : (
           <button type="submit" disabled={estado !== "pronto" || indo} className="live-comecar">{indo ? "Abrindo a sala…" : voltar ? "Voltar para a live" : "Começar a live"}</button>
         )}
-        {!voltar && <p className="text-center text-sm text-white/65">Quem segue você é avisado na hora. Cada live vai até {HORAS_MAX} horas.</p>}
+        {!voltar && <p className="text-center text-sm text-white/65">{privada ? "Somente os alunos da sua turma podem assistir. Esta live não será gravada." : "Quem segue você é avisado na hora."} Cada live vai até {HORAS_MAX} horas.</p>}
       </form>
     </main>
   );
