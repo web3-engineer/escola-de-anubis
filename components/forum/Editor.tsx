@@ -7,6 +7,7 @@ import { Botao } from "@/components/ui/Botao";
 import { AreaTexto, Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { Painel } from "@/components/ui/Painel";
 import { Anexos } from "./Anexos";
+import { SeletorTemas } from "./SeletorTemas";
 import { useAnexos } from "./useAnexos";
 
 const PERGUNTAS_CADERNO: [string, string][] = [
@@ -75,6 +76,8 @@ export function Editor({ userId, espaco = "forum", tipos, inicial }: { userId: s
             <p className={`mt-1 text-xs ${tamanho > LIMITE_POST ? "text-brasa" : "text-cinza"}`}>{tamanho}/{LIMITE_POST}</p>
           </div>
         )}
+
+        <SeletorTemas />
 
         <div className="grid gap-6 sm:grid-cols-2">
           <div>

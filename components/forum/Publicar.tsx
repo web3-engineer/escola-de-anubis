@@ -6,6 +6,7 @@ import { Entrada, Erro, Rotulo } from "@/components/ui/Campo";
 import { criarPost, type EstadoPost } from "@/lib/forum/acoes";
 import { TIPOS_POST, type Autor, type TipoPost } from "@/lib/forum/tipos";
 import { Avatar } from "./Avatar";
+import { SeletorTemas } from "./SeletorTemas";
 import { Anexos } from "./Anexos";
 import { useAnexos } from "./useAnexos";
 
@@ -54,6 +55,8 @@ export function Publicar({ eu, voz, inicial }: { eu: Autor; /** No painel: a voz
           ))}
         </div>
       </fieldset>
+
+      <div className="mt-5 border-t border-bronze/25 pt-4"><SeletorTemas /></div>
 
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <div className={voz ? "hidden" : ""}>

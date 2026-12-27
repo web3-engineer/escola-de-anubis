@@ -3,7 +3,7 @@ import { moverMidia } from "@/lib/midia/disco";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import type { Anexo, TipoPost } from "@/lib/forum/tipos";
 
-type Publicacao = { tipo: TipoPost; texto: string; anexos: Anexo[] };
+type Publicacao = { tipo: TipoPost; texto: string; anexos: Anexo[]; temas?: string[] };
 const ANEXO = "Um dos anexos não foi aceito. Tire e ponha de novo.";
 const NAO_DEU = "Não consegui publicar. Tente de novo.";
 
@@ -23,7 +23,7 @@ export async function publicarComoNefertite(adm: string, d: Publicacao): Promise
     const livres = ((data ?? []) as unknown as Record<"post_images" | "stories" | "lives", unknown>[]).filter((m) => nada(m.post_images) && nada(m.stories) && nada(m.lives));
     if (livres.length !== midias.length) return { erro: ANEXO };
   }
-  const { data: post, error } = await sb.from("posts").insert({ autor: ela.id, espaco: "forum", tipo: d.tipo, texto: d.texto }).select("id").single<{ id: string }>();
+  const { data: post, error } = await sb.from("posts").insert({ autor: ela.id, espaco: "forum", tipo: d.tipo, temas: d.temas ?? [], texto: d.texto }).select("id").single<{ id: string }>();
   if (error || !post) return { erro: NAO_DEU };
   const dela: string[] = [];
   try {

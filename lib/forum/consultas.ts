@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { exigirMembro } from "@/lib/sessao";
 import { assinarFotos, comAvatar } from "./fotos";
 import { prontaParaTela, type LinhaMidia } from "@/lib/midia/consultas";
+import type { Interesse } from "./interesses";
 import { contaNefertite } from "@/lib/nefertite/consultas";
 import { LEVA, type Autor, type Comentario, type Espaco, type FiltroFeed, type Fonte, type Pessoa, type Peca, type PostVisto, type TipoPost } from "./tipos";
 
@@ -12,6 +13,7 @@ type Linha = {
   autor: string;
   espaco: Espaco;
   tipo: TipoPost;
+  temas: Interesse[];
   texto: string;
   caderno: Record<string, string> | null;
   ocorrido_em: string | null;
@@ -23,7 +25,7 @@ type Linha = {
   comments: { count: number }[];
 };
 
-const CAMPOS = "id, autor, espaco, tipo, texto, caderno, ocorrido_em, local_texto, criado_em, fontes, post_images(path, ordem, proporcao, midias(id, dono, tipo, estado, duracao, largura, altura, onda)), reactions(user_id), comments(count)";
+const CAMPOS = "id, autor, espaco, tipo, temas, texto, caderno, ocorrido_em, local_texto, criado_em, fontes, post_images(path, ordem, proporcao, midias(id, dono, tipo, estado, duracao, largura, altura, onda)), reactions(user_id), comments(count)";
 
 /** Nome e foto de cada pessoa (via RPC pública: ninguém lê o perfil dos outros direto). */
 export async function autoresDe(s: Sessao, ids: string[]): Promise<(id: string) => Autor> {
@@ -36,11 +38,13 @@ export async function autoresDe(s: Sessao, ids: string[]): Promise<(id: string) 
 /** Junta autores, fotos com URL assinada e contagens. O RLS já filtrou o que a pessoa pode ver. */
 async function montar(s: Sessao, linhas: Linha[]): Promise<PostVisto[]> {
   if (linhas.length === 0) return [];
-  const [autor, url, nefertite] = await Promise.all([
+  const [autor, url, nefertite, { data: bios }] = await Promise.all([
     autoresDe(s, linhas.map((l) => l.autor)),
     assinarFotos(s.supabase, linhas.flatMap((l) => l.post_images.filter((i) => !i.midias).map((i) => i.path))),
     contaNefertite(s),
+    s.supabase.rpc("bios_dos_autores", { ids: [...new Set(linhas.map((l) => l.autor))] }),
   ]);
+  const bioPorId = new Map(((bios ?? []) as { id: string; bio: string | null }[]).map((p) => [p.id, p.bio]));
   const pecaDe = (i: Linha["post_images"][number]): Peca[] => {
     if (i.midias?.tipo === "audio") return [];
     if (i.midias) { const m = prontaParaTela(i.midias); return [{ tipo: "video", url: m.url, capa: m.capa, proporcao: i.proporcao, duracao: m.duracao }]; }
@@ -49,9 +53,10 @@ async function montar(s: Sessao, linhas: Linha[]): Promise<PostVisto[]> {
   };
   return linhas.map((l) => ({
     id: l.id,
-    autor: autor(l.autor),
+    autor: { ...autor(l.autor), bio: bioPorId.get(l.autor) ?? null },
     espaco: l.espaco,
     tipo: l.tipo,
+    temas: l.temas ?? [],
     texto: l.texto,
     caderno: l.caderno,
     ocorrido_em: l.ocorrido_em,
@@ -84,6 +89,7 @@ export const vozesDoFeed = cache(async (s: Sessao): Promise<string[]> => {
 export async function carregarFeed(s: Sessao, opts: FiltroFeed & { antes?: string }): Promise<PostVisto[]> {
   let q = s.supabase.from("posts").select(CAMPOS).eq("espaco", opts.espaco).order("criado_em", { ascending: false }).limit(LEVA);
   if (opts.autor) q = q.eq("autor", opts.autor);
+  if (opts.tema) q = q.contains("temas", [opts.tema]);
   if (opts.antes) q = q.lt("criado_em", opts.antes);
   if (opts.aba === "casa") {
     const vozes = await vozesDoFeed(s);

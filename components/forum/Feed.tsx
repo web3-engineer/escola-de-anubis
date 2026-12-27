@@ -19,10 +19,10 @@ export function Feed({ posts: iniciais, vazio, vozes, ...filtro }: FiltroFeed & 
   return (
     <div className="feed">
       {/* Em "Seguindo" não dá para saber, sem perguntar, de quem é a publicação nova. */}
-      {filtro.aba !== "seguindo" && <NovosRelatos espaco={filtro.espaco} autores={filtro.autor ? [filtro.autor] : vozes} />}
+      {filtro.aba !== "seguindo" && <NovosRelatos espaco={filtro.espaco} tema={filtro.tema} autores={filtro.autor ? [filtro.autor] : vozes} />}
       {posts.length ? (
-        <ol className="space-y-6">
-          {posts.map((p) => <li key={p.id}><Post p={p} aoApagar={() => tirar(p.id)} /></li>)}
+        <ol className="space-y-3">
+          {posts.map((p) => <li key={p.id}><Post p={p} temaAtual={filtro.tema} seguindo={filtro.aba === "seguindo"} aoApagar={() => tirar(p.id)} /></li>)}
         </ol>
       ) : (
         <p className="py-6 text-center font-leitura text-lg text-balance text-cinza italic">{vazio}</p>

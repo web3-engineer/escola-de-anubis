@@ -16,13 +16,13 @@ export function useMaisPosts(iniciais: PostVisto[], filtro: FiltroFeed) {
   const naPagina = new Set(iniciais.map((p) => p.id));
   const posts = [...iniciais, ...extras.filter((p) => !naPagina.has(p.id))].filter((p) => !apagados.includes(p.id));
   const ultimo = (extras.at(-1) ?? iniciais.at(-1))?.criado_em;
-  const { espaco, aba, autor } = filtro;
+  const { espaco, aba, autor, tema } = filtro;
 
   async function buscar() {
     if (buscando.current || !ultimo) return;
     buscando.current = true;
     setErro(false);
-    const r = await chamarServidor(() => maisPosts({ espaco, aba, autor }, ultimo));
+    const r = await chamarServidor(() => maisPosts({ espaco, aba, autor, tema }, ultimo));
     buscando.current = false;
     if (!r.ok) return setErro(true);
     setExtras((e) => [...e, ...r.valor.filter((p) => !e.some((x) => x.id === p.id))]);

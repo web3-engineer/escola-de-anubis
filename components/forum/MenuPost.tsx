@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { apagarPost } from "@/lib/forum/acoes";
+import { alterarTemas, apagarPost } from "@/lib/forum/acoes";
 import { chamarServidor } from "@/lib/ritual/chamar";
+import { lerTemas } from "@/lib/forum/temas";
+import type { Interesse } from "@/lib/forum/interesses";
+import { SeletorTemas } from "./SeletorTemas";
 import { Denunciar } from "./Denunciar";
 import { IconePontos } from "./Icones";
 
 /** Os três pontos da publicação: apagar a minha, denunciar a dos outros. */
-export function MenuPost({ postId, meu, aoApagar }: { postId: string; meu: boolean; aoApagar: () => void }) {
+export function MenuPost({ postId, meu, temas, aoAlterarTemas, aoApagar }: { postId: string; meu: boolean; temas: Interesse[]; aoAlterarTemas: (temas: Interesse[]) => void; aoApagar: () => void }) {
   const caixa = useRef<HTMLDivElement>(null);
   const [aberto, setAberto] = useState(false);
   const [erro, setErro] = useState<string>();
+  const [editandoTemas, setEditandoTemas] = useState(false);
   const [apagando, iniciar] = useTransition();
   useEffect(() => {
     if (!aberto) return;
@@ -27,9 +31,22 @@ export function MenuPost({ postId, meu, aoApagar }: { postId: string; meu: boole
     <div ref={caixa} className="relative ml-auto shrink-0">
       <button type="button" aria-label="Opções da publicação" aria-expanded={aberto} onClick={() => setAberto(!aberto)} className="-mr-2 flex h-10 w-10 items-center justify-center text-cinza hover:text-pergaminho"><IconePontos /></button>
       {aberto && (
-        <div className="absolute top-10 right-0 z-20 w-64 rounded-xl border border-bronze/40 bg-noite p-3 shadow-2xl">
+        <div className="absolute top-10 right-0 z-30 max-h-[min(70vh,28rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-bronze/40 bg-noite p-3 shadow-2xl">
           {meu ? (
-            <button
+            <>
+            {editandoTemas ? <form onSubmit={(e) => {
+              e.preventDefault();
+              let lista: Interesse[] | null = null;
+              try { lista = lerTemas(JSON.parse(String(new FormData(e.currentTarget).get("temas") ?? "[]"))); } catch { /* formulário inválido */ }
+              if (!lista) return setErro("Confira os temas escolhidos.");
+              const escolhidos = lista;
+              iniciar(async () => {
+                const r = await chamarServidor(() => alterarTemas(postId, escolhidos));
+                if (!r.ok || r.valor.erro) return setErro(r.ok ? r.valor.erro : r.erro);
+                aoAlterarTemas(escolhidos); setEditandoTemas(false); setAberto(false); setErro(undefined);
+              });
+            }}><SeletorTemas inicial={temas} /><div className="mt-3 flex gap-4"><button type="submit" disabled={apagando} className="text-sm text-ouro">{apagando ? "Salvando…" : "Salvar temas"}</button><button type="button" onClick={() => setEditandoTemas(false)} className="text-sm text-cinza">Cancelar</button></div></form> : <button type="button" onClick={() => { setEditandoTemas(true); setErro(undefined); }} className="mb-2 w-full py-1.5 text-left text-pergaminho hover:text-ouro">Editar temas</button>}
+            {!editandoTemas && <button
               type="button"
               disabled={apagando}
               onClick={() => {
@@ -44,7 +61,8 @@ export function MenuPost({ postId, meu, aoApagar }: { postId: string; meu: boole
               className="w-full py-1.5 text-left text-brasa"
             >
               {apagando ? "Apagando…" : "Apagar publicação"}
-            </button>
+            </button>}
+            </>
           ) : (
             <Denunciar alvoTipo="post" alvoId={postId} aberto />
           )}

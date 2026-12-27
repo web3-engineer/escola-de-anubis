@@ -13,6 +13,7 @@ import { publicarComoNefertite } from "@/lib/nefertite/publicar";
 import { ehNomeDaCasa, falaNoFeed, NOME_RESERVADO, podePublicar } from "./casa";
 import { lerLinks } from "./links";
 import { limparInteresses, MAX_BIO } from "./interesses";
+import { ehTema, lerTemas } from "./temas";
 import { apagarMidia } from "@/lib/midia/disco";
 import { MAX_PECAS, TIPOS_POST, type Comentario, type FiltroFeed, type Pessoa, type PostVisto } from "./tipos";
 
@@ -28,6 +29,7 @@ const Post = z.object({
   local_texto: z.string().trim().max(120).optional(),
   anexos: z.array(z.union([z.object({ foto: z.string(), proporcao: z.number().min(0.2).max(5).nullable().catch(null) }), z.object({ midia: z.uuid() })])).max(MAX_PECAS + 1, "Cabem 4 fotos ou vídeos e um áudio."),
   caderno: z.record(z.string(), z.string().max(4000)).nullable(),
+  temas: z.array(z.string()).refine((t) => lerTemas(t) !== null, "Escolha até três temas válidos."),
 }).refine((p) => p.texto || p.anexos.length > 0, "Escolha uma foto, um vídeo, um áudio ou escreva alguma coisa.");
 
 const lerJson = (t: string): unknown => { try { return JSON.parse(t); } catch { return null; } };
@@ -52,6 +54,7 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
     local_texto: String(form.get("local_texto") ?? "") || undefined,
     anexos: lerJson(String(form.get("anexos") || "[]")),
     caderno,
+    temas: lerJson(String(form.get("temas") || "[]")),
   });
   if (!r.success) return { erro: r.error.issues[0]?.message ?? "Confira a publicação.", valores: valoresDe(form) };
   const d = r.data;
@@ -73,6 +76,7 @@ export async function criarPost(_: EstadoPost, form: FormData): Promise<EstadoPo
       autor: s.user.id,
       espaco: d.espaco,
       tipo: d.tipo,
+      temas: d.temas,
       texto: d.texto,
       caderno: d.caderno,
       ocorrido_em: d.ocorrido_em ?? null,
@@ -143,7 +147,22 @@ export async function ressoar(postId: string, ligar: boolean): Promise<{ ok: boo
   return { ok: !error };
 }
 
-const Filtro = z.object({ espaco: z.enum(["forum", "alquimia_a", "alquimia_b"]), aba: z.enum(["seguindo", "casa"]).optional(), autor: z.uuid().optional() });
+const Filtro = z.object({ espaco: z.enum(["forum", "alquimia_a", "alquimia_b"]), aba: z.enum(["seguindo", "casa"]).optional(), autor: z.uuid().optional(), tema: z.custom<import("./interesses").Interesse>(ehTema).optional() });
+
+/** Quem publicou pode organizar o conteúdo antigo por tema. */
+export async function alterarTemas(postId: string, temas: unknown): Promise<{ erro?: string }> {
+  const s = await exigirMembro();
+  const lista = lerTemas(temas);
+  if (!Id.safeParse(postId).success || !lista || s.perfil.suspenso) return { erro: "Confira os temas escolhidos." };
+  const { data: post } = await s.supabase.from("posts").select("autor").eq("id", postId).maybeSingle<{ autor: string }>();
+  const nefertite = s.perfil.papel === "admin" ? await contaNefertite(s) : null;
+  if (!post || (post.autor !== s.user.id && post.autor !== nefertite?.id)) return { erro: "Você não pode editar esta publicação." };
+  const { error } = await s.supabase.from("posts").update({ temas: lista }).eq("id", postId);
+  if (error) return { erro: "Não consegui salvar os temas. Tente novamente." };
+  revalidatePath("/forum");
+  revalidatePath(`/forum/p/${postId}`);
+  return {};
+}
 
 /** A próxima leva do feed, para quem rola até o fim. */
 export async function maisPosts(filtro: FiltroFeed, antes: string): Promise<PostVisto[]> {
