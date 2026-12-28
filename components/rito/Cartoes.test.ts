@@ -139,6 +139,11 @@ describe("credencial", () => {
 
 describe("nascimento", () => {
   const cidade = { rotulo: "Recife, Pernambuco, Brasil", lat: -8.05, lon: -34.9, fuso: "America/Recife" };
+  const escolher = (campo: string, valor: string) => act(() => {
+    const select = t.el.querySelector<HTMLSelectElement>(`#nascimento-${campo}`)!;
+    select.value = valor;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
   it("nome, dia, cidade e hora, uma por vez; sem a hora, avisa o servidor e abre o céu sem outro toque", async () => {
     t = abrirTela(h(RitoNascimento, { inicial: { nome: "", cidade } }));
     await t.tocar(/Continuar/);
@@ -147,10 +152,10 @@ describe("nascimento", () => {
     await t.tocar(/Continuar/);
     await t.tocar(/Continuar/);
     expect(t.alerta()).toMatch(/Escolha o dia/);
-    t.escrever("#data", "2999-01-01");
-    await t.tocar(/Continuar/);
-    expect(t.alerta()).toMatch(/Confira a data/);
-    t.escrever("#data", "1990-03-02");
+    expect(t.el.querySelector('#nascimento-ano option[value="2999"]')).toBeNull();
+    escolher("dia", "02");
+    escolher("mes", "03");
+    escolher("ano", "1990");
     await t.tocar(/Continuar/);
     expect(t.titulo()).toBe("Em que cidade você nasceu?");
     await t.tocar(/Continuar/);
@@ -159,6 +164,20 @@ describe("nascimento", () => {
     expect(t.alerta()).toMatch(/Informe a hora/);
     await t.tocar(/Não sei a hora/);
     expect(Object.fromEntries(acoes.salvarNascimento.mock.calls[0]![1])).toEqual({ nome: "Iara", data: "1990-03-02", hora: "", semHora: "on", cidade: cidade.rotulo, lat: "-8.05", lon: "-34.9", fuso: "America/Recife" });
+  });
+  it("ajusta os dias disponíveis em fevereiro sem inventar uma nova data", async () => {
+    t = abrirTela(h(RitoNascimento, { inicial: { nome: "Iara" } }));
+    escolher("ano", "2024");
+    escolher("mes", "02");
+    escolher("dia", "29");
+    escolher("ano", "2023");
+    expect(t.el.querySelector<HTMLSelectElement>("#nascimento-dia")!.value).toBe("");
+    expect(t.el.querySelector('#nascimento-dia option[value="29"]')).toBeNull();
+    await t.tocar(/Continuar/);
+    expect(t.alerta()).toMatch(/Escolha o dia/);
+    escolher("dia", "28");
+    await t.tocar(/Continuar/);
+    expect(t.titulo()).toBe("Em que cidade você nasceu?");
   });
   it("quem já disse o nome não o diz de novo: começa pelo dia, sem voltar, e o nome segue junto", async () => {
     t = abrirTela(h(RitoNascimento, { inicial: { nome: "Iara Luz", data: "1990-03-02", hora: "14:30", cidade } }));

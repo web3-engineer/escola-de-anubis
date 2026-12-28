@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { salvarNascimento } from "@/app/rito/acoes";
 import { CampoCidade, type CidadeEscolhida } from "@/components/rito/CampoCidade";
+import { DataNascimento } from "@/components/rito/DataNascimento";
 import { useMenosMovimento } from "@/components/rito/FiguraTracos";
 import { PORTA, Totens, type Selado } from "@/components/rito/Totens";
 import { paraForm, useEnvio } from "@/components/rito/useEnvio";
@@ -127,8 +128,7 @@ export function RitoNascimento({ inicial, refazer = false }: { inicial: Inicial;
           ir("cidade");
         }}
       >
-        <label htmlFor="data" className="sr-only">Data de nascimento</label>
-        <Entrada id="data" data-foco type="date" min="1900-01-01" value={data} onChange={(e) => setData(e.target.value)} />
+        <DataNascimento inicial={data} aoMudar={setData} />
       </Totens>
     );
   }
