@@ -1,4 +1,4 @@
-"""O efeito da voz "Isis quinta dimensão": um fio de grave atrás da voz e um pouco de sala.
+"""Os efeitos de voz: "Isis quinta dimensão", um fio de grave atrás da voz e um pouco de sala, e "Anúbis Duat", mais abaixo.
 
 As camadas, os filtros e a medida de volume são do ffmpeg (com rubberband); a sala é uma resposta sintética, sempre a
 mesma. Cada fala termina na própria cauda, já em silêncio, e todas saem no mesmo volume: uma emenda não dá salto.
@@ -32,6 +32,23 @@ FILTROS = (
 )
 
 
+# "Anúbis Duat": a voz mais grave, com ela mesma ainda mais funda por baixo, num salão de pedra.
+DUAT_CAUDA = 2.6  # no fim da fala: o site sobrepõe esta cauda à fala seguinte (lib/voz/duat.ts)
+DUAT_RT60 = 2.4
+DUAT_ATRASO = 0.028
+DUAT_ATAQUE = 0.012
+DUAT_SALA_DB = -8.0
+DUAT_PICO = -2.0
+DUAT_FILTROS = (
+    f"[0:a]aresample={TAXA},apad=pad_dur={DUAT_CAUDA},asplit=2[a][b];"
+    f"[a]{GRAVE.format(0.87)},highpass=f=55[a1];"
+    f"[b]{GRAVE.format(0.63)},highpass=f=50,lowpass=f=1800,volume=0.45[b1];"
+    "[a1][b1]amix=inputs=2:normalize=0,"
+    "bass=g=3:f=130,equalizer=f=320:t=q:w=1:g=-2,equalizer=f=2900:t=q:w=1:g=2,deesser=i=0.25,treble=g=-2:f=8000,"
+    "acompressor=threshold=-20dB:ratio=2.2:attack=15:release=180[s]"
+)
+
+
 def ffmpeg(som, taxa, canais, *resto):
     """Roda o ffmpeg só por canos, sem tocar no disco. Devolve (saída, registro)."""
     p = subprocess.run(
@@ -44,9 +61,9 @@ def ffmpeg(som, taxa, canais, *resto):
     return p.stdout, registro
 
 
-def camadas(som, taxa):
+def camadas(som, taxa, grafo=None):
     """A voz, com ela mesma mais grave por trás, já temperada."""
-    grafo = FILTROS.format(taxa=TAXA, silencio=SILENCIO, terca=GRAVE.format(0.7937), oitava=GRAVE.format(0.5))
+    grafo = grafo or FILTROS.format(taxa=TAXA, silencio=SILENCIO, terca=GRAVE.format(0.7937), oitava=GRAVE.format(0.5))
     saida, _ = ffmpeg(som, taxa, 1, "-filter_complex", grafo, "-map", "[s]", "-ar", str(TAXA), "-ac", "1", "-f", "f32le", "pipe:1")
     return np.frombuffer(saida, "<f4")
 
@@ -82,6 +99,43 @@ def com_sala(voz):
     return som.T
 
 
+@lru_cache(None)
+def salao():
+    """Resposta do salão em estéreo: ruído com RT60 de 2,4 s que escurece enquanto cai (passa-baixa de um polo, a fechar)."""
+    n = int(TAXA * (DUAT_RT60 + DUAT_ATRASO))
+    t = np.arange(n) / TAXA
+    ruido = np.random.default_rng(5).standard_normal((n, 2)) * 10 ** (-3 * t / DUAT_RT60)[:, None]
+    k = 0.55 * 0.12 ** (t / DUAT_RT60) + 0.04
+    r = np.empty((n, 2))
+    y = np.zeros(2)
+    for i in range(n):
+        y = y + k[i] * (ruido[i] - y)
+        r[i] = y
+    r *= np.clip(t / DUAT_ATAQUE, 0, 1)[:, None]
+    r = np.concatenate([np.zeros((int(TAXA * DUAT_ATRASO), 2)), r])[:n].T
+    # Entra sem graves (190 Hz) e sai sem agudos (4,2 kHz): Butterworth de 2ª ordem, os do ffmpeg, já dentro da resposta.
+    fft = 1 << (n + TAXA // 10).bit_length()
+    f = np.fft.rfftfreq(fft, 1 / TAXA)
+    s, z = 1j * f / 190, 1j * f / 4200
+    filtros = s**2 / (s**2 + np.sqrt(2) * s + 1) / (z**2 + np.sqrt(2) * z + 1)
+    return np.fft.irfft(np.fft.rfft(r, fft) * filtros, fft)[:, :n]
+
+
+def no_salao(voz):
+    """Soma o salão, com o volume médio 8 dB abaixo do da voz. A cauda cabe no silêncio do fim."""
+    r = salao()
+    n = len(voz)
+    fft = 1 << (n + r.shape[1] - 1).bit_length()
+    eco = np.fft.irfft(np.fft.rfft(voz, fft) * np.fft.rfft(r, fft), fft)[:, :n]
+    medio = np.sqrt(np.mean(eco**2))
+    if medio > 0:
+        eco *= np.sqrt(np.mean(voz**2)) / medio * 10 ** (DUAT_SALA_DB / 20)
+    som = voz + eco
+    fim = min(n, int(TAXA * 0.06))
+    som[:, n - fim:] *= np.linspace(1, 0, fim)
+    return som.T
+
+
 def medir(som):
     """(volume em LUFS, pico real em dB) de um som em estéreo."""
     alvo = f"loudnorm=I={ALVO_LUFS}:TP={PICO_MAX}:LRA=8:print_format=json"
@@ -90,16 +144,16 @@ def medir(som):
     return float(m["input_i"]), float(m["input_tp"])
 
 
-def no_volume(som):
+def no_volume(som, pico_max=PICO_MAX):
     """O loudnorm em duas passagens: mede e aplica um ganho só, sem bombear. Se um pico passar do teto, só ele é contido."""
     volume, pico = medir(som)
     ganho = ALVO_LUFS - volume
     if not np.isfinite(ganho):
         return som
     som = som * 10 ** (ganho / 20)
-    if pico + ganho <= PICO_MAX:
+    if pico + ganho <= pico_max:
         return som
-    teto = 10 ** ((PICO_MAX - 0.3) / 20)
+    teto = 10 ** ((pico_max - 0.3) / 20)
     saida, _ = ffmpeg(som, TAXA, 2, "-af", f"alimiter=limit={teto:.4f}:attack=5:release=60:level=disabled", "-f", "f32le", "-ar", str(TAXA), "-ac", "2", "pipe:1")
     return np.frombuffer(saida, "<f4").reshape(-1, 2)
 
@@ -110,6 +164,14 @@ def quinta_dimensao(som, taxa):
     if not voz.size:
         raise RuntimeError("sem áudio")
     return no_volume(com_sala(voz)).astype(np.float32), TAXA
+
+
+def duat(som, taxa):
+    """Devolve (som em estéreo [n, 2], taxa). Os últimos DUAT_CAUDA segundos são só o eco."""
+    voz = camadas(som, taxa, DUAT_FILTROS)
+    if not voz.size:
+        raise RuntimeError("sem áudio")
+    return no_volume(no_salao(voz), DUAT_PICO).astype(np.float32), TAXA
 
 
 if __name__ == "__main__":
@@ -127,3 +189,15 @@ if __name__ == "__main__":
     fio = 20 * np.log10(parte(92, 108) / parte(190, 210))
     assert -40 < fio < -12, fio
     print(f"efeito ok: {volume:.1f} LUFS, pico {pico:.1f} dB, fio de grave {fio:.0f} dB")
+
+    som, taxa = duat(teste.astype(np.float32), 24000)
+    volume, pico = medir(som)
+    assert taxa == TAXA and som.shape[1] == 2 and abs(len(som) / taxa - 3 - DUAT_CAUDA) < 0.1, som.shape
+    assert abs(volume - ALVO_LUFS) < 0.5 and pico <= DUAT_PICO + 0.1, (volume, pico)
+    assert np.abs(som[-10:]).max() < 1e-4
+    # A voz desceu para 0,87 do tom, e a camada funda está em 0,63.
+    espectro = np.abs(np.fft.rfft(som[:, 0]))
+    f = np.fft.rfftfreq(len(som), 1 / taxa)
+    fundo = 20 * np.log10(parte(120, 132) / parte(168, 180))
+    assert parte(168, 180) > 5 * parte(196, 204) and -30 < fundo < 6, fundo
+    print(f"duat ok: {volume:.1f} LUFS, pico {pico:.1f} dB, camada funda {fundo:.0f} dB")

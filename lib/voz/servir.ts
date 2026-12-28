@@ -1,4 +1,5 @@
 import { chaveVoz } from "./chave";
+import { emendar, partesDaFala, type Parte } from "./duat";
 import { pcmParaMp3 } from "./mp3";
 import type { Motor } from "./motor";
 import { dividirParaTts, textoParaFala } from "./texto";
@@ -33,15 +34,18 @@ const PEDACO = 900;
 /** Dois pedidos do mesmo trecho ao mesmo tempo esperam a mesma fala. */
 const falando = new Map<string, Promise<Uint8Array | null>>();
 
-async function falar(chave: string, fala: string, voz: VozId, idioma: string, dep: DepVoz): Promise<Uint8Array | null> {
+async function falar(chave: string, fala: string, partesDuat: Parte[], voz: VozId, idioma: string, dep: DepVoz): Promise<Uint8Array | null> {
   for (const m of dep.motores) {
     if (!m.fala(voz, idioma)) continue;
     try {
       // Um pedaço por vez: o motor divide o processador com os outros sites do servidor.
       const partes = [];
-      for (const t of dividirParaTts(fala, PEDACO)) partes.push(await m.falar(t, voz, idioma));
+      // A voz de reserva não tem cauda de eco: com ela, a emenda é a comum.
+      const duat = m.fiel && partesDuat.length > 0;
+      for (const t of duat ? partesDuat.map((p) => p.texto) : dividirParaTts(fala, PEDACO)) partes.push(await m.falar(t, voz, idioma));
       const { taxa, canais } = partes[0]!;
-      const mp3 = pcmParaMp3(partes.map((p) => p.pcm), taxa, (taxa > 24_000 ? 64 : 48) * canais, canais);
+      const som = duat ? emendar(partes.map((p, i) => ({ pcm: p.pcm, pausa: partesDuat[i]!.pausa })), taxa, canais) : partes.map((p) => p.pcm);
+      const mp3 = await pcmParaMp3(som, taxa, (taxa > 24_000 ? 64 : 48) * canais, canais);
       // Só fica guardado o que saiu na voz pedida: a de reserva não pode tomar o lugar dela para sempre.
       if (m.fiel) await dep.audios.guardar(chave, mp3).catch((e: unknown) => console.error("[voz] guardar:", e instanceof Error ? e.message : e));
       return mp3;
@@ -68,7 +72,7 @@ export async function servirVoz(p: { obra: string; ancora: string; userId: strin
   if (reserva !== "ok") return vozSimples(429, RECUSA[reserva]);
   let vez = falando.get(chave);
   if (!vez) {
-    vez = falar(chave, fala, voz, trecho.idioma, dep).finally(() => falando.delete(chave));
+    vez = falar(chave, fala, voz === "duat" ? partesDaFala(trecho.texto) : [], voz, trecho.idioma, dep).finally(() => falando.delete(chave));
     falando.set(chave, vez);
   }
   const mp3 = await vez;

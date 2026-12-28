@@ -18,7 +18,7 @@ function falso(texto: string, motores: Motor[], { idioma = "pt", reserva = "ok" 
   };
   return { dep, disco, reservar };
 }
-const pedir = (dep: DepVoz, voz: "anubis" | "toth" | "isis" = "toth", ancora = "I-1") => servirVoz({ obra: "livro", ancora, userId: "u1", voz }, dep);
+const pedir = (dep: DepVoz, voz: "duat" | "toth" | "isis" = "toth", ancora = "I-1") => servirVoz({ obra: "livro", ancora, userId: "u1", voz }, dep);
 
 it("trecho que não existe é 404; sem nada a falar, vazio", async () => {
   const falar = vi.fn(async () => fala());
@@ -67,4 +67,26 @@ it("texto longo vai em pedaços, um de cada vez", async () => {
   await pedir(falso(`${FRASE} `.repeat(60), [motor(falar)]).dep);
   expect(falar.mock.calls.length).toBeGreaterThan(2);
   expect(pico).toBe(1);
+});
+it("Anúbis Duat: o motor recebe uma frase por linha, e as caudas se sobrepõem na emenda", async () => {
+  const seg = (n: number) => ({ pcm: new Int16Array(2 * 48000 * n), taxa: 48000, canais: 2 as const });
+  const falar = vi.fn(async () => seg(10 + 2.6));
+  const f = falso(`${`${FRASE} `.repeat(2)}\n\n${`${FRASE} `.repeat(14)}`, [motor(falar)]);
+  const r = await pedir(f.dep, "duat");
+  const ditos = (falar.mock.calls as unknown as string[][]).map((c) => c[0]!);
+  expect(ditos.length).toBeGreaterThan(1);
+  expect(ditos[0]!.startsWith(`${FRASE}\n${FRASE}\n\n${FRASE}`)).toBe(true);
+  // 128 kbps: 16.000 bytes por segundo. Sem a sobreposição, cada emenda deixaria um vão de 2,6 s.
+  const esperado = 10 * ditos.length + 0.75 * (ditos.length - 1) + 1.3;
+  expect(r.tipo === "audio" && r.mp3.length / 16000).toBeCloseTo(esperado, 0);
+  expect(f.disco.size).toBe(1);
+});
+it("Anúbis Duat com o motor da Escola fora: a voz de reserva não tem cauda, e nada da fala é cortado", async () => {
+  const erro = vi.spyOn(console, "error").mockImplementation(() => {});
+  const reserva = vi.fn(async () => ({ pcm: new Int16Array(24000 * 5), taxa: 24000, canais: 1 as const }));
+  const f = falso(FRASE, [motor(async () => { throw new Error("motor_http_500"); }), motor(reserva, { fiel: false })]);
+  const r = await pedir(f.dep, "duat");
+  expect(reserva).toHaveBeenCalledExactlyOnceWith(FRASE, "duat", "pt");
+  expect(r.tipo === "audio" && r.mp3.length / 6000).toBeGreaterThan(4.9);
+  erro.mockRestore();
 });

@@ -51,6 +51,6 @@ it("resposta ruim do motor vira erro", async () => {
   await expect(motoresDeVoz({ VOZ_URL: "http://voz:8005" })[0]!.falar("Olá.", "isis", "pt")).rejects.toThrow("motor_http_503");
 });
 it("um motor que lê com outra voz não passa pela voz pedida", async () => {
-  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ audio_base64: wav([7], 22050).toString("base64"), voice: "anubis" })));
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ audio_base64: wav([7], 22050).toString("base64"), voice: "duat" })));
   await expect(motoresDeVoz({ VOZ_URL: "http://voz:8005" })[0]!.falar("Olá.", "isis5d", "pt")).rejects.toThrow("motor_outra_voz");
 });

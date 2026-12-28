@@ -7,6 +7,7 @@ import base64
 import io
 import json
 import os
+import re
 import threading
 import wave
 from functools import lru_cache
@@ -14,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
 
-from efeito import quinta_dimensao
+from efeito import duat, quinta_dimensao
 
 MODELOS = os.environ.get("MODELOS", "/modelos")
 FIOS = int(os.environ.get("FIOS", "3"))
@@ -22,14 +23,14 @@ MAX_TEXTO = 4000
 
 # id da voz → (motor, voz nativa, voz que a substitui quando o texto não é em português)
 VOZES = {
-    "anubis": ("piper", "faber", "osiris"),
+    "duat": ("kokoro", {"pm_alex": 0.35, "am_onyx": 0.65}, "osiris"),
     "toth": ("kokoro", "pm_alex", "osiris"),
     "isis": ("kokoro", "pf_dora", "maat"),
     "isis5d": ("kokoro", "pf_dora", "maat"),
     "osiris": ("supertonic", "M5", "osiris"),
     "maat": ("supertonic", "F5", "maat"),
 }
-PADRAO = "anubis"
+PADRAO = "duat"
 # Uma fala por vez: o processador é dividido com os outros sites do servidor.
 VEZ = threading.Lock()
 
@@ -47,15 +48,6 @@ def sessao(arquivo):
 
 
 @lru_cache(None)
-def piper():
-    from piper_tts import PiperVoice
-
-    voz = PiperVoice.load(caminho("faber.onnx"))
-    voz.session = sessao(caminho("faber.onnx"))
-    return voz
-
-
-@lru_cache(None)
 def kokoro():
     from kokoro_onnx import Kokoro
 
@@ -69,19 +61,44 @@ def supertonic():
     return TTS(model_dir=caminho("supertonic"), auto_download=False, intra_op_num_threads=FIOS), set(AVAILABLE_LANGUAGES)
 
 
+def pausado(texto, mistura):
+    """Uma frase por linha, com 0,75 s entre elas; uma linha vazia separa parágrafos, com 1,3 s. O site já manda assim."""
+    k = kokoro()
+    estilo = sum(peso * k.get_voice_style(nome) for nome, peso in mistura.items()).astype(np.float32)
+    partes, taxa = [], 24000
+    for paragrafo in re.split(r"\n\s*\n", texto):
+        for i, frase in enumerate(f for f in paragrafo.split("\n") if re.search(r"\w", f)):
+            if partes:
+                partes.append(np.zeros(int(taxa * (0.75 if i else 1.3)), np.float32))
+            som, taxa = k.create(frase.strip(), voice=estilo, speed=0.82, lang="pt-br")
+            partes.append(aparar(som, taxa))
+    if not partes:
+        raise RuntimeError("sem áudio")
+    return np.concatenate(partes), taxa
+
+
+def aparar(som, taxa):
+    """Tira o silêncio das pontas de uma frase, para a pausa ser só a que se pediu."""
+    som = np.asarray(som, np.float32).reshape(-1)
+    alto = np.flatnonzero(np.abs(som) > 0.004)
+    if not alto.size:
+        return som[:0]
+    folga = int(taxa * 0.03)
+    som = som[max(0, alto[0] - folga):alto[-1] + folga].copy()
+    n = min(folga, som.size)
+    som[:n] *= np.linspace(0, 1, n, dtype=np.float32)
+    som[-n:] *= np.linspace(1, 0, n, dtype=np.float32)
+    return som
+
+
 def falar(texto, voz, lingua):
     """Devolve (som em float32, taxa, voz usada)."""
     voz = voz if voz in VOZES else PADRAO
     if lingua != "pt":
         voz = VOZES[voz][2]
     motor, ref, _ = VOZES[voz]
-    if motor == "piper":
-        b = io.BytesIO()
-        with wave.open(b, "wb") as w:
-            piper().synthesize_wav(texto, w)
-        b.seek(0)
-        with wave.open(b) as w:
-            return np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768, w.getframerate(), voz
+    if voz == "duat":
+        return *duat(*pausado(texto, ref)), voz
     if motor == "kokoro":
         som, taxa = kokoro().create(texto, voice=ref, speed=0.92 if voz == "isis5d" else 0.95, lang="pt-br")
         if voz == "isis5d":

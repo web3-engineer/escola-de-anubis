@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { proximaAncora } from "@/lib/biblioteca/fila";
 import { gravarVoz, lerVoz } from "@/lib/biblioteca/preferencias";
 import { abafarTerra } from "@/lib/ressonancia/tocador";
+import { pedirVoz } from "@/lib/voz/espera";
 import { textoParaFala } from "@/lib/voz/texto";
 import { VOZ_PADRAO, type VozId } from "@/lib/voz/vozes";
 
@@ -34,18 +35,20 @@ export function useNarracao(obra: string, trechos: Trecho[], idioma = "pt") {
   const ancoras = trechos.map((t) => t.ancora);
 
   const buscar = useCallback(
-    (ancora: string): Promise<Pronto> => {
+    (ancora: string, letras: number): Promise<Pronto> => {
       const ja = pedidos.current.get(ancora);
       if (ja) return ja;
       const p = (async (): Promise<Pronto> => {
         try {
-          const res = await fetch(`/api/voz/${obra}/${encodeURIComponent(ancora)}?voz=${vozRef.current}`, { signal: AbortSignal.timeout(60_000) });
+          const res = await pedirVoz(`/api/voz/${obra}/${encodeURIComponent(ancora)}?voz=${vozRef.current}`, letras);
           if (res.status === 204) return { tipo: "vazio" };
           if (!res.ok || !(res.headers.get("content-type") ?? "").includes("audio")) return { tipo: "simples" };
           const url = URL.createObjectURL(await res.blob());
           urls.current.push(url);
           return { tipo: "audio", url };
         } catch {
+          // Demora ou rede: na próxima vez que este parágrafo tocar, tenta de novo.
+          pedidos.current.delete(ancora);
           return { tipo: "simples" };
         }
       })();
@@ -70,6 +73,7 @@ export function useNarracao(obra: string, trechos: Trecho[], idioma = "pt") {
       setTocando(true);
       setCarregando(true);
       const seguinte = proximaAncora(ancoras, ancora);
+      const letrasDe = (a: string) => trechos.find((t) => t.ancora === a)?.traducao.length ?? 0;
       const avancar = () => {
         if (minha !== geracao.current) return;
         if (seguinte) void tocarRef.current(seguinte);
@@ -78,10 +82,10 @@ export function useNarracao(obra: string, trechos: Trecho[], idioma = "pt") {
           setFim(true);
         }
       };
-      const r = await buscar(ancora);
+      const r = await buscar(ancora, letrasDe(ancora));
       if (minha !== geracao.current) return;
       setCarregando(false);
-      if (seguinte) void buscar(seguinte);
+      if (seguinte) void buscar(seguinte, letrasDe(seguinte));
       if (r.tipo === "vazio") return avancar();
       if (r.tipo === "simples") {
         setVozSimples(true);
