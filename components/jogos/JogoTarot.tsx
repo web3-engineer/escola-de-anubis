@@ -153,7 +153,6 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
               <div role="progressbar" aria-label="Carregando" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progresso * 100)} className="h-0.5 w-48 bg-white/15">
                 <div className="h-full bg-[#e9b95c] transition-[width] duration-300" style={{ width: `${progresso * 100}%` }} />
               </div>
-              <button type="button" onClick={onSemJogo} className="min-h-11 px-4 text-sm text-[#f4e6c4]/75 underline-offset-4 hover:underline">Usar o baralho simples</button>
             </>
           )}
         </div>
