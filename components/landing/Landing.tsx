@@ -9,6 +9,7 @@ import { Conversa } from "@/components/landing/Conversa";
 import { DUVIDA_CONVITE, DUVIDAS } from "@/components/landing/duvidas";
 import { Fio, FioDoCaminho } from "@/components/landing/FioDoCaminho";
 import { LuzDoCristal } from "@/components/landing/LuzDoCristal";
+import { NavegarSecoes } from "@/components/landing/NavegarSecoes";
 import { PASSOS_DA_ENTRADA } from "@/components/landing/passos";
 import { Sala } from "@/components/landing/Sala";
 import { Surgir } from "@/components/landing/Surgir";
@@ -34,6 +35,7 @@ export function Landing({ voltar }: { voltar?: Volta }) {
       <div aria-hidden className="landing-ceu"><i /><i /><i /></div>
       <LuzDoCristal />
       <Surgir />
+      <NavegarSecoes />
       <Topo voltar={voltar} />
       <main>
         <Abertura voltar={voltar} />
@@ -42,7 +44,7 @@ export function Landing({ voltar }: { voltar?: Volta }) {
           <FioDoCaminho />
           <ol className="caminho-fio relative mt-52 grid gap-y-48 md:grid-cols-3 md:gap-x-6">
             {PASSOS_DA_ENTRADA.map((p, i) => (
-              <li key={p.titulo} data-surge="" style={{ "--ordem": i } as CSSProperties} className="cristal passo flex flex-col px-7 pt-40 pb-8 text-center">
+              <li key={p.titulo} data-parada-mobile="arte" data-surge="" style={{ "--ordem": i } as CSSProperties} className="cristal passo flex flex-col px-7 pt-40 pb-8 text-center">
                 <Fio primeiro={!i} />
                 <div className="passo-peca" aria-hidden>{p.peca}</div>
                 <h3 className="font-titulo text-[1.5rem]">{i + 1}. {p.titulo}</h3>
