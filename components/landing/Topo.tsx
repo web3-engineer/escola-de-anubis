@@ -13,7 +13,7 @@ const ANCORAS = [
 export function Topo({ voltar }: { voltar?: Volta }) {
   return (
     <header className="fixed inset-x-3 top-[calc(.75rem+env(safe-area-inset-top))] z-40">
-      <div data-lente="" className="cristal landing-barra mx-auto flex h-14 max-w-6xl items-center gap-6 px-14 max-md:justify-center md:pr-16 md:pl-6">
+      <div className="cristal landing-barra mx-auto flex h-14 max-w-6xl items-center gap-6 px-14 max-md:justify-center md:pr-16 md:pl-6">
         <Link href={voltar ? PAGINA_INICIAL : "/"} aria-label="Escola de Anúbis" className="flex items-center gap-3">
           <Logo pequena prioridade className="h-9 w-auto" />
           <span className="font-titulo text-[0.98rem] whitespace-nowrap text-pergaminho">Escola de Anúbis</span>

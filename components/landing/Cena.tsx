@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { Halo } from "@/components/landing/Halo";
 import { Olhos } from "@/components/landing/Olhos";
-import { Poeira } from "@/components/mesa/Poeira";
 
 /** O palco: os olhos acendem no escuro, a luz revela Anúbis, e as camadas se afastam com o ponteiro. */
 export function Cena() {
@@ -35,11 +34,21 @@ export function Cena() {
     };
   }, []);
 
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observador = new IntersectionObserver(([entrada]) => {
+      el.toggleAttribute("data-cena-fora", !entrada?.isIntersecting);
+    });
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
+
   return (
     <div ref={ref} className="cena pointer-events-none absolute inset-0">
       <div aria-hidden className="cena-raios" />
       <div aria-hidden className="cena-halo"><Halo className="size-full" /></div>
-      <div className="cena-poeira" aria-hidden><Poeira intensidade={1.2} /></div>
+      <div className="cena-poeira" aria-hidden />
       <div className="cena-anubis">
         <Image src="/arte/anubis-guardiao.webp" alt="Anúbis de frente, com o cajado aceso na mão" width={1122} height={1402} preload sizes="(min-width: 768px) 46rem, 115vw" className="cena-figura h-full w-full" />
         <Olhos />

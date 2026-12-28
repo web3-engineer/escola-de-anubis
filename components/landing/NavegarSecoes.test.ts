@@ -8,9 +8,10 @@ import { NavegarSecoes } from "./NavegarSecoes";
 let raiz: Root;
 let pagina: HTMLElement;
 let scroll: ReturnType<typeof vi.fn>;
+let mudouSecao: (entradas: { isIntersecting: boolean }[]) => void;
 
 beforeEach(() => {
-  vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+  vi.stubGlobal("IntersectionObserver", class { constructor(cb: typeof mudouSecao) { mudouSecao = cb; } observe() {} disconnect() {} });
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   vi.stubGlobal("innerHeight", 800);
   Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: 3200 });
@@ -57,4 +58,15 @@ it("um gesto vertical avança e o gesto horizontal não é bloqueado", () => {
   evento("touchend", 160, 290);
   expect(lateral.defaultPrevented).toBe(false);
   expect(scroll).not.toHaveBeenCalled();
+});
+
+it("as transições recomeçam sem medir o layout da página", () => {
+  const malha = pagina.querySelector(".landing-matriz")!;
+  act(() => mudouSecao([{ isIntersecting: true }]));
+  expect(malha.classList.contains("ativa-a")).toBe(false);
+  act(() => mudouSecao([{ isIntersecting: true }]));
+  expect(malha.classList.contains("ativa-a")).toBe(true);
+  act(() => mudouSecao([{ isIntersecting: true }]));
+  expect(malha.classList.contains("ativa-a")).toBe(false);
+  expect(malha.classList.contains("ativa-b")).toBe(true);
 });

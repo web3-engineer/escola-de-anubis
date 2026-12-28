@@ -8,7 +8,6 @@ import { Cena } from "@/components/landing/Cena";
 import { Conversa } from "@/components/landing/Conversa";
 import { DUVIDA_CONVITE, DUVIDAS } from "@/components/landing/duvidas";
 import { Fio, FioDoCaminho } from "@/components/landing/FioDoCaminho";
-import { LuzDoCristal } from "@/components/landing/LuzDoCristal";
 import { NavegarSecoes } from "@/components/landing/NavegarSecoes";
 import { PASSOS_DA_ENTRADA } from "@/components/landing/passos";
 import { Sala } from "@/components/landing/Sala";
@@ -19,7 +18,7 @@ import { Logo } from "@/components/marca/Logo";
 import { Portas } from "@/components/portal/Portas";
 import { DesenhoLua } from "@/components/templo/DesenhoLua";
 import { Aviso18 } from "@/components/ui/Aviso18";
-import { listarObras } from "@/lib/biblioteca/carregar";
+import { obrasDaEntrada } from "@/lib/landing/obras";
 import type { Volta } from "@/lib/paginaInicial";
 import { portaAberta } from "@/lib/rito/porta";
 
@@ -28,12 +27,11 @@ const CAPAS = ["ecos-da-gnose-01", "kybalion", "numeros-westcott", "textos-taois
 
 /** A página de entrada. Quem já é da Escola e volta aqui encontra, no lugar das portas, o caminho de volta. */
 export function Landing({ voltar }: { voltar?: Volta }) {
-  const obras = listarObras();
+  const obras = obrasDaEntrada();
   const capas = CAPAS.map((c) => obras.find((o) => o.obra === c)).filter((o) => o?.capa);
   return (
     <div className="landing relative z-10">
-      <div aria-hidden className="landing-ceu"><i /><i /><i /></div>
-      <LuzDoCristal />
+      <div aria-hidden className="landing-ceu" />
       <Surgir />
       <NavegarSecoes />
       <Topo voltar={voltar} />
@@ -128,7 +126,7 @@ function Abertura({ voltar }: { voltar?: Volta }) {
   return (
     <section className="abertura relative flex flex-col justify-end px-4 md:px-8">
       <Cena />
-      <div data-lente="" data-surge="" className="cristal abertura-laje relative mx-auto w-full max-w-[62rem] px-5 py-7 text-center md:px-10 md:py-9">
+      <div data-surge="" className="cristal abertura-laje relative mx-auto w-full max-w-[62rem] px-5 py-7 text-center md:px-10 md:py-9">
         <h1 className="font-titulo text-[clamp(2.05rem,5.1vw,3.6rem)] leading-[1.06] text-balance">Encontre o seu mestre interior</h1>
         <p className="mt-3 font-leitura text-[clamp(1.3rem,4.4vw,1.6rem)] leading-snug text-balance text-pergaminho">Uma escola digital onde Anúbis é o professor.</p>
         <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center"><Portas voltar={voltar} /></div>
