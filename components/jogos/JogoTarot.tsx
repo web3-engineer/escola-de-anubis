@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cartaParaOJogo, COMECOU, DADOS_DO_JOGO, ESCOLHEU, OBJETO, PASTA_DO_JOGO, REVELADA } from "@/lib/jogos/tarot";
 import { tocarNoMeio, toqueParaMouse } from "@/lib/jogos/toqueParaMouse";
@@ -33,7 +33,7 @@ const BOTAO = "min-h-11 rounded-full border border-[#e9b95c]/60 bg-[#05030f]/75 
  * carta do leque é que o sorteio é pedido (onCortar), para abrir sem querer não gastar a carta do dia; a que o banco devolve
  * (`sorteada`) é a que vira. Montar baixa e abre o jogo; desmontar encerra e devolve a memória.
  */
-export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onSemJogo }: {
+export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onSemJogo, leitura, onOutra }: {
   onCortar: (entropia: string) => void;
   sorteada: LeituraDoDia | null;
   erro?: string;
@@ -42,6 +42,8 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
   onLer: () => void;
   onSair: () => void;
   onSemJogo: () => void;
+  leitura?: ReactNode;
+  onOutra?: () => void;
 }) {
   const palco = useRef<HTMLDivElement>(null);
   const cortar = useRef(onCortar);
@@ -51,6 +53,7 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
   const [progresso, setProgresso] = useState(0);
   const [quebrou, setQuebrou] = useState(false);
   const [virou, setVirou] = useState(false);
+  const [lendo, setLendo] = useState(false);
   const [mexendo, setMexendo] = useState(false);
 
   useEffect(() => { cortar.current = onCortar; }, [onCortar]);
@@ -136,7 +139,7 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label="Ritual de hoje" className="fixed inset-0 z-[90] h-dvh bg-[#05030f] text-[#f4e6c4]">
-      <div ref={palco} className="absolute inset-0" />
+      <div ref={palco} inert={lendo} className="absolute inset-0" />
       {(quebrou || !jogo) && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-[radial-gradient(circle_at_50%_45%,#24145a,#0a0620_45%,#05030f_75%)] px-6 text-center">
           {quebrou ? (
@@ -158,15 +161,25 @@ export function JogoTarot({ onCortar, sorteada, erro, falhas, onLer, onSair, onS
       {erro && !sorteada && !quebrou && !mexendo && (
         <p role="alert" className="pointer-events-none absolute inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] mx-auto max-w-md rounded-lg bg-[#05030f]/85 px-4 py-3 text-center font-leitura text-lg">{erro}</p>
       )}
-      {virou && sorteada && (
+      {virou && sorteada && !lendo && (
         <div className="pointer-events-none absolute inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] flex justify-center">
-          <button type="button" autoFocus onClick={onLer} className={`${BOTAO} pointer-events-auto`}>Revelar significado</button>
+          <button type="button" autoFocus onClick={() => leitura ? setLendo(true) : onLer()} className={`${BOTAO} pointer-events-auto`}>Revelar significado</button>
         </div>
       )}
+      {lendo && leitura && (
+        <section role="dialog" aria-modal="true" aria-label="Significado da carta" className="absolute inset-0 z-10 overflow-y-auto bg-[#05030f]/80 px-5 pb-10 pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur-sm">
+          <div className="mx-auto flex max-w-xl flex-wrap justify-center gap-3">
+            <button type="button" autoFocus onClick={() => setLendo(false)} className={BOTAO}>Voltar à mesa</button>
+            {onOutra && <button type="button" onClick={() => { setLendo(false); setVirou(false); setMexendo(false); jogo?.SendMessage(OBJETO, "Recomecar"); onOutra(); }} className={BOTAO}>Tirar outra carta</button>}
+            <button type="button" onClick={onSair} className={BOTAO}>Sair da mesa</button>
+          </div>
+          {leitura}
+        </section>
+      )}
       {/* Deitado, o jogo escreve no canto de cima à esquerda: ali o botão desce. */}
-      <button type="button" onClick={onSair} className={`${BOTAO} absolute top-[calc(.75rem+env(safe-area-inset-top))] left-[calc(.75rem+env(safe-area-inset-left))] landscape:top-auto landscape:bottom-[calc(.75rem+env(safe-area-inset-bottom))]`}>
+      {!lendo && <button type="button" onClick={onSair} className={`${BOTAO} absolute top-[calc(.75rem+env(safe-area-inset-top))] left-[calc(.75rem+env(safe-area-inset-left))] landscape:top-auto landscape:bottom-[calc(.75rem+env(safe-area-inset-bottom))]`}>
         Sair
-      </button>
+      </button>}
     </div>,
     document.body,
   );

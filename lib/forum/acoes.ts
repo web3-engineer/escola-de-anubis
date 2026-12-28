@@ -213,6 +213,7 @@ export async function seguir(alvo: string, ligar: boolean) {
   if (ligar) await s.supabase.from("follows").upsert({ seguidor: s.user.id, seguido: alvo }, { ignoreDuplicates: true });
   else await s.supabase.from("follows").delete().eq("seguidor", s.user.id).eq("seguido", alvo);
   if (ligar) chamarAgora(alvo);
+  revalidatePath("/forum");
   revalidatePath(`/membro/${alvo}`);
 }
 

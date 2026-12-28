@@ -8,8 +8,8 @@ import type { Espectador, NaRoda, Story } from "./tipos";
 type Sessao = Awaited<ReturnType<typeof exigirMembro>>;
 
 /** Quem tem story agora: o meu na frente, depois o que ainda não vi. */
-export async function rodaDeStories(s: Sessao): Promise<NaRoda[]> {
-  const { data } = await s.supabase.rpc("roda_de_stories");
+export async function rodaDeStories(s: Sessao, somenteFeed = false): Promise<NaRoda[]> {
+  const { data } = await s.supabase.rpc(somenteFeed ? "roda_de_stories_feed" : "roda_de_stories");
   return comAvatar(s.supabase, (data ?? []) as NaRoda[]);
 }
 

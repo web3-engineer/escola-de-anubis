@@ -16,6 +16,7 @@ import { CartaArte } from "./CartaArte";
 import { DuasFaces } from "./DuasFaces";
 import { MesaDoRitual } from "./MesaDoRitual";
 import { NotaDiario } from "./NotaDiario";
+import { ObjetivoCarta } from "./ObjetivoCarta";
 import { Poeira } from "./Poeira";
 import { useDiaLocal } from "./useDiaLocal";
 import { Vigilia } from "./Vigilia";
@@ -40,6 +41,8 @@ export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo
   const [erro, setErro] = useState<string>();
   const [tentativa, setTentativa] = useState(0);
   const [anotando, setAnotando] = useState(false);
+  const [conclusoes, setConclusoes] = useState<Record<string, boolean>>({});
+  const mudouObjetivo = (id: string, concluida: boolean) => setConclusoes((antes) => ({ ...antes, [id]: concluida }));
   const [pendente, iniciar] = useTransition();
 
   const deHoje = local && ultima && ultima.tiragem.dia === local.hoje ? ultima : null;
@@ -95,6 +98,15 @@ export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo
     mesa.current?.scrollIntoView({ block: "start" });
   }
 
+  /** Reinicia o baralho sem desmontar o Unity nem interromper a trilha. */
+  function outraNaMesa() {
+    setOutra(true);
+    setGuardada(resultado);
+    setResultado(null);
+    setErro(undefined);
+    setAnotando(false);
+  }
+
   function voltarParaGuardada() {
     setResultado(guardada);
     setGuardada(null);
@@ -140,7 +152,7 @@ export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo
                   </div>
                 }
                 significado={
-                  <Significado leitura={atual.leitura}>
+                  <Significado leitura={atual.leitura} tiragem={atual.tiragem} concluida={conclusoes[atual.tiragem.id]} aoConcluir={mudouObjetivo}>
                     <div className="flex flex-wrap justify-center gap-3 pt-1">
                       <Botao type="button" variante="sutil" onClick={() => trocarFace(false)}>Ver a carta</Botao>
                       {!nota && (
@@ -177,6 +189,14 @@ export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo
                 falhas={tentativa}
                 onSelecionada={() => { setCartaSelecionada(true); requestAnimationFrame(() => setRevelada(true)); }}
                 onLer={abrirLeitura}
+                leitura={resultado && <Significado leitura={resultado.leitura} tiragem={resultado.tiragem} concluida={conclusoes[resultado.tiragem.id]} aoConcluir={mudouObjetivo}>
+                  <div className="flex flex-wrap justify-center gap-3">
+                    <Botao type="button" variante="sutil" onClick={() => setAnotando((v) => !v)} aria-expanded={anotando}>Anotar</Botao>
+                    <BotaoLink href="/oraculo/perguntar?de=ritual" variante="sutil">Pedir ao Oráculo</BotaoLink>
+                  </div>
+                  {(anotando || resultado.tiragem.nota) && <NotaDiario id={resultado.tiragem.id} notaInicial={resultado.tiragem.nota} />}
+                </Significado>}
+                onOutra={resultado && cartasRestantes(resultado.feitas) > 0 ? outraNaMesa : undefined}
               />
               {erro && (
                 <p role="alert" className="mt-4 text-center text-brasa">
@@ -219,7 +239,7 @@ export function Ritual({ direto = false, ultima, vigilia, temMapa, lembreteAtivo
 }
 
 /** O outro lado da carta, no mesmo céu da mesa: o nome, o astro que a rege, o que ela diz, o céu do dia e a prática. */
-function Significado({ leitura, children }: { leitura: LeituraDoDia; children: ReactNode }) {
+function Significado({ leitura, tiragem, concluida, aoConcluir, children }: { leitura: LeituraDoDia; tiragem: Tiragem; concluida?: boolean; aoConcluir: (id: string, valor: boolean) => void; children: ReactNode }) {
   const { carta, invertida, frases, encontro } = leitura;
   return (
     <article className="significado">
@@ -237,10 +257,7 @@ function Significado({ leitura, children }: { leitura: LeituraDoDia; children: R
         {frases.transito && <p className="mt-1 font-leitura text-lg leading-relaxed text-pergaminho/95">{frases.transito}</p>}
         {encontro && <p className="mt-2 font-leitura text-lg leading-relaxed text-ouro italic">{encontro}</p>}
       </div>
-      <div>
-        <h2 className="font-titulo text-[1.05rem] text-ouro">Prática desta carta</h2>
-        <p className="mt-1 font-leitura text-lg leading-relaxed text-pergaminho/95">{carta.pratica}</p>
-      </div>
+      <ObjetivoCarta key={tiragem.id} objetivo={{ id: tiragem.id, dia: tiragem.dia, titulo: tituloDaCarta(carta.titulo, invertida), pratica: carta.pratica, concluida: concluida ?? tiragem.pratica_concluida ?? false }} aoMudar={(valor) => aoConcluir(tiragem.id, valor)} />
       {children}
     </article>
   );

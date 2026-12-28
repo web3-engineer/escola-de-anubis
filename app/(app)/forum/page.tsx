@@ -41,7 +41,7 @@ export default async function Forum({ searchParams }: PageProps<"/forum">) {
     s.supabase.from("notificacoes").select("id", { count: "exact", head: true }).eq("tipo", "mensagem").is("lida_em", null),
     videosNaoLidos(s.supabase),
     livesNoAr(s),
-    rodaDeStories(s),
+    rodaDeStories(s, true),
   ]);
   const transmitindo = new Set(lives.map((l) => l.dono.id));
   const meu = stories.find((p) => p.id === eu.id);

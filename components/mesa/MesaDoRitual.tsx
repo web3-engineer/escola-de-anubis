@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { JogoTarot } from "@/components/jogos/JogoTarot";
 import { Botao } from "@/components/ui/Botao";
 import type { LeituraDoDia } from "@/lib/ritual/leitura";
@@ -13,7 +13,7 @@ import { Baralho } from "./Baralho";
  * quando o jogo não abre no aparelho. Nos dois, o sorteio é o do banco (onCortar). A porta, com o botão "Abrir a mesa",
  * só aparece para quem saiu sem escolher e ficou nesta página.
  */
-export function MesaDoRitual({ direto, onDesistir, onCortar, sorteada, pendente, erro, falhas, onSelecionada, onLer }: {
+export function MesaDoRitual({ direto, onDesistir, onCortar, sorteada, pendente, erro, falhas, onSelecionada, onLer, leitura, onOutra }: {
   /** Chegou pelo toque na carta do Templo: sair volta para onde a pessoa estava. */
   direto: boolean;
   /** Saiu da mesa sem escolher: devolve a carta de antes. Sem isto, quem chegou direto volta à página de onde veio. */
@@ -27,6 +27,8 @@ export function MesaDoRitual({ direto, onDesistir, onCortar, sorteada, pendente,
   onSelecionada: () => void;
   /** A carta já virou na mesa: a página abre direto na leitura. */
   onLer: () => void;
+  leitura?: ReactNode;
+  onOutra?: () => void;
 }) {
   const router = useRouter();
   const [onde, setOnde] = useState<"porta" | "mesa" | "simples">("mesa");
@@ -55,6 +57,8 @@ export function MesaDoRitual({ direto, onDesistir, onCortar, sorteada, pendente,
           erro={erro}
           falhas={falhas}
           onLer={onLer}
+          leitura={leitura}
+          onOutra={onOutra}
           onSair={() => {
             if (sorteada) onSelecionada();
             else if (onDesistir && !pendente) onDesistir();

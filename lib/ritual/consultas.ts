@@ -5,7 +5,7 @@ import type { Tiragem } from "./acoes";
 
 type Sb = Awaited<ReturnType<typeof criarClienteServidor>>;
 
-const COLUNAS = "id, dia, carta, invertida, ceu, nota, criado_em";
+const COLUNAS = "id, dia, carta, invertida, ceu, nota, pratica_concluida, criado_em";
 
 /** A tiragem mais recente da pessoa (o cliente decide se é "de hoje" pelo fuso do aparelho). */
 export async function ultimaTiragem(sb: Sb): Promise<Tiragem | null> {

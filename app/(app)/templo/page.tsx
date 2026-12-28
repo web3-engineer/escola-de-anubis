@@ -5,6 +5,7 @@ import { CartaoRitual } from "@/components/mesa/CartaoRitual";
 import { Missoes } from "@/components/templo/Missoes";
 import { PalavraDaVisita } from "@/components/templo/PalavraDaVisita";
 import { PassosDeHoje } from "@/components/templo/PassosDeHoje";
+import { ObjetivosDoDia } from "@/components/templo/ObjetivosDoDia";
 import { CartaoTemplo } from "@/components/templo/CartaoTemplo";
 import { Hoje } from "@/components/templo/Hoje";
 import { RetomarEstudos } from "@/components/templo/RetomarEstudos";
@@ -24,7 +25,7 @@ import { livroDoTrabalho, livroUnico } from "@/lib/estudos/trabalho";
 import { acervo, doCaminho, estudosDaPessoa, estudosNovos } from "@/lib/estudos/consultas";
 import { fraseDoDia, listarFrases } from "@/lib/pergaminho/frases";
 import { recomendarVerbete } from "@/lib/recomendar";
-import { ultimaTiragem } from "@/lib/ritual/consultas";
+import { listarTiragens, ultimaTiragem } from "@/lib/ritual/consultas";
 import { tituloDaCarta } from "@/lib/ritual/titulo";
 import { contaAnubis } from "@/lib/forum/consultas";
 import { TIPOS_POST, type TipoPost } from "@/lib/forum/tipos";
@@ -49,10 +50,11 @@ export default async function Templo() {
   const s = await exigirMembro();
   const agora = new Date();
   const atual = normalizarCapitulo(s.perfil.capitulo);
-  const [{ data: chart }, { data: posts }, tiragem, feitas, ts, estudos, novos, passo, cuidados, meus, daEscola, livraria] = await Promise.all([
+  const [{ data: chart }, { data: posts }, tiragem, tiragens, feitas, ts, estudos, novos, passo, cuidados, meus, daEscola, livraria] = await Promise.all([
     s.supabase.from("charts").select("dados").eq("user_id", s.user.id).single<{ dados: Mapa }>(),
     contaAnubis(s).then(async (anubis) => (anubis ? await s.supabase.from("posts").select("id, tipo, texto, criado_em").eq("espaco", "forum").eq("autor", anubis).order("criado_em", { ascending: false }).limit(3) : { data: [] })),
     ultimaTiragem(s.supabase),
+    listarTiragens(s.supabase, 12),
     provasMarcadas(s.supabase, s.user.id, atual),
     travessias(s.supabase, s.user.id),
     estudosDaPessoa(s.supabase),
@@ -102,6 +104,11 @@ export default async function Templo() {
         livro={livroUnico(pendentes, livraria)}
         obras={[...obras.map((o) => o.obra), ...daEscola.map((l) => obraDoLivro(l.id))]}
       />
+
+      <ObjetivosDoDia objetivos={tiragens.flatMap((t) => {
+        const c = lerCarta(t.carta);
+        return c ? [{ id: t.id, dia: t.dia, titulo: tituloDaCarta(c.titulo, t.invertida), pratica: c.pratica, concluida: t.pratica_concluida }] : [];
+      })} />
 
       {/* Deitado e no computador, os cartões do dia ficam lado a lado. */}
       <div className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">

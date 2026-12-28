@@ -2,7 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { COMECOU, ESCOLHEU, OBJETO } from "@/lib/jogos/tarot";
+import { COMECOU, ESCOLHEU, OBJETO, REVELADA } from "@/lib/jogos/tarot";
 
 // O clique de verdade usa um MouseEvent que o jsdom não aceita: aqui só se contam os toques.
 const { tocarNoMeio } = vi.hoisted(() => ({ tocarNoMeio: vi.fn() }));
@@ -14,7 +14,8 @@ const { JogoTarot } = await import("./JogoTarot");
 it("abrir não sorteia, escolher sorteia, e depois de uma falha o baralho não se toca sozinho", async () => {
   vi.useFakeTimers();
   const SendMessage = vi.fn();
-  window.createUnityInstance = async () => ({ Quit: async () => {}, SendMessage });
+  const Quit = vi.fn(async () => {});
+  window.createUnityInstance = async () => ({ Quit, SendMessage });
   const onCortar = vi.fn();
   const raiz = createRoot(document.body.appendChild(document.createElement("div")));
   const montar = (falhas: number) => act(async () => raiz.render(createElement(JogoTarot, { onCortar, falhas, sorteada: null, onLer() {}, onSair() {}, onSemJogo() {} })));
@@ -33,6 +34,24 @@ it("abrir não sorteia, escolher sorteia, e depois de uma falha o baralho não s
   expect(SendMessage).toHaveBeenCalledWith(OBJETO, "Recomecar");
   expect(tocarNoMeio).toHaveBeenCalledTimes(antes);
   expect(onCortar).toHaveBeenCalledOnce();
+  const onOutra = vi.fn();
+  const leitura = { carta: { n: 1, titulo: "O Mago", resumo: "" }, invertida: false } as Parameters<typeof JogoTarot>[0]["sorteada"];
+  await act(async () => raiz.render(createElement(JogoTarot, { onCortar, falhas: 1, sorteada: leitura, leitura: createElement("p", null, "Minha leitura"), onOutra, onLer() {}, onSair() {}, onSemJogo() {} })));
+  await act(async () => window.dispatchEvent(new Event(REVELADA)));
+  const botao = (texto: string) => [...document.body.querySelectorAll("button")].find((b) => b.textContent === texto)!;
+  await act(async () => botao("Revelar significado").click());
+  expect(document.body.textContent).toContain("Minha leitura");
+  expect(Quit).not.toHaveBeenCalled();
+  await act(async () => botao("Voltar à mesa").click());
+  expect(document.body.textContent).not.toContain("Minha leitura");
+  expect(Quit).not.toHaveBeenCalled();
+  await act(async () => botao("Revelar significado").click());
+  SendMessage.mockClear();
+  await act(async () => botao("Tirar outra carta").click());
+  expect(SendMessage).toHaveBeenCalledWith(OBJETO, "Recomecar");
+  expect(onOutra).toHaveBeenCalledOnce();
+  expect(onCortar).toHaveBeenCalledOnce();
+  expect(Quit).not.toHaveBeenCalled();
   await act(async () => raiz.unmount());
   vi.useRealTimers();
 });
