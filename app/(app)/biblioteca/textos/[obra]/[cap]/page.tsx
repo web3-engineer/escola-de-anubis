@@ -8,6 +8,7 @@ import { Compartilhar } from "@/components/ui/Compartilhar";
 import { LIVRO } from "@/lib/compartilhar";
 import type { Capitulo as CapituloDoLivro } from "@/lib/biblioteca/carregar";
 import { tituloCurto } from "@/lib/biblioteca/capa";
+import { faixaDoCapitulo } from "@/lib/biblioteca/lugar";
 import { notasSobreObra } from "@/lib/caderno/consultas";
 import { acervo, estudosDaPessoa } from "@/lib/estudos/consultas";
 import { etapasDoLivro } from "@/lib/estudos/trabalho";
@@ -44,7 +45,7 @@ export default async function Capitulo({ params }: PageProps<"/biblioteca/textos
     // No celular, a leitura fica sozinha na tela: a barra de baixo sai (ver .leitura-livro em globals.css).
     <article className="leitura-livro md:pb-12">
       <h1 className="font-titulo text-[1.6rem] leading-tight tracking-[0.03em] text-ouro">{c.titulo}</h1>
-      <CapituloLivro obra={t.obra} cap={c.n} secoes={c.secoes} idioma={t.idioma} notas={porTrecho} livro={{ titulo: tituloCurto(t.titulo), href: base }} proximoCapitulo={c.n < t.capitulos.length ? `${base}/${c.n + 1}` : undefined} />
+      <CapituloLivro obra={t.obra} cap={c.n} secoes={c.secoes} idioma={t.idioma} notas={porTrecho} livro={{ titulo: tituloCurto(t.titulo), href: base }} faixa={faixaDoCapitulo(t.capitulos, c.n)} proximoCapitulo={c.n < t.capitulos.length ? `${base}/${c.n + 1}` : undefined} />
       {estudos && <EstudoDoLivro etapas={etapasDoLivro(estudos[0], t.obra, estudos[1])} />}
       <nav className="mt-10 flex items-center justify-between gap-4 border-t border-bronze/30 pt-6 font-titulo text-sm tracking-[0.08em]">
         {c.n > 1 ? <Link href={`${base}/${c.n - 1}`} className="text-pergaminho hover:text-ouro">← Capítulo anterior</Link> : <span />}

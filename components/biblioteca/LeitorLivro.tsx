@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCaderno } from "@/components/caderno/CadernoProvider";
 import type { Secao } from "@/lib/biblioteca/carregar";
+import { parteLida, type Faixa } from "@/lib/biblioteca/lugar";
 import { gravarProgresso } from "@/lib/biblioteca/preferencias";
 import { rotuloAncora } from "@/lib/livros/tipos";
 import { ControleLetra } from "./ControleLetra";
@@ -20,20 +21,27 @@ type Props = {
   notas: Record<string, number>;
   /** O livro deste capítulo: o caminho de volta, no topo da leitura. */
   livro: { titulo: string; href: string };
+  /** O pedaço do livro que este capítulo ocupa. */
+  faixa: Faixa;
   /** Um trecho ficou à vista tempo bastante para ser lido. */
   aoLer?: (ancora: string) => void;
   /** Âncora que a voz está lendo agora (destacada). */
   ativa?: string | null;
+  /** A voz está lendo agora: o lugar da pessoa é o da voz. */
+  ouvindo?: boolean;
+  /** A voz leu o capítulo até o fim. */
+  ouviuTudo?: boolean;
   /** "Ouvir daqui": começa a narração neste parágrafo. */
   aoOuvir?: (ancora: string) => void;
 };
 
 /** Leitura de um capítulo em pergaminho: a tradução é o texto; o original em inglês abre sob demanda. */
-export function LeitorLivro({ obra, cap, secoes, idioma, notas, livro, aoLer, ativa, aoOuvir }: Props) {
+export function LeitorLivro({ obra, cap, secoes, idioma, notas, livro, faixa, aoLer, ativa, ouvindo, ouviuTudo, aoOuvir }: Props) {
   const [abertos, setAbertos] = useState<Set<string>>(new Set());
   const [lado, setLado] = useState(false);
   const raiz = useRef<HTMLOListElement>(null);
   const papel = useRef<HTMLDivElement>(null);
+  const fim = useRef<HTMLDivElement>(null);
   const { abrir } = useCaderno();
   const temOriginal = secoes.some((s) => s.original);
   useOndas(papel);
@@ -50,29 +58,86 @@ export function LeitorLivro({ obra, cap, secoes, idioma, notas, livro, aoLer, at
       return n;
     });
 
-  // Progresso: a última âncora que passou pelo topo da tela fica guardada (com folga de 1 s).
+  const { de, ate } = faixa;
+  const naVoz = useRef(false);
+  // Ouvindo, o lugar anda com a voz, também com a tela apagada ou o app no fundo, quando nada rola.
+  useEffect(() => {
+    naVoz.current = Boolean(ativa && (ouvindo || ouviuTudo));
+    if (ativa && naVoz.current) gravarProgresso(obra, { cap, ancora: ativa, parte: ouviuTudo ? ate : parteLida({ de, ate }, secoes, ativa) });
+  }, [obra, cap, secoes, de, ate, ativa, ouvindo, ouviuTudo]);
+
+  // Lendo, fica guardada a última âncora que passou pelo topo da tela (com folga de 1 s, ou na hora, se a página fecha).
   useEffect(() => {
     const lista = raiz.current;
     if (!lista || typeof IntersectionObserver === "undefined") return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const obs = new IntersectionObserver(
-      (es) => {
-        const visivel = es.find((e) => e.isIntersecting)?.target.getAttribute("id");
-        if (!visivel) return;
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          gravarProgresso(obra, { cap, ancora: visivel });
-          leu.current?.(visivel);
-        }, 1000);
-      },
-      { rootMargin: "0px 0px -70% 0px" },
-    );
-    lista.querySelectorAll("li[id]").forEach((li) => obs.observe(li));
-    return () => {
+    // Só abrir já é estar aqui: no trecho do link, ou no primeiro.
+    const doLink = secoes.find((s) => `#${encodeURIComponent(s.ancora)}` === window.location.hash || `#${s.ancora}` === window.location.hash);
+    let aqui = (doLink ?? secoes[0])?.ancora;
+    const avista = new Set<Element>();
+    let noFim = false;
+    let mudou = false;
+    const guardar = () => {
       clearTimeout(timer);
-      obs.disconnect();
+      if (!mudou || !aqui) return;
+      mudou = false;
+      if (!naVoz.current) gravarProgresso(obra, { cap, ancora: aqui, parte: noFim ? ate : parteLida({ de, ate }, secoes, aqui) });
     };
-  }, [obra, cap, secoes]);
+    const marcar = () => {
+      mudou = true;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        guardar();
+        if (aqui) leu.current?.(aqui);
+      }, 1000);
+    };
+    const trechos = [...lista.querySelectorAll("li[id]")];
+    let obs: IntersectionObserver | undefined;
+    let largura = 0;
+    // A faixa vigiada começa logo abaixo de onde um link deixa o trecho (scroll-margin), depois da barra do topo.
+    const vigiar = () => {
+      if (window.innerWidth === largura || !trechos[0]) return;
+      largura = window.innerWidth;
+      obs?.disconnect();
+      avista.clear();
+      const topo = Math.ceil(parseFloat(getComputedStyle(trechos[0]).scrollMarginTop) || 0) + 4;
+      const altura = window.innerHeight;
+      const base = Math.max(0, altura - Math.max(topo + 60, Math.round(altura * 0.3)));
+      obs = new IntersectionObserver(
+        (es) => {
+          for (const e of es) avista[e.isIntersecting ? "add" : "delete"](e.target);
+          const visivel = trechos.find((t) => avista.has(t))?.id;
+          if (!visivel || visivel === aqui) return;
+          aqui = visivel;
+          marcar();
+        },
+        { rootMargin: `-${topo}px 0px -${base}px 0px` },
+      );
+      trechos.forEach((t) => obs!.observe(t));
+    };
+    vigiar();
+    marcar();
+    window.addEventListener("resize", vigiar);
+    // Os últimos trechos nunca chegam ao topo da tela: ver o fim da folha é ter lido o capítulo.
+    const obsFim = new IntersectionObserver((es) => {
+      const agora = es.some((e) => e.isIntersecting);
+      if (agora === noFim) return;
+      noFim = agora;
+      marcar();
+    });
+    if (fim.current) obsFim.observe(fim.current);
+    const saindo = () => void (document.visibilityState === "hidden" && guardar());
+    window.addEventListener("pagehide", guardar);
+    document.addEventListener("visibilitychange", saindo);
+    return () => {
+      guardar();
+      obs?.disconnect();
+      window.removeEventListener("resize", vigiar);
+      obsFim.disconnect();
+      window.removeEventListener("pagehide", guardar);
+      document.removeEventListener("visibilitychange", saindo);
+    };
+  }, [obra, cap, secoes, de, ate]);
 
   useEffect(() => {
     if (ativa) document.getElementById(ativa)?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -121,6 +186,7 @@ export function LeitorLivro({ obra, cap, secoes, idioma, notas, livro, aoLer, at
             );
           })}
         </ol>
+        <div ref={fim} data-fim aria-hidden className="h-px" />
       </div>
     </div>
   );

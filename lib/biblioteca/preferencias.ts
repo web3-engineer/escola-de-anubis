@@ -38,13 +38,14 @@ export function lerVoz(): VozId {
 }
 export const gravarVoz = (v: VozId) => gravar(CHAVE_VOZ, v);
 
-type Progresso = { cap: number; ancora: string; em: number };
+/** `parte`: quanto do livro ficou para trás (0 a 1). Os lugares guardados antes dela não a têm. */
+type Progresso = { cap: number; ancora: string; em: number; parte?: number };
 
 function progressoDe(bruto: string | null): Progresso | null {
   try {
     const p = JSON.parse(bruto ?? "null");
     if (!p || !Number.isInteger(p.cap) || typeof p.ancora !== "string") return null;
-    return { cap: p.cap, ancora: p.ancora, em: Number.isFinite(p.em) ? p.em : 0 };
+    return { cap: p.cap, ancora: p.ancora, em: Number.isFinite(p.em) ? p.em : 0, ...(Number.isFinite(p.parte) ? { parte: Math.min(1, Math.max(0, p.parte)) } : {}) };
   } catch {
     return null;
   }
@@ -56,8 +57,8 @@ export function lerProgresso(obra: string): { cap: number; ancora: string } | nu
 }
 
 /** Grava onde a pessoa parou, com a hora (para o Templo saber qual leitura é a mais recente). */
-export const gravarProgresso = (obra: string, p: { cap: number; ancora: string }) =>
-  gravar(chaveProgresso(obra), JSON.stringify({ cap: p.cap, ancora: p.ancora, em: Date.now() }));
+export const gravarProgresso = (obra: string, p: { cap: number; ancora: string; parte?: number }) =>
+  gravar(chaveProgresso(obra), JSON.stringify({ cap: p.cap, ancora: p.ancora, em: Date.now(), parte: p.parte }));
 
 /** Todas as leituras guardadas no aparelho, da mais recente à mais antiga (as de antes da data vão ao fim). */
 export function listarProgressos(): ({ obra: string } & Progresso)[] {
