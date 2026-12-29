@@ -3,7 +3,7 @@ import { cache } from "react";
 import { lerTexto, type Capitulo, type Secao, type Texto } from "@/lib/biblioteca/carregar";
 import type { criarClienteServidor } from "@/lib/supabase/servidor";
 import { lerLivro, type Dono } from "./guarda";
-import { ancoraDoParagrafo, idDaObra, type LivroPessoal } from "./tipos";
+import { emCapitulos, idDaObra, type LivroPessoal } from "./tipos";
 
 type Sb = Awaited<ReturnType<typeof criarClienteServidor>>;
 const COLUNAS = "id, user_id, estante, titulo, autor, idioma, origem, origem_id, sumario, palavras, criado_em";
@@ -17,7 +17,7 @@ const CABEM = 6;
 
 async function capitulosDe(dono: Dono, id: string): Promise<Capitulo[]> {
   const chave = `${dono ?? "escola"}/${id}`;
-  const c = recentes.get(chave) ?? (await lerLivro(dono, id)).map((x, i) => ({ n: i + 1, titulo: x.titulo, secoes: x.paragrafos.map((p, j) => ({ ancora: ancoraDoParagrafo(i + 1, j + 1), original: "", traducao: p })) }));
+  const c = recentes.get(chave) ?? emCapitulos(await lerLivro(dono, id));
   recentes.delete(chave);
   recentes.set(chave, c);
   if (recentes.size > CABEM) recentes.delete(recentes.keys().next().value!);

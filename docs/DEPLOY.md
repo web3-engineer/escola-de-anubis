@@ -173,6 +173,10 @@ docker exec escola-de-anubis-agendador-1 node agendador.cjs --uma-vez
 
 A rota `GET /api/cron/notificacoes` continua existindo para um agendador externo, com `Authorization: Bearer <CRON_SECRET>`. Sem `CRON_SECRET` ela sempre responde 401.
 
+### A voz da madrugada
+
+O serviço `midias` grava, da meia-noite às 6h de Brasília, os livros da Escola na voz padrão (`jobs/voz-madrugada.ts`), para ninguém esperar pela voz. Começa pelo capítulo 1 de todos os livros, para quando alguém está ouvindo e continua na noite seguinte de onde parou. Livros pessoais não entram. Usa até 80% de `VOZ_ALVO_MB` e nunca deixa o disco com menos de 8 GB livres. O resumo de cada noite sai em `docker logs escola-de-anubis-midias-1` ("Voz da madrugada").
+
 ## 8. Desligar a Vercel **[você]**
 
 Só depois do teste de fumaça no endereço novo. Enquanto o projeto existir lá, a publicação antiga volta a rodar os lembretes quando a conta for desbloqueada, e cada `git push` tenta publicar. Vercel → projeto → Settings → Git → Disconnect e, quando não precisar mais voltar atrás, Delete Project.

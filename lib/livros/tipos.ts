@@ -1,3 +1,5 @@
+import type { Capitulo } from "@/lib/biblioteca/carregar";
+
 /** Livros colocados na Biblioteca: os da própria pessoa, que só ela vê, e os que o admin põe para todos (sem dono, com estante). */
 export type CapituloBruto = { titulo: string; paragrafos: string[] };
 export type LivroBruto = { titulo: string; autor: string; idioma: string; capitulos: CapituloBruto[] };
@@ -17,6 +19,9 @@ export const obraDoLivro = (id: string) => `meu-${id}`;
 export const idDaObra = (obra: string): string | null => MEU.exec(obra)?.[1] ?? null;
 /** Trecho de um livro da pessoa: "p3-12" é o 12º parágrafo do capítulo 3. */
 export const ancoraDoParagrafo = (cap: number, n: number) => `p${cap}-${n}`;
+/** O texto guardado de um livro, na forma do leitor. */
+export const emCapitulos = (brutos: CapituloBruto[]): Capitulo[] =>
+  brutos.map((x, i) => ({ n: i + 1, titulo: x.titulo, secoes: x.paragrafos.map((p, j) => ({ ancora: ancoraDoParagrafo(i + 1, j + 1), original: "", traducao: p })) }));
 export const rotuloAncora = (a: string) => (/^p\d+-\d+$/.test(a) ? `§ ${a.split("-")[1]}` : a.replace("-", ":"));
 
 /** Uma falha com frase pronta para a pessoa. */

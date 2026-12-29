@@ -38,18 +38,35 @@ export async function apagarAudios(obra: string): Promise<void> {
   await rm(path.join(RAIZ(), obra), { recursive: true, force: true });
 }
 
-let ultima = 0;
-/** No máximo a cada dez minutos: tira os áudios esquecidos quando passa do teto. */
-export async function limparAudios(l: LimitesVoz, agora = Date.now()): Promise<number> {
-  if (agora - ultima < 600_000) return 0;
-  ultima = agora;
+/** Olha sem contar como ouvido: a data do arquivo fica como está. */
+export const temAudio = async (chave: string) => (await stat(arquivo(chave)).catch(() => null)) !== null;
+
+async function listar() {
   const itens: { chave: string; bytes: number; em: number }[] = [];
   for (const obra of (await readdir(RAIZ()).catch(() => [] as string[])).filter((o) => PARTE.test(o)))
     for (const nome of await readdir(path.join(RAIZ(), obra)).catch(() => [] as string[])) {
       const s = await stat(path.join(RAIZ(), obra, nome)).catch(() => null);
       if (s) itens.push({ chave: `${obra}/${nome}`, bytes: s.size, em: s.mtimeMs });
     }
-  const apagar = escolherDespejo(itens, l.tetoBytes, l.alvoBytes);
+  return itens;
+}
+export const espacoUsado = async () => (await listar()).reduce((n, i) => n + i.bytes, 0);
+
+/** O recado do site para a gravação da madrugada, que roda em outro serviço e divide este disco. */
+const RECADO = () => path.join(RAIZ(), ".ouvindo");
+export async function avisarOuvinte(): Promise<void> {
+  await mkdir(RAIZ(), { recursive: true });
+  await writeFile(RECADO(), "");
+}
+/** Quem ouve pede um trecho atrás do outro: a vez continua dele por alguns minutos. */
+export const alguemOuvindo = async (agora = Date.now()) => agora - ((await stat(RECADO()).catch(() => null))?.mtimeMs ?? 0) < 3 * 60_000;
+
+let ultima = 0;
+/** No máximo a cada dez minutos: tira os áudios esquecidos quando passa do teto. */
+export async function limparAudios(l: LimitesVoz, agora = Date.now()): Promise<number> {
+  if (agora - ultima < 600_000) return 0;
+  ultima = agora;
+  const apagar = escolherDespejo(await listar(), l.tetoBytes, l.alvoBytes);
   for (const chave of apagar) await rm(arquivo(chave), { force: true });
   return apagar.length;
 }

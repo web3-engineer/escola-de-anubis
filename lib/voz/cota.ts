@@ -7,8 +7,8 @@ export type LimitesVoz = { tetoBytes: number; alvoBytes: number; porMinuto: numb
 export function limitesVoz(env: Record<string, string | undefined> = process.env): LimitesVoz {
   const n = (v: string | undefined, padrao: number) => (v && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : padrao);
   return {
-    tetoBytes: n(env.VOZ_TETO_MB, 4000) * MB,
-    alvoBytes: n(env.VOZ_ALVO_MB, 3500) * MB,
+    tetoBytes: n(env.VOZ_TETO_MB, 6000) * MB,
+    alvoBytes: n(env.VOZ_ALVO_MB, 5500) * MB,
     porMinuto: n(env.VOZ_POR_MINUTO, 20),
     porDia: n(env.VOZ_POR_DIA, 600),
   };

@@ -6,6 +6,6 @@ export default defineConfig({
   resolve: { alias: { "server-only": new URL("./test/server-only.ts", import.meta.url).pathname } },
   test: {
     environment: "node",
-    include: ["lib/**/*.test.ts", "components/**/*.test.ts"],
+    include: ["lib/**/*.test.ts", "components/**/*.test.ts", "jobs/**/*.test.ts"],
   },
 });

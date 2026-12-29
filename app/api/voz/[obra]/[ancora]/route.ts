@@ -2,7 +2,7 @@ import { lerObraDaPessoa } from "@/lib/livros/obra";
 import { membroDaApi } from "@/lib/midia/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { limitesVoz } from "@/lib/voz/cota";
-import { guardarAudio, lerAudio, limparAudios } from "@/lib/voz/guardado";
+import { avisarOuvinte, guardarAudio, lerAudio, limparAudios } from "@/lib/voz/guardado";
 import { motoresDeVoz } from "@/lib/voz/motor";
 import { servirVoz, type Reserva } from "@/lib/voz/servir";
 import { ehVoz, VOZ_PADRAO } from "@/lib/voz/vozes";
@@ -27,6 +27,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/voz/[obra]/[anco
         if (error) throw new Error(error.message);
         return data as Reserva;
       },
+      avisar: avisarOuvinte,
       audios: { ler: lerAudio, guardar: guardarAudio },
     });
     void limparAudios(limites).catch((e: unknown) => console.error("[voz] limpeza:", e instanceof Error ? e.message : e));

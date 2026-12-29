@@ -43,11 +43,13 @@ services:
     mem_limit: 256m
     stop_grace_period: 60s
 
-  # Converte vídeos e áudios e cuida das lives, longe do site para nunca o deixar lento.
+  # Converte vídeos e áudios, cuida das lives e, de madrugada, grava a voz dos livros da Escola, longe do site para nunca o deixar lento.
   midias:
     <<: *comum
     command: ["node", "midias.cjs"]
     volumes: [midias:/midias]
+    environment:
+      VOZ_URL: http://escola-voz:8005
     mem_limit: 2g
     cpus: 3
     stop_grace_period: 30s

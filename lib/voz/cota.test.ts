@@ -5,7 +5,7 @@ const MB = 1024 * 1024;
 
 describe("cotas da voz", () => {
   it("padrões e ajuste pelo ambiente", () => {
-    expect(limitesVoz({})).toEqual({ tetoBytes: 4000 * MB, alvoBytes: 3500 * MB, porMinuto: 20, porDia: 600 });
+    expect(limitesVoz({})).toEqual({ tetoBytes: 6000 * MB, alvoBytes: 5500 * MB, porMinuto: 20, porDia: 600 });
     expect(limitesVoz({ VOZ_TETO_MB: "100", VOZ_POR_MINUTO: "5" })).toMatchObject({ tetoBytes: 100 * MB, porMinuto: 5 });
   });
   it("abaixo do teto não apaga; acima, saem os esquecidos até o alvo", () => {
