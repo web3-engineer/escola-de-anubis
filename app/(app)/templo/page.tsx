@@ -127,6 +127,9 @@ export default async function Templo() {
         <CartaoTemplo href="/ressonancia" arte="/arte/cartoes/terra.webp" titulo="O coração da Terra">
           A batida do planeta e a música que nasce dela.
         </CartaoTemplo>
+        <CartaoTemplo href="/templo/escuta" arte="/arte/cartoes/terra.webp" titulo="Escuta dos cristais">
+          Transforme o som de um toque em uma experiência de escuta.
+        </CartaoTemplo>
         <CartaoTemplo href="/selo" arte="/arte/cartoes/mapa.webp" titulo="Meu Mapa Astral">
           Descubra sua identidade cósmica, os ciclos da sua alma e seus potenciais.
         </CartaoTemplo>
