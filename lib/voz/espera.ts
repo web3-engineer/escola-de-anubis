@@ -1,7 +1,7 @@
 /** O navegador espera cada pedido por no máximo um minuto (no iPhone, a rede corta aí de qualquer jeito). */
 const MINUTO = 60_000;
-/** Tempo folgado que a voz mais lenta leva por letra. */
-const POR_LETRA = 70;
+/** O que a voz mais lenta leva por letra com o servidor cheio (medido nele: de 0,1 a 0,22 s). */
+const POR_LETRA = 220;
 
 /**
  * Pede a narração de um trecho. Um trecho longo pode levar mais de um minuto na primeira vez; o servidor segue lendo

@@ -44,6 +44,19 @@ it("dois pedidos juntos esperam a mesma fala", async () => {
   await Promise.all([pedir(f.dep), pedir(f.dep)]);
   expect(falar).toHaveBeenCalledOnce();
 });
+it("voltar a esperar por uma fala em andamento não gasta a cota de novo", async () => {
+  let soltar = () => {};
+  const falar = vi.fn(async () => { await new Promise<void>((r) => { soltar = r; }); return fala(); });
+  const f = falso(FRASE, [motor(falar)]);
+  const primeiro = pedir(f.dep);
+  await vi.waitFor(() => expect(falar).toHaveBeenCalledOnce());
+  const outros = [pedir(f.dep), pedir(f.dep)];
+  await new Promise((r) => setTimeout(r, 20));
+  soltar();
+  expect((await Promise.all([primeiro, ...outros])).map((r) => r.tipo)).toEqual(["audio", "audio", "audio"]);
+  expect(falar).toHaveBeenCalledOnce();
+  expect(f.reservar).toHaveBeenCalledOnce();
+});
 it("livro em outra língua vai para a voz que fala todas", async () => {
   const falar = vi.fn(async () => fala());
   await pedir(falso("The lips of wisdom are closed.", [motor(falar)], { idioma: "en" }).dep, "isis");

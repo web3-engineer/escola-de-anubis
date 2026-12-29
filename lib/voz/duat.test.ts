@@ -3,6 +3,10 @@ import { CAUDA, emendar, FIM, partesDaFala, PEDACO_DUAT } from "./duat";
 
 const textos = (t: string) => partesDaFala(t).map((p) => p.texto);
 
+it("com o servidor cheio (0,22 s por letra), um pedaço ainda fica longe dos 90 s do motor", () => {
+  expect(PEDACO_DUAT * 0.22).toBeLessThanOrEqual(70);
+});
+
 describe("o texto da Anúbis Duat", () => {
   it("cada frase numa linha, e uma linha vazia entre parágrafos", () => {
     expect(textos("Nada está parado; tudo se move. Tudo vibra!\n\nQuem és tu? Responde.")).toEqual(["Nada está parado; tudo se move.\nTudo vibra!\n\nQuem és tu?\nResponde."]);
@@ -25,7 +29,7 @@ describe("o texto da Anúbis Duat", () => {
     expect(p.map((x) => x.texto).join(" ").split(/\s+/).join(" ")).toBe(Array(15).fill(frase).join(" "));
     expect(new Set(p.slice(0, -1).map((x) => x.pausa))).toContain(0.75);
     // O pedaço que termina o parágrafo respira mais.
-    const q = partesDaFala(`${`${frase} `.repeat(6)}\n\n${`${frase} `.repeat(6)}`);
+    const q = partesDaFala(`${`${frase} `.repeat(4)}\n\n${`${frase} `.repeat(4)}`);
     expect(q.map((x) => x.pausa)).toEqual([1.3, 1.3]);
   });
   it("frase maior que o limite é cortada numa vírgula, com pausa curta", () => {

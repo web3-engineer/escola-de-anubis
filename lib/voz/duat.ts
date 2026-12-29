@@ -8,7 +8,7 @@ import { textoParaFala } from "./texto";
 export const CAUDA = 2.6;
 /** Depois da última fala fica só isto: é a pausa até o trecho seguinte, que toca logo em seguida. */
 export const FIM = 1.3;
-export const PEDACO_DUAT = 450;
+export const PEDACO_DUAT = 300;
 const PAUSA_FRASE = 0.75;
 const PAUSA_PARAGRAFO = 1.3;
 /** Só quando uma frase enorme precisa ser cortada no meio. */

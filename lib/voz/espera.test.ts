@@ -5,8 +5,13 @@ const falha = () => Promise.reject(new DOMException("demorou", "TimeoutError"));
 
 it("trecho curto: um pedido só, e a falha aparece", async () => {
   const buscar = vi.fn(falha);
-  await expect(pedirVoz("/api/voz/a/b", 700, buscar)).rejects.toThrow();
+  await expect(pedirVoz("/api/voz/a/b", 250, buscar)).rejects.toThrow();
   expect(buscar).toHaveBeenCalledTimes(1);
+});
+it("com o servidor cheio, um parágrafo comum (700 letras, 0,22 s cada) ainda cabe na espera", async () => {
+  const buscar = vi.fn(falha);
+  await expect(pedirVoz("/api/voz/a/b", 700, buscar)).rejects.toThrow();
+  expect(buscar.mock.calls.length * 60).toBeGreaterThanOrEqual(700 * 0.22);
 });
 it("trecho longo: o servidor continua lendo, e o pedido volta a esperar por ele", async () => {
   const buscar = vi.fn<(u: string, i: RequestInit) => Promise<Response>>().mockImplementationOnce(falha).mockResolvedValueOnce(new Response("mp3"));

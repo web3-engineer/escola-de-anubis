@@ -68,8 +68,11 @@ export async function servirVoz(p: { obra: string; ancora: string; userId: strin
   const pronto = await dep.audios.ler(chave);
   if (pronto) return { tipo: "audio", mp3: pronto };
 
-  const reserva = await dep.reservar(p.userId);
-  if (reserva !== "ok") return vozSimples(429, RECUSA[reserva]);
+  // Quem só espera por uma fala em andamento não gasta a cota.
+  if (!falando.has(chave)) {
+    const reserva = await dep.reservar(p.userId);
+    if (reserva !== "ok") return vozSimples(429, RECUSA[reserva]);
+  }
   let vez = falando.get(chave);
   if (!vez) {
     vez = falar(chave, fala, voz === "duat" ? partesDaFala(trecho.texto) : [], voz, trecho.idioma, dep).finally(() => falando.delete(chave));
