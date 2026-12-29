@@ -134,7 +134,13 @@ export async function depoisDeEntrar(): Promise<string> {
   const s = await obterSessao();
   if (!s) return "/rito/entrar";
   if (s.perfil.papel === "admin" && !s.perfil.suspenso && s.perfil.rito_etapa !== "completo") return "/admin";
-  return aposLogin(s.supabase, s.user);
+  const destino = await aposLogin(s.supabase, s.user);
+  const loja = await cookies();
+  if (destino === "/templo" && loja.get("escuta-esperando")?.value === "1") {
+    loja.delete("escuta-esperando");
+    return "/templo/escuta";
+  }
+  return destino;
 }
 
 const esquemaNascimento = z.object({

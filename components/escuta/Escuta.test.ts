@@ -32,13 +32,13 @@ it("encerra o microfone depois da leitura e cria um tom a partir do pico", async
   vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => { proximo = f; return 1; });
   vi.stubGlobal("cancelAnimationFrame", vi.fn());
   const ganho = { gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() }, connect: vi.fn() };
-  const oscilador = { frequency: { value: 0 }, type: "", onended: null, connect: vi.fn(() => ganho), start: iniciar, stop: vi.fn() };
+  const osciladores: { frequency: { value: number } }[] = [];
   vi.stubGlobal("AudioContext", class {
     state = "running"; sampleRate = 48000; currentTime = 0; destination = {};
     resume() { return Promise.resolve(); } close = fechar;
     createMediaStreamSource() { return { connect: vi.fn(), disconnect: vi.fn() }; }
     createAnalyser() { return { fftSize: 4096, frequencyBinCount: 2048, smoothingTimeConstant: 0, getFloatFrequencyData(dados: Float32Array) { dados.fill(-100); dados[80] = -20; } }; }
-    createOscillator() { return oscilador; }
+    createOscillator() { const osc = { frequency: { value: 0 }, type: "", connect: vi.fn(() => ganho), start: iniciar }; osciladores.push(osc); return osc; }
     createGain() { return ganho; }
   });
   Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [{ stop: parar }] }) } });
@@ -47,11 +47,13 @@ it("encerra o microfone depois da leitura e cria um tom a partir do pico", async
   expect(host.textContent).toContain("Ouvindo por quatro segundos");
   act(() => proximo(performance.now() + 4100));
   expect(parar).toHaveBeenCalledOnce();
-  expect(iniciar).toHaveBeenCalledOnce();
-  expect(oscilador.frequency.value).toBe(938);
+  expect(iniciar).toHaveBeenCalledTimes(2);
+  expect(osciladores[0].frequency.value).toBe(938);
+  expect(osciladores[1].frequency.value).toBe(1407);
   expect(host.textContent).toContain("938 Hz");
-  act(() => raiz.unmount());
+  act(() => Array.from(host.querySelectorAll("button")).find((b) => b.textContent === "Parar som")!.click());
   expect(fechar).toHaveBeenCalledOnce();
+  act(() => raiz.unmount());
 });
 
 it("cancela uma permissão pendente sem deixar o microfone ligado", async () => {

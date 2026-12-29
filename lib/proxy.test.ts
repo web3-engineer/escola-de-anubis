@@ -47,3 +47,16 @@ it("quem veio pelo link de um livro sai do rito direto para ele, uma vez só", a
   expect(destino(await pedir("/templo", { cookie: "escola-livro=kybalion; escola-guia=1" }))).toBe("/biblioteca/textos/kybalion");
   for (const v of ["..%2Fadmin", "https://x.y", ""]) expect(destino(await pedir("/templo", { cookie: `escola-guia=1; escola-livro=${v}` }))).toBeNull();
 });
+
+
+it("o link da escuta exige entrada e volta à experiência após o login", async () => {
+  sessao.sub = null;
+  const entrada = await pedir("/templo/escuta");
+  expect(destino(entrada)).toBe("/");
+  expect(entrada.cookies.get("escuta-esperando")?.value).toBe("1");
+  sessao.sub = "u1";
+  const volta = await pedir("/templo", { cookie: "escuta-esperando=1" });
+  expect(destino(volta)).toBe("/templo/escuta");
+  expect(volta.cookies.get("escuta-esperando")?.value).toBe("");
+  expect(destino(await pedir("/templo/escuta"))).toBeNull();
+});
