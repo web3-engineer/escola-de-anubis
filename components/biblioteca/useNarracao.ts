@@ -4,11 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { proximaAncora } from "@/lib/biblioteca/fila";
 import { gravarVoz, lerVoz } from "@/lib/biblioteca/preferencias";
 import { abafarTerra } from "@/lib/ressonancia/tocador";
-import { pedirVoz } from "@/lib/voz/espera";
+import { pedirVoz, RITMO } from "@/lib/voz/espera";
 import { textoParaFala } from "@/lib/voz/texto";
 import { VOZ_PADRAO, type VozId } from "@/lib/voz/vozes";
 
 type Trecho = { ancora: string; traducao: string };
+type Preparo = { desde: number; previsto: number };
 type Pronto = { tipo: "audio"; url: string } | { tipo: "vazio" } | { tipo: "simples" };
 
 /**
@@ -29,6 +30,10 @@ export function useNarracao(obra: string, trechos: Trecho[], idioma = "pt") {
   const urls = useRef<string[]>([]);
   const geracao = useRef(0);
   const velRef = useRef(1);
+  /** Quando cada trecho foi pedido e quanto deve levar: é o que a barra de preparo mostra. */
+  const preparos = useRef(new Map<string, Preparo>());
+  const [preparo, setPreparo] = useState<Preparo | null>(null);
+  const ritmo = useRef(RITMO);
   const tocarRef = useRef<(ancora: string) => Promise<void>>(async () => {});
   /** Qual motor está com o parágrafo atual: o MP3 da Escola, a voz do navegador, ou nenhum (carregando/parado). */
   const modo = useRef<"audio" | "fala" | null>(null);
@@ -38,12 +43,17 @@ export function useNarracao(obra: string, trechos: Trecho[], idioma = "pt") {
     (ancora: string, letras: number): Promise<Pronto> => {
       const ja = pedidos.current.get(ancora);
       if (ja) return ja;
+      const desde = Date.now();
+      preparos.current.set(ancora, { desde, previsto: Math.max(4000, letras * ritmo.current) });
       const p = (async (): Promise<Pronto> => {
         try {
           const res = await pedirVoz(`/api/voz/${obra}/${encodeURIComponent(ancora)}?voz=${vozRef.current}`, letras);
           if (res.status === 204) return { tipo: "vazio" };
           if (!res.ok || !(res.headers.get("content-type") ?? "").includes("audio")) return { tipo: "simples" };
           const url = URL.createObjectURL(await res.blob());
+          // Só uma voz feita na hora ensina o ritmo: a que já estava gravada chega num instante.
+          const levou = Date.now() - desde;
+          if (levou > 3000 && letras > 60) ritmo.current = (ritmo.current + Math.min(400, levou / letras)) / 2;
           urls.current.push(url);
           return { tipo: "audio", url };
         } catch {
@@ -82,7 +92,9 @@ export function useNarracao(obra: string, trechos: Trecho[], idioma = "pt") {
           setFim(true);
         }
       };
-      const r = await buscar(ancora, letrasDe(ancora));
+      const pedido = buscar(ancora, letrasDe(ancora));
+      setPreparo(preparos.current.get(ancora) ?? null);
+      const r = await pedido;
       if (minha !== geracao.current) return;
       setCarregando(false);
       if (seguinte) void buscar(seguinte, letrasDe(seguinte));
@@ -182,5 +194,5 @@ export function useNarracao(obra: string, trechos: Trecho[], idioma = "pt") {
     };
   }, []);
 
-  return { ativa, tocando, carregando, vozSimples, fim, velocidade, tocar, pausar, retomar, pular, setVelocidade, voz, trocarVoz };
+  return { ativa, tocando, carregando, preparo, vozSimples, fim, velocidade, tocar, pausar, retomar, pular, setVelocidade, voz, trocarVoz };
 }

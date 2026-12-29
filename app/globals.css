@@ -330,8 +330,12 @@ main[data-ceu] .totens { opacity: 0; }
 .botao-trecho::after { content: ""; position: absolute; inset: -.4rem -.2rem; }
 .botao-trecho:hover { background: rgb(255 250 235 / .95); }
 .botao-trecho[data-tem="true"] { border-color: #7a3b1d; background: #7a3b1d; color: #f6ecd2; }
+/* Enquanto a voz de um trecho fica pronta: a barra pousa acima da pílula. A lista de vozes, aberta, fica na frente. */
+.preparo-voz { position: absolute; left: 50%; bottom: calc(100% + .6rem); display: grid; gap: .45rem; width: min(19rem, calc(100vw - 1.5rem)); padding: .7rem .95rem .8rem; border: 1px solid color-mix(in srgb, var(--color-ouro) 45%, transparent); border-radius: 1rem; background: var(--color-noite); box-shadow: 0 8px 26px rgb(0 0 0 / .45); transform: translateX(-50%); animation: abrir-lista .22s var(--ease-rito); }
+.preparo-voz-trilho { height: 5px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--color-ouro) 20%, transparent); }
+.preparo-voz-trilho > span { display: block; height: 100%; border-radius: inherit; background: var(--color-ouro); transform-origin: 0 50%; transition: transform .25s linear; }
 /* A lista de vozes abre acima da pílula. */
-.lista-vozes { position: absolute; left: 50%; bottom: calc(100% + .6rem); width: min(20rem, calc(100vw - 1.5rem)); padding: .5rem; border: 1px solid color-mix(in srgb, var(--color-ouro) 55%, transparent); border-radius: 1rem; background: var(--color-noite); box-shadow: 0 14px 40px rgb(0 0 0 / .5); transform: translateX(-50%); transform-origin: 50% 100%; animation: abrir-lista .22s var(--ease-rito); }
+.lista-vozes { position: absolute; z-index: 1; left: 50%; bottom: calc(100% + .6rem); width: min(20rem, calc(100vw - 1.5rem)); padding: .5rem; border: 1px solid color-mix(in srgb, var(--color-ouro) 55%, transparent); border-radius: 1rem; background: var(--color-noite); box-shadow: 0 14px 40px rgb(0 0 0 / .5); transform: translateX(-50%); transform-origin: 50% 100%; animation: abrir-lista .22s var(--ease-rito); }
 @keyframes abrir-lista { from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.97); } }
 .botao-trecho[aria-expanded="true"] { background: #543819; color: #f6ecd2; }
 
@@ -464,7 +468,7 @@ html[data-tema="claro"] .arte-topo-lado { -webkit-mask-image: none; mask-image: 
   .caderno-folha { transform-origin: 100% 50%; animation-name: caderno-vira; animation-duration: .5s; }
   @keyframes caderno-vira { from { opacity: 0; transform: rotateY(62deg); } }
 }
-@media (prefers-reduced-motion: reduce) { .nota-corpo, .caderno-folha, .lista-vozes { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .nota-corpo, .caderno-folha, .lista-vozes, .preparo-voz { animation: none; } }
 
 /* ── Caderno do estudante: página pautada sobre o pergaminho ── */
 .caderno-pauta {

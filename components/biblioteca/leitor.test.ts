@@ -2,8 +2,11 @@
 import { act, createElement, useImperativeHandle, forwardRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BarraVoz } from "./BarraVoz";
 import { ControleLetra } from "./ControleLetra";
 import { useNarracao } from "./useNarracao";
+
+vi.mock("@/components/ressonancia/TocadorDaTerra", () => ({ TerraNaLeitura: () => null }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -99,5 +102,59 @@ describe("useNarracao", () => {
     await espera(60);
     expect(ref.current!.ativa).toBe("I-1");
     expect(audios.flatMap((a) => a.play.mock.calls).length).toBeGreaterThan(0);
+  });
+});
+
+const Leitor = forwardRef<Narracao>(function Leitor(_, ref) {
+  const n = useNarracao("livro", [{ ancora: "I-1", traducao: "Primeiro." }, { ancora: "I-2", traducao: "Segundo." }]);
+  useImperativeHandle(ref, () => n, [n]);
+  return createElement(BarraVoz, { n, idioma: "pt" });
+});
+const barra = () => caixa.querySelector('[role="progressbar"]');
+
+describe("barra de preparo da voz", () => {
+  it("aparece enquanto a voz é preparada, avança e some quando a voz começa", async () => {
+    ambiente({ fetchDemora: 1300 });
+    const ref = { current: null as Narracao | null };
+    act(() => raiz.render(createElement(Leitor, { ref })));
+    expect(barra()).toBeNull();
+    act(() => void ref.current!.tocar("I-1"));
+    await espera(700);
+    const antes = Number(barra()!.getAttribute("aria-valuenow"));
+    expect(caixa.textContent).toContain("Preparando a voz");
+    await espera(400);
+    expect(Number(barra()!.getAttribute("aria-valuenow"))).toBeGreaterThan(antes);
+    await espera(1000);
+    expect(ref.current!.carregando).toBe(false);
+    expect(barra()).toBeNull();
+  });
+  it("não pisca quando a voz já está gravada, e some se a pessoa pausa", async () => {
+    ambiente({ fetchDemora: 50 });
+    const ref = { current: null as Narracao | null };
+    act(() => raiz.render(createElement(Leitor, { ref })));
+    act(() => void ref.current!.tocar("I-1"));
+    await espera(30);
+    expect(barra()).toBeNull();
+    await espera(600);
+    expect(barra()).toBeNull();
+
+    ambiente({ fetchDemora: 5000 });
+    act(() => void ref.current!.trocarVoz("toth"));
+    await espera(700);
+    expect(barra()).not.toBeNull();
+    act(() => ref.current!.pausar());
+    expect(barra()).toBeNull();
+  });
+  it("o trecho seguinte, pedido antes da hora, já aparece adiantado", async () => {
+    ambiente({ fetchDemora: 0 });
+    const ref = { current: null as Narracao | null };
+    act(() => raiz.render(createElement(Leitor, { ref })));
+    await act(async () => void ref.current!.tocar("I-1"));
+    ambiente({ fetchDemora: 5000 });
+    act(() => void ref.current!.trocarVoz("toth"));
+    const desde = ref.current!.preparo!.desde;
+    await espera(200);
+    act(() => void ref.current!.tocar("I-1"));
+    expect(ref.current!.preparo!.desde).toBe(desde);
   });
 });

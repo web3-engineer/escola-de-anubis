@@ -5,16 +5,18 @@ import { VELOCIDADES } from "@/lib/biblioteca/fila";
 import { TerraNaLeitura } from "@/components/ressonancia/TocadorDaTerra";
 import { EscolherVoz } from "./EscolherVoz";
 import { IconeAnterior, IconePausar, IconeProximo, IconeTocar } from "./icones";
+import { PreparoDaVoz } from "./PreparoDaVoz";
 import type { useNarracao } from "./useNarracao";
 
 /** A narração numa pílula: parada, só "Ouvir"; tocando, pausar, pular e a velocidade. */
 export function BarraVoz({ n, idioma, proximoCapitulo }: { idioma: string; n: ReturnType<typeof useNarracao>; proximoCapitulo?: string }) {
   const botao = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ouro transition-colors hover:bg-ouro/15 disabled:opacity-35";
   const proximaVel = VELOCIDADES[(VELOCIDADES.indexOf(n.velocidade as (typeof VELOCIDADES)[number]) + 1) % VELOCIDADES.length]!;
-  const aviso = n.fim ? (proximoCapitulo ? null : "Fim do livro") : n.carregando ? "Preparando…" : n.vozSimples && n.ativa ? "voz simples" : null;
+  const aviso = n.fim ? (proximoCapitulo ? null : "Fim do livro") : n.vozSimples && n.ativa ? "voz simples" : null;
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(.9rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-3 md:left-[calc(var(--barra)+env(safe-area-inset-left))]">
       <div className="pilula-voz pointer-events-auto relative">
+        {n.carregando && n.preparo && <PreparoDaVoz key={n.preparo.desde} {...n.preparo} />}
         {!n.ativa ? (
           <button type="button" onClick={n.retomar} aria-label="Ouvir este capítulo" className="flex h-11 items-center gap-2 rounded-full pr-3 pl-4 font-titulo text-[0.95rem] text-ouro transition-colors hover:bg-ouro/15">
             <IconeTocar /> Ouvir
